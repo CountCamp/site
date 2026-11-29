@@ -45,6 +45,9 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="../site_libs/bootstrap/bootstrap-48057d16311d9d91ed8b4f19d25c6006.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -75,68 +78,9 @@ ul.task-list li input[type="checkbox"] {
 
 
 <link rel="stylesheet" href="../werkboek.css">
-<link rel="alternate" hreflang="nl" href="https://countcamp.org/oefenboeken/broertjes/jasp/20_blokken/blok_gemiddelde_spreiding.html">
-<link rel="alternate" hreflang="en" href="https://countcamp.org/en/workbooks/jasp/20_blokken/blok_gemiddelde_spreiding.html">
-<link rel="alternate" hreflang="x-default" href="https://countcamp.org/oefenboeken/broertjes/jasp/20_blokken/blok_gemiddelde_spreiding.html">
-<style>
-/* taalknopje NL · EN op een losse bladzij die Quarto niet bouwt (_tools/taalwissel/stijl_knop_los.html) */
-.taalwissel-los{float:right;margin-left:1rem;font-size:.92rem;letter-spacing:.05em;line-height:1.6;color:inherit;}
-.taalwissel-los a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
-.taalwissel-los [aria-current]{font-weight:600;}
-.taalwissel-los .taalwissel-sep{margin:0 .45em;}
-</style>
-<style>
-/* taalbalk: een voorstel, geen doorsturen (_tools/taalwissel/balk.html) */
-.taalbalk{display:flex;align-items:center;justify-content:center;gap:.9rem;margin:0;padding:.35rem 1rem;background:#dfebf2;border-bottom:1px solid #b9cfdd;color:#1a3a5c;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
-.taalbalk a{color:#1a3a5c;text-decoration:underline;text-underline-offset:2px;}
-.taalbalk a:hover{text-decoration-thickness:2px;}
-.taalbalk button{margin:0;padding:0 .45rem;border:1px solid #1a3a5c;border-radius:3px;background:transparent;color:#1a3a5c;font:inherit;line-height:1.4;cursor:pointer;}
-.taalbalk a:focus-visible,.taalbalk button:focus-visible{outline:2px solid #1a3a5c;outline-offset:2px;}
-</style>
-<script>
-/* taalbalk: alleen voor een browser zonder Nederlands, en alleen als er een Engelse tweeling is (_tools/taalwissel/balk.html) */
-(function () {
-  var SLEUTEL = "countcamp-taalbalk";
-  var talen = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language];
-  var bekend = false;
-  for (var i = 0; i < talen.length; i++) {
-    if (!talen[i]) continue;
-    if (/^nl(-|$)/i.test(talen[i])) return;
-    bekend = true;
-  }
-  if (!bekend) return;
-  try { if (window.localStorage.getItem(SLEUTEL) === "weg") return; } catch (e) {}
-  function zet() {
-    var doel = document.querySelector('nav a[hreflang="en"]') || document.querySelector('link[rel="alternate"][hreflang="en"]');
-    if (!doel || !document.body) return;
-    var balk = document.createElement("div");
-    balk.className = "taalbalk";
-    balk.lang = "en";
-    balk.setAttribute("role", "note");
-    var link = document.createElement("a");
-    link.href = doel.getAttribute("href");
-    link.hreflang = "en";
-    link.textContent = "This page is also in English →";
-    var knop = document.createElement("button");
-    knop.type = "button";
-    knop.setAttribute("aria-label", "Close");
-    knop.textContent = "×";
-    knop.addEventListener("click", function () {
-      try { window.localStorage.setItem(SLEUTEL, "weg"); } catch (e) {}
-      if (balk.parentNode) balk.parentNode.removeChild(balk);
-    });
-    balk.appendChild(link);
-    balk.appendChild(knop);
-    var plek = document.getElementById("quarto-header") || document.body;
-    plek.insertBefore(balk, plek.firstChild);
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", zet); else zet();
-})();
-</script>
 </head>
 
 <body class="nav-sidebar docked quarto-light">
-<nav class="taalwissel taalwissel-los" aria-label="taal"><span aria-current="page">NL</span><span class="taalwissel-sep" aria-hidden="true">·</span><a href="../../../../en/workbooks/jasp/20_blokken/blok_gemiddelde_spreiding.html" hreflang="en" lang="en" title="This page in English">EN</a></nav>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
@@ -700,11 +644,62 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <div class="callout-body-container callout-body">
 <ol type="1">
-<li>Open <code>diamantjes.csv</code> en klik op <strong>Descriptives</strong>.</li>
-<li>Sleep <code>glans</code> naar <strong>Variables</strong>.</li>
-<li>Zorg dat onder <strong>Statistics</strong> <strong>Mean (arithmetic)</strong>, <strong>Std. deviation</strong> en <strong>Median</strong> aangevinkt zijn (de eerste twee staan al aan).</li>
+<li><p>Open <code>diamantjes.csv</code> (menu ≡ → <strong>Open</strong>, zoals in Oefening 0.1).</p></li>
+<li><p>Boven de kolom <code>glans</code> staat een icoontje met staafjes: JASP leest de glans als een volgorde (<em>Ordinal</em>). Dat doet hij bij een kolom met maar een paar verschillende hele getallen, en dan rekent hij er geen gemiddelde van uit. Klik op dat icoontje en kies <strong>Scale</strong>, het liniaaltje. Alleen <code>glans</code> hoeft om; de andere kolommen met staafjes mogen blijven zoals ze zijn.</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="Laat zien waar je klikt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Opmerking</span>Laat zien waar je klikt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><a href="../_figuren/klik11/klik11_00_glans_scale.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="../_figuren/klik11/klik11_00_glans_scale.png" class="img-fluid" alt="Het datavenster van de diamantjes: boven de kolom glans staat een icoontje met staafjes. Een klik erop opent een menuutje met Scale, Ordinal en Nominal; kies Scale."></a></p>
+</div>
+</div>
+</div></li>
+<li><p>Klik bovenin op <strong>Descriptives</strong> → <strong>Descriptive Statistics</strong>.</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="Laat zien waar je klikt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Opmerking</span>Laat zien waar je klikt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><a href="../_figuren/klik11/klik11_01_menu_descriptives.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img src="../_figuren/klik11/klik11_01_menu_descriptives.png" class="img-fluid" alt="Het lint met Descriptives aangeklikt; in het menuutje eronder staat bovenaan Descriptive Statistics."></a></p>
+</div>
+</div>
+</div></li>
+<li><p>Sleep <code>glans</code> naar <strong>Variables</strong>, of klik hem aan en druk op het pijltje ernaast.</p></li>
+<li><p>Klap <strong>Statistics</strong> open en zorg dat <strong>Mean (arithmetic)</strong>, <strong>Std. deviation</strong> en <strong>Median</strong> aangevinkt zijn (de eerste twee staan al aan).</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="Laat zien waar je klikt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Opmerking</span>Laat zien waar je klikt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><a href="../_figuren/klik11/klik11_02a_variables.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3"><img src="../_figuren/klik11/klik11_02a_variables.png" class="img-fluid" alt="Het formulier Descriptive Statistics, met Variables nog leeg. Genummerd: 1, glans aangeklikt in de lijst links; 2, het pijltje naast Variables, dat glans daarheen zet; 3, het kopje Statistics, dat je openklapt."></a></p>
+<p><a href="../_figuren/klik11/klik11_02b_statistics.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4"><img src="../_figuren/klik11/klik11_02b_statistics.png" class="img-fluid" alt="De sectie Statistics, met 4 bij Median: vink aan. Mean (arithmetic) en Std. deviation staan al aan. Rechts de tabel met Median 50.00, Mean (arithmetic) 50.00 en Std. Deviation 21.74; de twee getallen 50.00 en 21.74 zijn omkaderd."></a></p>
+</div>
+</div>
+</div></li>
 </ol>
-<p>Er staat nu <em>M</em> = 50.00, <em>SD</em> = 21.74 en een mediaan van 50.</p>
+<p><strong>Check:</strong> bij <code>glans</code> staat <em>Mean (arithmetic)</em> 50.00, <em>Std. Deviation</em> 21.74 en <em>Median</em> 50.00.</p>
 </div>
 </div>
 <p>Twaalf steentjes, dezelfde drie getallen als in het boek. Het gemiddelde is 50 en de mediaan óók 50 — bij deze twaalf vallen ze samen.</p>
@@ -720,11 +715,46 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <div class="callout-body-container callout-body">
 <ol type="1">
-<li>Blijf in <code>diamantjes.csv</code>. Klik in het datavenster op het <strong>+</strong> rechts van de laatste kolom (<em>Add computed column</em>), noem de kolom <code>afwijking</code>, kies de <strong>R</strong>-modus, klik <strong>Create Column</strong> en typ <code>glans - mean(glans)</code>: de glans min het gemiddelde. Klik <strong>Compute column</strong>.</li>
-<li>Nog zo’n kolom: <code>kwadraat</code>, met <code>afwijking^2</code>. In het datavenster staan je twee kolommen nu naast <code>glans</code>: dat is je tabel.</li>
-<li><strong>Descriptives</strong>: sleep <code>afwijking</code> en <code>kwadraat</code> naar <strong>Variables</strong>, en vink onder <strong>Statistics</strong> <strong>Sum</strong> aan.</li>
+<li><p>Blijf in <code>diamantjes.csv</code>. Klik in het datavenster op het <strong>+</strong> rechts van de laatste kolom (<em>Add computed column</em>), noem de kolom <code>afwijking</code>, kies type <strong>Scale</strong> en het icoon <strong>R</strong>, en klik <strong>Create Column</strong>. Typ <code>glans - mean(glans)</code>: de glans min het gemiddelde. Klik <strong>Compute column</strong>. Wat je daar typt is een regel in <strong>R</strong>. Die taal hoef je niet te kennen; precies overtypen is genoeg. De stappen staan ook in de <a href="../90_basishandelingen.html#twee-routes-één-handeling">gereedschapskist</a>.</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="Laat zien waar je klikt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Opmerking</span>Laat zien waar je klikt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><a href="../_figuren/klik11/klik11_03_nieuwe_kolom.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5"><img src="../_figuren/klik11/klik11_03_nieuwe_kolom.png" class="img-fluid" alt="Klik op het plusje rechts van de laatste kolom. In het venster Create Computed Column typ je de naam afwijking, kies je het R-icoon en klik je Create Column."></a></p>
+<p><a href="../_figuren/klik11/klik11_04_r_vak.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6"><img src="../_figuren/klik11/klik11_04_r_vak.png" class="img-fluid" alt="Boven de data staat nu een groot vak voor R-code. Typ daarin glans - mean(glans) en klik Compute column. Achteraan in de tabel verschijnt de kolom afwijking, met −30 bij Anna."></a></p>
+</div>
+</div>
+</div></li>
+<li><p>Nog zo’n kolom: <code>kwadraat</code>, met <code>afwijking^2</code>. Je twee kolommen staan nu achteraan in het datavenster, na <code>mooi</code>: dat is je tabel.</p></li>
+<li><p>Haal je analyse terug met het pijltje ◀ rechts in het venster. Sleep <code>afwijking</code> en <code>kwadraat</code> erbij in <strong>Variables</strong>, en vink onder <strong>Statistics</strong>, bij <em>Distribution</em>, <strong>Sum</strong> aan.</p></li>
 </ol>
-<p>Bij <strong>Sum</strong> lees je nu 0 voor <code>afwijking</code> en 5200 voor <code>kwadraat</code> (JASP zet er nullen achter de punt bij; het getal is hetzelfde). De laatste twee stappen doe je met je rekenmachine: 5200 / 11 = 472.73, en de wortel daarvan is 21.74.</p>
+<p>Bij <strong>Sum</strong> lees je nu 0.000 voor <code>afwijking</code> (JASP zet er nullen achter de punt bij; het is gewoon 0) en 5200 voor <code>kwadraat</code>. De laatste twee stappen doe je met je rekenmachine: 5200 / 11 = 472.73, en de wortel daarvan is 21.74. In dezelfde tabel staat bij <code>kwadraat</code> ook een <em>Mean</em>, 433.3: dat is 5200 gedeeld door twaalf. Voor de variantie deel je door elf, en daarom kom je met die 433.3 niet op 21.74 uit.</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="Laat zien waar je klikt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Opmerking</span>Laat zien waar je klikt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Zo ziet de tabel eruit:</p>
+<p><a href="../_figuren/klik11/klik11_05_sum.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7"><img src="../_figuren/klik11/klik11_05_sum.png" class="img-fluid" alt="De tabel Descriptive Statistics met de kolommen kwadraat, afwijking en glans. In de onderste rij, Sum, staat 5200 bij kwadraat, 0.000 bij afwijking en 600.0 bij glans."></a></p>
+</div>
+</div>
+</div>
+<p><strong>Check:</strong> in de rij <em>Sum</em> staat 5200 bij <code>kwadraat</code> en 0.000 bij <code>afwijking</code>. Klopt het niet? <a href="../20_jasp/oefening_1_1_diamantjes.jasp" download="oefening_1_1_diamantjes.jasp">Vergelijk met het kant-en-klare JASP-bestand</a>: open het via ≡ → <strong>Open</strong>; het komt in een eigen venster.</p>
 </div>
 </div>
 <p>Leg je tabel naast die in het boek, naast de glanskolommen rechts. Anna staat op −30 en 900, Kees op −20 en 400: dezelfde getallen. (Het boek zet een plus voor de positieve afwijkingen, je programma niet; het getal is hetzelfde.) De som van de afwijkingen is 0, niet ongeveer maar precies. De som van de kwadraten is 5200, de kwadratensom. Deel die door elf, twaalf steentjes min één, en je hebt de variantie. Waarom min één, laat het boek zien met drie envelopjes; hier hoef je alleen te delen. Neem daar de wortel van, en daar is hij: 21.74, de standaardafwijking die je net al kreeg. Achter dat ene getal zit niets anders dan deze tabel.</p>
@@ -741,11 +771,12 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <div class="callout-body-container callout-body">
 <ol type="1">
-<li>Open <code>penguins.csv</code> in JASP (menu linksboven → Open).</li>
-<li>Klik bovenin op <strong>Descriptives</strong>.</li>
+<li>Open <code>penguins.csv</code> in JASP (menu linksboven → Open). Hij komt in een eigen venster; de diamantjes mogen blijven staan.</li>
+<li>Klik bovenin op <strong>Descriptives</strong> → <strong>Descriptive Statistics</strong>.</li>
 <li>Sleep <code>gewicht</code> naar het vak <strong>Variables</strong>.</li>
 <li>Open het kopje <strong>Statistics</strong> en zorg dat <strong>Mean (arithmetic)</strong>, <strong>Std. deviation</strong> en <strong>Median</strong> aangevinkt zijn (de eerste twee staan al aan). De tabel verschijnt rechts en rekent live mee.</li>
 </ol>
+<p><strong>Check:</strong> bij <code>gewicht</code> staat <em>Mean (arithmetic)</em> 4202, <em>Std. Deviation</em> 802.0 en <em>Median</em> 4050. JASP laat vier cijfers zien. Verderop staat dezelfde standaardafwijking ook als 802 (afgerond) en als 801.95 (met twee decimalen): drie keer hetzelfde getal.</p>
 </div>
 </div>
 <p>Drie getallen. Lees ze één voor één:</p>
@@ -755,7 +786,7 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>Mediaan (<em>median</em>) = 4050.</strong> De middelste pinguïn: zet alle 342 op een rij van licht naar zwaar en kijk wie er halverwege staat. Hé — die ligt een stuk lager dan het gemiddelde. Onthoud dat jeukje; het komt zo terug.</li>
 </ul>
 <div class="formule callout callout-style-default callout-note callout-titled" title="De strenge lezing — gemiddelde afstand of standaardafwijking?">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -764,7 +795,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Eerlijk is eerlijk: <em>“de gemiddelde afstand tot het midden”</em> is niet precies wat een standaardafwijking is. In dit boek kies ik toch meestal die gezellige, een beetje foute lezing, omdat hij werkt. Hier zie je één keer hoe het zit.</p>
 <p>Pak je tabel van de twaalf steentjes erbij. Haal in de kolom <code>afwijking</code> de mintekens weg en tel alles op: 220. Deel door twaalf, gewoon middelen dus: 220 / 12 = 18.33. Dát is de gemiddelde afstand tot het midden. De standaardafwijking van de glans was 21.74: een ander getal, en een groter.</p>
@@ -785,9 +816,28 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <div class="callout-body-container callout-body">
 <ol type="1">
-<li>Open in dezelfde <strong>Descriptives</strong>-analyse het kopje <strong>Basic Plots</strong> en vink <strong>Distribution plots</strong> aan — daar zijn alle 342 gewichten in één plaatje.</li>
-<li>Sleep nu <code>soort</code> naar het vak <strong>Split</strong>: de tabel splitst in drie kolommen, één per soort, en je leest de drie gemiddelden zó af. (Het plaatje splitst mee; wil je de ene grote berg terugzien, haal <code>soort</code> dan even uit <strong>Split</strong>.)</li>
+<li><p>Open in dezelfde <strong>Descriptives</strong>-analyse het kopje <strong>Basic Plots</strong> en vink <strong>Distribution plots</strong> aan — daar zijn alle 342 gewichten in één plaatje.</p></li>
+<li><p>Sleep nu <code>soort</code> naar het vak <strong>Split</strong>: de tabel splitst in drie kolommen, één per soort, en je leest de drie gemiddelden zó af. (Het plaatje splitst mee; wil je de ene grote berg terugzien, haal <code>soort</code> dan even uit <strong>Split</strong>.)</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="Laat zien waar je klikt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Opmerking</span>Laat zien waar je klikt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><a href="../_figuren/klik11/klik11_06a_soort_kiezen.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8"><img src="../_figuren/klik11/klik11_06a_soort_kiezen.png" class="img-fluid" alt="gewicht staat bij Variables en Distribution plots is aangevinkt. Genummerd: 1, soort aangeklikt in de lijst links; 2, het pijltje naast Split, dat soort daarheen zet."></a></p>
+<p>Daarna staat <code>soort</code> bij <strong>Split</strong>, en de tabel heeft drie kolommen:</p>
+<p><a href="../_figuren/klik11/klik11_06_split_verdeling.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9"><img src="../_figuren/klik11/klik11_06_split_verdeling.png" class="img-fluid" alt="gewicht staat bij Variables en soort bij Split. Rechts de tabel met drie kolommen, Adelie, Chinstrap en Gentoo; de rij Mean (arithmetic) is omkaderd, met de gemiddelden 3701, 3733 en 5076. Eronder het eerste verdelingsplaatje."></a></p>
+</div>
+</div>
+</div></li>
 </ol>
+<p><strong>Check:</strong> in de rij <em>Mean (arithmetic)</em> staat 3701 (Adelie), 3733 (Chinstrap) en 5076 (Gentoo).</p>
 </div>
 </div>
 <p>En daar valt het ene getal uit elkaar. <strong>Adelie: <em>M</em> = 3701. Chinstrap: <em>M</em> = 3733. Gentoo: <em>M</em> = 5076.</strong> Twee soorten die vlak bij elkaar rond de 3,7 kilo zitten — en één soort die daar ruim een kilo boven hangt. Het plaatje zegt hetzelfde in vorm: geen net bergje met één top, maar een berg met een dikke schouder aan de rechterkant. Die schouder, dat zijn de Gentoo’s.</p>
@@ -800,7 +850,7 @@ ul.task-list li input[type="checkbox"] {
 <p><span class="begrippen">M en SD samen · uitschieters · wat één getal verzwijgt</span></p>
 <p>Terug naar 4202. Wat is dat getal nu nog waard?</p>
 <p>Meer dan je misschien denkt — en minder. Eerst de winst. <strong>M</strong> zegt waar het midden ligt, en <strong>SD</strong> zegt hoe wijd de dieren daaromheen wonen. Die twee samen zijn al een halve verdeling: “gemiddeld 4202, typisch zo’n 800 eromheen” vertelt je dat een pinguïn van 3500 of van 4900 gram hier doodgewoon is (binnen één SD van het midden), en dat de zwaarste van de rots — 6300 gram — een flinke uitschieter is. Wie alleen het gemiddelde rapporteert, geeft je een plek zonder omtrek; de SD is de omtrek.</p>
-<p>Dan het verlies. Dat ene gemiddelde, 4202, mengt drie soorten door elkaar. Twee soorten wonen rond de 3700, één rond de 5076 — en 4202 valt precies in het gat daartussen, waar bijna geen pinguïn woont. De gemiddelde pinguïn bestaat niet, en nu zie je waaróm niet: het is geen typisch dier, het is het balanspunt van een gemengd gezelschap.</p>
+<p>Dan het verlies. Dat ene gemiddelde, 4202, mengt drie soorten door elkaar. Twee soorten wonen rond de 3700, één rond de 5076 — en 4202 is van geen van de drie het midden: voor de twee lichte soorten is het een zware pinguïn, voor de Gentoo’s een lichte. De gemiddelde pinguïn bestaat niet, en nu zie je waaróm niet: het is geen typisch dier, het is het balanspunt van een gemengd gezelschap. (Dat niemand precies 4202 gram weegt, zegt op zich weinig: de weegschaal op de rots weegt in stappen van 25 gram, dus 4202 kán er niet eens staan.)</p>
 <p>En kijk wat dat mengen met de SD doet. Binnen één soort is de spreiding veel kleiner — Adelie 459, Chinstrap 384, Gentoo 504 — maar over alles heen was hij 802. Dat verschil is geen extra individuele variatie: het is het sóórtverschil dat zich als spreiding vermomt. Eén getal voor het midden verbergt drie middens; één getal voor de spreiding telt de afstand tussen groepen mee alsof het gewone wiebel is.</p>
 <p>Nu het jeukje van de mediaan. 4050 tegenover 4202: het gemiddelde ligt hoger, omdat de zware Gentoo-schouder rechts het balanspunt naar zich toe trekt — de mediaan trekt zich van schouders en uitschieters niets aan, die telt alleen wie er halverwege de rij staat. Lopen gemiddelde en mediaan uit elkaar, dan is dat dus een seintje: deze verdeling hangt scheef, of bestaat uit stukken. Daarover gaat de opdracht over de vórm van verdelingen; en of zo’n verschil tussen groepen echt is of ook toeval had kunnen zijn, dat gaan we later schudden. Hier volstaat het seintje.</p>
 <p>In gewone taal, één zin: <em>deze 342 pinguïns wegen gemiddeld zo’n 4,2 kilo met een typische afwijking van ruim 800 gram — maar dat gemiddelde mengt drie soorten die elk om een eigen midden wonen.</em></p>
@@ -826,12 +876,31 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <div class="callout-body-container callout-body">
 <ol type="1">
-<li>Sleep in dezelfde <strong>Descriptives</strong>-analyse <code>stikstof</code> naar het vak <strong>Variables</strong> (en <code>gewicht</code> eruit). Ter controle: <strong>Valid</strong> 330, <strong>Missing</strong> 12, <em>M</em> = 8.73.</li>
-<li><strong>Wat staat er aan?</strong> JASP laat een pinguïn zonder meting zelf weg en rekent door met de rest. Hij zegt het wel, in de rij <strong>Missing</strong>, maar alleen wie ernaar kijkt ziet het. Het aantal waarmee je rekende staat bij <strong>Valid</strong>, en dat is niet het aantal rijen van je bestand.</li>
-<li>Zet daarna <code>snavellengte</code> in het vak <strong>Variables</strong> (en <code>stikstof</code> eruit). Onder <strong>Statistics</strong> staan <strong>Mean (arithmetic)</strong>, <strong>Std. deviation</strong> en <strong>Median</strong> al aan. Ter controle: <em>M</em> = 43.92, <em>SD</em> = 5.46, <em>Mdn</em> = 44.45. Onder <strong>Basic Plots</strong> staat <strong>Distribution plots</strong> nog aan: daar is de hele hoop snavellengtes.</li>
-<li>Sleep <code>soort</code> naar het vak <strong>Split</strong>: dezelfde drie maten, nu per soort in een eigen kolom. Zet je <code>stikstof</code> er even bij, dan zie je in de rij <strong>Missing</strong> ook hoeveel gaten elke soort heeft. Haal <code>soort</code> daarna weer uit <strong>Split</strong>.</li>
-<li>Voor vraag e) maak je een kolom die per pinguïn zegt of zijn snavel binnen één standaardafwijking ligt. Klik in het datavenster op het <strong>+</strong> rechts van de laatste kolom (<em>Add computed column</em>), noem de kolom <code>binnen</code>, kies de <strong>R</strong>-modus, klik <strong>Create Column</strong> en typ <code>abs(snavellengte - mean(snavellengte)) &lt;= sd(snavellengte)</code>. Klik <strong>Compute column</strong>, zet <code>binnen</code> bij <strong>Variables</strong> en vink <strong>Frequency tables</strong> aan. Ter controle: 204 keer waar.</li>
+<li><p>Haal eerst <code>soort</code> uit het vak <strong>Split</strong> (dubbelklik erop). Staat hij er nog van daarnet, dan verdelen de getallen zich over drie kolommen. Sleep dan in dezelfde <strong>Descriptive Statistics</strong>-analyse <code>stikstof</code> naar het vak <strong>Variables</strong> (en <code>gewicht</code> eruit). Ter controle: <em>Valid</em> 330, <em>Missing</em> 12, <em>Mean (arithmetic)</em> 8.733.</p></li>
+<li><p><strong>Wat staat er aan?</strong> JASP laat een pinguïn zonder meting zelf weg en rekent door met de rest. Hij zegt het wel, in de rij <strong>Missing</strong>, maar alleen wie ernaar kijkt ziet het. Het aantal waarmee je rekende staat bij <strong>Valid</strong>, en dat is niet het aantal rijen van je bestand.</p></li>
+<li><p>Zet daarna <code>snavellengte</code> in het vak <strong>Variables</strong> (en <code>stikstof</code> eruit). Onder <strong>Statistics</strong> staan <strong>Mean (arithmetic)</strong>, <strong>Std. deviation</strong> en <strong>Median</strong> al aan. Ter controle: <em>Mean (arithmetic)</em> 43.92, <em>Std. Deviation</em> 5.460, <em>Median</em> 44.45. Onder <strong>Basic Plots</strong> staat <strong>Distribution plots</strong> nog aan: daar is de hele hoop snavellengtes.</p></li>
+<li><p>Sleep <code>soort</code> naar het vak <strong>Split</strong>: dezelfde drie maten, nu per soort in een eigen kolom. Zet je <code>stikstof</code> er even bij, dan zie je in de rij <strong>Missing</strong> ook hoeveel gaten elke soort heeft. Haal <code>soort</code> daarna weer uit <strong>Split</strong>.</p></li>
+<li><p>Voor vraag e) maak je een kolom die per pinguïn zegt of zijn snavel binnen één standaardafwijking ligt. Klik in het datavenster op het <strong>+</strong> rechts van de laatste kolom (<em>Add computed column</em>), noem de kolom <code>binnen</code>, kies het icoon <strong>R</strong>, klik <strong>Create Column</strong> en typ <code>abs(snavellengte - mean(snavellengte)) &lt;= sd(snavellengte)</code>. Typ hem precies over; je hoeft hem niet te lezen. Hij vraagt per pinguïn: <em>ligt deze snavel niet verder van het gemiddelde dan één standaardafwijking?</em> Klik <strong>Compute column</strong>. Zet <code>binnen</code> bij <strong>Variables</strong>, klap onderaan <strong>Tables</strong> open en vink <strong>Frequency tables</strong> aan. JASP schrijft waar als 1 en niet waar als 0. Boven die tabel meldt hij dat hij <code>snavellengte</code> overslaat (<em>more than 10 distinct values</em>): dat klopt, het gaat hier om <code>binnen</code>.</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="Laat zien waar je klikt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Opmerking</span>Laat zien waar je klikt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><a href="../_figuren/klik11/klik11_07a_binnen_kiezen.png" class="lightbox" data-gallery="quarto-lightbox-gallery-10"><img src="../_figuren/klik11/klik11_07a_binnen_kiezen.png" class="img-fluid" alt="snavellengte staat al bij Variables. Genummerd: 1, binnen aangeklikt in de lijst links, helemaal onderaan; 2, het pijltje naast Variables, dat binnen erbij zet."></a></p>
+<p>Daarna staan ze er allebei, en vink je onder <strong>Tables</strong> het vakje aan:</p>
+<p><a href="../_figuren/klik11/klik11_07_frequency_tables.png" class="lightbox" data-gallery="quarto-lightbox-gallery-11"><img src="../_figuren/klik11/klik11_07_frequency_tables.png" class="img-fluid" alt="snavellengte en binnen staan bij Variables. Genummerd: 3, Frequency tables onder Tables: vink aan. Rechts de tabel Frequencies for binnen; de rij 1 is omkaderd: Frequency 204, Percent 59.6. Bij 0 staat 138."></a></p>
+</div>
+</div>
+</div></li>
 </ol>
+<p><strong>Check:</strong> in <em>Frequencies for binnen</em> staat bij 1 <em>Frequency</em> 204 en <em>Percent</em> 59.6. Klopt het niet? <a href="../20_jasp/oefening_1_1_pinguins.jasp" download="oefening_1_1_pinguins.jasp">Vergelijk met het kant-en-klare JASP-bestand</a>: open het via ≡ → <strong>Open</strong>; het komt in een eigen venster.</p>
 </div>
 </div>
 <div class="opgave callout callout-style-default callout-note callout-titled" title="Jouw beurt">
@@ -866,7 +935,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <div class="callout callout-style-default callout-caution callout-titled" title="Antwoord — open na je eigen poging">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -875,7 +944,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><strong>a)</strong> <strong><em>M</em> = 8.73 ‰</strong>, uitgerekend op <strong>330</strong> van de 342 pinguïns. Bij twaalf dieren ontbreekt de stikstofmeting (te weinig bloed, geen bloedmonster, of een uitslag die nooit terugkwam van het lab), en die twaalf kunnen niet meedoen. Zet het aantal er dus altijd bij: “gemiddeld 8.73” zonder <em>n</em> verzwijgt dat er twaalf pinguïns ontbreken. Of je programma bij zo’n gat weigert of stilletjes doorrekent, lees je in het kader <em>Wat staat er aan?</em> hierboven.</p>
 <p><strong>b)</strong> <strong><em>M</em> = 43.92 mm</strong> en <strong><em>SD</em> = 5.46 mm</strong>.</p>
@@ -884,9 +953,9 @@ ul.task-list li input[type="checkbox"] {
 <p><strong>e)</strong> <strong>204</strong> van de 342 pinguïns, oftewel <strong>59.6%</strong>: een flink eind onder de 68%. De vuistregel geldt voor een klok, en de snavels zijn geen klok. In je plaatje zie je twee bulten: de Adelies met korte snavels, rond de 39 mm, en de Chinstraps en Gentoo’s met lange, rond de 48 mm. Het gemiddelde van 43.92 valt in het dunne stuk daartussen. Juist rond dat midden staan dus minder pinguïns dan bij een klok, en dan valt er ook minder binnen één standaardafwijking. Het is de vórm die de 68% breekt: twee bulten met een dun midden. De klokvorm zelf kom je verderop in het boek tegen.</p>
 <p><strong>f)</strong> De mediaan is <strong>44.45 mm</strong> en ligt dus <strong>boven</strong> het gemiddelde.</p>
 <p><strong>g)</strong> Gewicht: 4201.75 − 4050 = <strong>+151.75 gram</strong>. Snavel: 43.92 − 44.45 = <strong>−0.53 mm</strong>. Het teken klapt om, en dat is het nieuws. Bij het gewicht trok de zware Gentoo-schouder het balanspunt naar rechts, boven de middelste pinguïn uit; bij de snavels leunt de hoop juist een pietsje de andere kant op. Dezelfde 342 dieren, twee variabelen, twee vormen.</p>
-<p><strong>h)</strong> Snavel: 5.46 / 43.92 = <strong>12.4%</strong>. Gewicht: 801.95 / 4201.75 = <strong>19.1%</strong>. Millimeters en grammen kun je niet naast elkaar leggen — 5.46 tegen 801.95 zegt alleen dat een gram kleiner is dan een millimeter groot. Deel je elke spreiding door haar eigen midden, dan valt de eenheid boven én onder de streep weg en houd je een kaal getal over dat je wél mag vergelijken. En dan blijkt het gewicht relatief ruim anderhalf keer zo wijd te spreiden als de snavel.</p>
+<p><strong>h)</strong> Snavel: 5.46 / 43.92 = <strong>12.4%</strong>. Gewicht: 801.95 / 4201.75 = <strong>19.1%</strong>. Millimeters en grammen kun je niet naast elkaar leggen: 5.46 tegen 801.95 zegt niets over welke spreiding groter is, want het ene getal telt millimeters en het andere grammen. Deel je elke spreiding door haar eigen midden, dan valt de eenheid boven én onder de streep weg en houd je een kaal getal over dat je wél mag vergelijken. En dan blijkt het gewicht relatief ruim anderhalf keer zo wijd te spreiden als de snavel.</p>
 <p><strong>i)</strong> Adelie <strong><em>M</em> = 38.79</strong> (<em>n</em> = 151), Chinstrap <strong><em>M</em> = 48.83</strong> (<em>n</em> = 68), Gentoo <strong><em>M</em> = 47.50</strong> (<em>n</em> = 123).</p>
-<p><strong>j)</strong> <strong>Chinstrap en Gentoo</strong> liggen hier vlak bij elkaar, 48.83 tegen 47.50; <strong>Adelie</strong> staat apart, ruim negen millimeter eronder. Bij het gewicht was de indeling precies andersom — daar hoorden Adelie en Chinstrap bij elkaar en stond Gentoo alleen. Welke soorten “bij elkaar horen” hangt dus af van wát je meet, en niet van de soorten.</p>
+<p><strong>j)</strong> <strong>Chinstrap en Gentoo</strong> liggen hier vlak bij elkaar, 48.83 tegen 47.50; <strong>Adelie</strong> staat apart, negen à tien millimeter eronder. Bij het gewicht was de indeling precies andersom — daar hoorden Adelie en Chinstrap bij elkaar en stond Gentoo alleen. Welke soorten “bij elkaar horen” hangt dus af van wát je meet, en niet van de soorten.</p>
 <p><strong>k)</strong> Adelie <strong>2.66</strong>, Chinstrap <strong>3.34</strong>, Gentoo <strong>3.08</strong> — alle drie ruim onder de <strong>5.46</strong> van de hele rots. Datzelfde zag je bij het gewicht gebeuren: binnen een soort is de spreiding klein, en wat je er overheen extra meet is niet meer individueel verschil maar het verschil tussen de soorten, vermomd als spreiding.</p>
 <p><strong>l)</strong> Meer antwoorden zijn goed; welke vijf zinnen je kiest is aan jou. Getallen mogen er in — het gaat erom dat er bij elk getal staat wat het meet, want “43.92” is niets en “43.92 millimeter snavel” is een pinguïn. Bijvoorbeeld: de 342 pinguïns hebben een snavel van gemiddeld bijna 44 millimeter, met een typische afwijking van zo’n vijf en een halve millimeter. Dat ene gemiddelde beschrijft geen enkele pinguïn, want er lopen drie soorten door elkaar: de Adelies hebben duidelijk kortere snavels dan de Chinstraps en de Gentoo’s, die onderling nauwelijks verschillen. Binnen een soort ligt de spreiding op ongeveer drie millimeter — ruim onder de vijf en een half van de hele rots. Wie de soort kent, weet dus al een heel eind hoe lang de snavel is.</p>
 <p><strong>Z)</strong> Ja — en let op waaróm, want het antwoord is hier anders dan je later gaat krijgen. In dit blok is niets getoetst en niets geschat: je hebt deze 342 pinguïns alleen beschreven. Er ligt dus bijna nergens een verdelingsaanname onder je antwoorden. De enige is de 68% bij e), en die zag je al onderuitgaan: die regel hoort bij een klok, en de snavels zijn er geen. Wat daar viel, is de verwachting van 68%; je telling van 204 blijft gewoon staan.</p>
@@ -950,11 +1019,11 @@ ul.task-list li input[type="checkbox"] {
 <li>3399.80 en 5003.70 gram</li>
 <li>3800.78 en 4602.73 gram</li>
 </ol>
-<p><strong>2.</strong> Op de rots staat geen enkele pinguïn die precies 4202 gram weegt. Welke verklaring daarvoor is de beste?</p>
+<p><strong>2.</strong> Het gemiddelde gewicht op de rots is 4202 gram, en geen enkele pinguïn weegt precies dat. Waarom beschrijft dit gemiddelde geen gewone pinguïn?</p>
 <ol type="a">
-<li>Een gemiddelde valt bijna nooit precies op een gemeten waarde, dus dat is overal zo.</li>
+<li>Omdat geen enkele pinguïn precies 4202 gram weegt: een gemiddelde dat niemand weegt, beschrijft niemand.</li>
 <li>De gewichten liggen rechts-scheef, en dan ligt het gemiddelde naast de bult.</li>
-<li>Het gemiddelde is het balanspunt van drie soorten die om een eigen midden wonen, en 4202 valt in het gat daartussen.</li>
+<li>Het gemiddelde is het balanspunt van drie soorten die elk om een eigen midden wonen: voor de twee lichte soorten is 4202 zwaar, voor de Gentoo’s licht.</li>
 <li>De zwaarste pinguïn van 6300 gram tilt het gemiddelde weg bij de andere dieren.</li>
 </ol>
 <p><strong>3.</strong> Bij het gewicht ligt het gemiddelde op 4201.75 gram en de mediaan op 4050 gram. Welke uitspraak over die twee is de beste?</p>
@@ -988,7 +1057,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <div class="callout callout-style-default callout-caution callout-titled" title="Antwoord — open na je eigen poging">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -997,12 +1066,12 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div id="callout-18" class="callout-18-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><strong>1 c · 2 c · 3 a · 4 d · 5 b · 6 c</strong></p>
 <p>Hieronder staat per vraag waaróm, en waarom de drie andere opties aantrekkelijk zijn. Heb je er een goed, dan kun je die overslaan.</p>
 <p><strong>1. c.</strong> Eén keer de <em>SD</em> eraf en één keer erbij: <strong>3399.80</strong> en <strong>5003.70</strong> gram. Daartussen woont het doodgewone midden van de rots — een pinguïn van 5000 gram valt er nog nét binnen. <strong>a</strong> rekent met twee standaardafwijkingen in plaats van één. <strong>b</strong> zijn de lichtste en de zwaarste pinguïn; dat is het bereik, en dat hangt aan twee dieren. <strong>d</strong> halveert de <em>SD</em> en verdeelt hem over de twee kanten, alsof “binnen één <em>SD</em>” betekent dat de hele band één <em>SD</em> breed is — hij is er twee.</p>
-<p><strong>2. c.</strong> Twee soorten wonen rond de 3700 gram en één rond de 5076, en 4202 valt in het gat waar bijna niemand woont. <strong>a</strong> is waar en beantwoordt de vraag niet: dát een gemiddelde zelden precies voorkomt, geldt overal, maar hier is het erger dan dat — het getal ligt niet net naast de dieren, het ligt ertussenin. Dat is het verschil tussen <em>toevallig</em> en <em>systematisch</em>, en een tentamen vraagt naar dat verschil. <strong>b</strong> noemt de vorm en niet de oorzaak. Dát de hoop naar rechts leunt, zegt dit blok zelf — maar dat verklaart waarom het gemiddelde hóger ligt dan de mediaan, en niet waarom er in dat midden niemand woont. Die twee lopen makkelijk door elkaar: scheefheid schuift het gemiddelde óp, de soortmenging legt het in een gat. <strong>d</strong> maakt er één dier van waar het een hele groep is — haal die 6300 weg en het gemiddelde schuift een paar gram; haal de Gentoo’s weg en het schuift honderden grammen.</p>
+<p><strong>2. c.</strong> Twee soorten wonen rond de 3700 gram en één rond de 5076, en 4202 is voor geen van de drie een gewoon gewicht. <strong>a</strong> is de prikkel van dit blok, en hij bewijst minder dan hij lijkt: de weegschaal op de rots weegt in stappen van 25 gram — alle 342 gewichten zijn een veelvoud van 25 — dus een gewicht als 4202 kán er niet eens staan. Rond de 4200 wonen gewoon pinguïns: vijf wegen er precies 4200, dertig van 4100 tot en met 4300. Dat niemand precies het gemiddelde weegt, zegt iets over de weegschaal; dat het gemiddelde bij geen enkele soort past, zegt iets over de pinguïns — en een tentamen vraagt naar dat verschil. <strong>b</strong> noemt de vorm en niet de oorzaak. Dát de hoop naar rechts leunt, zegt dit blok zelf — maar dat verklaart waarom het gemiddelde hóger ligt dan de mediaan, en niet waarom het bij geen enkele soort past. Die twee lopen makkelijk door elkaar: scheefheid schuift het gemiddelde óp, de soortmenging legt het tussen de soorten in. <strong>d</strong> maakt er één dier van waar het een hele groep is — haal die 6300 weg en het gemiddelde schuift een paar gram; haal de Gentoo’s weg en het schuift honderden grammen.</p>
 <p><strong>3. a.</strong> De mediaan telt plaatsen in de rij, het gemiddelde weegt afstanden mee, en de zware Gentoo-schouder trekt dus alleen aan het gemiddelde. <strong>b</strong> kiest hetzelfde midden om een verbod dat niet bestaat: een gemiddelde mág bij een gemengde hoop, het beantwoordt alleen een andere vraag — wil je weten hoeveel deze 342 dieren samen wegen, dan is het gemiddelde juist precies goed. <strong>c</strong> klopt in wat het beweert (het gemiddelde gebruikt echt alle 342) en trekt de verkeerde conclusie; “meer dieren meegenomen” is niet hetzelfde als “beter midden”. <strong>d</strong> verzint een oorzaak die er niet is: de twee middens lopen uiteen omdát de hoop scheef hangt of uit stukken bestaat, niet omdat er slecht gewogen is.</p>
 <p><strong>4. d.</strong> Deel je elke spreiding door haar eigen gemiddelde, dan valt de eenheid boven én onder de streep weg en houd je twee kale getallen over: 12.4% voor de snavel en 19.1% voor het gewicht. Díé mag je vergelijken. <strong>a</strong> trekt grammen van millimeters af, en dan is de uitkomst geen van beide. <strong>b</strong> is de verleidelijkste, want een verhouding <em>voelt</em> al eenheidsloos — maar boven de streep staan grammen en eronder millimeters, en die strepen elkaar niet weg. <strong>c</strong> trekt de conclusie waar de vraag juist tegen waarschuwt: 801.95 is alleen een groter getal, niet een wijdere spreiding.</p>
 <p><strong>5. b.</strong> In je histogram staan twee bulten — de Adelies rond de 39 mm, de Chinstraps en Gentoo’s rond de 48 — met het gemiddelde van 43.92 in het dunne stuk ertussen. Juist rond dat midden staan dus minder dieren dan bij een klok, en dan valt er ook minder binnen één standaardafwijking. Het is de <strong>vorm</strong> die de vuistregel breekt. <strong>a</strong> wijst naar de steekproefgrootte, en dat is precies wat hier niet meespeelt: de vuistregel hangt aan de vorm van de hoop, niet aan hoeveel dieren erin zitten. <strong>c</strong> bouwt op twee kloppende getallen een oorzaak die er niet is. Dat de twee middens uit elkaar liggen is inderdaad een sein dát de hoop geen klok is — bij g) heet dat <em>“het nieuws”</em>, en dat is het ook. Maar dat sein zit in de <strong>richting</strong>, niet in de maat: 0.53 mm op een spreiding van 5.46 mm is te klein om te vertellen wélke kant de telling op gaat, laat staan “altijd”. <strong>d</strong> verhuist de regel naar de mediaan; de vuistregel is met het gemiddelde en de standaardafwijking geschreven.</p>
@@ -1013,7 +1082,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <div class="boekvorm" data-w="W1">
 <p>◠ <strong>Zelfde vorm in het boek</strong></p>
-<p>Hier: één getal voor het midden, één voor de ruimte eromheen — en de ontdekking dat er in dat midden bijna niemand woont.</p>
+<p>Hier: één getal voor het midden, één voor de ruimte eromheen — en de ontdekking dat dat midden bij geen enkele soort past.</p>
 <p>In het boek: <strong>W1 — Gemiddelde en spreiding</strong></p>
 <p><em>Daar heet dit hoofdstuk “De gemiddelde slok” — en proef je waarom sommige dingen zich laten middelen en andere niet.</em></p>
 </div>
@@ -1443,6 +1512,38 @@ ul.task-list li input[type="checkbox"] {
 </div> <!-- /content -->
 <script data-goatcounter="https://countcamp.goatcounter.com/count" async="" src="//gc.zgo.at/count.js"></script>
 <button id="toc-toggle" onclick="document.documentElement.classList.toggle('toc-weg'); this.textContent=document.documentElement.classList.contains('toc-weg')?'☰ inhoud':'⌫ verberg inhoud';">⌫ verberg inhoud</button>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
 
 
 

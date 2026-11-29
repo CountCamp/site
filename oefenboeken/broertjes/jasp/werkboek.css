@@ -490,19 +490,17 @@ img[src*="/pics/"], img[src*="screenshot"], img[src*="_figuren/klik"] {
 }
 a:has(> img[src*="_figuren/klik"]) { cursor: zoom-in; }
 
-/* De klikbeelden achter een knop (27-11-2026, spoor `jasp_klik_uitklap`).
-   Ben, 27-11: "Wel heftig groot die JASP plaatjes ... zodat het de lopende
-   tekst en uitleg niet verstoord?" -- hij koos uitklapbaar. Elk beeld staat
-   in een dichtgeklapt `.callout-note .jasp collapse="true"`, dezelfde vorm
-   als de andere uitklapkaders; hier verandert alleen de maat:
+/* De klikbeelden achter een knop (sinds 27-11-2026). Elk beeld staat in een
+   dichtgeklapt `.callout-note .jasp collapse="true"`, dezelfde vorm als de andere
+   uitklapkaders; hier verandert alleen de maat:
    (1) Binnen zo'n kader is de zijmarge smal, want het beeld is de reden dat
-       je hem opent. Beeld 01 op 390 px, gemeten 27-11: zonder kader 214 px
-       breed (`_werk/jasp_klikbeelden_31/390px/meting.json`), in een kader
-       met de gewone marge (1.15rem + 0.5em aan elke kant) 158 px, met deze
-       marge 185 px (`_werk/jasp_klik_uitklap_foto/maak_fotos.py`).
+       je hem opent. Met de gewone marge (1.15rem + 0.5em aan elke kant) werd
+       een klikbeeld op een smal scherm merkbaar kleiner.
    (2) Quarto geeft het laatste kind van een kaderlijf 0.5rem ruimte onderaan.
        Is dat laatste kind een dichtgeklapt kader, dan valt die ruimte binnen
-       zijn rand en zie je onder de knop een los randje. */
+       zijn rand en zie je onder de knop een los randje.
+   Het besluit, de metingen en wie wat zei: BROERTJE_REGELS.md, besluit van
+   27-11-2026 (een klikbeeld staat achter een knop). */
 .callout-note.jasp:has(img[src*="_figuren/klik"]) > div.callout-collapse {
   padding-left: 0.4rem !important;
   padding-right: 0.4rem !important;
@@ -513,6 +511,71 @@ a:has(> img[src*="_figuren/klik"]) { cursor: zoom-in; }
 }
 .callout-body > .callout:last-child:has(> div.callout-collapse) {
   padding-bottom: 0 !important;
+}
+
+/* De telefoon (klikstijl v2, 28-11-2026). Op een smal scherm zegt een klikbeeld
+   alleen nog WAAR je klikt; de stap in de tekst zegt WAT. Dan moet het beeld zo
+   breed als het scherm: in een kader in een kader, met de papiermarge van 3.4em,
+   bleef er op 390 px minder dan de helft van over.
+   (1) De papiermarge wordt 1em, en de leeskolom is nooit breder dan zijn plek in
+       het raster: zonder die regel werd hij zo breed als zijn breedste inhoud.
+   (2) Een klikbeeld gebruikt de hele schermbreedte, met negatieve marges (niet
+       met left of transform: die schoven de bladzij zelf breder).
+   (3) In een genummerde stap springt de lijst 2rem in; het beeld schuift 1rem
+       terug, anders staat het 1rem rechts van het midden.
+   (4) Een lang woord zonder afbreekpunt mag breken: de titel van een oefening
+       (*standaardafwijking* in grote letters) en inline code (`luchtkwaliteit.csv`)
+       duwden de hele bladzij breder dan het scherm.
+   (5) Een codeblok met een lange regel scrollt zelf, in plaats van de bladzij op
+       te rekken. Daarvoor moet ook het lijf van het kader eromheen mogen krimpen
+       (min-width: 0): als flex-onderdeel wilde het minstens zo breed zijn als de
+       langste coderegel. Zo kwamen 3.1 en de naslag op 715 en 554 px.
+   Stijl en reden: _figuren/klik31/bron/STIJL.md (regel 10). */
+@media (max-width: 600px) {
+  main.content,
+  #quarto-document-content {
+    padding-left: 1em !important;
+    padding-right: 1em !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  .callout:has(img[src*="_figuren/klik"]),
+  .callout:has(img[src*="_figuren/klik"]) .callout-body,
+  .callout:has(img[src*="_figuren/klik"]) .callout-collapse {
+    overflow: visible !important;
+  }
+  img[src*="_figuren/klik"] {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    margin-left: calc(50% - 50vw) !important;
+    margin-right: calc(50% - 50vw) !important;
+    border-radius: 0 !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+  }
+  li img[src*="_figuren/klik"] {
+    margin-left: calc(50% - 50vw - 1rem) !important;
+    margin-right: calc(50% - 50vw + 1rem) !important;
+  }
+  h1.title,
+  .quarto-title h1 {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  :not(pre) > code {
+    overflow-wrap: anywhere;
+  }
+  pre,
+  div.sourceCode {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .callout-body-container,
+  .callout-body,
+  .callout-collapse {
+    min-width: 0;
+  }
 }
 
 /* ============================================================
