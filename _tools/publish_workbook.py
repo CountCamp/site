@@ -174,6 +174,15 @@ def rewrite_refs(text: str) -> str:
     return text
 
 
+# De binnenkant van een <script>-blok, zonder de tag zelf: `<script src="…">` blijft
+# zo gewoon gecontroleerd. Waarom (spoor en_pers_jasp, 30-11-2026): Quarto's lightbox
+# bij de klikbeelden zet  querySelector(`a[href="${href}"] img`)  in de bladzij, en
+# het patroon hieronder las dat als een bestand "${href}" -- 4 keer MIST op het
+# Engelse JASP-oefenboek, terwijl er niets ontbrak. Een alarm dat bij elke pers loeit,
+# leert je het negeren. Getoetst: _tools/tests/publish_assets_test.py.
+SCRIPT_BINNENKANT = re.compile(r"(<script\b[^>]*>).*?(</script\s*>)", re.S | re.I)
+
+
 def validate_assets(dst: str) -> list[str]:
     """Controleer dat elke lokale href/src in elke .html bestaat. Geeft lijst
     met (bestand -> ontbrekende ref). Leeg = alles compleet."""
@@ -184,6 +193,7 @@ def validate_assets(dst: str) -> list[str]:
                 continue
             f = os.path.join(root, fn)
             h = open(f, encoding="utf-8", errors="ignore").read()
+            h = SCRIPT_BINNENKANT.sub(r"\1\2", h)
             refs = set(re.findall(r'(?:href|src)="([^"]+)"', h))
             for r in refs:
                 if r.startswith(("http://", "https://", "#", "mailto:",
