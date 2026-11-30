@@ -17,15 +17,24 @@ de Engelse kant alleen wat een bezoeker ziet: geen <script>, <style> of <!-- -->
 Een keuring die niets meer vindt is ook groen. Deze toets eist dus twee kanten: wat
 een bezoeker niet ziet telt niet, en een echt ander adres blijft een gat.
 
+EN HET ADRES IN HET SCRIPT (spoor contact_adres_wacht, 30-11-2026). Door die reparatie
+las niets nog het enige echte contactadres van het boek na: `var ADRES =
+'vragen@countcamp.org';`, dat de twijfelknop in de lezerstand neerzet. Sindsdien telt
+in een script een tekenreeks die precies een mailadres is, en die wordt vergeleken
+zoals een zichtbaar adres. `'mailto:' + ADRES` en JavaScript-commentaar blijven erbuiten.
+
 DRIE DELEN, geen bouw nodig
   A. keur_contact() op losse teksten: het script uit het boek, hetzelfde in <style>
      en in commentaar, een echt ander mailadres, een afgeknot adres, een IBAN met
-     een tikfout of een cijfer minder, een mailto: in zichtbare tekst, data:-adressen.
-  B. op de ECHTE gecommitte en/book/h1.html en manuscript/h1.html: zoals ze zijn, en
-     met de verandering van lab 72a83989 aan de Engelse kant (de twee hoeven dus
-     niet tegelijk geperst te zijn); en een echte Engelse oefenboekbladzij met een
-     ander adres. Staat het script of die zin er niet meer in, dan zegt B dat hij
-     niet kon kijken (afloop 3) — anders bewijst hij niets.
+     een tikfout of een cijfer minder, een mailto: in zichtbare tekst, data:-adressen;
+     en het adres in het script: goed, met een tikfout aan elke kant, met een komma,
+     in commentaar, als stuk van een langere tekenreeks, en een pakketnaam als
+     'core-js@3.1.4'.
+  B. op de ECHTE gecommitte en/book/h1.html en manuscript/h1.html: zoals ze zijn, met
+     een tikfout in var ADRES, en met de verandering van lab 72a83989 aan de Engelse
+     kant (de twee hoeven dus niet tegelijk geperst te zijn); en een echte Engelse
+     oefenboekbladzij met een ander adres. Staat het script of die zin er niet meer
+     in, dan zegt B dat hij niet kon kijken (afloop 3) — anders bewijst hij niets.
   C. de bedrading: `en_bouw.py keur` op een kleine site met die twee tweelingen. De
      regel "contactgegevens:" en de gaten moeten kloppen, niet alleen de functie.
 
@@ -115,11 +124,17 @@ def bladzij(lijf: str, kop: str = "") -> str:
 
 # Het script uit het boek, zoals het in boek/_atelier/_afterbody.html staat: het adres
 # wordt pas in de browser in elkaar gezet, en het commentaar eronder draagt een ".
-def boekscript(commentaar: str) -> str:
-    return ("<script>\n  var ADRES = 'vragen@countcamp.org';\n  function zetRegel() {\n"
+def boekscript(commentaar: str, adres: str = "vragen@countcamp.org") -> str:
+    return (f"<script>\n  var ADRES = '{adres}';\n  function zetRegel() {{\n"
             "    var a = document.createElement('a');\n    a.href = 'mailto:' + ADRES;\n"
             "    a.textContent = ADRES;\n    regel.appendChild(a);\n  }\n"
             f"  /* {commentaar} <section class=\"werk-blok\"> */\n</script>")
+
+
+# Alleen de regel die het adres in elkaar zet, zonder `var ADRES = '…'`: zo is te zien
+# dat `'mailto:' + ADRES` zelf geen adres is, ook nu tekenreeksen meetellen.
+ALLEEN_UITDRUKKING = "<script>\n  a.href = 'mailto:' + ADRES;\n  a.textContent = ADRES;\n</script>"
+SCRIPT = "mailadres in script"
 
 
 LINK = '<p>Questions? <a href="mailto:{0}">{0}</a></p>'
@@ -131,8 +146,42 @@ def deel_a() -> None:
     print("\nA. keur_contact() op losse teksten")
     # (wat, Engels, Nederlands, hoeveel nagelopen, wat er moet afwijken)
     gevallen = [
+        # sinds 30-11-2026 telt het adres in `var ADRES = '…'` mee: 1 nagelopen, niet 0
         ("het script uit het boek, met een ander commentaar dan de Nederlandse kant",
-         bladzij(boekscript("ná de slotregel")), bladzij(boekscript("ná Bens slotregel")), 0, []),
+         bladzij(boekscript("ná de slotregel")), bladzij(boekscript("ná Bens slotregel")), 1, []),
+        # --- het adres als tekenreeks in een script (30-11-2026, spoor contact_adres_wacht)
+        ("het oude geval: alleen 'mailto:' + ADRES, zonder het adres zelf",
+         bladzij(ALLEEN_UITDRUKKING), bladzij(""), 0, []),
+        ("een tikfout in het adres van het boekscript, aan de Engelse kant (org -> ogr)",
+         bladzij(boekscript("x", "vragen@countcamp.ogr")), bladzij(boekscript("x")),
+         1, [(SCRIPT, "vragen@countcamp.ogr")]),
+        ("een letter minder aan het eind van het adres in het boekscript",
+         bladzij(boekscript("x", "vragen@countcamp.or")), bladzij(boekscript("x")),
+         1, [(SCRIPT, "vragen@countcamp.or")]),
+        ("een komma waar de punt hoort in het adres van het boekscript",
+         bladzij(boekscript("x", "vragen@countcamp,org")), bladzij(boekscript("x")),
+         1, [(SCRIPT, "vragen@countcamp,org")]),
+        ("de tikfout aan de Nederlandse kant: het goede Engelse adres staat er dan niet",
+         bladzij(boekscript("x")), bladzij(boekscript("x", "vragen@countcamp.ogr")),
+         1, [(SCRIPT, "vragen@countcamp.org")]),
+        ("hetzelfde adres tussen dubbele aanhalingstekens en tussen backticks",
+         bladzij('<script>var A = "vragen@countcamp.org", B = `vragen@countcamp.org`;</script>'),
+         bladzij(boekscript("x")), 1, []),
+        ("een ander adres tussen dubbele aanhalingstekens",
+         bladzij('<script>var A = "vragen@countcamp.nl";</script>'), bladzij(boekscript("x")),
+         1, [(SCRIPT, "vragen@countcamp.nl")]),
+        ("een adres in JavaScript-commentaar telt niet (/* */ en //)",
+         bladzij("<script>/* vroeger: var ADRES = 'oud@countcamp.org'; */\n"
+                 "  // en daarvoor 'ouder@countcamp.org'\n  var u = 'https://countcamp.org';</script>"),
+         bladzij(""), 0, []),
+        ("een tekenreeks die meer is dan een adres telt niet",
+         bladzij("<script>var z = 'schrijf naar oud@countcamp.org';</script>"), bladzij(""), 0, []),
+        ("een adres als tekenreeks in een stijlblok of in HTML-commentaar telt niet",
+         bladzij("<!-- <script>var A = 'oud@countcamp.org';</script> -->",
+                 "<style>/* 'oud@countcamp.org' */</style>\n"), bladzij(""), 0, []),
+        ("een pakketnaam met een versie is geen adres",
+         bladzij("<script>var p = 'core-js@3.1.4', q = '@popperjs/core';</script>"), bladzij(""), 0, []),
+        # --- tot hier
         ("een mailto: in een script, alleen aan de Engelse kant",
          bladzij('<script>var oud = "mailto:oud@countcamp.org";</script>'), bladzij(""), 0, []),
         ("hetzelfde in <SCRIPT type=...> met hoofdletters",
@@ -149,7 +198,7 @@ def deel_a() -> None:
         ("een echt ander mailadres naast het boekscript (dat op beide kanten anders is)",
          bladzij(LINK.format("vragen@countcamp.nl") + boekscript("ná de slotregel")),
          bladzij(LINK.format("vragen@countcamp.org") + boekscript("ná Bens slotregel")),
-         1, [("mailadres", "vragen@countcamp.nl")]),
+         2, [("mailadres", "vragen@countcamp.nl")]),
         ("hetzelfde mailadres op beide kanten",
          bladzij(LINK.format("vragen@countcamp.org")), bladzij(LINK.format("vragen@countcamp.org")), 1, []),
         ("hetzelfde adres, met ?subject= erachter",
@@ -194,6 +243,17 @@ OB_NL = "oefenboeken/ts/index.html"
 # De verandering van lab 72a83989 in het commentaar van de after-body, zoals hij in de
 # verse Engelse h1 van 28-11-2026 stond (log en_bij_boek_h1, r436-439).
 LAB_OUD, LAB_NIEUW = "daardoor ná Bens\n     slotregel", "daardoor ná de\n     slotregel"
+# het enige contactadres van het boek, zoals de after-body van het lab het neerzet
+BOEKADRES, BOEKADRES_FOUT = "var ADRES = 'vragen@countcamp.org';", "var ADRES = 'vragen@countcamp.ogr';"
+
+
+def met_commentaar(t: str, versie: str) -> str:
+    """Zet het commentaar van de after-body op `versie` (LAB_OUD of LAB_NIEUW),
+    welke van de twee de bladzij nu ook draagt. Tot 30-11-2026 eiste deel B de oude
+    zin aan de Engelse kant; toen en_bij_boek_h1 die dag om 16:31 de verse Engelse h1
+    perste, stond hij daar niet meer en was B blind — twee uur na zijn geboorte."""
+    andere = LAB_OUD if versie == LAB_NIEUW else LAB_NIEUW
+    return t.replace(andere, versie, 1)
 
 
 def deel_b() -> bool:
@@ -204,20 +264,31 @@ def deel_b() -> bool:
         print(f"KON NIET KIJKEN: {', '.join(weg)} staat niet in deze checkout")
         return False
     en, nl = lees(os.path.join(REPO, EN_H1)), lees(os.path.join(REPO, NL_H1))
-    if "'mailto:' + ADRES" not in en or LAB_OUD not in en:
-        print(f"KON NIET KIJKEN: {EN_H1} draagt niet meer het script met 'mailto:' + ADRES en de zin "
-              f"{LAB_OUD!r} — dan bewijst dit deel niets. Werk de toets bij naar het nieuwe script.")
+    for naam, t in ((EN_H1, en), (NL_H1, nl)):
+        if "'mailto:' + ADRES" not in t or (LAB_OUD not in t and LAB_NIEUW not in t):
+            print(f"KON NIET KIJKEN: {naam} draagt niet meer het script met 'mailto:' + ADRES en een van de "
+                  f"zinnen {LAB_OUD!r} / {LAB_NIEUW!r} — dan bewijst dit deel niets. Werk de toets bij naar "
+                  f"het nieuwe script.")
+            return False
+    if BOEKADRES not in en:
+        print(f"KON NIET KIJKEN: {EN_H1} draagt {BOEKADRES!r} niet meer — dan bewijst het nakijken van het "
+              f"adres in het script hier niets. Werk de toets bij naar het nieuwe script.")
         return False
     nagelopen, afwijk, n_weg = EB.keur_contact(en, nl)
-    uitslag(not afwijk and n_weg >= 1,
-            f"{EN_H1} ↔ {NL_H1} zoals gecommit: {len(nagelopen)} nagelopen, {len(afwijk)} wijkt af, "
-            f"{n_weg} keer mailto: overgeslagen (moet 0 afwijken, ≥1 overgeslagen)", f"{afwijk}")
-    en_vers = en.replace(LAB_OUD, LAB_NIEUW, 1)
-    nagelopen, afwijk, _ = EB.keur_contact(en_vers, nl)
+    uitslag(not afwijk and n_weg >= 1 and (SCRIPT, "vragen@countcamp.org") in nagelopen,
+            f"{EN_H1} ↔ {NL_H1} zoals gecommit: {len(nagelopen)} nagelopen, waaronder het adres uit het "
+            f"script, {len(afwijk)} wijkt af, {n_weg} keer mailto: overgeslagen (moet 0 afwijken, ≥1 overgeslagen)",
+            f"{nagelopen} / {afwijk}")
+    # de tikfout waar het om ging (30-11-2026): in de echte Engelse h1, de Nederlandse heel
+    nagelopen, afwijk, _ = EB.keur_contact(en.replace(BOEKADRES, BOEKADRES_FOUT, 1), nl)
+    uitslag(afwijk == [(SCRIPT, "vragen@countcamp.ogr")],
+            f"{EN_H1} met een tikfout in var ADRES (org -> ogr): {len(afwijk)} wijkt af (moet het ogr-adres zijn)",
+            f"{afwijk}")
+    nagelopen, afwijk, _ = EB.keur_contact(met_commentaar(en, LAB_NIEUW), met_commentaar(nl, LAB_OUD))
     uitslag(not afwijk, f"{EN_H1} met het commentaar van lab 72a83989, {NL_H1} nog niet: "
             f"{len(afwijk)} wijkt af (moet 0)", f"{afwijk}")
     # en het omgekeerde: de Nederlandse kant als eerste geperst
-    nagelopen, afwijk, _ = EB.keur_contact(en, nl.replace(LAB_OUD, LAB_NIEUW, 1))
+    nagelopen, afwijk, _ = EB.keur_contact(met_commentaar(en, LAB_OUD), met_commentaar(nl, LAB_NIEUW))
     uitslag(not afwijk, f"andersom: {NL_H1} met het nieuwe commentaar, {EN_H1} nog niet: "
             f"{len(afwijk)} wijkt af (moet 0)", f"{afwijk}")
 
@@ -263,19 +334,26 @@ def deel_c() -> bool:
             shutil.copyfile(os.path.join(REPO, p), os.path.join(site, p))
         with open(os.path.join(site, "index.html"), "w", encoding="utf-8") as f:
             f.write(bladzij(""))
-        en_p = os.path.join(site, EN_H1)
-        en_vers = lees(en_p).replace(LAB_OUD, LAB_NIEUW, 1)
+        # de twee kanten met een verschillend commentaar, welke kant er nu ook als
+        # eerste geperst is (zie met_commentaar)
+        en_p, nl_p = os.path.join(site, EN_H1), os.path.join(site, NL_H1)
+        en_vers = met_commentaar(lees(en_p), LAB_NIEUW)
         with open(en_p, "w", encoding="utf-8") as f:
             f.write(en_vers)
+        nl_oud = met_commentaar(lees(nl_p), LAB_OUD)
+        with open(nl_p, "w", encoding="utf-8") as f:
+            f.write(nl_oud)
         # Deze kleine site mist bijna alles; andere keuringen zijn er dus rood. Hier
         # telt alleen de regel en de gaten van de contactkeuring.
         _code, uit = keur(site)
         regel, gaten = contactregels(uit)
-        uitslag(bool(regel) and " 0 wijken af" in regel and not gaten,
+        uitslag(bool(regel) and " 0 wijken af" in regel and "(waarvan 1 als tekenreeks in een script)" in regel
+                and not gaten,
                 f"met het nieuwe commentaar in {EN_H1}: {regel or '(geen contactregel)'}",
                 f"gaten: {gaten}")
         ob_p = os.path.join(site, OB_EN)
-        ob_ander = lees(ob_p).replace("mailto:vragen@countcamp.org", "mailto:vragen@countcamp.nl")
+        ob_heel = lees(ob_p)
+        ob_ander = ob_heel.replace("mailto:vragen@countcamp.org", "mailto:vragen@countcamp.nl")
         with open(ob_p, "w", encoding="utf-8") as f:
             f.write(ob_ander)
         code, uit = keur(site)
@@ -283,6 +361,17 @@ def deel_c() -> bool:
         uitslag(code == 1 and " 1 wijken af" in regel
                 and gaten == [f"- {OB_EN}: mailadres vragen@countcamp.nl staat niet op {OB_NL}"],
                 f"met een ander adres in {OB_EN}: afloop {code}, {regel or '(geen contactregel)'}",
+                f"gaten: {gaten}")
+        # en de tikfout in het adres van het boekscript: het oefenboek weer heel
+        with open(ob_p, "w", encoding="utf-8") as f:
+            f.write(ob_heel)
+        with open(en_p, "w", encoding="utf-8") as f:
+            f.write(en_vers.replace(BOEKADRES, BOEKADRES_FOUT, 1))
+        code, uit = keur(site)
+        regel, gaten = contactregels(uit)
+        uitslag(code == 1 and " 1 wijken af" in regel
+                and gaten == [f"- {EN_H1}: mailadres in script vragen@countcamp.ogr staat niet op {NL_H1}"],
+                f"met een tikfout in var ADRES in {EN_H1}: afloop {code}, {regel or '(geen contactregel)'}",
                 f"gaten: {gaten}")
     return True
 

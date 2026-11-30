@@ -41,6 +41,9 @@ proef() {  # $1 = naam, $2 = deel/delen, $3 = "bestand|||oud|||nieuw[;;;...]"
 
 EB=_tools/en_bouw.py
 # de stukken van de reparatie van 28-11-2026, zoals ze er nu staan
+# (ZICHTBAAR haalt het hele script weg; adressen_in_scripts leest het sinds 30-11
+# apart, uit de ongeschoonde tekst -- dus deze mutatie raakt het adres in het
+# script niet, en dat hoort zo)
 ZICHTBAAR="$EB|||    zichtbaar = zonder_data(ONZICHTBAAR.sub(\" \", t_en))|||    zichtbaar = zonder_data(t_en)"
 MAILTO_OUD="$EB|||MAILTO = re.compile(r\"mailto:([^\\\"'?<>\\s]+)\")|||MAILTO = re.compile(r'mailto:([^\"?]+)')"
 HEEL_OUD="$EB|||    return re.search(r\"(?<![\\w.+%-])\" + re.escape(ding) + r\"(?![\\w-]|\\.\\w)\", tekst) is not None|||    return ding in tekst"
@@ -71,6 +74,21 @@ proef "geen rekeningnummers meer nagelopen" "A B C" \
 # de bedrading in cmd_keur
 proef "de keuring rekent, maar zijn gaten gaan nergens heen" "C" \
   "$EB|||    gaten += fout_c|||    gaten += []"
+
+# Het adres als tekenreeks in een script (30-11-2026, spoor contact_adres_wacht). De
+# eerste is de toestand van 28-11 tot 30-11: var ADRES las niemand na.
+proef "het adres in een script weer niet nagelopen (de toestand van vóór 30-11)" "A B C" \
+  "$EB|||                            (\"mailadres in script\", adressen_in_scripts(t_en)),|||                            (\"mailadres in script\", []),"
+proef "JavaScript-commentaar weer meelezen" "A" \
+  "$EB|||JS_STUK = re.compile(r\"\"\"/\\*.*?\\*/|//[^\\n]*|'(?:|||JS_STUK = re.compile(r\"\"\"'(?:"
+proef "een adres ergens in een langere tekenreeks telt weer" "A" \
+  "$EB|||ADRES_LETTERLIJK.fullmatch(s[1:-1])|||ADRES_LETTERLIJK.search(s[1:-1])"
+proef "een komma waar de punt hoort telt niet meer als adres" "A" \
+  "$EB|||[.,][A-Za-z]{2,}\")|||\\.[A-Za-z]{2,}\")"
+proef "alles met een @ ervoor en erna telt (een pakketnaam als core-js@3.1.4 ook)" "A" \
+  "$EB|||ADRES_LETTERLIJK = re.compile(r\"[\\w.%+-]+@[\\w-]+(?:[.,][\\w-]+)*[.,][A-Za-z]{2,}\")|||ADRES_LETTERLIJK = re.compile(r\"[\\w.%+-]+@[\\w.,-]+\")"
+proef "HTML-commentaar en stijlblokken tellen weer als script" "A" \
+  "$EB|||        if (m.group(1) or \"\").lower() != \"script\":|||        if False:"
 
 [ "$SLECHT" -eq 0 ] || { echo "mutatieproef: $SLECHT van $N proef/proeven zonder uitslag of zonder beet"; exit 1; }
 echo "mutatieproef: alle $N mutaties gevangen (logboeken: $UIT/)"
