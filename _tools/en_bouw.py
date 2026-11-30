@@ -477,12 +477,44 @@ IBAN = re.compile(r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{1,4}){2,8}\b")
 # het door; toen lab 72a83989 dat commentaar veranderde, werd het het enige gat
 # in de spooksite van en_bij_boek_h1 — terwijl er geen enkel adres verschilde.
 # Daarom gaan script, stijl en HTML-commentaar er vóór het zoeken af, aan de
-# Engelse kant. Een adres staat in de tekst of in een href.
+# Engelse kant. Een adres staat in de tekst of in een href — of als tekenreeks in
+# een script, en die leest adressen_in_scripts apart (sinds 30-11-2026).
 ONZICHTBAAR = re.compile(r"<(script|style)\b[^>]*>.*?</\1\s*>|<!--.*?-->", re.S | re.I)
 # Een mailadres houdt op bij het eerste teken dat er niet in kan staan. Tot
 # 28-11-2026 alleen bij " en ?, en dan liep een mailto: buiten een href door tot
 # het volgende aanhalingsteken, hoe ver dat ook stond.
 MAILTO = re.compile(r"mailto:([^\"'?<>\s]+)")
+# MAAR HET ENIGE ADRES IN HET BOEK STAAT IN EEN SCRIPT (30-11-2026, spoor
+# contact_adres_wacht). De twijfelknop zet het pas in de browser neer, uit
+# `var ADRES = 'vragen@countcamp.org';` in de after-body van het lab — en sinds
+# 28-11 las niets dat nog na: een tikfout daarin ging ongezien live. Daarom telt
+# in een script één ding wél: een tekenreeks die precies een mailadres is.
+# `'mailto:' + ADRES` blijft erbuiten (geen tekenreeks is daar een adres), en
+# JavaScript-commentaar ook: wat daar staat, draait niet.
+# Gemeten 30-11-2026 over alle 488 bladzijden van de site: precies één zo'n
+# tekenreeks, vragen@countcamp.org, op 18 boekbladzijden. Een lossere vorm (alles
+# met een @) vond er ook "@@", "@popperjs/core" en een mathjax@3-adres — ruis uit
+# de bibliotheken, die per Quarto-versie kan verschillen.
+# Een komma waar de punt hoort telt mee: dat is dé tikfout die de vorm breekt (ze
+# liggen naast elkaar), en een vorm die hem niet herkent zou hem ook niet nakijken.
+JS_STUK = re.compile(r"""/\*.*?\*/|//[^\n]*|'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`""", re.S)
+ADRES_LETTERLIJK = re.compile(r"[\w.%+-]+@[\w-]+(?:[.,][\w-]+)*[.,][A-Za-z]{2,}")
+
+
+def adressen_in_scripts(t: str) -> list[str]:
+    """Elke tekenreeks in een <script> die precies een mailadres is. JS_STUK loopt
+    het script van links naar rechts af: wat het eerst begint, commentaar of
+    tekenreeks, wint — zo telt een // in 'https://…' niet als commentaar, en een
+    adres tussen /* */ niet als tekenreeks."""
+    uit = []
+    for m in ONZICHTBAAR.finditer(t):
+        if (m.group(1) or "").lower() != "script":
+            continue
+        for stuk in JS_STUK.finditer(m.group(0)[m.group(0).index(">") + 1:]):
+            s = stuk.group(0)
+            if s[0] in "'\"`" and ADRES_LETTERLIJK.fullmatch(s[1:-1]):
+                uit.append(s[1:-1])
+    return uit
 
 
 def heel_in(ding: str, tekst: str) -> bool:
@@ -497,7 +529,8 @@ def keur_contact(t_en: str, t_nl: str) -> tuple[list[tuple[str, str]], list[tupl
     Nederlandse staat], hoeveel keer "mailto:" in script/stijl/commentaar is
     overgeslagen).
 
-    De Engelse kant: alleen wat een bezoeker ziet. De Nederlandse kant blijft heel
+    De Engelse kant: alleen wat een bezoeker ziet, plus de mailadressen die een
+    script als tekenreeks draagt (adressen_in_scripts). De Nederlandse kant blijft heel
     (op de data:-adressen na): die is de maat, en een adres dat daar alleen in een
     script staat, bestaat wel. Wat de Nederlandse kant daar extra draagt, kan een
     Engels adres niet goedpraten zolang het als geheel moet staan (heel_in)."""
@@ -513,6 +546,7 @@ def keur_contact(t_en: str, t_nl: str) -> tuple[list[tuple[str, str]], list[tupl
     t_nl = zonder_data(t_nl)
     nagelopen, fout = [], []
     for soort, gevonden in (("mailadres", MAILTO.findall(zichtbaar)),
+                            ("mailadres in script", adressen_in_scripts(t_en)),
                             ("rekeningnummer", IBAN.findall(zichtbaar))):
         for ding in sorted(set(gevonden)):
             nagelopen.append((soort, ding))
@@ -931,20 +965,23 @@ def cmd_keur(a) -> int:
     zeg(f"  losse tweelingen: {n_l} paar, {len(fout_l)} fout")
     gaten += fout_l
 
-    # 5. contactgegevens (zie keur_contact): alleen wat een bezoeker op de Engelse
-    #    bladzij ziet, als geheel terug te vinden op de Nederlandse tweeling.
-    fout_c, n_c, n_weg, vb_c = [], 0, 0, ""
+    # 5. contactgegevens (zie keur_contact): wat een bezoeker op de Engelse bladzij
+    #    ziet, en de mailadressen die een script als tekenreeks draagt, als geheel
+    #    terug te vinden op de Nederlandse tweeling.
+    fout_c, n_c, n_s, n_weg, vb_c = [], 0, 0, 0, ""
     for p in tabel:
         en_p, nl_p = os.path.join(site, p["en"]), os.path.join(site, p["nl"])
         if not (os.path.isfile(en_p) and os.path.isfile(nl_p)):
             continue
         nagelopen, fout, weg = keur_contact(lees(en_p), lees(nl_p))
         n_c, n_weg = n_c + len(nagelopen), n_weg + weg
-        goed = [ding for soort, ding in nagelopen if (soort, ding) not in fout]
+        n_s += sum(soort == "mailadres in script" for soort, _ding in nagelopen)
+        goed = [f"{soort} {ding}" for soort, ding in nagelopen if (soort, ding) not in fout]
         if goed and not vb_c:
             vb_c = f"{p['en']}: {goed[0]}"
         fout_c += [f"{p['en']}: {soort} {ding} staat niet op {p['nl']}" for soort, ding in fout]
-    zeg(f"  contactgegevens: {n_c} mailadres(sen)/IBAN(s) nagelopen tegen de Nederlandse tweeling, {len(fout_c)} wijken af"
+    zeg(f"  contactgegevens: {n_c} mailadres(sen)/IBAN(s) nagelopen tegen de Nederlandse tweeling "
+        f"(waarvan {n_s} als tekenreeks in een script), {len(fout_c)} wijken af"
         + (f" — bv. {vb_c}" if vb_c else "")
         + f"; {n_weg} keer mailto: in een script, stijlblok of commentaar niet meegeteld (ziet geen bezoeker)")
     gaten += fout_c
