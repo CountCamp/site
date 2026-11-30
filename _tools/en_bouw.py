@@ -392,6 +392,18 @@ def cmd_zet(a) -> int:
 
 # ---------------------------------------------------------------- keur ----
 REF = re.compile(r'\b(?:href|src)\s*=\s*"([^"]*)"', re.I)
+# Een plek in een JavaScript-sjabloon is geen bestand. Waarom (spoor en_pers_jasp,
+# 30-11-2026): Quarto's lightbox bij de klikbeelden zet
+# querySelector(`a[href="${href}"] img`)  in de bladzij, en REF las dat als een link
+# naar het bestand "${href}". Sinds de Nederlandse JASP-pers van 29-11 (f5cdd4f7)
+# gaf dat 4 gaten op Nederlandse tweelingen en was elke Engelse pers rood, wat er in
+# en/ ook stond. Eerst geprobeerd: de binnenkant van elk <script> overslaan. Gemeten
+# op de 84 gekeurde bladzijden verdween dan ook een échte link uit de keuring --
+# manuscript/h0 t/m h3 -> woorden.html, die alleen in een script staat. Dus alleen
+# wat `${` draagt, en hardop geteld. Hetzelfde staat in publish_workbook.py
+# (validate_assets), dat dit bestand niet laadt voor een Nederlands oefenboek.
+# Getoetst: _tools/tests/en_links_script_test.py.
+SJABLOONPLEK = "${"
 CSS_URL = re.compile(r'url\(\s*["\']?([^"\')]+)["\']?\s*\)', re.I)
 
 
@@ -431,11 +443,16 @@ def engelse_bladzijden(site: str) -> list[str]:
     return sorted(uit)
 
 
-def keur_links(site: str, bladzijden: list[str]) -> tuple[list[str], int, str]:
-    gaten, n, voorbeeld = [], 0, ""
+def keur_links(site: str, bladzijden: list[str]) -> tuple[list[str], int, str, int]:
+    """Geeft (gaten, aantal lokale verwijzingen, voorbeeld van een goede, aantal
+    sjabloonplekken die niet meetelden -- zie SJABLOONPLEK)."""
+    gaten, n, voorbeeld, sjabloon = [], 0, "", 0
     for p in bladzijden:
         tekst = lees(os.path.join(site, p))
         for ref in sorted(set(REF.findall(tekst))):
+            if SJABLOONPLEK in ref:
+                sjabloon += 1
+                continue
             soort, doel = los_op(site, p, ref)
             if soort != "lokaal":
                 continue
@@ -457,7 +474,7 @@ def keur_links(site: str, bladzijden: list[str]) -> tuple[list[str], int, str]:
                 n += 1
                 if not os.path.isfile(os.path.join(site, doel)):
                     gaten.append(f"{css}  ->  url({ref})  (zoekt {doel})")
-    return gaten, n, voorbeeld
+    return gaten, n, voorbeeld, sjabloon
 
 
 # ----------------------------------------------------- contactgegevens ----
@@ -734,9 +751,12 @@ def cmd_keur(a) -> int:
 
     # 1. links — elke href en src
     te_keuren = sorted(set(en_bladz + buiten + [p for p in nl_tweelingen if os.path.isfile(os.path.join(site, p))]))
-    lgaten, n, vb = keur_links(site, te_keuren)
+    lgaten, n, vb, sjabloon = keur_links(site, te_keuren)
     zeg(f"  links: {n} lokale verwijzing(en) op {len(te_keuren)} bladzijde(n) + en/libs-css, "
         f"{len(lgaten)} komen nergens uit" + (f" — bv. {vb}" if vb else ""))
+    if sjabloon:
+        zeg(f"    {sjabloon} keer een plek in een JavaScript-sjabloon ({SJABLOONPLEK}…) niet meegeteld: "
+            f"geen bestand (Quarto's lightbox: a[href=\"${{href}}\"])")
     gaten += lgaten
 
     # 1b. bijlagen uit het lab (zie LAB_STEMPEL): welke bladzijden onder en/book/

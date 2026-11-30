@@ -174,28 +174,33 @@ def rewrite_refs(text: str) -> str:
     return text
 
 
-# De binnenkant van een <script>-blok, zonder de tag zelf: `<script src="…">` blijft
-# zo gewoon gecontroleerd. Waarom (spoor en_pers_jasp, 30-11-2026): Quarto's lightbox
-# bij de klikbeelden zet  querySelector(`a[href="${href}"] img`)  in de bladzij, en
-# het patroon hieronder las dat als een bestand "${href}" -- 4 keer MIST op het
-# Engelse JASP-oefenboek, terwijl er niets ontbrak. Een alarm dat bij elke pers loeit,
-# leert je het negeren. Getoetst: _tools/tests/publish_assets_test.py.
-SCRIPT_BINNENKANT = re.compile(r"(<script\b[^>]*>).*?(</script\s*>)", re.S | re.I)
+# Een plek in een JavaScript-sjabloon is geen bestand. Waarom (spoor en_pers_jasp,
+# 30-11-2026): Quarto's lightbox bij de klikbeelden zet
+# querySelector(`a[href="${href}"] img`)  in de bladzij, en het patroon hieronder las
+# dat als een bestand "${href}" -- 4 keer MIST op het Engelse JASP-oefenboek, terwijl
+# er niets ontbrak. Niet de hele binnenkant van <script> overslaan: daar staan ook
+# echte links (manuscript/h0 -> woorden.html; gemeten voor en_bouw.py, dat hetzelfde
+# doet met SJABLOONPLEK). Getoetst: _tools/tests/publish_assets_test.py.
+SJABLOONPLEK = "${"
 
 
-def validate_assets(dst: str) -> list[str]:
-    """Controleer dat elke lokale href/src in elke .html bestaat. Geeft lijst
-    met (bestand -> ontbrekende ref). Leeg = alles compleet."""
+def validate_assets(dst: str) -> tuple[list[str], int]:
+    """Controleer dat elke lokale href/src in elke .html bestaat. Geeft (lijst
+    met bestand -> ontbrekende ref, aantal sjabloonplekken die niet meetelden).
+    Lege lijst = alles compleet."""
     problems: list[str] = []
+    sjabloon = 0
     for root, _dirs, files in os.walk(dst):
         for fn in files:
             if not fn.endswith(".html"):
                 continue
             f = os.path.join(root, fn)
             h = open(f, encoding="utf-8", errors="ignore").read()
-            h = SCRIPT_BINNENKANT.sub(r"\1\2", h)
             refs = set(re.findall(r'(?:href|src)="([^"]+)"', h))
             for r in refs:
+                if SJABLOONPLEK in r:
+                    sjabloon += 1
+                    continue
                 if r.startswith(("http://", "https://", "#", "mailto:",
                                  "data:", "//", "javascript:")):
                     continue
@@ -206,7 +211,7 @@ def validate_assets(dst: str) -> list[str]:
                 if not os.path.exists(target):
                     rel = os.path.relpath(f, dst)
                     problems.append(f"{rel}  ->  {r}")
-    return problems
+    return problems, sjabloon
 
 
 def zorg_voor_tellers(dst: str) -> tuple[list[str], list[str], list[tuple[str, str]]]:
@@ -696,8 +701,11 @@ def main() -> int:
             log(f"    NIET HERKEND: {rel} — {reden}")
 
     # 5) validatie
-    problems = validate_assets(dst)
+    problems, sjabloon = validate_assets(dst)
     log(f"  ontbrekende assets: {len(problems)}")
+    if sjabloon:
+        log(f"    {sjabloon} keer een plek in een JavaScript-sjabloon ({SJABLOONPLEK}…) niet meegeteld: "
+            f"geen bestand (Quarto's lightbox: a[href=\"${{href}}\"])")
     for p in problems[:20]:
         log("    MIST: " + p)
 
