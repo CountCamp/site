@@ -128,7 +128,7 @@
   /* hoedjes: één regel voor alle schattingen, ook over twee letters (αβ) */
   .hat{position:relative;display:inline-block}
   /* Grieks: rechtop waar het benoemt of naast alleen een getal staat (tabel, plaatje, zin),
-     cursief in een formule met andere symbolen erin — TAALGIDS §2, Ben 14-8 en 11-10-2026 */
+     cursief in een formule met andere symbolen erin — TAALGIDS §2 */
   .gr{font-style:normal;font-family:Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif}
   .wisk .gr{font-style:italic} .nw{white-space:nowrap}
   .hat::after{content:"";position:absolute;left:6%;right:6%;top:-.16em;height:.3em;
@@ -410,9 +410,8 @@
   $('rood').onchange=()=>{ st.rood=$('rood').checked; teken(false); };
 
   // past de dummytabel niet in zijn vak, dan gaan de koppen rechtop (gemeten, niet geraden)
-  // twee stappen, en na elke stap opnieuw gemeten (een testlezer, lezersronde 2: met vijf dummy's op een
-  // telefoon paste hij rechtop nog steeds niet): eerst de koppen rechtop, dan programma en
-  // seizoen in één kolom
+  // twee stappen, en na elke stap opnieuw gemeten (met vijf dummy's past hij op een telefoon
+  // ook rechtop nog niet): eerst de koppen rechtop, dan programma en seizoen in één kolom
   function pasDummy(){ const t=$('dummyTabel'), past=()=>t.scrollWidth<=t.parentElement.clientWidth+1;
     t.classList.remove('rechtop','compact');
     if(!past()) t.classList.add('rechtop');
@@ -630,8 +629,8 @@
     return {basis:MU, basisLbl:'groot gemiddelde '+MUs+' = '+f(MU), st:s, eind:R.predAB[i][j]};
   }
 
-  // wasBasis: waar de oranje lijn stond vóór de laatste klik (een testlezer, lezersronde 2: 'dat hij
-  // verhuisd is zie ik alleen als ik onthoud dat hij op 29 stond'). Alleen binnen één kijkwijze.
+  // wasBasis: waar de oranje lijn stond vóór de laatste klik. Zonder die stippellijn zie je
+  // alleen dat hij verhuisd is als je onthoudt waar hij stond. Alleen binnen één kijkwijze.
   let oudeBasis=null, anim=null, vang=null, wasBasis=null, oudBeeld=null;
   const KALM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
@@ -657,7 +656,7 @@
       A.niveaus.forEach((nv,i)=>{
         // de stip staat op een VASTE plek per kolom; de trap loopt ernaartoe. Stond de stip
         // aan het eind van de trap, dan sprong hij opzij zodra er een stapje bij of af kwam
-        // (de beeldverteller mat het: ~26 px) — precies terwijl hij moest blijven staan.
+        // (gemeten: ~26 px) — precies terwijl hij moest blijven staan.
         const cx=cxS(i), S=stapjes(i,j), m=M[i][j], n=S.st.length, dx=cw*0.09, xe=cx-cw*0.02, x0=xe-Math.max(0,n-1)*dx, xl=xe+cw*0.11, ye=yS(S.eind);
         l+='<span class="lbl kol" style="'+pc(cx,plotB+6)+'">'+nv+'</span>';
         // personen, links in de kolom; met de rode streepjes erbij een dunne groene lijn op de
@@ -689,10 +688,10 @@
           g+='<line x1="'+xm+'" x2="'+xm+'" y1="'+ye+'" y2="'+yS(m)+'" stroke="#b0495a" stroke-width="2"/>';
           uit.push({y:(ye+yS(m))/2, x:xl, html:sg(mist), kl:'mist'}); }
         // labels niet óp een lijn: een label op de zwarte streep of de oranje lijn leest als
-        // label ván die lijn (de beeldverteller zag β −9 bij de streep van het maatje)
+        // label ván die lijn (β −9 las zo als label van de streep van het maatje)
         // Ook de streep van de buurkolom telt: een label loopt tot daar door. Wegduwen en uit
         // elkaar halen gaan om beurten, een paar rondes, want de tweede stap mag de eerste niet
-        // ongedaan maken (beeldverteller ronde 2: "β̂ = −9" stond zo wéér op de streep).
+        // ongedaan maken (anders komt "β̂ = −9" zo wéér op de streep te staan).
         const hinder=[yS(m), yS(S.basis)].concat(i+1<nA?[yS(M[i+1][j])]:[]);
         const onder=plotB-8;
         // Past een label niet tussen twee lijnen, dan naar de dichtstbijzijnde vrije plek
@@ -713,7 +712,7 @@
     });
   }
   function teken(animeer){
-    // welk gewicht bij welke dummy hoort, ook bij het plaatje (beeldverteller ronde 2)
+    // welk gewicht bij welke dummy hoort, ook bij het plaatje
     $('pijlNamen').innerHTML=st.beeld==='dummy'?'In deze stand: '+R.T.slice(1).map(t=>b(t.k)+' = <code>'+t.naam+'</code>').join(', ')+'.':'';
     const nieuw=stapjes(0,0).basis;
     if(oudeBasis!=null && oudBeeld===st.beeld && Math.abs(oudeBasis-nieuw)>1e-9) wasBasis=oudeBasis;
