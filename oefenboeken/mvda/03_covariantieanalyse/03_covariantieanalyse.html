@@ -529,8 +529,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="callout-body-container callout-body">
 <p>Onze setup zet <code>options(contrasts = c("contr.sum", "contr.poly"))</code>. Dit is een <strong>technische voorwaarde</strong> voor <code>car::Anova(., type = 3)</code> om correcte hoofdeffecten te berekenen. Wat er gebeurt als je hem vergeet, hangt af van het model:</p>
 <ul>
-<li><strong>In het ANCOVA-model zelf</strong> (<code>factor + covariaat</code>, zonder interactie) zijn de toetsen dezelfde: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi mathvariant="normal">η</mi><mi>p</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\eta^2_p</annotation></semantics></math> en de EMM veranderen niet. Alleen de coëfficiënten van de factor in <code>summary(lm)</code> zien er anders uit.</li>
-<li><strong>In het model met interactie</strong> (<code>factor * covariaat</code>, in 3.2) veranderen de toetsen op de hoofdeffecten wél. Maar in dat model lees je alleen de rij van de interactie, en die blijft gelijk.</li>
+<li><strong>In het ANCOVA-model zelf</strong> (<code>factor + covariaat</code>, zonder interactie) zijn de toetsen dezelfde: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi mathvariant="normal">η</mi><mi>p</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\eta^2_p</annotation></semantics></math> en de EMM veranderen niet. Alleen het intercept en de coëfficiënten van de factor in <code>summary(lm)</code> zien er anders uit, en daarmee ook de rij <code>(Intercept)</code> in <code>Anova()</code>.</li>
+<li><strong>In het model met interactie</strong> (<code>factor * covariaat</code>, in 3.2) verandert de toets op de covariaat wél; die op de factor niet. Maar in dat model lees je alleen de rij van de interactie, en die blijft gelijk.</li>
 </ul>
 <p>Onthoud: zet deze regel bovenaan je script, <strong>vóór</strong> je eerste <code>lm()</code>. R legt de codering vast op het moment dat het model geschat wordt.</p>
 </div>
@@ -548,7 +548,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>In thema 1 (MRA, in de sectie <em>Dummy-codering — een categorische voorspeller in je regressie</em>) zag je dummy-codering in zijn basisvorm — R’s default <code>contr.treatment</code>, met één groep als referentie (de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mi>/</mi><mn>0</mn></mrow><annotation encoding="application/x-tex">0/0</annotation></semantics></math>-rij) en de andere groepen als <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mi>/</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">0/1</annotation></semantics></math>-dummies die het verschil <em>vanaf</em> die referentie meten. In ANCOVA gebruiken we een <strong>variant</strong> op die codering: <code>contr.sum</code>, ook wel <strong>sum-to-zero coding</strong>. Geen drama — de adjusted means uit <code>emmeans()</code> blijven identiek aan wat je onder <code>contr.treatment</code> zou krijgen, en wat je inhoudelijk afleest is hetzelfde. Maar de <strong>getallen in <code>summary(m_ancova)</code></strong> zien er anders uit, en dat moet je herkennen anders gaat de hand-rekening mis.</p>
-<p><strong>De twist.</strong> Bij <code>contr.sum</code> krijgt de “extra” groep (die in <code>contr.treatment</code> de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mi>/</mi><mn>0</mn></mrow><annotation encoding="application/x-tex">0/0</annotation></semantics></math>-referentie was) een <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1/-1</annotation></semantics></math>-rij in plaats van <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mi>/</mi><mn>0</mn></mrow><annotation encoding="application/x-tex">0/0</annotation></semantics></math>. Dat zorgt ervoor dat de drie groep-deviaties netjes samen optellen tot nul — handig voor <code>Anova(., type = 3)</code> bij ongebalanceerde designs. Stel we kiezen pragmaticus als <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mn>1</mn></msub><annotation encoding="application/x-tex">d_1</annotation></semantics></math> en impulsief als <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mn>2</mn></msub><annotation encoding="application/x-tex">d_2</annotation></semantics></math> — dan wordt perfectionist de derde rij (geen referentie meer in de <code>treatment</code>-zin, wel impliciet via <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>d</mi><mn>1</mn></msub><mo>+</mo><msub><mi>d</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-(d_1 + d_2)</annotation></semantics></math>):</p>
+<p><strong>De twist.</strong> Bij <code>contr.sum</code> krijgt één groep een <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1/-1</annotation></semantics></math>-rij in plaats van <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mi>/</mi><mn>0</mn></mrow><annotation encoding="application/x-tex">0/0</annotation></semantics></math>. Dat zorgt ervoor dat de drie groep-deviaties netjes samen optellen tot nul — handig voor <code>Anova(., type = 3)</code> zodra er een interactie in het model zit (zie <em>Technisch detail</em> hierboven). Welke groep dat wordt, hangt af van de volgorde van de niveaus: de eerste twee krijgen elk een eigen kolom (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mn>1</mn></msub><annotation encoding="application/x-tex">d_1</annotation></semantics></math> en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mn>2</mn></msub><annotation encoding="application/x-tex">d_2</annotation></semantics></math>), de laatste krijgt de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1/-1</annotation></semantics></math>-rij. Bij de bevers geeft <code>levels(bever_tevredenheid$bouwwoede)</code> perfectionist, pragmaticus, impulsief:</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -559,36 +559,36 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
-<td>pragmaticus</td>
+<td>perfectionist</td>
 <td style="text-align: center;">1</td>
 <td style="text-align: center;">0</td>
 </tr>
 <tr class="even">
-<td>impulsief</td>
+<td>pragmaticus</td>
 <td style="text-align: center;">0</td>
 <td style="text-align: center;">1</td>
 </tr>
 <tr class="odd">
-<td>perfectionist</td>
+<td>impulsief</td>
 <td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></td>
 <td style="text-align: center;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></td>
 </tr>
 </tbody>
 </table>
-<p>R noemt de kolommen <code>bouwwoede1</code> en <code>bouwwoede2</code>. Perfectionist krijgt geen eigen kolom — die wordt afgeleid via <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>d</mi><mn>1</mn></msub><mo>+</mo><msub><mi>d</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-(d_1 + d_2)</annotation></semantics></math>.</p>
+<p>R noemt de kolommen <code>bouwwoede1</code> en <code>bouwwoede2</code>. Impulsief krijgt geen eigen kolom — die wordt afgeleid via <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>d</mi><mn>1</mn></msub><mo>+</mo><msub><mi>d</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-(d_1 + d_2)</annotation></semantics></math>. Let op: impulsief is níét de oude referentiegroep. Onder <code>contr.treatment</code> krijgt juist het <em>eerste</em> niveau de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mi>/</mi><mn>0</mn></mrow><annotation encoding="application/x-tex">0/0</annotation></semantics></math>-rij, bij de bevers dus perfectionist.</p>
 <p>De regressievergelijking heeft formeel dezelfde vorm als bij de dummy-codering in thema 1:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>Y</mi><mo accent="true">̂</mo></mover><mo>=</mo><msub><mi>b</mi><mn>0</mn></msub><mo>+</mo><msub><mi>b</mi><mn>1</mn></msub><mo>⋅</mo><msub><mi>d</mi><mn>1</mn></msub><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub><mo>⋅</mo><msub><mi>d</mi><mn>2</mn></msub><mo>+</mo><msub><mi>b</mi><mi>w</mi></msub><mo>⋅</mo><mi>C</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\hat{Y} = b_0 + b_1 \cdot d_1 + b_2 \cdot d_2 + b_w \cdot C.</annotation></semantics></math></p>
 <p>Maar de <strong>interpretatie van <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mn>0</mn></msub><annotation encoding="application/x-tex">b_0</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mn>1</mn></msub><annotation encoding="application/x-tex">b_1</annotation></semantics></math> en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mn>2</mn></msub><annotation encoding="application/x-tex">b_2</annotation></semantics></math></strong> kantelt — en juist daar zit waarom je <code>contr.sum</code>-output niet kunt lezen alsof het <code>contr.treatment</code> is:</p>
 <ul>
-<li><strong><code>(Intercept)</code></strong> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mn>0</mn></msub><annotation encoding="application/x-tex">b_0</annotation></semantics></math>) — <em>niet</em> de adjusted mean van een referentiegroep (zoals bij de dummy-codering in thema 1, met <code>contr.treatment</code>), maar het <strong>grand-mean-niveau</strong> over de drie groepen bij <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">C = 0</annotation></semantics></math>.</li>
-<li><strong><code>bouwwoede1</code></strong> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mn>1</mn></msub><annotation encoding="application/x-tex">b_1</annotation></semantics></math>) — <strong>deviatie</strong> van pragmaticus t.o.v. dat grand-mean-niveau (geen verschil-met-referentie meer).</li>
-<li><strong><code>bouwwoede2</code></strong> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mn>2</mn></msub><annotation encoding="application/x-tex">b_2</annotation></semantics></math>) — <strong>deviatie</strong> van impulsief t.o.v. dat grand-mean-niveau.</li>
-<li>De <strong>derde groep</strong> (perfectionist) heeft geen eigen parameter; haar deviatie is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>b</mi><mn>1</mn></msub><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-(b_1 + b_2)</annotation></semantics></math>.</li>
+<li><strong><code>(Intercept)</code></strong> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mn>0</mn></msub><annotation encoding="application/x-tex">b_0</annotation></semantics></math>) — <em>niet</em> de voorspelde waarde van de referentiegroep bij <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">C = 0</annotation></semantics></math> (zoals bij de dummy-codering in thema 1, met <code>contr.treatment</code>), maar het <strong>grand-mean-niveau</strong> over de drie groepen, ook bij <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">C = 0</annotation></semantics></math>.</li>
+<li><strong><code>bouwwoede1</code></strong> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mn>1</mn></msub><annotation encoding="application/x-tex">b_1</annotation></semantics></math>) — <strong>deviatie</strong> van perfectionist t.o.v. dat grand-mean-niveau (geen verschil-met-referentie meer).</li>
+<li><strong><code>bouwwoede2</code></strong> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mn>2</mn></msub><annotation encoding="application/x-tex">b_2</annotation></semantics></math>) — <strong>deviatie</strong> van pragmaticus t.o.v. dat grand-mean-niveau.</li>
+<li>De <strong>derde groep</strong> (impulsief) heeft geen eigen parameter; haar deviatie is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>b</mi><mn>1</mn></msub><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-(b_1 + b_2)</annotation></semantics></math>.</li>
 </ul>
 <blockquote class="blockquote">
-<p><strong>Het advies <em>Codeer lekker zelf</em> uit thema 1 (bij de dummy-codering) geldt hier nog steeds</strong>: zet je factor-levels expliciet met <code>factor(..., levels = c(...))</code> vóór je het model fit, anders ordent R ze alfabetisch en weet je niet zeker welke groep welke kolom krijgt. Dat geldt voor <code>contr.treatment</code> én <code>contr.sum</code> — alleen de <strong>betekenis</strong> van de coefficienten verschilt, niet de noodzaak om zelf de volgorde te kiezen.</p>
+<p><strong>Het advies <em>Codeer lekker zelf</em> uit thema 1 (bij de dummy-codering) geldt hier nog steeds</strong>: zet je factor-levels expliciet met <code>factor(..., levels = c(...))</code> vóór je het model fit, anders ordent R ze alfabetisch en weet je niet zeker welke groep welke kolom krijgt. Dat geldt voor <code>contr.treatment</code> én <code>contr.sum</code> — alleen de <strong>betekenis</strong> van de coëfficiënten verschilt, niet de noodzaak om zelf de volgorde te kiezen.</p>
 </blockquote>
-<p><strong>Adjusted means herrekenen uit deze coefficienten</strong> — bij grand mean covariaat <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>C</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{C}</annotation></semantics></math>:</p>
+<p><strong>Adjusted means herrekenen uit deze coëfficiënten</strong> — bij grand mean covariaat <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>C</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{C}</annotation></semantics></math>:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mi>j</mi><mo>*</mo></msubsup><mo>=</mo><msub><mi>b</mi><mn>0</mn></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mtext mathvariant="normal">deviatie</mtext><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msub><mi>b</mi><mi>w</mi></msub><mo>⋅</mo><mover><mi>C</mi><mo accent="true">‾</mo></mover><mi>.</mi></mrow><annotation encoding="application/x-tex">\bar{Y}_j^* = b_0 + (\text{deviatie}_j) + b_w \cdot \bar{C}.</annotation></semantics></math></p>
 <table class="caption-top table">
 <thead>
@@ -599,15 +599,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
-<td>pragmaticus</td>
+<td>perfectionist</td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mtext mathvariant="normal">bouwwoede1</mtext></msub><annotation encoding="application/x-tex">b_{\text{bouwwoede1}}</annotation></semantics></math></td>
 </tr>
 <tr class="even">
-<td>impulsief</td>
+<td>pragmaticus</td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mtext mathvariant="normal">bouwwoede2</mtext></msub><annotation encoding="application/x-tex">b_{\text{bouwwoede2}}</annotation></semantics></math></td>
 </tr>
 <tr class="odd">
-<td>perfectionist</td>
+<td>impulsief</td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>b</mi><mtext mathvariant="normal">bouwwoede1</mtext></msub><mo>+</mo><msub><mi>b</mi><mtext mathvariant="normal">bouwwoede2</mtext></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-(b_{\text{bouwwoede1}} + b_{\text{bouwwoede2}})</annotation></semantics></math></td>
 </tr>
 </tbody>
@@ -615,20 +615,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><strong>Minisommetje — fictieve getallen.</strong> Stel <code>summary(m_ancova)</code> rapporteert (let op: deze cijfers zijn verzonnen om de mechaniek te zien — niet de echte bever-output):</p>
 <ul>
 <li><code>(Intercept)</code> = <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>65</mn><annotation encoding="application/x-tex">65</annotation></semantics></math></li>
-<li><code>bouwwoede1</code> = <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">+3</annotation></semantics></math></li>
-<li><code>bouwwoede2</code> = <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">+5</annotation></semantics></math></li>
+<li><code>bouwwoede1</code> = <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">−8</annotation></semantics></math> (perfectionist)</li>
+<li><code>bouwwoede2</code> = <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">+5</annotation></semantics></math> (pragmaticus)</li>
 <li><code>meedoende_familie</code> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>w</mi></msub><annotation encoding="application/x-tex">b_w</annotation></semantics></math>) = <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.5</mn><annotation encoding="application/x-tex">1.5</annotation></semantics></math></li>
 </ul>
-<p>Plus: grand mean covariaat <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>C</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\bar{C} = 4</annotation></semantics></math>. Perfectionist-deviatie staat <strong>niet</strong> in de output — die leid je zelf af:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>b</mi><mtext mathvariant="normal">bouwwoede1</mtext></msub><mo>+</mo><msub><mi>b</mi><mtext mathvariant="normal">bouwwoede2</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>+</mo><mn>5</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mn>8</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">-(b_{\text{bouwwoede1}} + b_{\text{bouwwoede2}}) = -(3 + 5) = -8.</annotation></semantics></math></p>
+<p>Plus: grand mean covariaat <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>C</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\bar{C} = 4</annotation></semantics></math>. De deviatie van impulsief staat <strong>niet</strong> in de output — die leid je zelf af:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>b</mi><mtext mathvariant="normal">bouwwoede1</mtext></msub><mo>+</mo><msub><mi>b</mi><mtext mathvariant="normal">bouwwoede2</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>8</mn><mo>+</mo><mn>5</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>3</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">-(b_{\text{bouwwoede1}} + b_{\text{bouwwoede2}}) = -(−8 + 5) = 3.</annotation></semantics></math></p>
 <p>Adjusted means bij <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mover><mi>C</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">C = \bar{C} = 4</annotation></semantics></math>:</p>
 <ul>
-<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mtext mathvariant="normal">pragmaticus</mtext><mo>*</mo></msubsup><mo>=</mo><mn>65</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>1.5</mn><mo>⋅</mo><mn>4</mn><mo>=</mo><mn>74</mn></mrow><annotation encoding="application/x-tex">\bar{Y}_{\text{pragmaticus}}^* = 65 + 3 + 1.5 \cdot 4 = 74</annotation></semantics></math></li>
-<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mtext mathvariant="normal">impulsief</mtext><mo>*</mo></msubsup><mo>=</mo><mn>65</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>1.5</mn><mo>⋅</mo><mn>4</mn><mo>=</mo><mn>76</mn></mrow><annotation encoding="application/x-tex">\bar{Y}_{\text{impulsief}}^* = 65 + 5 + 1.5 \cdot 4 = 76</annotation></semantics></math></li>
-<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mtext mathvariant="normal">perfectionist</mtext><mo>*</mo></msubsup><mo>=</mo><mn>65</mn><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>8</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>1.5</mn><mo>⋅</mo><mn>4</mn><mo>=</mo><mn>63</mn></mrow><annotation encoding="application/x-tex">\bar{Y}_{\text{perfectionist}}^* = 65 + (-8) + 1.5 \cdot 4 = 63</annotation></semantics></math></li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mtext mathvariant="normal">perfectionist</mtext><mo>*</mo></msubsup><mo>=</mo><mn>65</mn><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>8</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>1.5</mn><mo>⋅</mo><mn>4</mn><mo>=</mo><mn>63</mn></mrow><annotation encoding="application/x-tex">\bar{Y}_{\text{perfectionist}}^* = 65 + (−8) + 1.5 \cdot 4 = 63</annotation></semantics></math></li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mtext mathvariant="normal">pragmaticus</mtext><mo>*</mo></msubsup><mo>=</mo><mn>65</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>1.5</mn><mo>⋅</mo><mn>4</mn><mo>=</mo><mn>76</mn></mrow><annotation encoding="application/x-tex">\bar{Y}_{\text{pragmaticus}}^* = 65 + 5 + 1.5 \cdot 4 = 76</annotation></semantics></math></li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mtext mathvariant="normal">impulsief</mtext><mo>*</mo></msubsup><mo>=</mo><mn>65</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>1.5</mn><mo>⋅</mo><mn>4</mn><mo>=</mo><mn>74</mn></mrow><annotation encoding="application/x-tex">\bar{Y}_{\text{impulsief}}^* = 65 + 3 + 1.5 \cdot 4 = 74</annotation></semantics></math></li>
 </ul>
-<p>Check — som van de drie deviaties: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>5</mn><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>8</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">3 + 5 + (-8) = 0</annotation></semantics></math> (kenmerk van <code>contr.sum</code>). Ongewogen gemiddelde adjusted means: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>74</mn><mo>+</mo><mn>76</mn><mo>+</mo><mn>63</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>3</mn><mo>=</mo><mn>71</mn></mrow><annotation encoding="application/x-tex">(74 + 76 + 63)/3 = 71</annotation></semantics></math> = <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mn>0</mn></msub><mo>+</mo><msub><mi>b</mi><mi>w</mi></msub><mo>⋅</mo><mover><mi>C</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>65</mn><mo>+</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">b_0 + b_w \cdot \bar{C} = 65 + 6</annotation></semantics></math>. Klopt — dáár staat het grand-mean-niveau in <code>(Intercept)</code> voor, na correctie voor de covariaat-effect tot grand mean.</p>
-<p>Als je dezelfde drie adjusted means uit <code>emmeans(m_ancova, ~ bouwwoede)</code> zou krijgen — <em>en dat doe je</em> — dan is de uitleg compleet. Als ze niet matchen, las je <code>summary()</code> als <code>contr.treatment</code> terwijl <code>contr.sum</code> aanstaat. Klassieke val: <code>emmeans()</code> doet niks raars, jij las de coefficienten verkeerd.</p>
+<p>Check — som van de drie deviaties: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>8</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>3</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">−8 + 5 + 3 = 0</annotation></semantics></math> (kenmerk van <code>contr.sum</code>). Ongewogen gemiddelde adjusted means: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>63</mn><mo>+</mo><mn>76</mn><mo>+</mo><mn>74</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>3</mn><mo>=</mo><mn>71</mn></mrow><annotation encoding="application/x-tex">(63 + 76 + 74)/3 = 71</annotation></semantics></math> = <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mn>0</mn></msub><mo>+</mo><msub><mi>b</mi><mi>w</mi></msub><mo>⋅</mo><mover><mi>C</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>65</mn><mo>+</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">b_0 + b_w \cdot \bar{C} = 65 + 6</annotation></semantics></math>. Klopt — dáár staat het grand-mean-niveau in <code>(Intercept)</code> voor, na correctie voor het covariaat-effect tot grand mean.</p>
+<p>Nu dezelfde som met de echte coëfficiënten. Draai je <code>summary(m_ancova)</code> (het model van 3.1.c), dan zie je, afgerond op twee decimalen:</p>
+<ul>
+<li><code>(Intercept)</code> = <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>59.11</mn><annotation encoding="application/x-tex">59.11</annotation></semantics></math></li>
+<li><code>bouwwoede1</code> = <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>8.84</mn></mrow><annotation encoding="application/x-tex">−8.84</annotation></semantics></math> (perfectionist)</li>
+<li><code>bouwwoede2</code> = <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>5.67</mn><annotation encoding="application/x-tex">5.67</annotation></semantics></math> (pragmaticus)</li>
+<li><code>meedoende_familie</code> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>w</mi></msub><annotation encoding="application/x-tex">b_w</annotation></semantics></math>) = <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1.92</mn><annotation encoding="application/x-tex">1.92</annotation></semantics></math></li>
+</ul>
+<p>Plus: grand mean covariaat <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>C</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>6.79</mn></mrow><annotation encoding="application/x-tex">\bar{C} = 6.79</annotation></semantics></math>. De deviatie van impulsief leid je weer zelf af:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>b</mi><mtext mathvariant="normal">bouwwoede1</mtext></msub><mo>+</mo><msub><mi>b</mi><mtext mathvariant="normal">bouwwoede2</mtext></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>−</mi><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>8.84</mn><mo>+</mo><mn>5.67</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>3.17</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">-(b_{\text{bouwwoede1}} + b_{\text{bouwwoede2}}) = -(−8.84 + 5.67) = 3.17.</annotation></semantics></math></p>
+<p>Met afgeronde getallen scheelt het in de tweede decimaal met wat R geeft; dat is afronding, geen fout.</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mtext mathvariant="normal">perfectionist</mtext><mo>*</mo></msubsup><mo>=</mo><mn>59.11</mn><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>8.84</mn><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>1.92</mn><mo>⋅</mo><mn>6.79</mn><mo>=</mo><mn>63.31</mn></mrow><annotation encoding="application/x-tex">\bar{Y}_{\text{perfectionist}}^* = 59.11 + (−8.84) + 1.92 \cdot 6.79 = 63.31</annotation></semantics></math></li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mtext mathvariant="normal">pragmaticus</mtext><mo>*</mo></msubsup><mo>=</mo><mn>59.11</mn><mo>+</mo><mn>5.67</mn><mo>+</mo><mn>1.92</mn><mo>⋅</mo><mn>6.79</mn><mo>=</mo><mn>77.82</mn></mrow><annotation encoding="application/x-tex">\bar{Y}_{\text{pragmaticus}}^* = 59.11 + 5.67 + 1.92 \cdot 6.79 = 77.82</annotation></semantics></math></li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mtext mathvariant="normal">impulsief</mtext><mo>*</mo></msubsup><mo>=</mo><mn>59.11</mn><mo>+</mo><mn>3.17</mn><mo>+</mo><mn>1.92</mn><mo>⋅</mo><mn>6.79</mn><mo>=</mo><mn>75.32</mn></mrow><annotation encoding="application/x-tex">\bar{Y}_{\text{impulsief}}^* = 59.11 + 3.17 + 1.92 \cdot 6.79 = 75.32</annotation></semantics></math></li>
+</ul>
+<p>R rekent met alle decimalen en komt op <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>63.29</mn><annotation encoding="application/x-tex">63.29</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>77.80</mn><annotation encoding="application/x-tex">77.80</annotation></semantics></math> en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>75.31</mn><annotation encoding="application/x-tex">75.31</annotation></semantics></math>: dezelfde drie adjusted means als in de tabel van 3.1.d. Scheelt het bij jou meer dan een paar honderdsten, dan las je <code>summary()</code> als <code>contr.treatment</code> terwijl <code>contr.sum</code> aanstaat, of gaf je een coëfficiënt aan de verkeerde groep. Klassieke val: <code>emmeans()</code> doet niks raars, jij las de coëfficiënten verkeerd.</p>
 </div>
 </div>
 </div>
@@ -650,7 +665,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>AN-mono-COVA</strong> — <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> factor <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">+ 1</annotation></semantics></math> covariaat (de standaard-ANCOVA in dit thema).</li>
 <li><strong>AN-bi-COVA</strong> — <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> factor <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">+ 2</annotation></semantics></math> covariaten.</li>
 <li><strong>AN-tri-COVA</strong> — <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> factor <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">+ 3</annotation></semantics></math> covariaten.</li>
-<li><strong>(M)AN-poly-COVA</strong> — meer factoren én meer covariaten; opgeschaald naar (M)ANCOVA in thema 5.</li>
+<li><strong>(M)AN-poly-COVA</strong> — meer factoren én meer covariaten; opgeschaald naar (M)ANCOVA, die thema 5 noemt onder <em>Wat blijft liggen</em> maar niet uitwerkt.</li>
 </ul>
 <p>De “mono” / “bi” / “tri” telt het aantal covariaten. Geen literatuur zal je dit ooit zo zien noemen — maar voor het zelf-onthouden van <em>wat ANCOVA structureel doet</em> (factor mét covariaat) is het een aardige denkframe. Wie de structuur van een vraag herkent, weet meteen welke functie-aanroep daarbij hoort.</p>
 </div>
@@ -1260,12 +1275,12 @@ P value adjustment: tukey method for comparing a family of 3 estimates </code></
 <p><strong>In gewone woorden.</strong></p>
 <ol start="5" type="a">
 <li><p>Hier zit een haakje. De standaardafwijkingen lopen flink uiteen: impulsief <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>17.60</mn><annotation encoding="application/x-tex">17.60</annotation></semantics></math>, perfectionist <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>8.44</mn><annotation encoding="application/x-tex">8.44</annotation></semantics></math>, pragmaticus <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>8.86</mn><annotation encoding="application/x-tex">8.86</annotation></semantics></math>. Dan is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi mathvariant="normal">max</mi></msub><mi>/</mi><msub><mi>s</mi><mi mathvariant="normal">min</mi></msub><mo>=</mo><mn>17.60</mn><mi>/</mi><mn>8.44</mn><mo>=</mo><mn>2.09</mn></mrow><annotation encoding="application/x-tex">s_{\max}/s_{\min} = 17.60/8.44 = 2.09</annotation></semantics></math> — boven de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math>, dus de varianties zijn níét ongeveer gelijk. Dat zag je al in de scatter van 3.1.a: de impulsieven liggen veel verder uiteen. Een paar impulsieven zijn extreem tevreden, een paar balen. Maar de groepen zijn ongeveer even groot (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi mathvariant="normal">max</mi></msub><mi>/</mi><msub><mi>n</mi><mi mathvariant="normal">min</mi></msub><mo>=</mo><mn>32</mn><mi>/</mi><mn>28</mn><mo>≈</mo><mn>1.14</mn></mrow><annotation encoding="application/x-tex">n_{\max}/n_{\min} = 32/28 \approx 1.14</annotation></semantics></math>), en elke groep telt minstens <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>15</mn><annotation encoding="application/x-tex">15</annotation></semantics></math> bevers. Dan blijft de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>-toets volgens de robuustheidsvuistregel verdedigbaar — maar in een rapportage meld je de ongelijke spreiding eerlijk en bespreek je de implicatie.</p></li>
-<li><p>De residual plot toont een lichte trompet (grotere spreiding rechts) door de impulsieven; geen kromming, wel ongelijke variantie.</p></li>
+<li><p>Geen kromming, wel ongelijke variantie — maar geen trompet (een band die naar één kant steeds wijder wordt). De band is breed waar de voorspelde waarden van de impulsieven liggen, op de horizontale as ongeveer van 66 tot 85 (het plot kleurt de groepen niet): dat is de groep met verreweg de grootste spreiding. Links daarvan staan alleen perfectionisten en rechts alleen pragmatici, en daar is de band smaller.</p></li>
 <li><p>Eén observatie steekt boven de andere uit met een Cook’s distance van <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.31</mn><annotation encoding="application/x-tex">0.31</annotation></semantics></math> — niet alarmerend (vuistregel: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">&gt; 0.5</annotation></semantics></math> is reden tot inspectie, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">&gt; 1</annotation></semantics></math> tot zorg). Toch netjes: rapporteer dat je hem hebt opgemerkt, draai het model met-en-zonder die observatie, en vermeld of de conclusies veranderen. Niet doen: stilletjes weglaten zonder dat te melden.</p></li>
 </ol>
 <p><strong>APA-stijl.</strong></p>
 <blockquote class="blockquote">
-<p>De varianties verschilden tussen de werkstijlen (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi mathvariant="normal">max</mi></msub><mi>/</mi><msub><mi>s</mi><mi mathvariant="normal">min</mi></msub><mo>=</mo><mn>2.09</mn></mrow><annotation encoding="application/x-tex">s_{\max}/s_{\min} = 2.09</annotation></semantics></math>), voornamelijk doordat de impulsief-groep een veel grotere spreiding had (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>D</mi><mo>=</mo><mn>17.60</mn></mrow><annotation encoding="application/x-tex">SD = 17.60</annotation></semantics></math>) dan perfectionisten (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>D</mi><mo>=</mo><mn>8.44</mn></mrow><annotation encoding="application/x-tex">SD = 8.44</annotation></semantics></math>) en pragmatici (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>D</mi><mo>=</mo><mn>8.86</mn></mrow><annotation encoding="application/x-tex">SD = 8.86</annotation></semantics></math>). Omdat de groepen ongeveer even groot waren (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi mathvariant="normal">max</mi></msub><mi>/</mi><msub><mi>n</mi><mi mathvariant="normal">min</mi></msub><mo>=</mo><mn>1.14</mn></mrow><annotation encoding="application/x-tex">n_{\max}/n_{\min} = 1.14</annotation></semantics></math>), is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> in deze configuratie nog robuust; we rapporteren de heteroscedasticiteit expliciet bij de bevindingen. De residual plot toonde een lichte trompetvorm in lijn hiermee. De maximale Cook’s distance was <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mn>0.31</mn></mrow><annotation encoding="application/x-tex">D = 0.31</annotation></semantics></math>.</p>
+<p>De varianties verschilden tussen de werkstijlen (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi mathvariant="normal">max</mi></msub><mi>/</mi><msub><mi>s</mi><mi mathvariant="normal">min</mi></msub><mo>=</mo><mn>2.09</mn></mrow><annotation encoding="application/x-tex">s_{\max}/s_{\min} = 2.09</annotation></semantics></math>), voornamelijk doordat de impulsief-groep een veel grotere spreiding had (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>D</mi><mo>=</mo><mn>17.60</mn></mrow><annotation encoding="application/x-tex">SD = 17.60</annotation></semantics></math>) dan perfectionisten (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>D</mi><mo>=</mo><mn>8.44</mn></mrow><annotation encoding="application/x-tex">SD = 8.44</annotation></semantics></math>) en pragmatici (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mi>D</mi><mo>=</mo><mn>8.86</mn></mrow><annotation encoding="application/x-tex">SD = 8.86</annotation></semantics></math>). Omdat de groepen ongeveer even groot waren (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mi mathvariant="normal">max</mi></msub><mi>/</mi><msub><mi>n</mi><mi mathvariant="normal">min</mi></msub><mo>=</mo><mn>1.14</mn></mrow><annotation encoding="application/x-tex">n_{\max}/n_{\min} = 1.14</annotation></semantics></math>), is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> in deze configuratie nog robuust; we rapporteren de heteroscedasticiteit expliciet bij de bevindingen. In lijn hiermee was de spreiding in de residual plot het grootst waar de voorspelde waarden van de impulsief-groep lagen. De maximale Cook’s distance was <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mn>0.31</mn></mrow><annotation encoding="application/x-tex">D = 0.31</annotation></semantics></math>.</p>
 </blockquote>
 </div>
 </div>
@@ -1359,24 +1374,24 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
 <p><code>Anova()</code> laat de gemiddelde kwadraten weg. Zet je ze erbij, dan krijg je de tabel zoals je hem uit thema 2 kent: per regel <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>S</mi><mo>=</mo><mi>S</mi><mi>S</mi><mi>/</mi><mi>d</mi><mi>f</mi></mrow><annotation encoding="application/x-tex">MS = SS / df</annotation></semantics></math>, en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math> is de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>S</mi></mrow><annotation encoding="application/x-tex">MS</annotation></semantics></math> van een term gedeeld door de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>S</mi></mrow><annotation encoding="application/x-tex">MS</annotation></semantics></math> van de error. De rij die R <code>Residuals</code> noemt, heet hier <em>error</em>: wat er binnen de groepen overblijft na factor en covariaat.</p>
 <div class="cell">
 <div class="cell-output-display">
-<div id="wihdulxomb" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="ovgrstxarg" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
 <style>@charset "UTF-8";
-#wihdulxomb table {
+#ovgrstxarg table {
   font-family: 'Times New Roman', system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#wihdulxomb thead, #wihdulxomb tbody, #wihdulxomb tfoot, #wihdulxomb tr, #wihdulxomb td, #wihdulxomb th {
+#ovgrstxarg thead, #ovgrstxarg tbody, #ovgrstxarg tfoot, #ovgrstxarg tr, #ovgrstxarg td, #ovgrstxarg th {
   border-style: none;
 }
 
-#wihdulxomb p {
+#ovgrstxarg p {
   margin: 0;
   padding: 0;
 }
 
-#wihdulxomb .gt_table {
+#ovgrstxarg .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1402,12 +1417,12 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   border-left-color: #D3D3D3;
 }
 
-#wihdulxomb .gt_caption {
+#ovgrstxarg .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#wihdulxomb .gt_title {
+#ovgrstxarg .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: initial;
@@ -1419,7 +1434,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   border-bottom-width: 0;
 }
 
-#wihdulxomb .gt_subtitle {
+#ovgrstxarg .gt_subtitle {
   color: #333333;
   font-size: 100%;
   font-weight: initial;
@@ -1431,7 +1446,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   border-top-width: 0;
 }
 
-#wihdulxomb .gt_heading {
+#ovgrstxarg .gt_heading {
   background-color: #FFFFFF;
   text-align: left;
   border-bottom-color: #FFFFFF;
@@ -1443,13 +1458,13 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#wihdulxomb .gt_bottom_border {
+#ovgrstxarg .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#wihdulxomb .gt_col_headings {
+#ovgrstxarg .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #000000;
@@ -1464,7 +1479,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#wihdulxomb .gt_col_heading {
+#ovgrstxarg .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1484,7 +1499,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   overflow-x: hidden;
 }
 
-#wihdulxomb .gt_column_spanner_outer {
+#ovgrstxarg .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1496,15 +1511,15 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   padding-right: 4px;
 }
 
-#wihdulxomb .gt_column_spanner_outer:first-child {
+#ovgrstxarg .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#wihdulxomb .gt_column_spanner_outer:last-child {
+#ovgrstxarg .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#wihdulxomb .gt_column_spanner {
+#ovgrstxarg .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 1px;
   border-bottom-color: #000000;
@@ -1516,11 +1531,11 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   width: 100%;
 }
 
-#wihdulxomb .gt_spanner_row {
+#ovgrstxarg .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#wihdulxomb .gt_group_heading {
+#ovgrstxarg .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1546,7 +1561,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   text-align: left;
 }
 
-#wihdulxomb .gt_empty_group_heading {
+#ovgrstxarg .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1561,15 +1576,15 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   vertical-align: middle;
 }
 
-#wihdulxomb .gt_from_md > :first-child {
+#ovgrstxarg .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#wihdulxomb .gt_from_md > :last-child {
+#ovgrstxarg .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#wihdulxomb .gt_row {
+#ovgrstxarg .gt_row {
   padding-top: 4px;
   padding-bottom: 4px;
   padding-left: 5px;
@@ -1588,7 +1603,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   overflow-x: hidden;
 }
 
-#wihdulxomb .gt_stub {
+#ovgrstxarg .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1601,7 +1616,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   padding-right: 5px;
 }
 
-#wihdulxomb .gt_stub_row_group {
+#ovgrstxarg .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1615,15 +1630,15 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   vertical-align: top;
 }
 
-#wihdulxomb .gt_row_group_first td {
+#ovgrstxarg .gt_row_group_first td {
   border-top-width: 1px;
 }
 
-#wihdulxomb .gt_row_group_first th {
+#ovgrstxarg .gt_row_group_first th {
   border-top-width: 1px;
 }
 
-#wihdulxomb .gt_summary_row {
+#ovgrstxarg .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1633,16 +1648,16 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   padding-right: 5px;
 }
 
-#wihdulxomb .gt_first_summary_row {
+#ovgrstxarg .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#wihdulxomb .gt_first_summary_row.thick {
+#ovgrstxarg .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#wihdulxomb .gt_last_summary_row {
+#ovgrstxarg .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1652,7 +1667,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   border-bottom-color: #D3D3D3;
 }
 
-#wihdulxomb .gt_grand_summary_row {
+#ovgrstxarg .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1662,7 +1677,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   padding-right: 5px;
 }
 
-#wihdulxomb .gt_first_grand_summary_row {
+#ovgrstxarg .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1672,7 +1687,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   border-top-color: #D3D3D3;
 }
 
-#wihdulxomb .gt_last_grand_summary_row_top {
+#ovgrstxarg .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1682,11 +1697,11 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   border-bottom-color: #D3D3D3;
 }
 
-#wihdulxomb .gt_striped {
+#ovgrstxarg .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#wihdulxomb .gt_table_body {
+#ovgrstxarg .gt_table_body {
   border-top-style: none;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1695,7 +1710,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   border-bottom-color: #000000;
 }
 
-#wihdulxomb .gt_footnotes {
+#ovgrstxarg .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1709,7 +1724,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#wihdulxomb .gt_footnote {
+#ovgrstxarg .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1718,7 +1733,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   padding-right: 5px;
 }
 
-#wihdulxomb .gt_sourcenotes {
+#ovgrstxarg .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1732,7 +1747,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#wihdulxomb .gt_sourcenote {
+#ovgrstxarg .gt_sourcenote {
   font-size: 85%;
   padding-top: 2px;
   padding-bottom: 2px;
@@ -1740,72 +1755,72 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   padding-right: 5px;
 }
 
-#wihdulxomb .gt_left {
+#ovgrstxarg .gt_left {
   text-align: left;
 }
 
-#wihdulxomb .gt_center {
+#ovgrstxarg .gt_center {
   text-align: center;
 }
 
-#wihdulxomb .gt_right {
+#ovgrstxarg .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#wihdulxomb .gt_font_normal {
+#ovgrstxarg .gt_font_normal {
   font-weight: normal;
 }
 
-#wihdulxomb .gt_font_bold {
+#ovgrstxarg .gt_font_bold {
   font-weight: bold;
 }
 
-#wihdulxomb .gt_font_italic {
+#ovgrstxarg .gt_font_italic {
   font-style: italic;
 }
 
-#wihdulxomb .gt_super {
+#ovgrstxarg .gt_super {
   font-size: 65%;
 }
 
-#wihdulxomb .gt_footnote_marks {
+#ovgrstxarg .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#wihdulxomb .gt_asterisk {
+#ovgrstxarg .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#wihdulxomb .gt_indent_1 {
+#ovgrstxarg .gt_indent_1 {
   text-indent: 5px;
 }
 
-#wihdulxomb .gt_indent_2 {
+#ovgrstxarg .gt_indent_2 {
   text-indent: 10px;
 }
 
-#wihdulxomb .gt_indent_3 {
+#ovgrstxarg .gt_indent_3 {
   text-indent: 15px;
 }
 
-#wihdulxomb .gt_indent_4 {
+#ovgrstxarg .gt_indent_4 {
   text-indent: 20px;
 }
 
-#wihdulxomb .gt_indent_5 {
+#ovgrstxarg .gt_indent_5 {
   text-indent: 25px;
 }
 
-#wihdulxomb .katex-display {
+#ovgrstxarg .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#wihdulxomb div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#ovgrstxarg div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
@@ -2051,7 +2066,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
 </div>
 <div id="callout-30" class="callout-30-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Je leest vaak de woorden klein, middelgroot en groot zonder dat er grenzen bij staan. Wie grenzen wil, vindt ze bij Cohen (1988): <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="normal">η</mi><mi>p</mi><mn>2</mn></msubsup><mo>≈</mo><mn>.01</mn></mrow><annotation encoding="application/x-tex">\eta^2_p \approx .01</annotation></semantics></math> klein, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>.06</mn></mrow><annotation encoding="application/x-tex">\approx .06</annotation></semantics></math> middelgroot, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>.14</mn></mrow><annotation encoding="application/x-tex">\approx .14</annotation></semantics></math> groot. Houd rekening met je vakgebied: in experimentele psychologie zijn dat realistische maten, in toegepaste contexten ligt de lat soms lager. En lees een <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi mathvariant="normal">η</mi><mi>p</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\eta^2_p</annotation></semantics></math> altijd als wat hij is: het deel van de variantie dat na de andere termen overblijft.</p>
+<p>Je leest vaak de woorden klein, middelgroot en groot zonder dat er grenzen bij staan. Wie grenzen wil, vindt ze bij Cohen (1988): <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="normal">η</mi><mi>p</mi><mn>2</mn></msubsup><mo>≈</mo><mn>.01</mn></mrow><annotation encoding="application/x-tex">\eta^2_p \approx .01</annotation></semantics></math> klein, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>.06</mn></mrow><annotation encoding="application/x-tex">\approx .06</annotation></semantics></math> middelgroot, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>.14</mn></mrow><annotation encoding="application/x-tex">\approx .14</annotation></semantics></math> groot. Houd rekening met je vakgebied: in experimentele psychologie zijn dat realistische maten, in toegepaste contexten ligt de lat soms lager. En lees een <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi mathvariant="normal">η</mi><mi>p</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\eta^2_p</annotation></semantics></math> altijd als wat hij is: het effect ten opzichte van zichzelf plus de error. Zoals in antwoord (j): werkstijl verklaart <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∼</mo><mn>21</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">\sim 21\%</annotation></semantics></math> van de variantie die na familie-hulp overblijft.</p>
 </div>
 </div>
 </div>
@@ -2078,7 +2093,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
 </ul>
 <p><strong>a)</strong> Bereken <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mtext mathvariant="normal">perfectionist</mtext><mo>*</mo></msubsup><annotation encoding="application/x-tex">\bar{Y}_{\text{perfectionist}}^*</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mtext mathvariant="normal">pragmaticus</mtext><mo>*</mo></msubsup><annotation encoding="application/x-tex">\bar{Y}_{\text{pragmaticus}}^*</annotation></semantics></math> en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mtext mathvariant="normal">impulsief</mtext><mo>*</mo></msubsup><annotation encoding="application/x-tex">\bar{Y}_{\text{impulsief}}^*</annotation></semantics></math>.</p>
 <p><strong>b)</strong> Welke groep krijgt de grootste <em>opwaartse</em> correctie? Welke de grootste <em>neerwaartse</em>? Klopt dat met wat je zou verwachten gegeven de covariaat-means?</p>
-<p><strong>c)</strong> Vergelijk de drie gewone gemiddelden met de drie gecorrigeerde: welke twee groepen liggen na correctie dichter bij elkaar dan ervoor?</p>
+<p><strong>c)</strong> Vergelijk de drie gewone gemiddelden met de drie gecorrigeerde: liggen de groepen na correctie dichter bij elkaar dan ervoor?</p>
 </div>
 </div>
 <div class="callout callout-style-default callout-caution no-icon callout-titled" title="Antwoord T2 — open na je eigen poging">
@@ -2100,7 +2115,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
 <p>De tabel met gecorrigeerde gemiddelden in 3.1.d geeft perfectionist 63.29, pragmaticus 77.80, impulsief 75.31 — in de tweede decimaal soms net anders. Dat is afronding: R rekent met de onafgeronde <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mi>w</mi></msub><mo>=</mo><mn>1.9181</mn></mrow><annotation encoding="application/x-tex">b_w = 1.9181</annotation></semantics></math> en onafgeronde gemiddelden. Kom jij met de hand op <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>63.30</mn><annotation encoding="application/x-tex">63.30</annotation></semantics></math> uit, dan heb je het goed.</p>
 <p><strong>b)</strong> De <em>perfectionist</em>-groep krijgt de grootste opwaartse correctie (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>3.63</mn></mrow><annotation encoding="application/x-tex">+3.63</annotation></semantics></math>), omdat hun covariaat-mean het laagst was (minder familie-hulp — een handicap die je wegcorrigeert). <em>Pragmaticus</em> krijgt de grootste neerwaartse correctie (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>3.05</mn></mrow><annotation encoding="application/x-tex">-3.05</annotation></semantics></math>): hun covariaat-mean lag duidelijk boven gemiddeld (meer familie-hulp), dus je trekt af. <em>Impulsief</em> zat dicht bij het overall covariaat-gemiddelde; vrijwel geen correctie. Dat past bij wat je van ANCOVA verwacht: groepen met betere covariaat-startpositie krijgen een correctie omlaag.</p>
 <p><strong>c)</strong> De gewone gemiddelden lopen <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>59.67</mn><mo>→</mo><mn>80.84</mn></mrow><annotation encoding="application/x-tex">59.67 \to 80.84</annotation></semantics></math> (range <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>21.2</mn></mrow><annotation encoding="application/x-tex">\approx 21.2</annotation></semantics></math>). De gecorrigeerde <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>63.30</mn><mo>→</mo><mn>77.79</mn></mrow><annotation encoding="application/x-tex">63.30 \to 77.79</annotation></semantics></math> (range <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>14.5</mn></mrow><annotation encoding="application/x-tex">\approx 14.5</annotation></semantics></math>). De groepen liggen na correctie dichter bij elkaar — een deel van het gewone verschil zat in de covariaat (familie-hulp), niet in werkstijl.</p>
-<p><strong>Inzicht.</strong> ANCOVA “egaliseert” niet altijd; soms maakt hij verschillen <em>groter</em> (als groepen in tegengestelde richting verschillen op de covariaat). Hier kleiner, maar nog steeds substantieel — perfectionisten zijn ook <em>na</em> correctie minder tevreden dan pragmatici.</p>
+<p><strong>Inzicht.</strong> ANCOVA “egaliseert” niet altijd; soms maakt hij verschillen <em>groter</em>. Bij een positieve <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>w</mi></msub><annotation encoding="application/x-tex">b_w</annotation></semantics></math>, zoals hier, gebeurt dat als de tevredenste groep juist de minste hulp kreeg: die gaat er na correctie nog verder op vooruit. Hier worden de verschillen kleiner, maar ze blijven substantieel — perfectionisten zijn ook <em>na</em> correctie minder tevreden dan pragmatici.</p>
 </div>
 </div>
 </div>
@@ -2292,24 +2307,24 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
 <span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="wkhvasdeua" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="kkvondqznz" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
 <style>@charset "UTF-8";
-#wkhvasdeua table {
+#kkvondqznz table {
   font-family: 'Times New Roman', system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#wkhvasdeua thead, #wkhvasdeua tbody, #wkhvasdeua tfoot, #wkhvasdeua tr, #wkhvasdeua td, #wkhvasdeua th {
+#kkvondqznz thead, #kkvondqznz tbody, #kkvondqznz tfoot, #kkvondqznz tr, #kkvondqznz td, #kkvondqznz th {
   border-style: none;
 }
 
-#wkhvasdeua p {
+#kkvondqznz p {
   margin: 0;
   padding: 0;
 }
 
-#wkhvasdeua .gt_table {
+#kkvondqznz .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -2335,12 +2350,12 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   border-left-color: #D3D3D3;
 }
 
-#wkhvasdeua .gt_caption {
+#kkvondqznz .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#wkhvasdeua .gt_title {
+#kkvondqznz .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: initial;
@@ -2352,7 +2367,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   border-bottom-width: 0;
 }
 
-#wkhvasdeua .gt_subtitle {
+#kkvondqznz .gt_subtitle {
   color: #333333;
   font-size: 100%;
   font-weight: initial;
@@ -2364,7 +2379,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   border-top-width: 0;
 }
 
-#wkhvasdeua .gt_heading {
+#kkvondqznz .gt_heading {
   background-color: #FFFFFF;
   text-align: left;
   border-bottom-color: #FFFFFF;
@@ -2376,13 +2391,13 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#wkhvasdeua .gt_bottom_border {
+#kkvondqznz .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#wkhvasdeua .gt_col_headings {
+#kkvondqznz .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #000000;
@@ -2397,7 +2412,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#wkhvasdeua .gt_col_heading {
+#kkvondqznz .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2417,7 +2432,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   overflow-x: hidden;
 }
 
-#wkhvasdeua .gt_column_spanner_outer {
+#kkvondqznz .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2429,15 +2444,15 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   padding-right: 4px;
 }
 
-#wkhvasdeua .gt_column_spanner_outer:first-child {
+#kkvondqznz .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#wkhvasdeua .gt_column_spanner_outer:last-child {
+#kkvondqznz .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#wkhvasdeua .gt_column_spanner {
+#kkvondqznz .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 1px;
   border-bottom-color: #000000;
@@ -2449,11 +2464,11 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   width: 100%;
 }
 
-#wkhvasdeua .gt_spanner_row {
+#kkvondqznz .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#wkhvasdeua .gt_group_heading {
+#kkvondqznz .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2479,7 +2494,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   text-align: left;
 }
 
-#wkhvasdeua .gt_empty_group_heading {
+#kkvondqznz .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -2494,15 +2509,15 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   vertical-align: middle;
 }
 
-#wkhvasdeua .gt_from_md > :first-child {
+#kkvondqznz .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#wkhvasdeua .gt_from_md > :last-child {
+#kkvondqznz .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#wkhvasdeua .gt_row {
+#kkvondqznz .gt_row {
   padding-top: 4px;
   padding-bottom: 4px;
   padding-left: 5px;
@@ -2521,7 +2536,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   overflow-x: hidden;
 }
 
-#wkhvasdeua .gt_stub {
+#kkvondqznz .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2534,7 +2549,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   padding-right: 5px;
 }
 
-#wkhvasdeua .gt_stub_row_group {
+#kkvondqznz .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2548,15 +2563,15 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   vertical-align: top;
 }
 
-#wkhvasdeua .gt_row_group_first td {
+#kkvondqznz .gt_row_group_first td {
   border-top-width: 1px;
 }
 
-#wkhvasdeua .gt_row_group_first th {
+#kkvondqznz .gt_row_group_first th {
   border-top-width: 1px;
 }
 
-#wkhvasdeua .gt_summary_row {
+#kkvondqznz .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2566,16 +2581,16 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   padding-right: 5px;
 }
 
-#wkhvasdeua .gt_first_summary_row {
+#kkvondqznz .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#wkhvasdeua .gt_first_summary_row.thick {
+#kkvondqznz .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#wkhvasdeua .gt_last_summary_row {
+#kkvondqznz .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2585,7 +2600,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   border-bottom-color: #D3D3D3;
 }
 
-#wkhvasdeua .gt_grand_summary_row {
+#kkvondqznz .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2595,7 +2610,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   padding-right: 5px;
 }
 
-#wkhvasdeua .gt_first_grand_summary_row {
+#kkvondqznz .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2605,7 +2620,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   border-top-color: #D3D3D3;
 }
 
-#wkhvasdeua .gt_last_grand_summary_row_top {
+#kkvondqznz .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2615,11 +2630,11 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   border-bottom-color: #D3D3D3;
 }
 
-#wkhvasdeua .gt_striped {
+#kkvondqznz .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#wkhvasdeua .gt_table_body {
+#kkvondqznz .gt_table_body {
   border-top-style: none;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -2628,7 +2643,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   border-bottom-color: #000000;
 }
 
-#wkhvasdeua .gt_footnotes {
+#kkvondqznz .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2642,7 +2657,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#wkhvasdeua .gt_footnote {
+#kkvondqznz .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -2651,7 +2666,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   padding-right: 5px;
 }
 
-#wkhvasdeua .gt_sourcenotes {
+#kkvondqznz .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2665,7 +2680,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#wkhvasdeua .gt_sourcenote {
+#kkvondqznz .gt_sourcenote {
   font-size: 85%;
   padding-top: 2px;
   padding-bottom: 2px;
@@ -2673,72 +2688,72 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
   padding-right: 5px;
 }
 
-#wkhvasdeua .gt_left {
+#kkvondqznz .gt_left {
   text-align: left;
 }
 
-#wkhvasdeua .gt_center {
+#kkvondqznz .gt_center {
   text-align: center;
 }
 
-#wkhvasdeua .gt_right {
+#kkvondqznz .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#wkhvasdeua .gt_font_normal {
+#kkvondqznz .gt_font_normal {
   font-weight: normal;
 }
 
-#wkhvasdeua .gt_font_bold {
+#kkvondqznz .gt_font_bold {
   font-weight: bold;
 }
 
-#wkhvasdeua .gt_font_italic {
+#kkvondqznz .gt_font_italic {
   font-style: italic;
 }
 
-#wkhvasdeua .gt_super {
+#kkvondqznz .gt_super {
   font-size: 65%;
 }
 
-#wkhvasdeua .gt_footnote_marks {
+#kkvondqznz .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#wkhvasdeua .gt_asterisk {
+#kkvondqznz .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#wkhvasdeua .gt_indent_1 {
+#kkvondqznz .gt_indent_1 {
   text-indent: 5px;
 }
 
-#wkhvasdeua .gt_indent_2 {
+#kkvondqznz .gt_indent_2 {
   text-indent: 10px;
 }
 
-#wkhvasdeua .gt_indent_3 {
+#kkvondqznz .gt_indent_3 {
   text-indent: 15px;
 }
 
-#wkhvasdeua .gt_indent_4 {
+#kkvondqznz .gt_indent_4 {
   text-indent: 20px;
 }
 
-#wkhvasdeua .gt_indent_5 {
+#kkvondqznz .gt_indent_5 {
   text-indent: 25px;
 }
 
-#wkhvasdeua .katex-display {
+#kkvondqznz .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#wkhvasdeua div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#kkvondqznz div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
@@ -2886,7 +2901,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>De tabel zet het gewone gemiddelde van Y (unadjusted), het gecorrigeerde (adjusted) en het groepsgemiddelde van de covariaat naast elkaar. Het verschil tussen kolom <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mtext mathvariant="normal">damtevredenheid, unadjusted</mtext></msub><annotation encoding="application/x-tex">M_{\text{damtevredenheid, unadjusted}}</annotation></semantics></math> en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mtext mathvariant="normal">damtevredenheid, adjusted</mtext></msub><annotation encoding="application/x-tex">M_{\text{damtevredenheid, adjusted}}</annotation></semantics></math> is precies <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mi>w</mi></msub><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>C</mi><mo accent="true">‾</mo></mover><mi>j</mi></msub><mo>−</mo><mover><mi>C</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">b_w \cdot (\bar{C}_j - \bar{C})</annotation></semantics></math> — de bias-correctie. Als de groep boven het overall covariaat-gemiddelde zat, gaat de adjusted-mean omlaag; eronder, omhoog.</p>
+<p>De tabel zet het gewone gemiddelde van Y (unadjusted), het gecorrigeerde (adjusted) en het groepsgemiddelde van de covariaat naast elkaar. Het verschil tussen kolom <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mtext mathvariant="normal">damtevredenheid, unadjusted</mtext></msub><annotation encoding="application/x-tex">M_{\text{damtevredenheid, unadjusted}}</annotation></semantics></math> en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mtext mathvariant="normal">damtevredenheid, adjusted</mtext></msub><annotation encoding="application/x-tex">M_{\text{damtevredenheid, adjusted}}</annotation></semantics></math> is precies <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mi>w</mi></msub><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>C</mi><mo accent="true">‾</mo></mover><mi>j</mi></msub><mo>−</mo><mover><mi>C</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">b_w \cdot (\bar{C}_j - \bar{C})</annotation></semantics></math> — de bias-correctie. Hier, met een positieve <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>w</mi></msub><annotation encoding="application/x-tex">b_w</annotation></semantics></math>: zat een groep boven het overall covariaat-gemiddelde, dan gaat de adjusted-mean omlaag; eronder, omhoog.</p>
 </div>
 </div>
 <div class="opgave callout callout-style-default callout-note no-icon callout-titled" title="Vragen 3.1">
@@ -2899,7 +2914,7 @@ meedoende_familie 0.1050706   0.1659019</code></pre>
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>l)</strong> Welke twee werkstijlen verschillen significant na correctie? Welke twee niet?</p>
+<p><strong>l)</strong> Welke paren werkstijlen verschillen na correctie significant in damtevredenheid? Welk paar niet?</p>
 <p><strong>m)</strong> Schrijf één APA-zin met de adjusted means en de paarsgewijze conclusies.</p>
 </div>
 </div>
@@ -3134,7 +3149,7 @@ F = \dfrac{SS_{\text{factor}} / df_{\text{factor}}}{SS_w / df_w} = \left(\dfrac{
 <blockquote class="blockquote">
 <p><em>“Voordat ik mijn ANCOVA-conclusies serieus neem,” zei de bever, “moet ik checken of het effect van familie-hulp binnen elke werkstijl ongeveer gelijk is. Anders mengt mijn <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>w</mi></msub><annotation encoding="application/x-tex">b_w</annotation></semantics></math> ongelijke dingen door elkaar.”</em></p>
 </blockquote>
-<p>De <strong>parallellisme-aanname</strong> zegt: binnen elke factor-groep is de regressie van Y op de covariaat dezelfde. Visueel: de drie regressielijnen (een per groep) lopen <em>parallel</em>. Statistisch: de interactie tussen factor en covariaat is <em>niet</em> significant.</p>
+<p>De <strong>parallellisme-aanname</strong> zegt: binnen elke factor-groep is de regressie van Y op de covariaat dezelfde. Visueel: de drie regressielijnen (een per groep) lopen <em>parallel</em>. Statistisch: er is geen interactie tussen factor en covariaat. Dat ga je na met een toets op die interactie: is ze <em>niet</em> significant, dan houd je de aanname aan.</p>
 <section id="a-het-model-met-interactie" class="level2">
 <h2 class="anchored" data-anchor-id="a-het-model-met-interactie">3.2.a Het model met interactie</h2>
 <p><strong>Algemene vorm.</strong></p>
@@ -3354,9 +3369,9 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 <div id="callout-52" class="callout-52-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><strong>a)</strong> Voor <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi mathvariant="normal">η</mi><mi>p</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\eta^2_p</annotation></semantics></math> van de factor: alleen <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mi>F</mi></msub><mo>+</mo><mi>S</mi><msub><mi>S</mi><mi>w</mi></msub></mrow><annotation encoding="application/x-tex">SS_F + SS_w</annotation></semantics></math>. Dezelfde logica als bij meerweg-ANOVA: het <em>partial</em> eta-squared sluit de andere effecten uit de noemer.</p>
-<p><strong>b)</strong> Ja, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><msubsup><mi mathvariant="normal">η</mi><mi>p</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\sum \eta^2_p</annotation></semantics></math> kan boven <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> uitkomen — net als in meerweg-ANOVA. Elk effect “doet alsof” de andere er niet zijn voor zijn eigen noemer; daardoor mag de som de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> overschrijden. Dat is geen fout, het past bij de definitie. Bij <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="normal">η</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\eta^2</annotation></semantics></math> (totale <em>SS</em> in de noemer) blijft de som onder de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>.</p>
+<p><strong>b)</strong> Ja, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><msubsup><mi mathvariant="normal">η</mi><mi>p</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\sum \eta^2_p</annotation></semantics></math> kan boven <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> uitkomen — net als in meerweg-ANOVA. Elk effect “doet alsof” de andere er niet zijn voor zijn eigen noemer; daardoor mag de som de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> overschrijden. Dat is geen fout, het past bij de definitie. Bij <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="normal">η</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\eta^2</annotation></semantics></math> (totale <em>SS</em> in de noemer) blijft de som bijna altijd onder de <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>; erboven kom je alleen in zeldzame, extreme data, waarin de covariaat het effect van de factor sterk verstopt.</p>
 <p><strong>c)</strong> Factor: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="normal">η</mi><mi>p</mi><mn>2</mn></msubsup><mo>=</mo><mn>2808.38</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2808.38</mn><mo>+</mo><mn>10732.01</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2808.38</mn><mi>/</mi><mn>13540.39</mn><mo>=</mo><mn>.21</mn></mrow><annotation encoding="application/x-tex">\eta^2_p = 2808.38 / (2808.38 + 10732.01) = 2808.38 / 13540.39 = .21</annotation></semantics></math>. Covariaat: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="normal">η</mi><mi>p</mi><mn>2</mn></msubsup><mo>=</mo><mn>2134.59</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>2134.59</mn><mo>+</mo><mn>10732.01</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2134.59</mn><mi>/</mi><mn>12866.60</mn><mo>=</mo><mn>.17</mn></mrow><annotation encoding="application/x-tex">\eta^2_p = 2134.59 / (2134.59 + 10732.01) = 2134.59 / 12866.60 = .17</annotation></semantics></math>. Past bij <code>etaSquared(m_ancova, type = 3)</code>.</p>
-<p><strong>Inzicht.</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi mathvariant="normal">η</mi><mi>p</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\eta^2_p</annotation></semantics></math> van de factor plus dat van de covariaat is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.21</mn><mo>+</mo><mn>.17</mn><mo>=</mo><mn>.38</mn></mrow><annotation encoding="application/x-tex">.21 + .17 = .38</annotation></semantics></math> — ruim boven het gewone <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="normal">η</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\eta^2</annotation></semantics></math>-totaal, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>𝜂</mi><mi>F</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>𝜂</mi><mi>C</mi><mn>2</mn></msubsup><mo>=</mo><mn>.14</mn><mo>+</mo><mn>.11</mn><mo>=</mo><mn>.25</mn></mrow><annotation encoding="application/x-tex">\mathit{\eta}^2_F + \mathit{\eta}^2_C = .14 + .11 = .25</annotation></semantics></math>. Logisch: ze rekenen elkaar uit hun eigen noemer.</p>
+<p><strong>Inzicht.</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi mathvariant="normal">η</mi><mi>p</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\eta^2_p</annotation></semantics></math> van de factor plus dat van de covariaat is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>.21</mn><mo>+</mo><mn>.17</mn><mo>=</mo><mn>.38</mn></mrow><annotation encoding="application/x-tex">.21 + .17 = .38</annotation></semantics></math> — ruim boven het gewone <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="normal">η</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\eta^2</annotation></semantics></math>-totaal, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>𝜂</mi><mi>F</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>𝜂</mi><mi>C</mi><mn>2</mn></msubsup><mo>=</mo><mn>.14</mn><mo>+</mo><mn>.11</mn><mo>=</mo><mn>.25</mn></mrow><annotation encoding="application/x-tex">\mathit{\eta}^2_F + \mathit{\eta}^2_C = .14 + .11 = .25</annotation></semantics></math> (de gewone <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="normal">η</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\eta^2</annotation></semantics></math> deelt door de totale kwadratensom, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mtext mathvariant="normal">total</mtext></msub><mo>=</mo><mn>20315.79</mn></mrow><annotation encoding="application/x-tex">SS_{\text{total}} = 20315.79</annotation></semantics></math>, en niet door de drie stukken uit vraag c samen). Logisch: ze rekenen elkaar uit hun eigen noemer.</p>
 </div>
 </div>
 </div>
@@ -3452,7 +3467,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </section>
 <section id="t8-waar-ancova-ophoudt-lords-paradox-en-non-equivalent-groups" class="level2">
 <h2 class="anchored" data-anchor-id="t8-waar-ancova-ophoudt-lords-paradox-en-non-equivalent-groups">T8 — Waar ANCOVA ophoudt: Lord’s paradox en non-equivalent groups</h2>
-<p>In een observationele studie naar gewichtsverandering bij studenten over een jaar (Frederick Lord, 1967) bekeken twee onderzoekers dezelfde data. De scenario-cijfers:</p>
+<p>In een observationele studie naar gewichtsverandering bij studenten over een jaar (Frederic Lord, 1967) bekeken twee onderzoekers dezelfde data. De scenario-cijfers:</p>
 <ul>
 <li>Mannen wogen aan begin van het jaar gemiddeld <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>C</mi><mo accent="true">‾</mo></mover><mtext mathvariant="normal">man</mtext></msub><mo>=</mo><mn>80</mn></mrow><annotation encoding="application/x-tex">\bar{C}_{\text{man}} = 80</annotation></semantics></math> kg, vrouwen <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>C</mi><mo accent="true">‾</mo></mover><mtext mathvariant="normal">vrouw</mtext></msub><mo>=</mo><mn>60</mn></mrow><annotation encoding="application/x-tex">\bar{C}_{\text{vrouw}} = 60</annotation></semantics></math> kg.</li>
 <li>Een jaar later: mannen <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mtext mathvariant="normal">man</mtext></msub><mo>=</mo><mn>80</mn></mrow><annotation encoding="application/x-tex">\bar{Y}_{\text{man}} = 80</annotation></semantics></math> kg, vrouwen <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mtext mathvariant="normal">vrouw</mtext></msub><mo>=</mo><mn>60</mn></mrow><annotation encoding="application/x-tex">\bar{Y}_{\text{vrouw}} = 60</annotation></semantics></math> kg. <strong>Niemand veranderde gemiddeld iets</strong> in gewicht.</li>
@@ -3508,7 +3523,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="03_covariantieanalyse_files/figure-html/lord-paradox-plot-1.png" class="img-fluid figure-img" width="672"></p>
-<figcaption>Lord’s paradox in beeld. Paars = mannen, groen = vrouwen. Stippellijn = identiteitslijn <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mi>X</mi></mrow><annotation encoding="application/x-tex">Y = X</annotation></semantics></math> (geen verandering). Doorgetrokken lijnen = binnen-groep regressielijnen (slope <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mi>w</mi></msub><mo>≈</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">b_w \approx 0.5</annotation></semantics></math>). Open ruitjes = gewone groepsgemiddelden (pre, post). Gevulde driehoeken = adjusted post-gewicht bij grand mean pre (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>C</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>70</mn></mrow><annotation encoding="application/x-tex">\bar{C} = 70</annotation></semantics></math>). De ruitjes liggen óp de identiteitslijn (geen verandering); de driehoeken liggen tien kilo uit elkaar.</figcaption>
+<figcaption>Lord’s paradox in beeld. Paars = mannen, groen = vrouwen. Gestreepte grijze lijn = identiteitslijn <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mi>X</mi></mrow><annotation encoding="application/x-tex">Y = X</annotation></semantics></math> (geen verandering). Doorgetrokken lijnen = binnen-groep regressielijnen (slope <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mi>w</mi></msub><mo>≈</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">b_w \approx 0.5</annotation></semantics></math>). Open ruitjes = gewone groepsgemiddelden (pre, post). Gevulde driehoeken = adjusted post-gewicht bij grand mean pre (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>C</mi><mo accent="true">‾</mo></mover><mo>=</mo><mn>70</mn></mrow><annotation encoding="application/x-tex">\bar{C} = 70</annotation></semantics></math>), op de verticale stippellijn. De ruitjes liggen óp de identiteitslijn (geen verandering); de driehoeken liggen tien kilo uit elkaar.</figcaption>
 </figure>
 </div>
 </div>
@@ -3561,8 +3576,8 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 <div class="callout-body-container callout-body">
 <p><strong>a)</strong> Twee volledige zinnen:</p>
 <ul>
-<li><em>Verschil in gewichtsverandering (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mo>=</mo><mtext mathvariant="normal">post</mtext><mo>−</mo><mtext mathvariant="normal">pre</mtext></mrow><annotation encoding="application/x-tex">\Delta = \text{post} - \text{pre}</annotation></semantics></math>) tussen mannen en vrouwen is nul.</em></li>
-<li><em>Verschil in adjusted post-gewicht (bij gelijke pre-waarde van <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>70</mn><annotation encoding="application/x-tex">70</annotation></semantics></math> kg) tussen mannen en vrouwen is tien kilo.</em></li>
+<li>Verschil in gewichtsverandering (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mo>=</mo><mtext mathvariant="normal">post</mtext><mo>−</mo><mtext mathvariant="normal">pre</mtext></mrow><annotation encoding="application/x-tex">\Delta = \text{post} - \text{pre}</annotation></semantics></math>) tussen mannen en vrouwen is nul.</li>
+<li>Verschil in adjusted post-gewicht (bij gelijke pre-waarde van <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>70</mn><annotation encoding="application/x-tex">70</annotation></semantics></math> kg) tussen mannen en vrouwen is tien kilo.</li>
 </ul>
 <p>De <strong>onderzoeksvragen</strong> erachter:</p>
 <ul>
@@ -3624,8 +3639,8 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 <blockquote class="blockquote">
 <p><em>“Vorig jaar,” zei de bever, “ben ik bij collega’s wezen kijken in andere dammen. Andere kolonies, andere familie-regels, andere damrijkheid. Soms hielp familie-hulp om damtevredenheid te begrijpen. Soms helemaal niet. En in één geval — let op — keerde de conclusie zich helemaal om.”</em></p>
 </blockquote>
-<p>Tot nu toe heb je ANCOVA gezien op één kolonie. Maar één resultaat is geen ANCOVA-vermogen. Wie de <strong>mechaniek</strong> wil leren, moet de techniek zien werken in zes verschillende werelden: van een kolonie waar de covariaat niks doet, tot een kolonie waar de covariaat het hele groepseffect verslindt. Dit deel gaat over gecorrigeerde gemiddelden aflezen in een plaatje <span class="eng">adjusting means graphically</span>.</p>
-<p>Hieronder zes mini-onderzoeken. Telkens twee bever-kolonies — A en B. Telkens damtevredenheid (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>) als uitkomst, familie-hulp (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>) als covariaat. De groepsgemiddelden <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>Y</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{Y}</annotation></semantics></math> en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>C</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{C}</annotation></semantics></math> verschillen per scenario, evenals de pooled-within slope <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>w</mi></msub><annotation encoding="application/x-tex">b_w</annotation></semantics></math>. De punten zijn gemaakt, niet gemeten: gekozen getallen, geen data. Elke kolonie heeft precies de gemiddelden en de helling uit de tabel verderop, zodat je het mechanisme zuiver ziet.</p>
+<p>Tot nu toe heb je ANCOVA gezien op één kolonie. Maar één resultaat is geen ANCOVA-vermogen. Wie de <strong>mechaniek</strong> wil leren, moet de techniek zien werken in zes verschillende werelden: van een wereld waar de covariaat niks doet, tot een wereld waar de covariaat het hele effect van de kolonie op damtevredenheid verslindt. Dit deel gaat over gecorrigeerde gemiddelden aflezen in een plaatje <span class="eng">adjusting means graphically</span>.</p>
+<p>Hieronder zes mini-onderzoeken. Telkens twee bever-kolonies — A en B. Telkens damtevredenheid (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>) als uitkomst, familie-hulp (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>) als covariaat. De groepsgemiddelden <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>Y</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{Y}</annotation></semantics></math> en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>C</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{C}</annotation></semantics></math> verschillen per scenario, en de pooled-within slope <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>w</mi></msub><annotation encoding="application/x-tex">b_w</annotation></semantics></math> kan dat ook. De punten zijn gemaakt, niet gemeten: gekozen getallen, geen data. Elke kolonie heeft precies de gemiddelden en de helling uit de tabel verderop, zodat je het mechanisme zuiver ziet.</p>
 <p><strong>Zo lees je een gecorrigeerd gemiddelde af in zo’n plot.</strong> Begin bij het open ruitje van een groep: dat staat op <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>C</mi><mo accent="true">‾</mo></mover><mi>j</mi></msub><mo>,</mo><msub><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mi>j</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\bar{C}_j, \bar{Y}_j)</annotation></semantics></math>, het gewone gemiddelde <span class="eng">unadjusted mean</span>. Volg vandaar de gestreepte lijn van die groep tot de verticale stippellijn bij <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>C</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{C}</annotation></semantics></math>. De hoogte waar je uitkomt, is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mi>j</mi><mo>*</mo></msubsup><annotation encoding="application/x-tex">\bar{Y}_j^*</annotation></semantics></math>, het gecorrigeerde gemiddelde <span class="eng">adjusted mean</span> — daar staat de gevulde driehoek. Dat is de formule <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mi>j</mi><mo>*</mo></msubsup><mo>=</mo><msub><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mi>j</mi></msub><mo>−</mo><msub><mi>b</mi><mi>w</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>C</mi><mo accent="true">‾</mo></mover><mi>j</mi></msub><mo>−</mo><mover><mi>C</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\bar{Y}_j^* = \bar{Y}_j - b_w(\bar{C}_j - \bar{C})</annotation></semantics></math> in beeld: de lijn heeft helling <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>w</mi></msub><annotation encoding="application/x-tex">b_w</annotation></semantics></math>, en je schuift over de afstand <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>C</mi><mo accent="true">‾</mo></mover><mi>j</mi></msub><mo>−</mo><mover><mi>C</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">\bar{C}_j - \bar{C}</annotation></semantics></math>.</p>
 <div class="cell">
 <details class="code-fold">
@@ -4480,7 +4495,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 <p>Vervolgens — uit de tabel die je net hebt ingevuld:</p>
 <p><strong>a)</strong> In welke scenes is er <strong>systematische bias</strong> op de covariaat (groepen verschillen op <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>C</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{C}</annotation></semantics></math>)? In welke richting?</p>
 <p><strong>b)</strong> In welke scene heeft ANCOVA geen meerwaarde ten opzichte van een gewone <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>-toets, en waarom?</p>
-<p><strong>c)</strong> In welke scene <strong>dempt</strong> de bias het gewone verschil (gecorrigeerd verschil kleiner dan het gewone)? In welke scene <strong>versterkt</strong> de bias het verschil (gecorrigeerd verschil groter)?</p>
+<p><strong>c)</strong> In welke scenes <strong>dempt</strong> de correctie het gewone verschil (gecorrigeerd verschil kleiner dan het gewone, los van het plus- of minteken)? In welke scene <strong>versterkt</strong> de correctie het verschil (gecorrigeerd verschil groter)?</p>
 <p><strong>d)</strong> In welke scene keert het teken van <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math> om na correctie? (Dat heet ook wel <em>Simpson’s paradox</em>.)</p>
 <p><strong>e)</strong> In welke scene verklaart de covariaat het hele groep-effect (gecorrigeerd verschil <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\approx 0</annotation></semantics></math> terwijl het gewone verschil <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\neq 0</annotation></semantics></math>)?</p>
 <p><strong>f)</strong> Vergelijk de positie van de open ruitjes (gewone gemiddelden) met de gevulde driehoeken (gecorrigeerde gemiddelden bij <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>C</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{C}</annotation></semantics></math>) in elke plot. In welke scenes liggen de gecorrigeerde gemiddelden <em>dichter bij elkaar</em> dan de gewone? In welke verder uit elkaar? En in welke even ver?</p>
@@ -5204,7 +5219,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </tbody>
 </table>
 <p>Wie ANCOVA als instrument heeft, kan in elke kolonie aankomen en eerst de <strong>kaart maken</strong> — welk scene tref ik aan? — vóór hij conclusies trekt. Dat is het verschil tussen techniek toepassen en techniek begrijpen.</p>
-<p><strong>Wat de doorgetrokken zwarte lijn vertelt.</strong> Dat is de regressielijn over alle punten samen, met de kolonie genegeerd; zijn helling heet <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mtext mathvariant="normal">tot</mtext></msub><annotation encoding="application/x-tex">b_{\text{tot}}</annotation></semantics></math>. In scenes 1, 2 en 6 loopt hij precies even steil als de gestreepte lijnen, in scene 4 steiler en in scene 5 flauwer. In paneel 3 (<em>Suppressie</em>) loopt hij de <strong>andere kant</strong> op: gestreepte lijnen omhoog, zwarte lijn omlaag. Dáár zie je hoe de totale lijn iets anders kan vertellen dan de lijnen binnen de kolonies — twee verhalen die elkaar tegenspreken. In paneel 6 (<em>Confound</em>) liggen zwart en gestreept op elkaar: het hele verschil tussen de kolonies loopt via familie-hulp, en er blijft geen eigen effect van de kolonie over.</p>
+<p><strong>Wat de doorgetrokken zwarte lijn vertelt.</strong> Dat is de regressielijn over alle punten samen, met de kolonie genegeerd; zijn helling heet <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mtext mathvariant="normal">tot</mtext></msub><annotation encoding="application/x-tex">b_{\text{tot}}</annotation></semantics></math>. In scenes 1, 2 en 6 loopt hij precies even steil als de gestreepte lijnen, in scene 4 steiler en in scene 5 flauwer. In paneel 3 (<em>Suppressie</em>) loopt hij de <strong>andere kant</strong> op: gestreepte lijnen omhoog, zwarte lijn omlaag. Dáár zie je hoe de totale lijn iets anders kan vertellen dan de lijnen binnen de kolonies — twee verhalen die elkaar tegenspreken. In paneel 6 (<em>Confound</em>) liggen zwart en gestreept op elkaar: het hele verschil in damtevredenheid tussen de kolonies zit in hun verschil op familie-hulp, en er blijft geen eigen effect van de kolonie over.</p>
 <p>Bij elke lijn hoort ook een correlatie. Bij de zwarte lijn de totale correlatie tussen <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math> en <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>, over alle punten samen, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>Y</mi><mi>C</mi></mrow></msub><annotation encoding="application/x-tex">r_{YC}</annotation></semantics></math>; bij de gestreepte lijnen de correlatie binnen de kolonies, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>Y</mi><mi>C</mi><mo stretchy="false" form="prefix">(</mo><mi>w</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><annotation encoding="application/x-tex">r_{YC(w)}</annotation></semantics></math>. Die twee heb je nodig in de vraag <em>wordt de toets sterker of zwakker?</em>, na de zevende scene.</p>
 </div>
 </div>
@@ -5236,7 +5251,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 <div id="callout-66" class="callout-66-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Verschillende binnen-groep slopes = <strong>parallellisme-schending</strong> = significante interactie covariaat <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math> factor. De ANCOVA-aanname dat één gepoolde <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>w</mi></msub><annotation encoding="application/x-tex">b_w</annotation></semantics></math> bestaat, geldt dan niet — het effect van de covariaat <em>hangt af</em> van de groep.</p>
-<p>Schuif je de stippellijn op, dan verandert het verschil tussen de driehoeken mee: links van het kruispunt ligt A boven B, rechts ervan B boven A. Er is dus niet één gecorrigeerd verschil tussen de kolonies, maar bij elke waarde van <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math> een ander. Daarmee valt de vraag weg die ANCOVA beantwoordt. Conclusie: geen ANCOVA — de variabele werkt hier niet als covariaat.</p>
+<p>Schuif je de stippellijn op, dan verandert het verschil tussen de driehoeken mee: aan de ene kant van het kruispunt ligt A boven B, aan de andere kant B boven A. Er is dus niet één gecorrigeerd verschil tussen de kolonies, maar bij elke waarde van <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math> een ander. Daarmee valt de vraag weg die ANCOVA beantwoordt. Conclusie: geen ANCOVA — de variabele werkt hier niet als covariaat.</p>
 </div>
 </div>
 </div>
@@ -6696,11 +6711,11 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Een eekhoorn vergelijkt drie nest-types op nestlocatie-veiligheid (score <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>10</mn><annotation encoding="application/x-tex">10</annotation></semantics></math>), met de continue covariaat <em>boomhoogte</em> (m). Hij rapporteert:</p>
+<p>Een eekhoorn vergelijkt drie nest-types op nestlocatie-veiligheid (score <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>10</mn><annotation encoding="application/x-tex">10</annotation></semantics></math>), met de continue covariaat <em>boomhoogte</em> (m). Binnen elk nest-type geldt: hoe hoger de boom, hoe veiliger het nest; de helling <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>w</mi></msub><annotation encoding="application/x-tex">b_w</annotation></semantics></math> is positief. Hij rapporteert:</p>
 <pre class="text"><code>R
             unadj_M   adj_M     n
 boomhol       6.20    6.85     22
-takkennest    7.10    7.05     19
+takkennest    7.10    7.01     19
 holboom       8.40    7.80     21</code></pre>
 <p>Welke uitspraak past het best?</p>
 <ol type="a">
@@ -6723,7 +6738,7 @@ holboom       8.40    7.80     21</code></pre>
 </div>
 <div id="callout-71" class="callout-71-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p><strong>b)</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mi>j</mi><mo>*</mo></msubsup><mo>=</mo><msub><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mi>j</mi></msub><mo>−</mo><msub><mi>b</mi><mi>w</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>C</mi><mo accent="true">‾</mo></mover><mi>j</mi></msub><mo>−</mo><mover><mi>C</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\bar{Y}_j^* = \bar{Y}_j - b_w(\bar{C}_j - \bar{C})</annotation></semantics></math>. Bij holboom is het gewone gemiddelde groter dan het gecorrigeerde (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8.40</mn><mo>&gt;</mo><mn>7.80</mn></mrow><annotation encoding="application/x-tex">8.40 &gt; 7.80</annotation></semantics></math>): de groep zat boven het overall covariaat-gemiddelde, dus correctie omlaag. Bij boomhol is het kleiner (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6.20</mn><mo>&lt;</mo><mn>6.85</mn></mrow><annotation encoding="application/x-tex">6.20 &lt; 6.85</annotation></semantics></math>): die zat onder gemiddeld, dus correctie omhoog. Optie a is feitelijk fout, c heeft de richting verkeerd, d verwart adjusted means met onbalans-correctie.</p>
+<p><strong>b)</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mi>j</mi><mo>*</mo></msubsup><mo>=</mo><msub><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mi>j</mi></msub><mo>−</mo><msub><mi>b</mi><mi>w</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mover><mi>C</mi><mo accent="true">‾</mo></mover><mi>j</mi></msub><mo>−</mo><mover><mi>C</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\bar{Y}_j^* = \bar{Y}_j - b_w(\bar{C}_j - \bar{C})</annotation></semantics></math>, met een positieve <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>w</mi></msub><annotation encoding="application/x-tex">b_w</annotation></semantics></math>. Bij holboom is het gewone gemiddelde groter dan het gecorrigeerde (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8.40</mn><mo>&gt;</mo><mn>7.80</mn></mrow><annotation encoding="application/x-tex">8.40 &gt; 7.80</annotation></semantics></math>): de groep zat boven het overall covariaat-gemiddelde, dus correctie omlaag. Bij boomhol is het kleiner (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6.20</mn><mo>&lt;</mo><mn>6.85</mn></mrow><annotation encoding="application/x-tex">6.20 &lt; 6.85</annotation></semantics></math>): die zat onder gemiddeld, dus correctie omhoog. Optie a is feitelijk fout, c heeft de richting verkeerd, d verwart adjusted means met onbalans-correctie. Daarom zegt de vraag welk teken de helling heeft: bij een negatieve <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>w</mi></msub><annotation encoding="application/x-tex">b_w</annotation></semantics></math> draait de richting om, en was c het goede antwoord.</p>
 </div>
 </div>
 </div>
@@ -6785,10 +6800,10 @@ poel_type2      0.40       0.75      0.53    .597</code></pre>
 Anova Table (Type III tests)
 
                           Sum Sq  Df  F value  Pr(&gt;F)
-(Intercept)               145.30   1  98.12    &lt; .001
-temperatuur                42.10   1  28.43    &lt; .001
-jachtgebied                 5.20   2   1.76    .180
-temperatuur:jachtgebied     2.90   2   0.98    .378
+(Intercept)               145.30   1  98.20    &lt; .001
+temperatuur                42.10   1  28.45    &lt; .001
+jachtgebied                 5.20   2   1.76    .178
+temperatuur:jachtgebied     2.90   2   0.98    .379
 Residuals                 152.40 103</code></pre>
 <p>Wat is de juiste conclusie voor de parallellisme-aanname?</p>
 <ol type="a">
@@ -6856,7 +6871,7 @@ Residuals      678.4 80</code></pre>
 </div>
 <div id="callout-77" class="callout-77-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p><strong>a)</strong> Voor maan-helderheid: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="normal">η</mi><mi>p</mi><mn>2</mn></msubsup><mo>=</mo><mn>412.3</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>412.3</mn><mo>+</mo><mn>678.4</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>412.3</mn><mi>/</mi><mn>1090.7</mn><mo>=</mo><mn>.38</mn></mrow><annotation encoding="application/x-tex">\eta^2_p = 412.3 / (412.3 + 678.4) = 412.3 / 1090.7 = .38</annotation></semantics></math>. Voor gebied: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="normal">η</mi><mi>p</mi><mn>2</mn></msubsup><mo>=</mo><mn>78.6</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>78.6</mn><mo>+</mo><mn>678.4</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>78.6</mn><mi>/</mi><mn>757.0</mn><mo>=</mo><mn>.10</mn></mrow><annotation encoding="application/x-tex">\eta^2_p = 78.6 / (78.6 + 678.4) = 78.6 / 757.0 = .10</annotation></semantics></math>. Optie b deelt door alle kwadratensommen samen: dat is de gewone <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="normal">η</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\eta^2</annotation></semantics></math>, niet de partiële. Optie c vergeet het effect zelf in de noemer en deelt alleen door <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mi>w</mi></msub></mrow><annotation encoding="application/x-tex">SS_w</annotation></semantics></math>, de error. Optie d verwisselt de twee effecten.</p>
+<p><strong>a)</strong> Voor maan-helderheid: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="normal">η</mi><mi>p</mi><mn>2</mn></msubsup><mo>=</mo><mn>412.3</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>412.3</mn><mo>+</mo><mn>678.4</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>412.3</mn><mi>/</mi><mn>1090.7</mn><mo>=</mo><mn>.38</mn></mrow><annotation encoding="application/x-tex">\eta^2_p = 412.3 / (412.3 + 678.4) = 412.3 / 1090.7 = .38</annotation></semantics></math>. Voor gebied: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="normal">η</mi><mi>p</mi><mn>2</mn></msubsup><mo>=</mo><mn>78.6</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>78.6</mn><mo>+</mo><mn>678.4</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>78.6</mn><mi>/</mi><mn>757.0</mn><mo>=</mo><mn>.10</mn></mrow><annotation encoding="application/x-tex">\eta^2_p = 78.6 / (78.6 + 678.4) = 78.6 / 757.0 = .10</annotation></semantics></math>. Optie b deelt door alle drie de kwadratensommen samen; dat is niet de partiële <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi mathvariant="normal">η</mi><mn>2</mn></msup><annotation encoding="application/x-tex">\eta^2</annotation></semantics></math>. Optie c vergeet het effect zelf in de noemer en deelt alleen door <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><msub><mi>S</mi><mi>w</mi></msub></mrow><annotation encoding="application/x-tex">SS_w</annotation></semantics></math>, de error. Optie d verwisselt de twee effecten.</p>
 </div>
 </div>
 </div>
@@ -7573,9 +7588,9 @@ gedeelde_tijd 0.38191162   0.4429925</code></pre>
 <p><strong>a)</strong> De parallellisme-aanname is houdbaar: de interactie partner_stijl <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math> gedeelde_tijd is niet significant, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>72</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.38</mn></mrow><annotation encoding="application/x-tex">F(2, 72) = 0.38</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>.69</mn></mrow><annotation encoding="application/x-tex">p = .69</annotation></semantics></math>.</p>
 <p><strong>b)</strong> Beide effecten zijn significant na correctie: factor partner_stijl <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>74</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>6.15</mn></mrow><annotation encoding="application/x-tex">F(2, 74) = 6.15</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>.003</mn></mrow><annotation encoding="application/x-tex">p = .003</annotation></semantics></math>; covariaat gedeelde_tijd <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>74</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>58.85</mn></mrow><annotation encoding="application/x-tex">F(1, 74) = 58.85</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>.001</mn></mrow><annotation encoding="application/x-tex">p &lt; .001</annotation></semantics></math>.</p>
 <p><strong>c)</strong> Gedeelde_tijd heeft de grootste: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="normal">η</mi><mi>p</mi><mn>2</mn></msubsup><mo>=</mo><mn>.44</mn></mrow><annotation encoding="application/x-tex">\eta^2_p = .44</annotation></semantics></math>, dus 44% van de variantie die na partner_stijl overblijft. Partner_stijl: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="normal">η</mi><mi>p</mi><mn>2</mn></msubsup><mo>=</mo><mn>.14</mn></mrow><annotation encoding="application/x-tex">\eta^2_p = .14</annotation></semantics></math>.</p>
-<p><strong>d)</strong> De paarsgewijze vergelijking met Bonferroni-correctie laat zien dat de nachtbraker significant hoger scoort dan zowel de dagslaper (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>.008</mn></mrow><annotation encoding="application/x-tex">p = .008</annotation></semantics></math>) als wisselend (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>.017</mn></mrow><annotation encoding="application/x-tex">p = .017</annotation></semantics></math>); dagslaper en wisselend verschillen onderling niet significant (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&gt;</mo><mn>.99</mn></mrow><annotation encoding="application/x-tex">p &gt; .99</annotation></semantics></math>).</p>
+<p><strong>d)</strong> De paarsgewijze vergelijking met Bonferroni-correctie laat zien dat otters met een nachtbraker als partner significant tevredener zijn over hun huishouden dan otters met een dagslaper (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>.008</mn></mrow><annotation encoding="application/x-tex">p = .008</annotation></semantics></math>) of met een wisselende partner (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>.017</mn></mrow><annotation encoding="application/x-tex">p = .017</annotation></semantics></math>); tussen dagslaper en wisselend is het verschil niet significant (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&gt;</mo><mn>.99</mn></mrow><annotation encoding="application/x-tex">p &gt; .99</annotation></semantics></math>).</p>
 <blockquote class="blockquote">
-<p>Een ANCOVA met partner_stijl als factor en gedeelde_tijd als covariaat toonde een significant effect van gedeelde tijd op huishoudtevredenheid, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>74</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>58.85</mn></mrow><annotation encoding="application/x-tex">F(1, 74) = 58.85</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>.001</mn></mrow><annotation encoding="application/x-tex">p &lt; .001</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="normal">η</mi><mi>p</mi><mn>2</mn></msubsup><mo>=</mo><mn>.44</mn></mrow><annotation encoding="application/x-tex">\eta^2_p = .44</annotation></semantics></math>, en een significant effect van partner_stijl na correctie, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>74</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>6.15</mn></mrow><annotation encoding="application/x-tex">F(2, 74) = 6.15</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>.003</mn></mrow><annotation encoding="application/x-tex">p = .003</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="normal">η</mi><mi>p</mi><mn>2</mn></msubsup><mo>=</mo><mn>.14</mn></mrow><annotation encoding="application/x-tex">\eta^2_p = .14</annotation></semantics></math>. De parallellisme-aanname was houdbaar, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>72</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.38</mn></mrow><annotation encoding="application/x-tex">F(2, 72) = 0.38</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>.69</mn></mrow><annotation encoding="application/x-tex">p = .69</annotation></semantics></math>. Adjusted means: dagslaper <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mo>*</mo></msup><mo>=</mo><mn>66.48</mn></mrow><annotation encoding="application/x-tex">\bar{Y}^* = 66.48</annotation></semantics></math>, nachtbraker <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mo>*</mo></msup><mo>=</mo><mn>74.16</mn></mrow><annotation encoding="application/x-tex">\bar{Y}^* = 74.16</annotation></semantics></math>, wisselend <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mo>*</mo></msup><mo>=</mo><mn>67.08</mn></mrow><annotation encoding="application/x-tex">\bar{Y}^* = 67.08</annotation></semantics></math>. Paarsgewijze vergelijkingen met Bonferroni-correctie lieten zien dat nachtbrakers significant hoger scoorden dan dagslapers (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>.008</mn></mrow><annotation encoding="application/x-tex">p = .008</annotation></semantics></math>) en dan wisselende partners (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>.017</mn></mrow><annotation encoding="application/x-tex">p = .017</annotation></semantics></math>).</p>
+<p>Een ANCOVA met partner_stijl als factor en gedeelde_tijd als covariaat toonde een significant effect van gedeelde tijd op huishoudtevredenheid, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>74</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>58.85</mn></mrow><annotation encoding="application/x-tex">F(1, 74) = 58.85</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mn>.001</mn></mrow><annotation encoding="application/x-tex">p &lt; .001</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="normal">η</mi><mi>p</mi><mn>2</mn></msubsup><mo>=</mo><mn>.44</mn></mrow><annotation encoding="application/x-tex">\eta^2_p = .44</annotation></semantics></math>, en een significant effect van partner_stijl op huishoudtevredenheid na correctie, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>74</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>6.15</mn></mrow><annotation encoding="application/x-tex">F(2, 74) = 6.15</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>.003</mn></mrow><annotation encoding="application/x-tex">p = .003</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="normal">η</mi><mi>p</mi><mn>2</mn></msubsup><mo>=</mo><mn>.14</mn></mrow><annotation encoding="application/x-tex">\eta^2_p = .14</annotation></semantics></math>. De parallellisme-aanname was houdbaar, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>72</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.38</mn></mrow><annotation encoding="application/x-tex">F(2, 72) = 0.38</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>.69</mn></mrow><annotation encoding="application/x-tex">p = .69</annotation></semantics></math>. Adjusted means: dagslaper <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mo>*</mo></msup><mo>=</mo><mn>66.48</mn></mrow><annotation encoding="application/x-tex">\bar{Y}^* = 66.48</annotation></semantics></math>, nachtbraker <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mo>*</mo></msup><mo>=</mo><mn>74.16</mn></mrow><annotation encoding="application/x-tex">\bar{Y}^* = 74.16</annotation></semantics></math>, wisselend <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mover><mi>Y</mi><mo accent="true">‾</mo></mover><mo>*</mo></msup><mo>=</mo><mn>67.08</mn></mrow><annotation encoding="application/x-tex">\bar{Y}^* = 67.08</annotation></semantics></math>. Paarsgewijze vergelijkingen met Bonferroni-correctie lieten zien dat otters met een nachtbraker als partner significant tevredener waren over hun huishouden dan otters met een dagslaper (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>.008</mn></mrow><annotation encoding="application/x-tex">p = .008</annotation></semantics></math>) of met een wisselende partner (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>.017</mn></mrow><annotation encoding="application/x-tex">p = .017</annotation></semantics></math>).</p>
 </blockquote>
 </div>
 </div>
@@ -7703,12 +7718,12 @@ gedeelde_tijd 0.38191162   0.4429925</code></pre>
 <td style="text-align: center;">7</td>
 <td>onderwijs</td>
 <td><strong>Factorial ANOVA</strong> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3 \times 3</annotation></semantics></math>)</td>
-<td><strong>Instinker.</strong> SES is hier <strong>categoriaal</strong> (laag/midden/hoog), niet continu. “Rekening houden met” suggereert ANCOVA — maar ANCOVA vereist een <strong>continue</strong> covariaat. Met een categoriale tweede variabele zit je in factorial-ANOVA-land: methode <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math> SES, met hoofd-effecten + eventueel interactie. Was SES als IQ-score (continu) gemeten, dan was het wel ANCOVA</td>
+<td><strong>Instinker.</strong> SES is hier <strong>categoriaal</strong> (laag/midden/hoog), niet continu. “Rekening houden met” suggereert ANCOVA — maar ANCOVA vereist een <strong>continue</strong> covariaat. Met een categoriale tweede variabele zit je in factorial-ANOVA-land: methode <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>×</mi><annotation encoding="application/x-tex">\times</annotation></semantics></math> SES, met hoofd-effecten + eventueel interactie. Was SES als continue score gemeten (bijvoorbeeld het inkomen), dan was het wel ANCOVA</td>
 </tr>
 </tbody>
 </table>
 <p><strong>Bonus.</strong> Twee covariaten (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">K = 2</annotation></semantics></math>): nog steeds ANCOVA-structuur, alleen met <strong>meerdere covariaten</strong> — in dit oefenboek aangestipt in T9. Geen aparte techniek, wel een paar extra punten: multicollineariteit tussen covariaten (VIF), <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><msub><mi>f</mi><mi>w</mi></msub><mo>=</mo><mi>N</mi><mo>−</mo><mi>I</mi><mo>−</mo><mi>K</mi></mrow><annotation encoding="application/x-tex">df_w = N - I - K</annotation></semantics></math>, en de adjusted means worden geconditioneerd op de grand means van <strong>alle</strong> covariaten tegelijk.</p>
-<p><strong>Inzicht — wat de zeven vignetten samen je geven.</strong> Zeven verschillende werelden, vier verschillende technieken. De <strong>context</strong> stuurt niet de keuze; de <strong>structuur</strong> doet dat. Een <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">2 \times 3</annotation></semantics></math>-design in een HR-afdeling vraagt dezelfde factorial ANOVA als een <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">2 \times 3</annotation></semantics></math>-design bij dassen-burchten (thema 2). Een baseline-correctie in een depressie-trial vraagt dezelfde ANCOVA als familie-hulp-correctie bij bevers. Wie de structuur leest, kiest goed — onafhankelijk van of de proefpersoon vier poten of twee heeft.</p>
+<p><strong>Inzicht — wat de zeven vignetten samen je geven.</strong> Zeven verschillende werelden, vier verschillende technieken. De <strong>context</strong> stuurt niet de keuze; de <strong>structuur</strong> doet dat. Een <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">2 \times 3</annotation></semantics></math>-design in een HR-afdeling vraagt dezelfde factorial ANOVA als het <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">3 \times 2</annotation></semantics></math>-design bij de dassen-burchten (thema 2). Een baseline-correctie in een depressie-trial vraagt dezelfde ANCOVA als familie-hulp-correctie bij bevers. Wie de structuur leest, kiest goed — onafhankelijk van of de proefpersoon vier poten of twee heeft.</p>
 <p>De val: aannemen dat “mensen” een eigen statistiek hebben. Dat is verwarrend; daarom oefenen we met dieren — schone vraag, geen ruis van persoonlijke voorkeuren. Maar de transfer-stap (vignet 1, 2, 4, 5 en 7 hier) moet je net zo soepel kunnen maken. Dat is wat dit slot je vraagt.</p>
 </div>
 </div>
@@ -7722,11 +7737,11 @@ gedeelde_tijd 0.38191162   0.4429925</code></pre>
 <p>ANCOVA is een flexibele techniek met veel variaties. Wat dit thema je gaf is de hoofdingang — één factor, één covariaat, additief model, parallellisme-check. Wat hierachter ligt en in dit oefenboek <strong>niet</strong> behandeld wordt:</p>
 <ul>
 <li><strong>Meerdere covariaten in R uitwerken</strong> (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">K \geq 2</annotation></semantics></math>) — wat er aan de vrijheidsgraden verandert, zie je in T9; hoe het model in R eruitziet, staat in het kader <em>Voor wie verder wil — een tweede covariaat in R</em>. Verder dan dat gaat dit oefenboek niet.</li>
-<li><strong>Polynomiale of niet-lineaire covariaat</strong> — <code>lm(Y ~ poly(covariaat, 2) + factor)</code> voor kwadratische trends, of GAM (<code>mgcv::gam</code>) voor flexibele smoothers. Niet behandeld; centreren wordt dan extra belangrijk om VIF onder controle te houden.</li>
+<li><strong>Polynomiale of niet-lineaire covariaat</strong> — <code>lm(Y ~ poly(covariaat, 2) + factor)</code> voor kwadratische trends, of GAM (<code>mgcv::gam</code>) voor flexibele smoothers. Niet behandeld.</li>
 <li><strong>MANCOVA</strong> — meerdere afhankelijke variabelen tegelijk, met covariaat-correctie. Thema 5 (MANOVA) behandelt hem niet; daar staat hij, net als hier, onder <em>Wat blijft liggen</em>.</li>
 <li><strong>Causale alternatieven voor ANCOVA bij groepen die niet door loting zijn gevormd</strong> — DAG’s, propensity score matching, instrumentele variabelen. <em>Waarom</em> je ze nodig kunt hebben, staat bij T8 (Lord’s paradox); <em>hoe</em> ze werken, valt buiten dit oefenboek.</li>
-<li><strong>Heterogene slopes als ontwerpkeuze</strong> — geen “schending” maar een moderation-analyse: het effect van de factor is dan niet één getal maar hangt af van de covariaat-waarde. Te schatten via <code>emtrends()</code> of via simple-slope-uitwerking bij specifieke covariaat-niveaus.</li>
-<li><strong>Robuuste ANCOVA</strong> — bij sterke meetfout in de covariaat of niet-normale residuen; zie het <code>WRS2</code>-pakket (Wilcox).</li>
+<li><strong>Heterogene slopes als ontwerpkeuze</strong> — geen “schending” maar een moderation-analyse: het effect van de factor is dan niet één getal maar hangt af van de covariaat-waarde. Te schatten via <code>emtrends()</code> of via simple-slope-uitwerking bij specifieke covariaat-niveaus. Het kader <em>Voor wie verder wil — als de hellingen verschillen: een moderatie-effect</em> in 3.2.c wijst die route aan; uitgewerkt wordt hij niet.</li>
+<li><strong>Robuuste ANCOVA</strong> — bij uitschieters of niet-normale residuen; zie het <code>WRS2</code>-pakket (Wilcox). Tegen sterke meetfout in de covariaat helpt dat niet: daarvoor noemt T7 modellen met latente variabelen.</li>
 <li><strong>Bayesiaanse ANCOVA</strong> — een alternatief inferentie-frame; <code>BayesFactor</code> of <code>brms</code> als toegankelijke ingangen.</li>
 </ul>
 <p>Voor verdieping: Tabachnick &amp; Fidell (2007); Maxwell, Delaney &amp; Kelley (2017, <em>design and analysis</em>); Field (2018, hoofdstuk ANCOVA); Wilcox (2017) voor robuuste varianten.</p>
@@ -7743,7 +7758,7 @@ gedeelde_tijd 0.38191162   0.4429925</code></pre>
 <section id="verantwoording" class="level1">
 <h1>Verantwoording</h1>
 <p>Dit oefenboek is geschreven voor studenten die covariantieanalyse leren via R. De didactische lijnen volgen de gangbare opbouw van Nederlandse universitaire MVDA-cursussen; alle voorbeelden, datasets, vragen en formuleringen in dit hoofdstuk zijn origineel. De gebruikte drempels en formules zijn standaard statistische conventies; verwijzingen naar Cohen (1988) en Tabachnick &amp; Fidell (2007) volgen de gebruikelijke citaatpraktijk in dit veld.</p>
-<p><em>Versie: November 2026 — CountCamp Lab</em></p>
+<p><em>Versie: December 2026 — CountCamp Lab</em></p>
 
 
 </section>
