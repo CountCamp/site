@@ -168,9 +168,12 @@ proef "--productie stopt niet als de namenpoort rood is" pers \
 proef "--nakijken roept de namenpoort niet aan" pers \
   '  namen_nakijken       blokkerend "$(nog_te_pushen)" || code=1
 ' ''
+# Het anker is de regel eronder: die maakt het stuk uniek (op --proefdruk staat dezelfde
+# aanroep). Sinds de merge met de perswacht (2-12-2026) is dat perswacht_nakijken, niet
+# meer `doe bash _spooksite`.
 proef "--lokaal roept de namenpoort niet aan" pers \
   '  namen_nakijken melden "$(nog_te_pushen)"
-  doe bash _spooksite' '  doe bash _spooksite'
+  perswacht_nakijken melden' '  perswacht_nakijken melden'
 proef "de namenpoort houdt nooit tegen" pers \
   '       echo "  Staat _tools/namenwacht.py er, en draait hij los?" ;;
   esac

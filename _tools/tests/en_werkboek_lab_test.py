@@ -268,7 +268,9 @@ def proefsite(wortel: str) -> str:
     leidt zijn doelmap af uit zijn eigen plek, dus hij schrijft hier en niet in de repo."""
     for rel in ("_tools/publish_workbook.py", "_tools/en_bouw.py"):
         schrijf(os.path.join(wortel, rel), BRON[rel])
-    for rel in ("_tools/tellerregel.py", "_tools/taalonderdelen.py"):
+    # perswacht sinds 23-11-2026: zonder hem weigert de pers (afloop 3).
+    for rel in ("_tools/tellerregel.py", "_tools/taalonderdelen.py", "_tools/perswacht.py",
+                "_tools/perswacht_soorten.tsv", "_tools/perswacht_regels.tsv"):
         shutil.copy2(os.path.join(REPO, rel), os.path.join(wortel, rel))
     return os.path.join(wortel, "_tools", "publish_workbook.py")
 
@@ -437,9 +439,19 @@ def deel_b() -> bool:
     shutil.copy2(os.path.join(REPO, "_tools", "tellerregel.py"), os.path.join(oud, "_tools", "tellerregel.py"))
     code_oud, _ = publiceer(os.path.join(oud, "_tools", "publish_workbook.py"), src, "--name", "proefboek")
     nl_oud = bytes_onder(os.path.join(oud, "oefenboeken", "proefboek"))
-    uitslag(code_oud == 0 and nl == nl_oud,
-            f"en byte voor byte gelijk aan publish_workbook.py van 4e28ed8 ({len(nl)} bestanden)",
-            f"afloop oud {code_oud}; verschil in {sorted(set(nl) ^ set(nl_oud)) or [k for k in nl if nl[k] != nl_oud.get(k)]}")
+    # Sinds 23-11-2026 (spoor perswacht_intern) is er één bedoeld verschil: de oude pers
+    # zette het R-hulpje uit de wegwijzer _common op de site (stap 2b), en zo kwamen
+    # er 44 interne bestanden op countcamp.org. Dat ene bestand mist nu, en de pers
+    # moet het bij naam noemen; al het andere blijft byte voor byte gelijk.
+    geweerd = sorted(set(nl_oud) - set(nl))
+    uitslag(code_oud == 0 and geweerd == ["common/helper.R"] and not set(nl) - set(nl_oud)
+            and all(nl[k] == nl_oud[k] for k in nl),
+            f"en byte voor byte gelijk aan publish_workbook.py van 4e28ed8 ({len(nl)} bestanden), "
+            f"op het geweerde R-hulpje na ({', '.join(geweerd) or 'niets geweerd'})",
+            f"afloop oud {code_oud}; alleen in oud {geweerd}; alleen in nieuw {sorted(set(nl) - set(nl_oud))}; "
+            f"anders {[k for k in nl if k in nl_oud and nl[k] != nl_oud[k]]}")
+    uitslag("NIET MEE: oefenboeken/proefboek/common/helper.R  (uit de bron-_common, stap 2b)" in uit,
+            "  en de pers noemt het weggelaten R-hulpje bij naam, met waar het vandaan kwam", uit[-600:])
 
     # 11. Een naam die niet in de stempel past.
     code, uit = publiceer(script, src, "--section", "en/workbooks", "--name", "Proef Boek")

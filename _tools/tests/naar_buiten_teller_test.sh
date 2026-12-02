@@ -54,6 +54,9 @@ nep_basis() {  # $1 = naam -> maakt de repo, geeft het pad terug
   # Sinds 27-11-2026 een ZESDE: de variabelenwacht. Zelfde reden; zijn eigen toets
   # is variabelenwacht_test.sh.
   printf 'print("variabelenwacht - nagemaakt, alles in orde")\n' > "$r/_tools/variabelenwacht.py"
+  # Sinds 23-11-2026 een ZEVENDE: de perswacht. Zelfde reden; zijn eigen zaken
+  # staan in perswacht_test.sh, met de echte naar_buiten.sh.
+  printf 'print("perswacht - nagemaakt, schoon")\n' > "$r/_tools/perswacht.py"
   echo "$r"
 }
 

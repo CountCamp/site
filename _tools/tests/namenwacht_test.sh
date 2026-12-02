@@ -430,6 +430,8 @@ nep_pers() {  # $1 = naam -> een proefrepo met naar_buiten.sh erbij
   printf 'print("doorstuurders - nagemaakt, alles in orde")\n' > "$r/_tools/doorstuurders.py"
   printf 'print("  losse bladzijden: 0 nagelopen, 0 gat(en) - nagemaakt")\n' > "$r/_tools/taalonderdelen.py"
   printf 'print("variabelenwacht - nagemaakt, alles in orde")\n' > "$r/_tools/variabelenwacht.py"
+  # Sinds 2-12-2026 ook de perswacht; zijn eigen zaken staan in perswacht_test.sh.
+  printf 'print("perswacht - nagemaakt, schoon")\n' > "$r/_tools/perswacht.py"
   G "$r" add -A && G "$r" commit -q -m pers
   echo "$r"
 }

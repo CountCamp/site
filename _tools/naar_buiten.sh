@@ -312,6 +312,51 @@ namen_nakijken() {   # $1 = blokkerend | melden   $2 = bereik van de commitberic
   return 0
 }
 
+# ---- niets interns en niets persoonlijks naar buiten -------------------
+# Op 23-11-2026 stonden er 44 interne bestanden van vier oefenboeken op de site
+# (R-hulpjes, maak_*-scripts, een Lua-filter, TeX, een README), twee met een
+# regel die niet naar buiten hoorde: een thuispad met de accountnaam erin, en
+# een persoonlijke regel. publish_workbook.py zei "Compleet en gevalideerd" en
+# deze poort "Alle poorten staan groen" -- geen van de vier wachters keek naar
+# wát er de deur uitging, alleen of het kloppend was.
+# _tools/perswacht.py leest elk bijgehouden bestand onder oefenboeken/ en en/:
+# in een oefenboek alleen de soorten uit _tools/perswacht_soorten.tsv, en nergens
+# een regel uit _tools/perswacht_regels.tsv of uit de privélijst in het brein
+# (patronen die zelf al zeggen wat ze tegenhouden; zie de kop van perswacht.py).
+# Zonder privélijst kijkt hij niet (3), en dan houdt deze poort je tegen.
+# publish_workbook.py roept dezelfde
+# wachter aan; dit vangt elke andere weg (een pers met de hand, een kopie).
+# BLOKKEREND OP --productie EN OP --proefdruk, en dat is anders dan de poorten
+# hierboven: een proefdruk duwt de tak naar de openbare repo en zet hem op
+# countcamp.org/pr-preview/. Een persoonlijke regel die daar staat, is gelekt;
+# een proefweg om te kijken is er alleen op --lokaal, en daar meldt hij.
+# Rood kan hij alleen worden door een echte vondst: elk patroon heeft een echt
+# geval gevangen (zie de kop van perswacht_regels.tsv).
+# Op --proefdruk leest hij de tak die geduwd wordt (--commit <tak>), niet de
+# werkkopie: met --tak kan dat een andere zijn dan waar je op staat.
+perswacht_nakijken() {   # $1 = blokkerend | melden   $2.. = extra voor perswacht.py
+  local streng="$1" code=0
+  shift
+  python3 "$HIER/_tools/perswacht.py" "$@" | sed 's/^/  /' || code=$?
+  if [ "$code" -eq 0 ]; then return 0; fi
+  case "$code" in
+    1) echo "  Er gaat iets naar de site dat er niet hoort (de paden staan hierboven)."
+       echo "  Herstellen: haal het weg in het lab en pers opnieuw -- publish_workbook.py"
+       echo "  laat zulke bestanden sinds 23-11-2026 zelf weg -- of, voor een bestand"
+       echo "  dat er al staat: git rm <pad>. Gaat een patroon onterecht af, dan staat"
+       echo "  het met zijn reden in _tools/perswacht_regels.tsv, of -- bij [privé r<n>] --"
+       echo "  op regel n van de privélijst die de uitvoer hierboven noemt." ;;
+    3) echo "  De perswacht kon niet kijken. Dat is geen schone uitslag maar"
+       echo "  een blinde: stilte betekent ongeldig, nooit goed." ;;
+    *) echo "  De perswacht zelf liep vast (afloopcode $code). Wat hij had moeten"
+       echo "  meten is dus ONGEMETEN -- dit zegt niets over de bestanden."
+       echo "  Staat _tools/perswacht.py er, en draait hij los?" ;;
+  esac
+  if [ "$streng" = blokkerend ]; then return 1; fi
+  echo "  (hier houdt dit je niet tegen -- op --proefdruk en --productie wel)"
+  return 0
+}
+
 # ---- de GEBOUWDE site: elke bladzij precies één teller, of geen ---------
 # `tellers_nakijken` hierboven leest de BRONNEN van de bijlagen. Sinds
 # 14-11-2026 (spoor teller2; ontworpen 9-10, spoor teller) zet de bouw zelf de
@@ -437,6 +482,7 @@ case "$WEG" in
   taalstukken_nakijken blokkerend || code=1
   variabelen_nakijken  blokkerend || code=1
   namen_nakijken       blokkerend "$(nog_te_pushen)" || code=1
+  perswacht_nakijken   blokkerend || code=1
   echo
   if [ "$code" = 0 ]; then
     echo "Alle poorten staan groen. --productie zou hierop niet struikelen."
@@ -455,6 +501,7 @@ case "$WEG" in
   taalstukken_nakijken melden
   variabelen_nakijken melden
   namen_nakijken melden "$(nog_te_pushen)"
+  perswacht_nakijken melden
   doe bash _spooksite/maak_banner.sh "lokale proefdruk" "tak $(huidige_tak)"
   if [ -z "$DROOG" ]; then
     # Niet ter plaatse: Quarto loopt dan de hele map af, ook .claude/worktrees/
@@ -493,6 +540,7 @@ case "$WEG" in
     git status --short | head -10 | sed 's/^/    /'
     exit 1
   fi
+  perswacht_nakijken blokkerend --commit "$TAK" || { echo "STOP: een proefdruk staat op internet; dit gaat er niet heen."; exit 1; }
   doe git push -u origin "$TAK"
   if [ -z "$DROOG" ]; then
     if gh pr view "$TAK" >/dev/null 2>&1; then
@@ -539,6 +587,7 @@ case "$WEG" in
   taalstukken_nakijken blokkerend || { echo "  Niet geleverd."; exit 1; }
   variabelen_nakijken blokkerend || { echo "  Niet geleverd."; exit 1; }
   namen_nakijken blokkerend origin/main..main || { echo "  Niet geleverd."; exit 1; }
+  perswacht_nakijken blokkerend   || { echo "  Niet geleverd."; exit 1; }
   echo
   echo "  dan bouwen en controleren dat dit géén proefdruk is:"
   if [ -z "$DROOG" ]; then

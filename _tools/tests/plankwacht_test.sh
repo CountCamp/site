@@ -740,6 +740,9 @@ printf 'print("namenwacht - nagemaakt, alles in orde")\n' > "$T7/_tools/namenwac
 # Sinds 27-11-2026 een ZESDE: de variabelenwacht. Zelfde reden; zijn eigen zaken
 # staan in variabelenwacht_test.sh.
 printf 'print("variabelenwacht - nagemaakt, alles in orde")\n' > "$T7/_tools/variabelenwacht.py"
+# Sinds 23-11-2026 een ZEVENDE: de perswacht. Zelfde reden; zijn eigen zaken staan
+# in perswacht_test.sh.
+printf 'print("perswacht - nagemaakt, schoon")\n' > "$T7/_tools/perswacht.py"
 # Eén echte bladzij mét teller, zodat de tellerwachter hier groen staat omdat
 # hij iets ZAG en niet omdat er niets te zien was.
 mkdir -p "$T7/oefenboeken/geteld"

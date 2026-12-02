@@ -29,6 +29,10 @@ PROEFSITE="$M/proefsite"
 mkdir -p "$PROEFSITE/_tools"
 cp "$POORT" "$PROEFSITE/_tools/publish_workbook.py"
 cp "$REGEL" "$PROEFSITE/_tools/tellerregel.py"
+# Sinds 23-11-2026 (spoor perswacht_intern) weigert de pers zonder zijn perswacht
+# (afloop 3). De echte, met zijn twee lijsten; zijn eigen zaken staan in
+# perswacht_test.sh.
+cp _tools/perswacht.py _tools/perswacht_soorten.tsv _tools/perswacht_regels.tsv "$PROEFSITE/_tools/"
 
 TELLER='<script data-goatcounter="https://countcamp.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>'
 

@@ -49,8 +49,20 @@ Dat kunnen we niet 1-op-1 in de countcamp_site-repo plakken, om drie redenen:
      buiten zijn map, en daar schrijft hij niet. Mist die zijn stukken (een nieuw
      paar), dan zegt hij dat (OVERKANT, LET OP). Een oefenboek zonder tweeling
      krijgt alleen de regel "0 bladzij(den)".
+  7. Wat deze pers neerzet, staat op een openbare site. Op 23-11-2026 stonden er
+     44 interne bestanden van vier oefenboeken op countcamp.org (R-hulpjes,
+     maak_*-scripts, een Lua-filter, TeX, een README), twee met een regel die
+     niet naar buiten hoorde, en dit script meldde "Compleet en gevalideerd".
+     Quarto zette ze niet in _site/: stap 2b hieronder kopieerde de hele
+     bron-_common/ erbij. → onder oefenboeken/ en en/workbooks/ alleen de soorten
+     uit _tools/perswacht_soorten.tsv, de rest bij naam genoemd en niet
+     gekopieerd; en een persoonlijke regel (_tools/perswacht_regels.tsv en de
+     privélijst in het brein) laat het
+     script weigeren. Allebei via _tools/perswacht.py, dezelfde wachter die
+     naar_buiten.sh draait, en vóór het vorige boek wordt weggegooid: de nieuwe
+     stand wordt eerst op een bouwplaats naast de doelmap gemaakt en gekeurd.
 
-Dit script doet 1, 2, 4, 5 en 6 deterministisch + valideert dat geen enkele asset
+Dit script doet 1, 2, 4, 5, 6 en 7 deterministisch + valideert dat geen enkele asset
 breekt. Punt 3 is een eenmalige config-regel en wordt hier alleen gecontroleerd.
 
 Gebruik
@@ -68,11 +80,13 @@ Daarna NIET meteen pushen: bash _tools/publiceer_en.sh keurt en/ (stempel, links
 taal, merken, werkbriefjes) en schrijft het manifest. Zie de kop daarvan, punt d3.
 
 Veilig: leest alleen uit --src (en, voor een Engels oefenboek, git in het lab),
-schrijft alleen naar <section>/<name>/ in de site-repo. Raakt de werkboek-bron NIET aan.
+schrijft alleen naar <section>/<name>/ in de site-repo, en zolang hij bezig is naar
+een bouwplaats <section>/.pers-<naam>-*/ ernaast (die ruimt hij zelf op; blijft hij
+staan na een harde onderbreking, dan ziet git status hem). Raakt de werkboek-bron NIET aan.
 """
 
 from __future__ import annotations
-import argparse, os, re, shutil, subprocess, sys, html
+import argparse, collections, os, re, shutil, subprocess, sys, html, tempfile
 from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -172,6 +186,128 @@ def rewrite_refs(text: str) -> str:
     for old, new in RENAMES.items():
         text = text.replace(old + "/", new + "/")
     return text
+
+
+def doelnaam(rel: str) -> str:
+    """Waar een bestand uit de render in de doelmap komt: na het hernoemen (stap 2)."""
+    kop, _, rest = rel.replace(os.sep, "/").partition("/")
+    return f"{RENAMES.get(kop, kop)}/{rest}" if rest else rel
+
+
+def kopieer_toegelaten(src: str, doel: str, mag) -> list[str]:
+    """Kopieer <src> naar <doel> (dat er nog niet is), alleen de bestanden waarvoor
+    mag(pad) waar is. Mappen gaan altijd mee; wegwijzers worden gevolgd, zoals
+    shutil.copytree dat standaard doet. Geeft de overgeslagen paden, vanaf <src>."""
+    weg: list[str] = []
+
+    def negeer(map_: str, namen: list[str]) -> list[str]:
+        uit = []
+        for n in namen:
+            p = os.path.join(map_, n)
+            if not os.path.isdir(p) and not mag(n):
+                uit.append(n)
+                weg.append(os.path.relpath(p, src))
+        return uit
+
+    shutil.copytree(src, doel, ignore=negeer)
+    return sorted(weg)
+
+
+def bouw_nieuwe_stand(src: str, bouw: str, mag) -> tuple[list[tuple[str, str]], int, int]:
+    """Stap 1 tot en met 3 op <bouw> (dat er nog niet is): kopiëren, hernoemen, de
+    bron-_common erbij, strippen en verwijzingen herschrijven. Alleen wat mag(naam)
+    toelaat komt erin. Geeft (weggelaten als (pad in het boek, herkomst), gestripte
+    data:text/html-tags, gestripte 'Andere formaten'-blokken)."""
+    weg: dict[str, str] = {}
+
+    # 1) verse kopie, alleen de toegelaten soorten
+    for rel in kopieer_toegelaten(src, bouw, mag):
+        weg.setdefault(doelnaam(rel), "uit de render")
+
+    # 2) mappen hernoemen
+    for old, new in RENAMES.items():
+        o = os.path.join(bouw, old)
+        if os.path.isdir(o):
+            shutil.move(o, os.path.join(bouw, new))
+            log(f"  hernoemd: {old}/ -> {new}/")
+
+    # 2b) bron-_common méékopiëren.
+    #     Tot 23-11-2026 stond hier: "de HTML linkt ook naar bv. _common/R/figuren.R
+    #     ('bekijk de code')" -- en dus kwam de hele bron-_common mee, R-hulpjes,
+    #     generatorscripts, filters en TeX incluis. Nagemeten die dag: geen enkele
+    #     bladzij of zoekindex wees er een aan, en via de wegwijzer ts_oefenboek/en/
+    #     _common -> OZP 1 kreeg het Engelse TS-oefenboek zo de _common van een ander
+    #     boek. Sindsdien alleen de soorten die de perswacht toelaat; wat er nog
+    #     doorkomt (datasets, plaatjes, stijl), noemt hij bij de telling hieronder.
+    #     workbook-root = de map boven _site.
+    if os.path.basename(src) == "_site":
+        src_common = os.path.join(os.path.dirname(src), "_common")
+        if os.path.isdir(src_common):
+            dst_common = os.path.join(bouw, "common")
+            merged = 0
+            for root, _d, files in os.walk(src_common):
+                rel = os.path.relpath(root, src_common)
+                tgt = os.path.join(dst_common, rel) if rel != "." else dst_common
+                for fn in files:
+                    t = os.path.join(tgt, fn)
+                    if os.path.exists(t):
+                        continue
+                    if not mag(fn):
+                        weg.setdefault(os.path.relpath(t, bouw).replace(os.sep, "/"),
+                                       "uit de bron-_common, stap 2b")
+                        continue
+                    os.makedirs(tgt, exist_ok=True)
+                    shutil.copy2(os.path.join(root, fn), t)
+                    merged += 1
+            log(f"  bron-_common gemerged in common/: {merged} bestand(en)")
+
+    # 3) per .html/.css/.json: strip data:text/html + herschrijf refs
+    stripped_total = 0
+    formats_total = 0
+    for root, _d, files in os.walk(bouw):
+        for fn in files:
+            if not fn.endswith((".html", ".css", ".json")):
+                continue
+            f = os.path.join(root, fn)
+            s = open(f, encoding="utf-8", errors="ignore").read()
+            orig = len(s)
+            if fn.endswith(".html"):
+                s, n = strip_data_html_links(s)
+                stripped_total += n
+                s, m = strip_other_formats(s)
+                formats_total += m
+            s = rewrite_refs(s)
+            if len(s) != orig or fn.endswith((".css", ".json")):
+                open(f, "w", encoding="utf-8").write(s)
+    return sorted(weg.items()), stripped_total, formats_total
+
+
+def bestanden_onder(map_: str, voor: str):
+    """(sitepad, bytes) voor elk bestand onder <map_>, met <voor> ervoor: de vorm
+    waarin perswacht.keur ze leest."""
+    for root, dirs, files in os.walk(map_):
+        dirs.sort()
+        for fn in sorted(files):
+            f = os.path.join(root, fn)
+            with open(f, "rb") as h:
+                yield f"{voor}/{os.path.relpath(f, map_).replace(os.sep, '/')}", h.read()
+
+
+def wijst_naar(map_: str, weg: set[str], verwijzingen) -> list[str]:
+    """Welke bladzij of welk stijlblad onder <map_> wijst een bestand aan dat niet is
+    meegekopieerd? validate_assets leest alleen de bladzijden; een lettertype dat
+    een stijlblad nodig heeft en dat de soortenlijst weert, zou anders stil breken."""
+    uit = []
+    for root, _d, files in os.walk(map_):
+        for fn in sorted(files):
+            if not fn.endswith((".html", ".css")):
+                continue
+            f = os.path.join(root, fn)
+            rel = os.path.relpath(f, map_).replace(os.sep, "/")
+            tekst = open(f, encoding="utf-8", errors="ignore").read()
+            for doel in sorted(verwijzingen(rel, tekst) & weg):
+                uit.append(f"{rel}  ->  {doel}")
+    return uit
 
 
 # Een plek in een JavaScript-sjabloon is geen bestand. Waarom (spoor en_pers_jasp,
@@ -615,65 +751,72 @@ def main() -> int:
                 "ziet deze voorproef niet (zie voorproef_taalstukken). Gaat het daarna mis, dan staat het "
                 "boek er al half.")
 
+    # 0c) de perswacht (punt 7). Zonder zijn lijsten weet deze pers niet wat er naar
+    #     buiten mag, en dan kopieert hij niets: niet gekeken is niet groen (3).
+    try:
+        import perswacht  # noqa: E402
+        toe, persregels = perswacht.soorten(), perswacht.regels()
+    except Exception as e:  # noqa: BLE001 -- ook een ImportError: een pers zonder wachter draait niet
+        log(f"FOUT: de perswacht kan niet kijken ({type(e).__name__}: {e}) — zonder _tools/perswacht.py en "
+            f"zijn lijsten (ook de privélijst) weet deze pers niet wat er naar buiten mag. Niets aangeraakt.")
+        return 3
+    sectie = os.path.relpath(dst, SITE_ROOT).replace(os.sep, "/")
+    soort_aan = os.path.normpath(args.section).replace(os.sep, "/") in perswacht.BOEKMAPPEN
+    mag = (lambda n: perswacht.toegelaten(n, toe)) if soort_aan else (lambda n: True)
+
+    # 1-3) de nieuwe stand, eerst op een bouwplaats naast de doelmap (bij een
+    #      dry-run in /tmp). Pas als de perswacht hem schoon vindt, gaat het vorige
+    #      boek weg en komt deze ervoor in de plaats -- net als bij de stempel en de
+    #      taalstukken hierboven weigert de pers dus terwijl het oude boek er nog staat.
     if args.dry_run:
-        log("[dry-run] zou kopiëren + strippen + valideren; stop hier.")
-        return 0
+        bouwplaats = tempfile.mkdtemp(prefix="pers-")
+    else:
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        bouwplaats = tempfile.mkdtemp(prefix=f".pers-{os.path.basename(dst)}-", dir=os.path.dirname(dst))
+    try:
+        bouw = os.path.join(bouwplaats, "boek")
+        weg, stripped_total, formats_total = bouw_nieuwe_stand(src, bouw, mag)
+        log(f"  gestripte data:text/html-tags: {stripped_total}")
+        log(f"  gestripte 'Other Formats'-blokken: {formats_total}")
 
-    # 1) verse kopie
-    if os.path.exists(dst):
-        shutil.rmtree(dst)
-    shutil.copytree(src, dst)
+        # 3b) de perswacht op precies wat er straks staat
+        if not soort_aan:
+            log(f"  perswacht: de soortenlijst geldt niet voor {args.section}/ (alleen "
+                f"{' en '.join(m + '/' for m in perswacht.BOEKMAPPEN)}); alles is gekopieerd, de regels gelden wel")
+        elif weg:
+            per = collections.Counter(perswacht.soort(p) or "(geen extensie)" for p, _h in weg)
+            log(f"  perswacht: {len(weg)} bestand(en) NIET meegenomen — geen soort die een oefenboek nodig heeft "
+                f"({', '.join(f'{s} {n}' for s, n in per.most_common())}); zie _tools/perswacht_soorten.tsv:")
+            for p, herkomst in weg:
+                log(f"    NIET MEE: {sectie}/{p}  ({herkomst})")
+        else:
+            log("  perswacht: niets weggelaten — elk bestand is van een toegelaten soort")
+        uitslag = perswacht.keur(bestanden_onder(bouw, sectie), toe, persregels)
+        code_pw = perswacht.meld(uitslag, f"de nieuwe stand van {sectie}/", toe, persregels,
+                                 uit=lambda s: log("  " + s))
+        verwezen = wijst_naar(bouw, {p for p, _h in weg}, perswacht.verwijzingen)
+        for v in verwezen:
+            log(f"    WIJST NAAR IETS DAT NIET MEEGAAT: {v}")
+        if code_pw != 0 or verwezen:
+            if verwezen:
+                log(f"FOUT: {len(verwezen)} verwijzing(en) naar een bestand dat de pers weglaat. Hoort die soort "
+                    f"op de site, zet hem dan met een reden in _tools/perswacht_soorten.tsv; anders hoort de "
+                    f"verwijzing niet in het oefenboek.")
+            if code_pw == 1:
+                log("FOUT: de perswacht houdt dit tegen (zie hierboven). Haal de regel weg in het lab en "
+                    "render opnieuw; een patroon dat onterecht afgaat, staat in _tools/perswacht_regels.tsv "
+                    "of, als 'privé r<n>', op regel n van de privélijst die hierboven genoemd is.")
+            log("  Niets aangeraakt: het vorige boek staat er nog.")
+            return code_pw if code_pw in (1, 3) else 1
 
-    # 2) mappen hernoemen
-    for old, new in RENAMES.items():
-        o = os.path.join(dst, old)
-        if os.path.isdir(o):
-            shutil.move(o, os.path.join(dst, new))
-            log(f"  hernoemd: {old}/ -> {new}/")
-
-    # 2b) bron-_common méékopiëren (R-helpers, filters, ...).
-    #     De werkboek-render kopieert alleen _common/styles naar _site, maar de
-    #     HTML linkt ook naar bv. _common/R/figuren.R ("bekijk de code"). Door de
-    #     bron-_common te mergen in common/ resolven die links — leerzaam voor
-    #     studenten. workbook-root = de map boven _site.
-    if os.path.basename(src) == "_site":
-        src_common = os.path.join(os.path.dirname(src), "_common")
-        if os.path.isdir(src_common):
-            dst_common = os.path.join(dst, "common")
-            os.makedirs(dst_common, exist_ok=True)
-            merged = 0
-            for root, _d, files in os.walk(src_common):
-                rel = os.path.relpath(root, src_common)
-                tgt = os.path.join(dst_common, rel) if rel != "." else dst_common
-                os.makedirs(tgt, exist_ok=True)
-                for fn in files:
-                    s = os.path.join(root, fn)
-                    t = os.path.join(tgt, fn)
-                    if not os.path.exists(t):
-                        shutil.copy2(s, t)
-                        merged += 1
-            log(f"  bron-_common gemerged in common/: {merged} bestand(en)")
-
-    # 3) per .html/.css/.json: strip data:text/html + herschrijf refs
-    stripped_total = 0
-    formats_total = 0
-    for root, _d, files in os.walk(dst):
-        for fn in files:
-            if not fn.endswith((".html", ".css", ".json")):
-                continue
-            f = os.path.join(root, fn)
-            s = open(f, encoding="utf-8", errors="ignore").read()
-            orig = len(s)
-            if fn.endswith(".html"):
-                s, n = strip_data_html_links(s)
-                stripped_total += n
-                s, m = strip_other_formats(s)
-                formats_total += m
-            s = rewrite_refs(s)
-            if len(s) != orig or fn.endswith((".css", ".json")):
-                open(f, "w", encoding="utf-8").write(s)
-    log(f"  gestripte data:text/html-tags: {stripped_total}")
-    log(f"  gestripte 'Other Formats'-blokken: {formats_total}")
+        if args.dry_run:
+            log("[dry-run] gekopieerd, gestript en gekeurd op een bouwplaats in /tmp; stop hier.")
+            return 0
+        if os.path.exists(dst):
+            shutil.rmtree(dst)
+        os.rename(bouw, dst)
+    finally:
+        shutil.rmtree(bouwplaats, ignore_errors=True)
 
     # 4) de bezoekersteller — elke bladzij, of het gaat niet door
     al_goed, bijgezet, overgeslagen = zorg_voor_tellers(dst)
