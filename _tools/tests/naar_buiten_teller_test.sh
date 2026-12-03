@@ -357,7 +357,7 @@ for m in oefenboeken en manuscript speeltjes tabellen tables archief; do
   [ -e "$m" ] && ln -s "$PWD/$m" "$ECHT_TAAL/$m"
 done
 # Sinds 28-11-2026 kijkt hij ook of beide kanten van elk auto- en eigen-paar er staan
-# (zaak 6o), en die hebben hun bron in de wortel: index.qmd, cv-en.qmd ...
+# (zaak 6o), en die hebben hun bron in de wortel: index.qmd, cv.qmd ...
 for f in *.qmd; do
   ln -s "$PWD/$f" "$ECHT_TAAL/$f"
 done

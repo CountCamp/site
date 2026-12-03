@@ -60,8 +60,10 @@ MUTATIES = [
      lambda t: t.replace("gc.zgo.at/count.js", "gc.zgo.at/weg.js"),
      "bezoekersteller"),
     ("dode link op de Engelse thuispagina", "en/index.html",
-     lambda t: t.replace('href="../cv-en.html"', 'href="../cv-en-bestaat-niet.html"', 1),
-     "cv-en-bestaat-niet.html"),
+     # Het CV in het menu: sinds 3-12-2026 en/cv.html, dus vanaf en/index.html "cv.html";
+     # tot die dag "../cv-en.html" in de wortel (spoor site_steun_af).
+     lambda t: t.replace('href="cv.html"', 'href="cv-bestaat-niet.html"', 1),
+     "cv-bestaat-niet.html"),
     ("hreflang naar het Engels weg op een Nederlandse tweeling", "diensten.html",
      lambda t: re.sub(r'<link rel="alternate" hreflang="en"[^>]*>\n?', "", t),
      "diensten.html: hreflang"),

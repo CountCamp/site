@@ -67,9 +67,13 @@ from taalonderdelen import paren, vol_adres, stuk, pas_toe_los, BASIS  # noqa: E
 LIBS_VAN = "site_libs"      # zo noemt Quarto ze in _site_en/
 LIBS_NAAR = "en/libs"       # zo staan ze op de site; Quarto negeert site_libs als bijlage
 # Engelse bladzijden die NIET onder en/ staan, maar wel bij de Engelse site horen:
-# de cv (staat al lang op /cv-en.html) en de twee Engelse speeltjes uit het menu.
-# Hun links worden net zo streng gekeurd, want het Engelse menu wijst ernaar.
-ENGELS_BUITEN_EN = ["cv-en.html", "tables/index.html", "speeltjes/solomon-en.html"]
+# de twee losse Engelse bladzijden die Quarto niet bouwt. Hun links worden net zo
+# streng gekeurd, want er wordt vanuit het Engels naar gewezen.
+# Tot 3-12-2026 stond hier ook cv-en.html: het Engelse CV, gebouwd door de
+# Nederlandse ronde en dus met het Nederlandse menu. Sinds die dag is het
+# en/cv.qmd (spoor site_steun_af) en staat er op /cv-en.html een doorstuurder
+# (_tools/doorstuurders.py), geen Engelse bladzij.
+ENGELS_BUITEN_EN = ["tables/index.html", "speeltjes/solomon-en.html"]
 # De werkkopieën van zetters (`claude --worktree`) staan onder .claude/worktrees/,
 # elk een volledige kopie van de repo. Geen bron en nooit site: keuring 0 zegt
 # het hardop als er toch een in een bouwmap staat, en verder loopt geen keuring

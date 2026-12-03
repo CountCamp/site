@@ -325,7 +325,7 @@ def main():
                  eerste('title="This page in English">EN</a></nav>',
                         'title="This page in English">EN</a> · Koop nu</nav>'))
         verminkt("een hreflang naar een ander domein (cv.html)", "cv.html",
-                 eerste('hreflang="en" href="https://countcamp.org/cv-en.html"', 'hreflang="en" href="https://example.com/cv-en.html"'))
+                 eerste('hreflang="en" href="https://countcamp.org/en/cv.html"', 'hreflang="en" href="https://example.com/en/cv.html"'))
         verminkt("een script direct achter de balk (tabellen/index.html)", "tabellen/index.html",
                  eerste("})();\n</script>\n", "})();\n</script>\n<script>document.title='x'</script>\n"))
         verminkt("de balk drie keer op één bladzij (index.html)", "index.html",
