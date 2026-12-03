@@ -49,3 +49,61 @@ blijven zoals ze waren.
 - Contrast "na", op het papier #fdfcf9: letter 11,35:1; rand 3,14:1 (een rand met
   55 % dekking komt uit op #8091a3); focusring 6,75:1; gevuld, papierwit op
   donkerblauw, 11,35:1. AA vraagt 4,5:1 voor tekst en 3:1 voor rand en ring.
+
+---
+
+# Tweede ronde — de 404-knop, de voettekst, één Engelse spreuk (3-12-2026)
+
+Ben liet C de zware knoppen opzoeken (*"beter zoek jij ze op toch?"*). In de gebouwde site
+(500 html-bladzijden in `_site/`, 44 in `_site_en/`, nagelopen met een Python-wandeling over
+`<a>` en `<button>` met de klasse `btn`) is er naast de steunknop precies één:
+`_site/404.html`, `btn btn-primary`. De andere 408 `btn`'s zijn Quarto's eigen knopjes (zijbalk
+open/dicht, zoeken). De Engelse bouw heeft geen eigen 404.
+
+| bestand | vóór | na |
+|---|---|---|
+| `404.qmd` r.18 | `{.btn .btn-primary style="margin-top:1.5rem;"}` | `{.cc-knop style="margin-top:1.5rem;"}` |
+| `styles.css` r.777–808 | regels voor `a.cc-steun-knop` | dezelfde regels voor `a.cc-steun-knop, a.cc-knop` (rust, aanwijzen/focus, focusring) |
+| `_quarto.yml` r.66 | `Bouwt met [Quarto]…` | `Gebouwd met [Quarto]…` |
+| `en/book/index.qmd` r.41 | `then the material in.` | `then the numbers in.` (MIEKE-notitie r.27–40 bijgewerkt; de reden van 28-11 staat er als INGETROKKEN) |
+
+## Hoe dit gemaakt is
+
+- `python3 _proefdruk_knop/meet_404.py voor` vóór de wijziging, op `_site/` zoals mijn
+  voorganger hem om 22:19 bouwde (404.qmd en de voet sindsdien ongewijzigd), met `styles.css`
+  van 92945991; `meet_404.py na` na de bouw. Zelfde werkwijze als `meet_knop.py`
+  (`knop_404.mjs`: Chrome zonder scherm, muis echt boven de knop, focus afgedwongen), en
+  dezelfde rekenregel voor het contrast. Uitkomst: `contrast_404.txt`.
+- `_tools/publiceer_en.sh`: KLAAR, afloop 0 (`publiceer_en_2026-12-03.log`). Nederlands
+  ongemoeid: 1622 bestanden, 0 anders. In `en/` veranderde alleen `en/book/index.html`.
+- `_tools/naar_buiten.sh --nakijken`: "Alle poorten staan groen", afloop 0
+  (`naar_buiten_nakijken_2026-12-03.log`).
+- taalnaad (`taalnaad.py kijk --geen-takken`), op main en op deze tak: dezelfde regels
+  (`taalnaad_main.txt`, `taalnaad_site_knop.txt`). Het rood dat er staat, stond er al: 1 achter
+  (`en/workbooks/index.qmd`), 2 onleesbaar (twee speeltjes), 3 NAAD-regels in de kop van
+  `en/book/index.qmd` en `en/workbooks/index.qmd`. Deze tak raakt geen enkele kop: de wijziging
+  in `en/book/index.qmd` begint op r.28, na de YAML.
+
+## Wat je ziet
+
+| afdruk | wat |
+|---|---|
+| `404_390_voor.png` → `404_390_na.png` | de hele foutbladzij op een telefoon: de knop van vol Bootstrap-blauw naar omlijnd, en onderaan "Bouwt met Quarto." → "Gebouwd met Quarto." |
+| `404_1300_voor.png` → `404_1300_na.png` | idem op 1300 px |
+| `404_{390,1300}_{voor,na}_aanwijzen.png` | onder de muis: vroeger een iets donkerder Bootstrap-blauw, nu het donkerblauw van de koppen, zoals de steunknop |
+| `404_1300_{voor,na}_focus.png` | met het toetsenbord: nu de ring van de steunknop (2 px #2f5d86) |
+
+## Wat de meting zegt (uit `contrast_404.txt`)
+
+- Vóór: wit op Bootstraps blauw #2780e3 = 3,97:1 in rust. Dat haalt AA niet (4,5:1), en het is
+  niet het blauw van de site (#2a79a7 of #1a3a5c) maar dat van het thema cosmo.
+- Na: in rust, onder de muis en met focus op 390 en 1300 px gelijk aan de steunknop op
+  steun.html, op alle 12 gemeten velden (letter, vulling, rand, randdikte, ring, hoek,
+  lettergrootte, gewicht, binnenruimte …). Vóór: 26 verschillen per breedte, bv. de letter in
+  rust wit `rgb(255, 255, 255)` tegen donkerblauw `rgb(26, 58, 92)`.
+- De knop werd groter: 245,56 × 40,25 → 291,22 × 48,69 px. Dat is de maat van de steunknop
+  (zelfde binnenruimte en letter); de tekst is iets langer dan "Geef een bedrag naar keuze".
+  De letter gaat van de schreefletter van de bladzij (op de afdruk te zien; `body` zet Georgia,
+  de lettersoort zelf is niet gemeten) naar de Helvetica van de steunknop.
+- Niet gemeten: Bootstraps eigen focusteken (een `box-shadow`); de meting leest alleen
+  `outline`. Vóór staat daarom bij focus geen ring, wat niet wil zeggen dat er niets was.
