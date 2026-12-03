@@ -257,14 +257,15 @@ zonder het scriptje geldt de rug-vorm, en dat is ook `VORM_STANDAARD` (nagekeken
 28-11-2026). Zet iemand de standaard op `"kaart"`, dan blijven de twee Engelse planken
 rug — en die zou dan ook hier vermeld moeten staan.
 
-## 12. De steunknop staat op twee plekken per taal
+## 12. De steunknop, en de zin erbij, staan op meer plekken per taal
 
 | | |
 |---|---|
 | **bron** | `steun.qmd` en `en/support.qmd` — de knop *Geef een bedrag naar keuze* / *Give an amount of your choice*, klasse `.cc-steun-knop`, link `{{< var steun.stripe >}}` |
-| **kopie** | `manuscript/index.qmd` en `en/book/index.qmd`, het blok `.cc-boek-steun` onderaan het boekdeel (3-12-2026, spoor boek_steun): dezelfde knoptekst, letterlijk, plus een kleine link naar de kop *Liever zelf overmaken?* / *Prefer a bank transfer?* (anker `#liever-zelf-overmaken` / `#prefer-a-bank-transfer`) |
-| **bewaakt door** | de **link**: niets nodig, hij komt uit `_variables.yml` (en `_tools/variabelenwacht.py` ziet een Engelse bladzij die hem niet draagt). De **knoptekst** en de **ankers**: **niets** — met het oog. Verandert de kop op `steun.qmd`, dan verandert Quarto het anker mee en springt de kleine link nergens meer heen, zonder foutmelding |
-| **handeling** | Knoptekst of kop op `steun.qmd` / `en/support.qmd` veranderd → het blok op de boekbladzij mee. Daarna `bash _tools/publiceer_en.sh` voor de Engelse kant |
+| **kopie 1** | `manuscript/index.qmd` en `en/book/index.qmd`, het blok `.cc-boek-steun` onderaan het boekdeel (3-12-2026, spoor boek_steun): dezelfde knoptekst, letterlijk, plus een kleine link naar de kop *Liever zelf overmaken?* / *Prefer a bank transfer?* (anker `#liever-zelf-overmaken` / `#prefer-a-bank-transfer`). Erboven zin B, door Ben gekozen op 3-12-2026: *Dit boek maak ik in de uren naast mijn betaalde werk. Het liefst zou ik niets anders doen. Een gift gaat vooral naar dit boek.* / *I make this book in the hours around my paid work. Given the choice, I'd do nothing else. A gift goes mainly into this book.* |
+| **kopie 2** (lab) | `countcamp_lab/boek/_atelier/_afterbody.html` (sjabloon `cc-steun-sjabloon`, onder elk hoofdstuk) en de Engelse afleiding uit `boek/en/_maak_afterbody_en.py`: dezelfde zin B, dezelfde knoptekst, en de link **met de hand** — het lab rendert zonder de site en kan `_variables.yml` niet lezen. Daarachter staat *eenmalig, via Stripe* / *one-off, via Stripe* in plaats van de overmaaklink. Op 3-12-2026 nog op de lab-tak `worktree-boek_steun_h` (c74280c34), niet in de lab-main |
+| **bewaakt door** | de **link**: op de site niets nodig, hij komt uit `_variables.yml` (en `_tools/variabelenwacht.py` ziet een Engelse bladzij die hem niet draagt); in het lab `boek/_tools/steunregel_wacht.py`, die hem vergelijkt met `steun.stripe` en daarvoor `lees_variabelen` uit `_tools/variabelenwacht.py` van déze repo laadt — hernoem die functie niet zonder het lab mee te nemen. De **knoptekst**, **zin B** en de **ankers**: **niets** — met het oog. `en_bouw.py` toetst wel of `steun.html` bestaat, maar knipt het `#anker` eraf (`los_op`). Verandert de kop op `steun.qmd`, dan verandert Quarto het anker mee en springt de kleine link nergens meer heen, zonder foutmelding |
+| **handeling** | Knoptekst of kop op `steun.qmd` / `en/support.qmd` veranderd → het blok op de boekbladzij mee, en de knoptekst in het lab. Zin B veranderd → op de boekbladzij (NL en EN) en in het lab tegelijk. Daarna `bash _tools/publiceer_en.sh` voor de Engelse kant, en in het lab een volledige NL-pers (`_afterbody.html` raakt alle hoofdstukken) |
 
 Waarom dezelfde woorden en niet een eigen knop: Ben vroeg op 3-12-2026 of de
 donatielinks op de hele site "in overeenstemming" zijn, "geen verwarring". Eén
