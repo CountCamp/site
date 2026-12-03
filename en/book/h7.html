@@ -3486,6 +3486,13 @@ font-style: italic;
 
 <nav id="boek-sidebar" aria-label="Contents"></nav>
 
+
+<template id="cc-steun-sjabloon">
+  <p class="cc-steunregel">I make this book in the hours around my paid work. Given the choice, I’d do nothing else. A gift goes mainly into this book.
+    <span class="cc-steun-geef"><a class="cc-steun-knop" href="https://buy.stripe.com/cNicN79T65nu5oS6iF0oM00">Give an amount of your choice</a>
+    <span class="cc-steun-noot">one-off, via Stripe</span></span></p>
+</template>
+
 <script id="cc-secties">window.CC_SECTIES = {};</script>
 
 <script>
@@ -3668,7 +3675,7 @@ font-style: italic;
     for (var i = 0; i < CH.length; i++) { if (CH[i].f === here) return; }   // gewoon bekend
     if (location.hostname === 'countcamp.org') return;
     var melding = 'ONHERKENDE BLADZIJ: "' + bestand + '" staat niet in de hoofdstuktabel ' +
-      'van boek/en/_maak_afterbody_en.py (EN_HOOFDSTUKKEN). Voetregel, Dank-link en doorklik-knop ontbreken ' +
+      'van boek/en/_maak_afterbody_en.py (EN_HOOFDSTUKKEN). Voetregel, steunregel, Dank-link en doorklik-knop ontbreken ' +
       'op deze bladzij -- meet er niets aan. Zie boek/_tools/LEESMIJ_lokaal_meten.md.';
     if (window.console && console.error) console.error(melding);
     function toon() {
@@ -3724,6 +3731,23 @@ font-style: italic;
     a.appendChild(el('span', 'sd-tekst', 'Thanks'));
     a.appendChild(el('span', 'sd-pijl', '›'));
     wrap.appendChild(a); host.appendChild(wrap);
+  })();
+
+  // ---- de steunregel: één stille regel, één klik naar de betaalpagina ----
+  // Uit het sjabloon bovenaan dit bestand, alleen op een hoofdstuk, en altijd
+  // als allerlaatste: onder alles wat het hoofdstuk zelf zegt. Twee redenen. Op het
+  // laatste hoofdstuk is het wit tussen de slotregel en de haarlijn van de voetregel
+  // gemeten op phi kwadraat (keuzes.md, PB1), en alles wat daartussen komt te staan,
+  // breekt die maat. En een "Dank" direct onder de knop leest als een bedankje
+  // voor de gift, terwijl hij naar het dankwoord gaat; daarom komt de regel ook ná
+  // de Dank. Zo blijft het slot van elk hoofdstuk zoals het was, met de regel eronder.
+  (function () {
+    var cur = null;
+    for (var i = 0; i < CH.length; i++) { if (CH[i].f === here) { cur = CH[i]; break; } }
+    var sj = document.getElementById('cc-steun-sjabloon');
+    if (!cur || !sj || !sj.content) return;
+    var host = document.getElementById('quarto-document-content') || document.querySelector('main.content') || document.body;
+    host.appendChild(sj.content.cloneNode(true));
   })();
 
   // Terug + home + 'alles openklappen'
@@ -4087,6 +4111,38 @@ geeft elke <p> uitvulling, afbreekstreepjes en een ondermarge voor de
   .slot-dank .sd-tekst { font-style: italic; border-bottom: 1px dotted rgba(120,114,106,0.35); padding-bottom: 1px; }
   .slot-dank a:hover .sd-tekst { border-bottom-color: rgba(120,114,106,0.6); }
   .slot-dank .sd-pijl { color: #b8b0a2; }
+  /* de steunregel: klein, grijs en niet cursief. Grijzer dan de lopende tekst,
+     anders leest hij als een nieuw begin van de bladzij; niet zo bleek als de
+     voetregel, want die haalt het contrast voor leesbare tekst niet (2,13:1). Deze
+     grijs haalt 5,43:1 op het papier (WCAG vraagt 4,5:1).
+     De knop is die van de site (.cc-steun-knop: dezelfde vorm, letter en
+     donkerblauw), maar omlijnd in plaats van gevuld, en een maat kleiner. Gevuld
+     was hij het zwaarste vlak op de bladzij, zwaarder dan de doorklik naar het
+     volgende hoofdstuk en dan de stille twijfelknop in de hoek; hij hoort niet
+     harder te praten dan het boek. Bij aanwijzen vult hij zich wel, zodat hij
+     zich als knop laat kennen. De bladzijden laden de stijl van de site niet
+     (embed-resources, alleen boek.css), dus staat die hier. boek.css geeft elke
+     <p> uitvulling en afbreekstreepjes; die horen niet bij één regel met een knop. */
+  .cc-steunregel { margin: 2.4em 0 0; font-size: 0.88em; line-height: 1.9;
+    color: #6f675b; text-align: left; hyphens: manual; -webkit-hyphens: manual; }
+  /* Geen margin-left op de knop: hij begint zijn eigen regel (.cc-steun-geef
+     hieronder), en een marge zou hem daar uit de lijn van de zin erboven duwen. */
+  .cc-steunregel a.cc-steun-knop { display: inline-block;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 600;
+    font-size: 0.95em; line-height: 1.3; padding: .35em .9em; border-radius: 8px;
+    background: transparent; color: #1a3a5c; border: 1px solid rgba(26, 58, 92, 0.55);
+    text-decoration: none; white-space: nowrap; }
+  .cc-steunregel a.cc-steun-knop:hover,
+  .cc-steunregel a.cc-steun-knop:focus-visible { background: #1a3a5c; border-color: #1a3a5c; color: #fdfcf9; }
+  .cc-steunregel a.cc-steun-knop:focus-visible { outline: 2px solid #2f5d86; outline-offset: 2px; }
+  /* zegt wat er achter de knop zit: één keer, en buiten deze site. Knop en noot
+     breken samen: los viel de noot op 1300 px onder het begin van de zin, ver van de
+     knop waar hij bij hoort. Sinds de zin van 3-12 (drie zinnen, met een punt
+     erachter in plaats van "Wie wil bijdragen:") staan ze op een eigen regel onder
+     de zin, zoals onder het boek op de site; ernaast sprong de knop per schermbreedte
+     naar een andere plek in de alinea. */
+  .cc-steunregel .cc-steun-geef { display: block; margin-top: .35em; white-space: nowrap; }
+  .cc-steunregel .cc-steun-noot { font-size: 0.9em; }
 </style>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
@@ -4494,4 +4550,4 @@ geeft elke <p> uitvulling, afbreekstreepjes en een ondermarge voor de
 
 
 </body></html>
-<!-- countcamp-publicatie H7 bron-hash=3b8e5efe7cc6627f4ad6b805e362515f060fc647a5a6fa1b39174b81dc09a986 geleverd=2026-12-03T15:19:49 -->
+<!-- countcamp-publicatie H7 bron-hash=5d56253b695156da2bc59127b46a51a36ea3f10602768c36f7e19745b1d784cb geleverd=2026-12-03T17:57:50 -->
