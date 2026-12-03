@@ -1,0 +1,105 @@
+
+== 0. voorwaarden
+  quarto 1.9.38
+  10 Engelse bron(nen) onder en/
+  nl_bron: 10 Engelse bron(nen), 10 met stempel, 0 fout, 2 waarvan het Nederlands sindsdien bewoog
+    BIJ TE WERKEN: en/toys/index.qmd: speeltjes/index.qmd veranderde 4 keer na addf47b — laatste: bd2ff080 2026-11-14 sitezinnen: huis_fixes-teksten, de tweelingkaart gelijk, en de werknotitiezin weg [geen-vertaling]
+    BIJ TE WERKEN: en/workbooks/index.qmd: oefenboeken/index.qmd veranderde 11 keer na b9a3002 — laatste: cbbd7871 2026-12-03 Oefenboekenplank NL+EN: één stille regel naar de steunbladzij onderaan [geen-vertaling]
+  na het manifest: 10 Engelse bron(nen) en _quarto-en.yml vergeleken met bron_commit=0a52cf2c, 1 veranderd sinds die bouw
+    ACHTER OP ZIJN BRON: en/book/index.html: gebouwd van en/book/index.qmd@0a52cf2c (het manifest), en en/book/index.qmd veranderde daarna -- 1 keer gecommit na 0a52cf2c, laatst: a979b56b 2026-12-03 404-knop omlijnd, voettekst 'Gebouwd met Quarto.', één Engelse spreuk 
+    -> bash _tools/publiceer_en.sh bouwt ze opnieuw. Geen weigering: wat er in en/ staat, is gekeurd, alleen ouder dan zijn bron.
+    (dekt niet: _quarto.yml, styles.css, taalparen.tsv, taalwissel en de bijlagen uit het lab (en/book/, en/toys/, en/workbooks/<naam>/) -- die kunnen een Engelse bladzij ook veranderen)
+  bewaard vóór de run: 252 bestand(en) onder en/, het manifest, git status (1 regel(s)) -> _site_en_werk/repo_voor_run
+
+== 1. nulmeting: de Nederlandse site zoals hij nu is
+  $ quarto render   (via _tools/schone_bouw.py: in een kopie zonder .claude/)
+  foto: 1622 Nederlandse bestanden (alles behalve en/) -> _site_en_werk/foto_voor.json
+
+== 2. spooksite eerst: Nederlands en Engels als proefdruk, naar _site_spook/
+balk geschreven: /Users/ben/Documents/Ben_OS/countcamp_site/.claude/worktrees/site_knop/_spooksite/banner.html  (Engelse proefdruk · tak worktree-site_knop · publiceer_en.sh)
+  $ quarto render --profile spook --output-dir _site_spook   (via _tools/schone_bouw.py: in een kopie zonder .claude/)
+  $ quarto render --profile en,spook   (via _tools/schone_bouw.py: in een kopie zonder .claude/)
+  en/ in de repo terug zoals vóór de bouw: 0 teruggezet, 0 weggehaald (die maakte deze run zelf); nagemeten: 252 bestand(en) onder en/, 0 anders
+  BIJ TE WERKEN: en/book/index.qmd, rij H4 in de tabel is overbodig: en/book/h4.html bestaat, en zijn eigen onderwerpregel wint. Haal de rij weg.
+  BIJ TE WERKEN: en/book/index.qmd, rij H5 in de tabel is overbodig: en/book/h5.html bestaat, en zijn eigen onderwerpregel wint. Haal de rij weg.
+  BIJ TE WERKEN: en/book/index.qmd, rij H6 in de tabel is overbodig: en/book/h6.html bestaat, en zijn eigen onderwerpregel wint. Haal de rij weg.
+  BIJ TE WERKEN: en/book/index.qmd, rij H7 in de tabel is overbodig: en/book/h7.html bestaat, en zijn eigen onderwerpregel wint. Haal de rij weg.
+  BIJ TE WERKEN: en/book/index.qmd, rij H8 in de tabel is overbodig: en/book/h8.html bestaat, en zijn eigen onderwerpregel wint. Haal de rij weg.
+  BIJ TE WERKEN: en/book/index.qmd, de rij voor de beweging "Derde beweging · Verschil op de proef" is overbodig: en/book/h4.html noemt hem zelf. Haal de rij weg.
+  BIJ TE WERKEN: en/book/index.qmd, de rij voor de beweging "Vierde beweging · Verschil onthechten" is overbodig: en/book/h8.html noemt hem zelf. Haal de rij weg.
+  inhoud en/book/index: 13 hoofdstukken uit manuscript/, 9 in het Engels (0, 1, 2, 3, 4, 5, 6, 7, 8), 4 grijs met een link naar het Nederlands (9, 10, 11, 12), 5 bewegingen
+  gebouwd: 23 Engelse bladzijde(n) onder en/ — bv. en/about.html
+  _site_spook: 24 oude gegenereerde bestanden onder en/ weggehaald (bronnen en losse Engelse bladzijden blijven)
+  neergezet in _site_spook/en/: 23 bladzijde(n), 128 verwijzing(en) site_libs → libs, 14 bibliotheekbestand(en)
+  bekeken: 45 bladzijde(n) onder en/, 2 Engelse daarbuiten, 47 Nederlandse met tweeling
+  werkruimte: 0 map(pen) .claude/ in de site (moet 0)
+  links: 3316 lokale verwijzing(en) op 94 bladzijde(n) + en/libs-css, 0 komen nergens uit — bv. archief/index.html -> ../archief/index.html
+    8 keer een plek in een JavaScript-sjabloon (${…) niet meegeteld: geen bestand (Quarto's lightbox: a[href="${href}"])
+  uit het lab: 9 bladzij(den) met de stempel van de lab-pers, 0 met een stempel die niet klopt — bv. en/book/h0.html
+  zijbalk uit het lab: 81 hoofdstukverwijzing(en) op 9 bladzij(den), 0 fout
+  uit een oefenboek: 24 bladzij(den) met de stempel van publish_workbook.py, 0 met een stempel die niet klopt — bv. en/workbooks/inferential-statistics/00_voorkennis_z/00_voorkennis_z.html
+  uit de speelkist: 2 speeltje(s) uit het lab onder en/toys/, 0 zonder herkomst — bv. en/toys/elephants-memory.html
+  merktekens (spook): 45 bladzijde(n), 0 fout; daarvan 35 bijlage(n) uit het lab, de speelkist of een oefenboek, net zo gekeurd — bv. en/book/h0.html
+  taal: 47 Engelse bladzijde(n), 0 zonder lang="en…"
+  tweelingen: 47 paar uit taalparen.tsv, 0 fout — bv. index.html ↔ en/index.html
+  taalbalk: 500 .html-bladzijde(n) nagelopen, 47 van de 47 Nederlandse tweelingen dragen hem, 0 fout — bv. archief/index.html
+  losse tweelingen: 37 paar, 0 fout
+  contactgegevens: 32 mailadres(sen)/IBAN(s) nagelopen tegen de Nederlandse tweeling (waarvan 9 als tekenreeks in een script), 0 wijken af — bv. en/services.html: mailadres inzichtelijk@gmail.com; 52 keer mailto: in een script, stijlblok of commentaar niet meegeteld (ziet geen bezoeker)
+  werkbriefjes: 45 bladzijde(n), 0 met een MIEKE-/BEN-notitie in de HTML
+  zoekindex: 42 item(s) in search.json, 0 met het taalknopje erin
+  verweesd: 0 Quarto-bladzij(den) onder en/ zonder bron (33 uit het lab niet meegeteld: 9 uit het boek, 24 uit een oefenboek; hun bron staat daar)
+
+  geen gaten
+  bekijken: open /Users/ben/Documents/Ben_OS/countcamp_site/.claude/worktrees/site_knop/_site_spook/en/index.html
+
+== 3. echt, eerst in _site/ (nog niet in de repo)
+  $ quarto render --profile en   (via _tools/schone_bouw.py: in een kopie zonder .claude/)
+  en/ in de repo terug zoals vóór de bouw: 0 teruggezet, 0 weggehaald (die maakte deze run zelf); nagemeten: 252 bestand(en) onder en/, 0 anders
+  BIJ TE WERKEN: en/book/index.qmd, rij H4 in de tabel is overbodig: en/book/h4.html bestaat, en zijn eigen onderwerpregel wint. Haal de rij weg.
+  BIJ TE WERKEN: en/book/index.qmd, rij H5 in de tabel is overbodig: en/book/h5.html bestaat, en zijn eigen onderwerpregel wint. Haal de rij weg.
+  BIJ TE WERKEN: en/book/index.qmd, rij H6 in de tabel is overbodig: en/book/h6.html bestaat, en zijn eigen onderwerpregel wint. Haal de rij weg.
+  BIJ TE WERKEN: en/book/index.qmd, rij H7 in de tabel is overbodig: en/book/h7.html bestaat, en zijn eigen onderwerpregel wint. Haal de rij weg.
+  BIJ TE WERKEN: en/book/index.qmd, rij H8 in de tabel is overbodig: en/book/h8.html bestaat, en zijn eigen onderwerpregel wint. Haal de rij weg.
+  BIJ TE WERKEN: en/book/index.qmd, de rij voor de beweging "Derde beweging · Verschil op de proef" is overbodig: en/book/h4.html noemt hem zelf. Haal de rij weg.
+  BIJ TE WERKEN: en/book/index.qmd, de rij voor de beweging "Vierde beweging · Verschil onthechten" is overbodig: en/book/h8.html noemt hem zelf. Haal de rij weg.
+  inhoud en/book/index: 13 hoofdstukken uit manuscript/, 9 in het Engels (0, 1, 2, 3, 4, 5, 6, 7, 8), 4 grijs met een link naar het Nederlands (9, 10, 11, 12), 5 bewegingen
+  gebouwd: 23 Engelse bladzijde(n) onder en/ — bv. en/about.html
+  _site: 24 oude gegenereerde bestanden onder en/ weggehaald (bronnen en losse Engelse bladzijden blijven)
+  neergezet in _site/en/: 23 bladzijde(n), 128 verwijzing(en) site_libs → libs, 14 bibliotheekbestand(en)
+  bekeken: 45 bladzijde(n) onder en/, 2 Engelse daarbuiten, 47 Nederlandse met tweeling
+  werkruimte: 0 map(pen) .claude/ in de site (moet 0)
+  links: 3224 lokale verwijzing(en) op 94 bladzijde(n) + en/libs-css, 0 komen nergens uit — bv. archief/index.html -> ../archief/index.html
+    8 keer een plek in een JavaScript-sjabloon (${…) niet meegeteld: geen bestand (Quarto's lightbox: a[href="${href}"])
+  uit het lab: 9 bladzij(den) met de stempel van de lab-pers, 0 met een stempel die niet klopt — bv. en/book/h0.html
+  zijbalk uit het lab: 81 hoofdstukverwijzing(en) op 9 bladzij(den), 0 fout
+  uit een oefenboek: 24 bladzij(den) met de stempel van publish_workbook.py, 0 met een stempel die niet klopt — bv. en/workbooks/inferential-statistics/00_voorkennis_z/00_voorkennis_z.html
+  uit de speelkist: 2 speeltje(s) uit het lab onder en/toys/, 0 zonder herkomst — bv. en/toys/elephants-memory.html
+  merktekens (echt): 45 bladzijde(n), 0 fout; daarvan 35 bijlage(n) uit het lab, de speelkist of een oefenboek, net zo gekeurd — bv. en/book/h0.html
+  taal: 47 Engelse bladzijde(n), 0 zonder lang="en…"
+  tweelingen: 47 paar uit taalparen.tsv, 0 fout — bv. index.html ↔ en/index.html
+  taalbalk: 500 .html-bladzijde(n) nagelopen, 47 van de 47 Nederlandse tweelingen dragen hem, 0 fout — bv. archief/index.html
+  losse tweelingen: 37 paar, 0 fout
+  contactgegevens: 32 mailadres(sen)/IBAN(s) nagelopen tegen de Nederlandse tweeling (waarvan 9 als tekenreeks in een script), 0 wijken af — bv. en/services.html: mailadres inzichtelijk@gmail.com; 52 keer mailto: in een script, stijlblok of commentaar niet meegeteld (ziet geen bezoeker)
+  werkbriefjes: 45 bladzijde(n), 0 met een MIEKE-/BEN-notitie in de HTML
+  zoekindex: 42 item(s) in search.json, 0 met het taalknopje erin
+  verweesd: 0 Quarto-bladzij(den) onder en/ zonder bron (33 uit het lab niet meegeteld: 9 uit het boek, 24 uit een oefenboek; hun bron staat daar)
+
+  geen gaten
+
+== 4. in de repo: en/
+  repo: 24 oude gegenereerde bestanden onder en/ weggehaald (bronnen en losse Engelse bladzijden blijven)
+  neergezet in ./en/: 23 bladzijde(n), 128 verwijzing(en) site_libs → libs, 14 bibliotheekbestand(en)
+
+== 5. Nederlands ongemoeid: opnieuw bouwen, zoals de Action het doet
+  $ quarto render   (via _tools/schone_bouw.py: in een kopie zonder .claude/)
+  gekeurd = geleverd: 24 gegenereerde bestanden in en/ vergeleken met _site/en, 0 verschil(len)
+  foto: 1622 Nederlandse bestanden (alles behalve en/) -> _site_en_werk/foto_na.json
+  nederlands ongemoeid: voor 1622, na 1622 bestanden — 0 weg, 0 bij, 0 anders
+
+== 6. manifest
+  # MANIFEST status=OK afloop=0 bladzijden=45 libs=14 machine=broodje bron=sessie wanneer=2026-12-03T22:38:55+0100
+
+KLAAR voor de echte site. De pers: git add en _tools/en_manifest.txt, commit,
+en lever met _tools/naar_buiten.sh --productie.
+   M _tools/en_manifest.txt
+   M en/book/index.html
