@@ -69,9 +69,14 @@ open/dicht, zoeken). De Engelse bouw heeft geen eigen 404.
 
 ## Hoe dit gemaakt is
 
-- `python3 _proefdruk_knop/meet_404.py voor` vóór de wijziging, op `_site/` zoals mijn
-  voorganger hem om 22:19 bouwde (404.qmd en de voet sindsdien ongewijzigd), met `styles.css`
-  van 92945991; `meet_404.py na` na de bouw. Zelfde werkwijze als `meet_knop.py`
+- Tussendoor kwam main op 67c068d5 (spoor telmee404: de regel *"Deze pagina telt niet mee.
+  Jij wel."* boven de knop, Bens woorden). Main is onder dit werk gezet (409266f4; de botsing in
+  404.qmd was alleen dat beide wijzigingen aan dezelfde plek grensden, en beide staan er).
+- `python3 _proefdruk_knop/meet_404.py voor --css-van 67c068d5`: gebouwd met 404.qmd en
+  `_quarto.yml` tijdelijk precies zoals op main (`git diff main` gaf 0 regels), via
+  `_tools/schone_bouw.py`, met `styles.css` van main. Daarna die twee terug en de echte bouw;
+  `meet_404.py na` op die bouw. Zo verschillen vóór en na alleen in deze wijziging, en staat
+  de telregel op allebei. Zelfde werkwijze als `meet_knop.py`
   (`knop_404.mjs`: Chrome zonder scherm, muis echt boven de knop, focus afgedwongen), en
   dezelfde rekenregel voor het contrast. Uitkomst: `contrast_404.txt`.
 - `_tools/publiceer_en.sh`: KLAAR, afloop 0 (`publiceer_en_2026-12-03.log`). Nederlands
@@ -99,8 +104,10 @@ open/dicht, zoeken). De Engelse bouw heeft geen eigen 404.
   niet het blauw van de site (#2a79a7 of #1a3a5c) maar dat van het thema cosmo.
 - Na: in rust, onder de muis en met focus op 390 en 1300 px gelijk aan de steunknop op
   steun.html, op alle 12 gemeten velden (letter, vulling, rand, randdikte, ring, hoek,
-  lettergrootte, gewicht, binnenruimte …). Vóór: 26 verschillen per breedte, bv. de letter in
-  rust wit `rgb(255, 255, 255)` tegen donkerblauw `rgb(26, 58, 92)`.
+  lettergrootte, gewicht, binnenruimte …). Vóór, op main: 28 verschillen per breedte met de
+  steunknop zoals die op main staat (daar nog gevuld; de eerste ronde van site_knop is nog
+  niet binnen), bv. de letter in rust wit `rgb(255, 255, 255)` tegen papierwit
+  `rgb(253, 252, 249)`.
 - De knop werd groter: 245,56 × 40,25 → 291,22 × 48,69 px. Dat is de maat van de steunknop
   (zelfde binnenruimte en letter); de tekst is iets langer dan "Geef een bedrag naar keuze".
   De letter gaat van de schreefletter van de bladzij (op de afdruk te zien; `body` zet Georgia,
