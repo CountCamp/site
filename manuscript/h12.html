@@ -3703,8 +3703,9 @@ X_{.50} &amp;= \frac{-b_0}{b_1} \\[0.4em]
 </main>
 <!-- /main column -->
 <!-- GoatCounter — privacy-vriendelijke bezoekersstatistiek (cookievrij, AVG-safe).
-     DE ENE PLEK waar de teller van het boek staat (Ben, 1-10-2026: "ja, zet de
-     goatcounter-teller er ook in"). Elke bladzij van het boek neemt dit bestand
+     DE ENE PLEK waar de teller van het boek staat (keuzes.md, het besluit "de
+     bezoekersteller staat op elke bladzij van het boek"; herkomst: PB20). Elke
+     bladzij van het boek neemt dit bestand
      op: de schetsen en figuren_overzicht.qmd via include-after-body,
      bouw_verhalenboek.py plakt het in de <head>. _tools/controleer_tellers_boek.py
      eist hem precies één keer per gerenderde bladzij.
@@ -3721,8 +3722,9 @@ X_{.50} &amp;= \frac{-b_0}{b_1} \\[0.4em]
      ene regel krijgen. -->
 <!-- ATELIER after-body: werknotities-toggle (verborgen-werk default)
      + floating cross-chapter sidebar. Banner "Een boek in wording" verwijderd 21-7.
-     De knop staat sinds 10-11-2026 in een hoek met een regel eronder (#werkregel):
-     Ben wilde dat de knop zegt waarom je hem zou indrukken. Zie het script hieronder. -->
+     De knop staat sinds 10-11-2026 in een hoek met een regel eronder (#werkregel),
+     die zegt waarom je hem zou indrukken. Zie het script hieronder, en
+     WERKNOTITIES.md §9, PB21. -->
 <div id="werkhoek">
   <button id="werkknop" type="button"></button>
   <p id="werkregel" hidden></p>
@@ -3732,6 +3734,33 @@ X_{.50} &amp;= \frac{-b_0}{b_1} \\[0.4em]
 </button>
 
 <nav id="boek-sidebar" aria-label="Inhoud"></nav>
+
+<!-- De steunregel onder elk hoofdstuk: één stille regel met een knop die in één
+     klik naar de betaalpagina gaat. Hij staat hier als sjabloon en komt pas op de
+     bladzij als het script hieronder weet dat dit een hoofdstuk is, net als de
+     doorklik en de voetregel; op het dankwoord dus niet.
+     De link is dezelfde als steun.stripe in countcamp_site/_variables.yml, de enige
+     plek waar de site hem bewaart. Deze bladzijden kunnen dat bestand bij het
+     renderen niet lezen, dus staat hij hier nog een keer, en twee wachters houden
+     de twee gelijk: _tools/steunregel_wacht.py (boekpoort, vóór het renderen)
+     vergelijkt deze regel en de Engelse afleiding met de site, en
+     _tools/steunregel_render.py (na het renderen) eist hem precies één keer per
+     hoofdstuk. Verandert de link op de site, dan zakt de poort tot hij hier mee
+     verandert. Waarom deze plek en deze woorden: keuzes.md, het besluit over de
+     steunregel onder elk hoofdstuk.
+     De zin is dezelfde als die onder het boek op de site (manuscript/index.qmd, blok
+     .cc-boek-steun); waarom: keuzes.md, het besluit "tekst B van de site, ook onder
+     elk hoofdstuk". Verander je hem hier, verander hem daar mee.
+     "eenmalig" klopt zolang de link een betaallink is waarbij de klant het bedrag
+     kiest: zo'n link kent bij Stripe geen terugkerende betaling (docs.stripe.com,
+     payments/checkout/pay-what-you-want: "They don't support recurring payments").
+     Wordt het ooit een maandbedrag, dan moet dit woord mee. -->
+
+<template id="cc-steun-sjabloon">
+  <p class="cc-steunregel">Dit boek maak ik in de uren naast mijn betaalde werk. Het liefst zou ik niets anders doen. Een gift gaat vooral naar dit boek.
+    <span class="cc-steun-geef"><a class="cc-steun-knop" href="https://buy.stripe.com/cNicN79T65nu5oS6iF0oM00">Geef een bedrag naar keuze</a>
+    <span class="cc-steun-noot">eenmalig, via Stripe</span></span></p>
+</template>
 
 <!-- De secties van ALLE hoofdstukken. Deze regel wordt na het renderen
      gevuld door _atelier/genereer_secties.py (via publiceer.sh) met de
@@ -3780,10 +3809,15 @@ window.CC_SECTIES = {"h0.html":[{"i":"in-den-beginne","t":"1. In den beginne"},{
      herhalen (keuzes.md, besluit 3 bij "de knop zegt waarom": één adres).
      De naam. Tot 23-11-2026 zei de dichte knop "meekijken: waar ik twijfel".
      Nu heten knop en briefje hetzelfde (boek.css, html.werk-lezer
-     .werk::before). Twee scripts lezen deze teksten: en/_maak_afterbody_en.py
+     .werk::before). Sinds 24-11-2026 zegt ook de open knop geen "werknotities"
+     meer ("twijfels dichtklappen"; de reden: zie WERKNOTITIES.md §9, PB33), en
+     de knop van een niet-omgezet hoofdstuk zegt
+     "toon aantekeningen": daar belooft hij geen twijfel (zie hierboven). De
+     commentaarwacht van de site houdt het woord tegen in alles wat een bezoeker
+     ziet, ook in deze labels. Twee scripts lezen deze teksten: en/_maak_afterbody_en.py
      (vertaalt ze, en zakt als hij een tekst niet precies één keer vindt) en
      _tools/slotregel_meet.py (zoekt de knop op id).
-     Herkomst: WERKNOTITIES.md §9, PB22. */
+     Herkomst: WERKNOTITIES.md §9, PB22 en PB33. */
   var lezer = !!document.querySelector('meta[name="cc-werknotities"][content="lezer"]');
   var LEZER_DICHT = '✎ waar ik twijfel (';
   var WERK_DICHT = '✎ toon aantekeningen (';
@@ -3809,9 +3843,9 @@ window.CC_SECTIES = {"h0.html":[{"i":"in-den-beginne","t":"1. In den beginne"},{
   /* ---- de scheidingslijn boven een werk-blok hoort BIJ dat blok ----
      In de bron staat er een losse `---` boven `::: {.werk-blok}`, en die
      draagt geen enkel merkteken. Verdween het blok in tekst-puur, dan bleef
-     de streep als wees achter -- onder H12 stond hij daardoor ná Bens
+     de streep als wees achter -- onder H12 stond hij daardoor ná de
      slotregel (gevonden 11-8-2026). Hier krijgt hij alsnog zijn merkteken
-     (.werk-hr); boek.css laat hem meeverdwijnen.
+     (.werk-hr); boek.css laat hem meeverdwijnen (keuzes.md, PB23).
 
      Waarom hier en niet met een selector in boek.css: Quarto zet `## Open
      punten` in een eigen <section class="werk-blok"> en laat de <hr> achter
@@ -3903,11 +3937,11 @@ window.CC_SECTIES = {"h0.html":[{"i":"in-den-beginne","t":"1. In den beginne"},{
   // of mat. Stil, want een naam die nergens in de tabel voorkomt geeft geen
   // fout: hij geeft niets.
   //
-  // Twee zetters liepen erin en losten het allebei voor zichzelf op, in hun
-  // eigen script: stilte op 11-8 (maak_stilte_varianten.py) en phi op 12-8
-  // (slotregel_meet.py). Geen van beiden kon de ander zien. De val zat niet in
-  // hun scripts maar hier, dus is hij hier weggehaald: de bladzij vertaalt zijn
-  // eigen naam. Achtergrond: boek/_tools/LEESMIJ_lokaal_meten.md.
+  // Twee meetscripts kregen er elk een eigen omweg omheen, los van elkaar
+  // gebouwd: maak_stilte_varianten.py (11-8) en slotregel_meet.py (12-8). De
+  // val zat niet in die scripts maar hier, dus is hij hier weggehaald: de
+  // bladzij vertaalt zijn eigen naam. Achtergrond:
+  // boek/_tools/LEESMIJ_lokaal_meten.md, en keuzes.md, PB24.
   //
   // De vertaling is dezelfde naamregel als pub_doelnaam in
   // boek/_tools/publicatie/_gemeenschappelijk.sh (H4_schets -> h4, en een
@@ -3918,15 +3952,16 @@ window.CC_SECTIES = {"h0.html":[{"i":"in-den-beginne","t":"1. In den beginne"},{
 
   // Blijft er toch een schets over die de tabel niet kent -- een nieuw
   // hoofdstuk dat nog niet in CH staat, een hernoemde schets -- dan moet dat
-  // LUID misgaan en niet stil. Anders zit de volgende zetter weer te meten aan
-  // een bladzij die half leeg is zonder dat iets dat zegt. Alleen lokaal: op
-  // countcamp.org bestaat het geval niet en hoort er geen balk te staan.
+  // LUID misgaan en niet stil. Anders meet het volgende script weer aan een
+  // bladzij die half leeg is zonder dat iets dat zegt. Alleen lokaal: op
+  // countcamp.org bestaat het geval niet en hoort er geen balk te staan
+  // (keuzes.md, PB25).
   (function () {
     if (!/_schets\.html$/i.test(bestand)) return;      // geen lokale schets
     for (var i = 0; i < CH.length; i++) { if (CH[i].f === here) return; }   // gewoon bekend
     if (location.hostname === 'countcamp.org') return;
     var melding = 'ONHERKENDE BLADZIJ: "' + bestand + '" staat niet in de hoofdstuktabel ' +
-      'van _atelier/_afterbody.html. Voetregel, Dank-link en doorklik-knop ontbreken ' +
+      'van _atelier/_afterbody.html. Voetregel, steunregel, Dank-link en doorklik-knop ontbreken ' +
       'op deze bladzij -- meet er niets aan. Zie boek/_tools/LEESMIJ_lokaal_meten.md.';
     if (window.console && console.error) console.error(melding);
     function toon() {
@@ -3982,6 +4017,23 @@ window.CC_SECTIES = {"h0.html":[{"i":"in-den-beginne","t":"1. In den beginne"},{
     a.appendChild(el('span', 'sd-tekst', 'Dank'));
     a.appendChild(el('span', 'sd-pijl', '›'));
     wrap.appendChild(a); host.appendChild(wrap);
+  })();
+
+  // ---- de steunregel: één stille regel, één klik naar de betaalpagina ----
+  // Uit het sjabloon bovenaan dit bestand, alleen op een hoofdstuk, en altijd
+  // als allerlaatste: onder alles wat het hoofdstuk zelf zegt. Twee redenen. Op het
+  // laatste hoofdstuk is het wit tussen de slotregel en de haarlijn van de voetregel
+  // gemeten op phi kwadraat (keuzes.md, PB1), en alles wat daartussen komt te staan,
+  // breekt die maat. En een "Dank" direct onder de knop leest als een bedankje
+  // voor de gift, terwijl hij naar het dankwoord gaat; daarom komt de regel ook ná
+  // de Dank. Zo blijft het slot van elk hoofdstuk zoals het was, met de regel eronder.
+  (function () {
+    var cur = null;
+    for (var i = 0; i < CH.length; i++) { if (CH[i].f === here) { cur = CH[i]; break; } }
+    var sj = document.getElementById('cc-steun-sjabloon');
+    if (!cur || !sj || !sj.content) return;
+    var host = document.getElementById('quarto-document-content') || document.querySelector('main.content') || document.body;
+    host.appendChild(sj.content.cloneNode(true));
   })();
 
   // Terug + home + 'alles openklappen'
@@ -4044,8 +4096,8 @@ window.CC_SECTIES = {"h0.html":[{"i":"in-den-beginne","t":"1. In den beginne"},{
       if (c.f === here) a.classList.add('hier');
 
       // Elk hoofdstuk kan zijn onderwerpen tonen, niet alleen het hoofdstuk
-      // waar je op staat (Ben, 10-8). Dat van jou staat open; de rest klapt
-      // open als je op het pijltje klikt -- of in één keer, hierboven.
+      // waar je op staat. Dat van jou staat open; de rest klapt open als je
+      // op het pijltje klikt -- of in één keer, hierboven (keuzes.md, PB26).
       var rij = sectiesVan(c.f);
       if (rij.length) {
         var knop = el('button', 'sb-uit'); knop.type = 'button';
@@ -4057,7 +4109,7 @@ window.CC_SECTIES = {"h0.html":[{"i":"in-den-beginne","t":"1. In den beginne"},{
           sa.appendChild(el('span', 'sb-sec-titel', sec.t));
           // De droge termen eronder -- alleen als ze er zijn. Een sectie
           // zonder statistische term krijgt geen lege regel en geen extra
-          // ruimte: dan wordt de span niet aangemaakt (Ben, 10-8).
+          // ruimte: dan wordt de span niet aangemaakt (keuzes.md, PB27).
           if (sec.d) {
             var dt = el('span', 'sb-sec-termen');
             dt.innerHTML = sec.d;      // door genereer_secties.py opgemaakt
@@ -4250,15 +4302,14 @@ geeft elke <p> uitvulling, afbreekstreepjes en een ondermarge voor de
     line-height: 1.1em; padding: 0 .3rem 0 1.6rem; border-left: 2px solid transparent; }
   .sb-sec-titel { display: block; }
   /* De droge termen dragen de inkt; de beeldtitel erboven zakt terug, en
-     alleen door KLEUR -- grootte en gewicht blijven wat ze waren. Ben,
-     30-9-2026, variant C uit _atelier/menu_proef_licht_donker.html: "ja, zet
-     C erin". Het menu wordt gescand, en wie scant zoekt de term
-     ("correlatie"), niet het beeld ("De rechthoek"). Dit vervangt de
-     fluistertoon van 10-8 (termen bleker dan de titel) en de stille titel
-     van 21-7; beide haalden de WCAG-norm van 4,5:1 niet. Reden en getallen:
-     keuzes.md, het besluit van 30-9-2026 over het zijbalkmenu. Meet na op
-     de render met _atelier/_menu_c_bewijs/meet_gerenderd.py, niet uit deze
-     CSS.
+     alleen door KLEUR -- grootte en gewicht blijven wat ze waren. Dit is
+     variant C uit _atelier/menu_proef_licht_donker.html. Het menu wordt
+     gescand, en wie scant zoekt de term ("correlatie"), niet het beeld ("De
+     rechthoek"). Dit vervangt de fluistertoon van 10-8 (termen bleker dan de
+     titel) en de stille titel van 21-7; beide haalden de WCAG-norm van 4,5:1
+     niet. Reden en getallen: keuzes.md, het besluit "het zijbalkmenu: de termen
+     dragen de inkt" (herkomst: PB28). Meet na op de render met
+     _atelier/_menu_c_bewijs/meet_gerenderd.py, niet uit deze CSS.
      De termen zijn in elke toestand inkt, dus hover en actief hoeven voor de
      termen niets te zeggen; de titel wordt bij hover en actief inkt
      (.sb-secties a:hover en a.actief, hieronder).
@@ -4346,6 +4397,38 @@ geeft elke <p> uitvulling, afbreekstreepjes en een ondermarge voor de
   .slot-dank .sd-tekst { font-style: italic; border-bottom: 1px dotted rgba(120,114,106,0.35); padding-bottom: 1px; }
   .slot-dank a:hover .sd-tekst { border-bottom-color: rgba(120,114,106,0.6); }
   .slot-dank .sd-pijl { color: #b8b0a2; }
+  /* de steunregel: klein, grijs en niet cursief. Grijzer dan de lopende tekst,
+     anders leest hij als een nieuw begin van de bladzij; niet zo bleek als de
+     voetregel, want die haalt het contrast voor leesbare tekst niet (2,13:1). Deze
+     grijs haalt 5,43:1 op het papier (WCAG vraagt 4,5:1).
+     De knop is die van de site (.cc-steun-knop: dezelfde vorm, letter en
+     donkerblauw), maar omlijnd in plaats van gevuld, en een maat kleiner. Gevuld
+     was hij het zwaarste vlak op de bladzij, zwaarder dan de doorklik naar het
+     volgende hoofdstuk en dan de stille twijfelknop in de hoek; hij hoort niet
+     harder te praten dan het boek. Bij aanwijzen vult hij zich wel, zodat hij
+     zich als knop laat kennen. De bladzijden laden de stijl van de site niet
+     (embed-resources, alleen boek.css), dus staat die hier. boek.css geeft elke
+     <p> uitvulling en afbreekstreepjes; die horen niet bij één regel met een knop. */
+  .cc-steunregel { margin: 2.4em 0 0; font-size: 0.88em; line-height: 1.9;
+    color: #6f675b; text-align: left; hyphens: manual; -webkit-hyphens: manual; }
+  /* Geen margin-left op de knop: hij begint zijn eigen regel (.cc-steun-geef
+     hieronder), en een marge zou hem daar uit de lijn van de zin erboven duwen. */
+  .cc-steunregel a.cc-steun-knop { display: inline-block;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 600;
+    font-size: 0.95em; line-height: 1.3; padding: .35em .9em; border-radius: 8px;
+    background: transparent; color: #1a3a5c; border: 1px solid rgba(26, 58, 92, 0.55);
+    text-decoration: none; white-space: nowrap; }
+  .cc-steunregel a.cc-steun-knop:hover,
+  .cc-steunregel a.cc-steun-knop:focus-visible { background: #1a3a5c; border-color: #1a3a5c; color: #fdfcf9; }
+  .cc-steunregel a.cc-steun-knop:focus-visible { outline: 2px solid #2f5d86; outline-offset: 2px; }
+  /* zegt wat er achter de knop zit: één keer, en buiten deze site. Knop en noot
+     breken samen: los viel de noot op 1300 px onder het begin van de zin, ver van de
+     knop waar hij bij hoort. Sinds de zin van 3-12 (drie zinnen, met een punt
+     erachter in plaats van "Wie wil bijdragen:") staan ze op een eigen regel onder
+     de zin, zoals onder het boek op de site; ernaast sprong de knop per schermbreedte
+     naar een andere plek in de alinea. */
+  .cc-steunregel .cc-steun-geef { display: block; margin-top: .35em; white-space: nowrap; }
+  .cc-steunregel .cc-steun-noot { font-size: 0.9em; }
 </style>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
@@ -4753,4 +4836,4 @@ geeft elke <p> uitvulling, afbreekstreepjes en een ondermarge voor de
 
 
 </body></html>
-<!-- countcamp-publicatie H12 bron-hash=39b314a493b0ba1a2da716673eb64b12ad67228eabb3a0366273366f8dfb540b geleverd=2026-11-23T16:35:59 -->
+<!-- countcamp-publicatie H12 bron-hash=ccddc5440926f98815664984d156c0bffefb29377e7acdd7796e12f07d2f57ba geleverd=2026-12-03T16:54:51 -->
