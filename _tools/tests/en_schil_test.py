@@ -60,9 +60,10 @@ MUTATIES = [
      lambda t: t.replace("gc.zgo.at/count.js", "gc.zgo.at/weg.js"),
      "bezoekersteller"),
     ("dode link op de Engelse thuispagina", "en/index.html",
-     # Het CV in het menu: sinds 3-12-2026 en/cv.html, dus vanaf en/index.html "cv.html";
-     # tot die dag "../cv-en.html" in de wortel (spoor site_steun_af).
-     lambda t: t.replace('href="cv.html"', 'href="cv-bestaat-niet.html"', 1),
+     # Het CV in het menu: sinds 3-12-2026 en/cv.html, en Quarto schrijft de menulink vanaf
+     # en/index.html als "../en/cv.html"; tot die dag "../cv-en.html" in de wortel (spoor
+     # site_steun_af).
+     lambda t: t.replace('href="../en/cv.html"', 'href="../en/cv-bestaat-niet.html"', 1),
      "cv-bestaat-niet.html"),
     ("hreflang naar het Engels weg op een Nederlandse tweeling", "diensten.html",
      lambda t: re.sub(r'<link rel="alternate" hreflang="en"[^>]*>\n?', "", t),
@@ -70,7 +71,10 @@ MUTATIES = [
     ("taalknopje weg op een Engelse bladzij", "en/use.html",
      lambda t: re.sub(r'<nav class="taalwissel".*?</nav>', "", t, flags=re.S),
      "en/use.html: geen taalknopje"),
-    ("tikfout in het rekeningnummer", "en/use.html",
+    # Het rekeningnummer staat sinds 27-11-2026 (spoor site_steun) op en/support.html en niet
+    # meer op en/use.html; tot 3-12 muteerde deze toets nog en/use.html, veranderde daar niets en
+    # zakte zelf ("de toets zelf klopt niet meer"). Rechtgezet door spoor site_steun_af.
+    ("tikfout in het rekeningnummer", "en/support.html",
      lambda t: t.replace("1306 05", "1306 50"),
      "rekeningnummer"),
     ("tikfout in een mailadres", "en/about.html",
