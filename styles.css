@@ -762,27 +762,50 @@ html:not([data-vorm="kaart"]) .cc-boek:hover h3 a.cc-taal { text-decoration: non
 /* ============================================================
    Steun-bladzij (27-11-2026, spoor site_steun): steun.qmd, en/support.qmd
    De knop is een gewone link naar Stripe -- geen script, geen iframe.
-   Donkerblauw met papierwit: dezelfde twee kleuren als de koppen en de
-   achtergrond, zodat hij bij het huis hoort en niet bij een winkel.
+   Omlijnd, zoals de knop onder elk hoofdstuk (3-12-2026, spoor site_knop).
+   Ben, 3-12-2026, bij een schermafdruk van steun.html: "Maar ik vind niet
+   dat die knop zo heftig blauw moet toch?" Dus overal dezelfde knop als in
+   de steunregel van de hoofdstukken (die staat in het lab, in de after-body):
+   geen vulling, letter en dunne rand in het donkerblauw van de koppen, en pas
+   bij aanwijzen of met het toetsenbord gevuld, zodat hij zich als knop laat
+   kennen. Tot 3-12 was hij hier een vol donkerblauw vlak met papierwitte
+   letter, bij aanwijzen het lichtere blauw (--cc-blue).
+   De rand eet een pixel van de binnenruimte: zo blijft de knop even groot als
+   het volle vlak was, en schuift de noot ernaast niet op.
+   Het contrast (letter, rand, focusring, gevuld) wordt gemeten op de gebouwde
+   bladzij, niet hier opgeschreven: _proefdruk_knop/meet_knop.py.
+   Dezelfde knop voor iets anders dan Stripe heet .cc-knop (3-12-2026, spoor
+   site_knop): "← Terug naar de thuispagina" op 404.qmd. Ben liet C de zware
+   knoppen opzoeken, en dat was de enige andere: Bootstraps gevulde
+   .btn-primary, in Bootstraps blauw (#2780e3) en niet in dat van de site.
+   Een eigen naam, zodat .cc-steun-knop blijft zeggen: deze gaat naar Stripe.
+   Gemeten: _proefdruk_knop/meet_404.py.
    ============================================================ */
 .cc-steun-geef { margin: 1.8rem 0 2.2rem; }
-a.cc-steun-knop {
+a.cc-steun-knop,
+a.cc-knop {
   display: inline-block;
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-weight: 600;
   font-size: 1.05rem;
   line-height: 1.3;
-  padding: 0.75rem 1.4rem;
+  padding: calc(0.75rem - 1px) calc(1.4rem - 1px);
   border-radius: 8px;
-  background: var(--cc-blue-deep);
-  color: var(--cc-paper);
+  background: transparent;
+  color: var(--cc-blue-deep);
+  border: 1px solid rgba(26, 58, 92, 0.55);
 }
 a.cc-steun-knop:hover,
-a.cc-steun-knop:focus-visible {
-  background: var(--cc-blue);
+a.cc-steun-knop:focus-visible,
+a.cc-knop:hover,
+a.cc-knop:focus-visible {
+  background: var(--cc-blue-deep);
+  border-color: var(--cc-blue-deep);
   color: var(--cc-paper);
   text-decoration: none;
 }
+a.cc-steun-knop:focus-visible,
+a.cc-knop:focus-visible { outline: 2px solid #2f5d86; outline-offset: 2px; }
 /* De noot naast elke Stripe-knop (3-12-2026, spoor site_steun_af; Ben: "2 ja"):
    "eenmalig, via Stripe", de woorden en de vorm van de regel onder elk hoofdstuk
    (die staat in het lab, in de after-body; de hoofdstukken laden dit bestand
@@ -851,7 +874,7 @@ span.cc-steun-noot {
 }
 .cc-boek-steun a.cc-steun-knop {
   font-size: 0.95rem;
-  padding: 0.55rem 1.1rem;
+  padding: calc(0.55rem - 1px) calc(1.1rem - 1px);   /* min de rand, zie a.cc-steun-knop */
 }
 /* "Liever zelf overmaken? ›" op een eigen regel onder knop + noot (3-12-2026,
    spoor site_steun_af). Ernaast, waar hij stond tot de noot erbij kwam, las een
