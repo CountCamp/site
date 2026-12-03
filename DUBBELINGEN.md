@@ -256,3 +256,16 @@ is, staat getikt — in de tabel op `en/book/index.qmd`, naast het Nederlands.
 zonder het scriptje geldt de rug-vorm, en dat is ook `VORM_STANDAARD` (nagekeken
 28-11-2026). Zet iemand de standaard op `"kaart"`, dan blijven de twee Engelse planken
 rug — en die zou dan ook hier vermeld moeten staan.
+
+## 12. De steunknop staat op twee plekken per taal
+
+| | |
+|---|---|
+| **bron** | `steun.qmd` en `en/support.qmd` — de knop *Geef een bedrag naar keuze* / *Give an amount of your choice*, klasse `.cc-steun-knop`, link `{{< var steun.stripe >}}` |
+| **kopie** | `manuscript/index.qmd` en `en/book/index.qmd`, het blok `.cc-boek-steun` onderaan het boekdeel (3-12-2026, spoor boek_steun): dezelfde knoptekst, letterlijk, plus een kleine link naar de kop *Liever zelf overmaken?* / *Prefer a bank transfer?* (anker `#liever-zelf-overmaken` / `#prefer-a-bank-transfer`) |
+| **bewaakt door** | de **link**: niets nodig, hij komt uit `_variables.yml` (en `_tools/variabelenwacht.py` ziet een Engelse bladzij die hem niet draagt). De **knoptekst** en de **ankers**: **niets** — met het oog. Verandert de kop op `steun.qmd`, dan verandert Quarto het anker mee en springt de kleine link nergens meer heen, zonder foutmelding |
+| **handeling** | Knoptekst of kop op `steun.qmd` / `en/support.qmd` veranderd → het blok op de boekbladzij mee. Daarna `bash _tools/publiceer_en.sh` voor de Engelse kant |
+
+Waarom dezelfde woorden en niet een eigen knop: Ben vroeg op 3-12-2026 of de
+donatielinks op de hele site "in overeenstemming" zijn, "geen verwarring". Eén
+knoptekst per taal, waar hij ook staat.
