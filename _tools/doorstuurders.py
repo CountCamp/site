@@ -401,6 +401,12 @@ HANDMATIG: dict[str, tuple[str, str, str]] = {
     #     ('bouwen', 'speeltjes/schud-tabel.html', 'Ben 1-10: naar de speelkist'),
     # 'werkboeken/broertjes/r_preview/installatie.html':
     #     ('niet', '', 'Ben 1-10: preview van één dag, laat maar'),
+    # Het Engelse CV verhuisde op 3-12-2026 van de wortel naar en/ (spoor
+    # site_steun_af), zodat het het Engelse menu krijgt. Geen boek in het pad, dus
+    # de regels hierboven zouden hem 'niet' geven; het adres is wel uitgedeeld.
+    'cv-en.html':
+        ('bouwen', 'en/cv.html', 'Ben 3-12-2026 ("6..."): het Engelse CV naar en/ voor het '
+                                 'Engelse menu; het oude adres is uitgedeeld (spoor site_steun_af)'),
 }
 
 

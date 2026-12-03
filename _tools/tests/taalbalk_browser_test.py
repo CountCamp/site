@@ -274,7 +274,7 @@ def main():
         eis("index.html, browser en-GB", u, "en-GB", True, "en/index.html")
         eis("diensten.html, browser en-GB", bezoek("diensten.html", "en-GB"), "en-GB", True, "en/services.html")
         eis("cv.html (eigen knopje), browser en-GB", bezoek("cv.html", "en-GB"), "en-GB", True,
-            "https://countcamp.org/cv-en.html")
+            "https://countcamp.org/en/cv.html")
         eis("tabellen/ (losse bladzij), browser en-GB", bezoek("tabellen/index.html", "en-GB"), "en-GB", True,
             "../tables/index.html")
         eis("speeltjes/solomon.html, browser en-GB", bezoek("speeltjes/solomon.html", "en-GB"), "en-GB", True,
