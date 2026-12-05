@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Exercise 5.1 · The confidence interval – The JASP Exercise Book</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../libs/quarto-nav/quarto-nav.js"></script>
+<script src="../libs/quarto-nav/headroom.min.js"></script>
+<script src="../libs/clipboard/clipboard.min.js"></script>
+<script src="../libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../libs/quarto-search/fuse.min.js"></script>
+<script src="../libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../90_basishandelingen.html" rel="next">
+<link href="../20_blokken/blok_steekproevenverdeling.html" rel="prev">
+<script src="../libs/quarto-html/quarto.js" type="module"></script>
+<script src="../libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../libs/quarto-html/popper.min.js"></script>
+<script src="../libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../libs/quarto-html/anchor.min.js"></script>
+<link href="../libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../libs/bootstrap/bootstrap.min.js"></script>
+<link href="../libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../libs/bootstrap/bootstrap-48057d16311d9d91ed8b4f19d25c6006.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../werkboek.css">
+<link rel="stylesheet" href="../werkboek_en.css">
+<link rel="alternate" hreflang="nl" href="https://countcamp.org/oefenboeken/broertjes/jasp/20_blokken/blok_betrouwbaarheidsinterval.html">
+<link rel="alternate" hreflang="en" href="https://countcamp.org/en/workbooks/jasp/20_blokken/blok_betrouwbaarheidsinterval.html">
+<link rel="alternate" hreflang="x-default" href="https://countcamp.org/oefenboeken/broertjes/jasp/20_blokken/blok_betrouwbaarheidsinterval.html">
+<style>
+/* taalknopje NL · EN op een losse bladzij die Quarto niet bouwt (_tools/taalwissel/stijl_knop_los.html) */
+.taalwissel-los{float:right;margin-left:1rem;font-size:.92rem;letter-spacing:.05em;line-height:1.6;color:inherit;}
+.taalwissel-los a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+.taalwissel-los [aria-current]{font-weight:600;}
+.taalwissel-los .taalwissel-sep{margin:0 .45em;}
+</style>
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+<nav class="taalwissel taalwissel-los" aria-label="language"><a href="../../../../oefenboeken/broertjes/jasp/20_blokken/blok_betrouwbaarheidsinterval.html" hreflang="nl" lang="nl" title="Deze bladzij in het Nederlands">NL</a><span class="taalwissel-sep" aria-hidden="true">·</span><span aria-current="page">EN</span></nav>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Third movement · Difference put to the test</li><li class="breadcrumb-item"><a href="../20_blokken/blok_betrouwbaarheidsinterval.html">Chapter 5 · Is It Really There?</a></li><li class="breadcrumb-item"><a href="../20_blokken/blok_betrouwbaarheidsinterval.html">Exercise 5.1 · The confidence interval</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">The JASP Exercise Book</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/en/book/h0.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">← Back to the book</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The JASP Exercise Book</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">First movement · Difference under the microscope</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 0 · In the Beginning</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../installatie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 0.0 · Installing &amp; setting up</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_voor_je_begint.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 0.1 · Looking at the data</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 1 · The Average Gulp</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_gemiddelde_spreiding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 1.1 · The mean and the standard deviation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 2 · The Shape of the Heap</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_mediaan_scheefheid.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 2.1 · Median, quartiles and skewness</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">Second movement · Coupling differences</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 3 · The Little Rectangle</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_correlatie_scatterplot.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.1 · Correlation and the scatterplot</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_enkelvoudige_regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.2 · Simple regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_residuen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.3 · Looking at the residuals</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true">
+ <span class="menu-text">Third movement · Difference put to the test</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 4 · The Lucky-Dip Barrel, Shaken</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_steekproevenverdeling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 4.1 · Sampling distribution and standard error</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 5 · Is It Really There?</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth2 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_betrouwbaarheidsinterval.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Exercise 5.1 · The confidence interval</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false">
+ <span class="menu-text">Reference</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../90_basishandelingen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Basic moves in JASP</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../91_datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The datasets</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false">
+ <span class="menu-text">Shuffle toys</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-11" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/en/toys/shuffle-correlation.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Shuffle the correlation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+<p class="beweging">Third movement · Difference put to the test</p>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Third movement · Difference put to the test</li><li class="breadcrumb-item"><a href="../20_blokken/blok_betrouwbaarheidsinterval.html">Chapter 5 · Is It Really There?</a></li><li class="breadcrumb-item"><a href="../20_blokken/blok_betrouwbaarheidsinterval.html">Exercise 5.1 · The confidence interval</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Exercise 5.1 · The confidence interval</h1>
+<p class="subtitle lead">The difference between two means, estimated together with its uncertainty</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+<nav id="TOC" role="doc-toc">
+    <h2 id="toc-title">In this exercise</h2>
+   
+  <ul>
+  <li><a href="#how-sure-is-that-0.87-grams" id="toc-how-sure-is-that-0.87-grams">How sure is that 0.87 grams?</a></li>
+  <li><a href="#work-out-the-difference-in-jasp-with-the-band" id="toc-work-out-the-difference-in-jasp-with-the-band">Work out the difference in JASP — with the band</a></li>
+  <li><a href="#the-bootstrap-draw-a-thousand-times-over" id="toc-the-bootstrap-draw-a-thousand-times-over">The bootstrap: draw a thousand times over</a></li>
+  <li><a href="#what-the-interval-does-and-doesnt-promise" id="toc-what-the-interval-does-and-doesnt-promise">What the interval does and doesn’t promise</a></li>
+  <li><a href="#the-control-pots-join-in-again" id="toc-the-control-pots-join-in-again">The control pots join in again</a></li>
+  <li><a href="#write-it-up-like-a-researcher" id="toc-write-it-up-like-a-researcher">Write it up like a researcher</a></li>
+  <li><a href="#exam-style-questions" id="toc-exam-style-questions">Exam-style questions</a></li>
+  </ul>
+</nav>
+<div class="datastrook">
+<p><strong>Data for this exercise</strong> — <a href="../10_data/plantgrowth.csv" download="plantgrowth.csv">plantgrowth.csv</a> plant growth under three conditions · <a href="../10_data/stones.csv" download="stones.csv">stones.csv</a> the twelve stones from the book · <a href="../91_datasets.html">what each column means</a></p>
+</div>
+<div class="kicker">
+<p>hook</p>
+</div>
+<section id="how-sure-is-that-0.87-grams" class="level2">
+<h2 class="anchored" data-anchor-id="how-sure-is-that-0.87-grams">How sure is that 0.87 grams?</h2>
+<p><span class="begrippen">an estimate from a sample · uncertainty</span></p>
+<p>Thirty pots in a greenhouse, thirty of the same little plants.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> Ten got plain water, ten got plant feed one, ten plant feed two. And then — this is the unsentimental part — all thirty were snipped, dried and weighed. Dry, because wet weight is mostly water, and water says nothing about growing.</p>
+<p>We leave the control pots to one side for today; what we care about is the two kinds of feed. Feed one: on average 4.66 grams of dry plant. Feed two: 5.53 grams. Difference: 0.87 grams, in favour of feed two.</p>
+<p>And now <em>not</em> the question you are expecting. Not “is there a difference, yes or no” — that is the side question. The real question is: <strong>how sure is that 0.87?</strong> There were only ten pots per group. Had the grower picked ten <em>other</em> pots, would it have been 0.9? 0.5? Zero point nothing? A number from a sample is an estimate, and an estimate without a little band of uncertainty around it is an opinion with numbers. That band is what we are going to make.</p>
+<div class="kicker">
+<p>play with it</p>
+</div>
+</section>
+<section id="work-out-the-difference-in-jasp-with-the-band" class="level2">
+<h2 class="anchored" data-anchor-id="work-out-the-difference-in-jasp-with-the-band">Work out the difference in JASP — with the band</h2>
+<p><span class="begrippen">reading off a confidence interval · is zero inside it</span></p>
+<p>Bring the pots in, pick out the two feed groups, and let JASP work out the difference — with the band thrown in.</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="First as in the book — the twelve stones · JASP 0.99.0">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>First as in the book — the twelve stones · JASP 0.99.0
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><strong>T-Tests → One Sample T-Test</strong>, <code>shine</code> to <strong>Variables</strong>.</li>
+<li>Under <strong>Additional Statistics</strong> tick <strong>Location estimate</strong>, and below it <strong>Confidence interval</strong> (95%).</li>
+</ol>
+<p>The interval runs from 36.19 to 63.81.</p>
+</div>
+</div>
+<p>The 95% confidence interval for the mean shine runs from 36.19 to 63.81 — almost thirty points wide. That is not sloppiness but honesty: twelve stones simply don’t know all that much, and the interval says so out loud.</p>
+<p><strong>Now you</strong> — with new data: plants under three conditions, and the question of how sure that difference of 0.87 grams really is.</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · give it a tug · JASP 0.99.0">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In JASP · give it a tug · JASP 0.99.0
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Open <code>plantgrowth.csv</code> in JASP (menu top left → Open).</li>
+<li>Click the <a href="../90_basishandelingen.html#filteren">funnel</a> above the data and type <code>group != "water"</code> — the ten control pots sit this one out.</li>
+<li>Click <strong>T-Tests</strong> at the top and choose <strong>Independent Samples T-Test</strong>.</li>
+<li>Drag <code>weight</code> to <strong>Dependent Variables</strong> and <code>group</code> to <strong>Grouping Variable</strong>.</li>
+<li>Under <strong>Tests</strong>, leave <strong>Welch</strong> ticked (JASP switches it on by itself; <strong>Student</strong> may stay off) — the variant that does not demand that both groups spread exactly equally wildly.</li>
+<li>Under <strong>Additional Statistics</strong> tick: <strong>Location parameter</strong> and, below it, <strong>Confidence interval</strong> (leave it at 95%), plus <strong>Descriptives</strong>.</li>
+</ol>
+</div>
+</div>
+<p>Two things in that harvest deserve your attention. First the minus sign: in the Descriptives it says 4.66 grams for feed one and 5.53 for feed two, and the <em>Mean Difference</em> is −0.87 — <em>minus</em>, because JASP works out feed one minus feed two, and since feed two comes out heavier, the difference comes out negative. Nothing scary, just the order of subtraction.</p>
+<p>And then the columns this exercise is about: <em>95% CI for Mean Difference</em>, from −1.48 to −0.25. That is the <strong>confidence interval</strong>: not one estimate but a whole range — all the values for the real difference that fit well with these twenty feed pots. First question to look at, always: <strong>is 0 inside it?</strong> See for yourself: from −1.48 to −0.25, and zero falls outside. So “no difference” does <em>not</em> fit these data. But where does a band like that actually come from? You can <em>feel</em> that, without a single formula.</p>
+<div class="kicker">
+<p>draw again</p>
+</div>
+</section>
+<section id="the-bootstrap-draw-a-thousand-times-over" class="level2">
+<h2 class="anchored" data-anchor-id="the-bootstrap-draw-a-thousand-times-over">The bootstrap: draw a thousand times over</h2>
+<p><span class="begrippen">drawing with replacement · the middle 95% as the interval</span></p>
+<p>In other exercises we shuffle: cut the tie, see whether the difference falls away. Today we make a different move — we <strong>draw again</strong>. Because the problem is this: you have only one sample, and you would like to know what would have happened with a <em>different</em> one. Growing new pots takes weeks. But there is a cheeky shortcut: pretend your own data are the greenhouse. From your ten pots, draw ten pots again, <strong>with replacement</strong> — some pots you meet twice, others you just miss. Every draw is a world that turned out just slightly differently, with a just slightly different difference. Do that a thousand times. This is called the <strong>bootstrap</strong>.</p>
+<p>You saw the same putting back in Exercise 4.1, where you dipped into a barrel of 342 penguins. The difference is not in the move but in where you put your arm in: back then there was a population and we knew the truth; here you only have your own ten pots, and you pretend <em>those</em> are the greenhouse.</p>
+<p><strong>And here I have to be honest: that drawing is not a button in JASP.</strong> JASP gives you the tidy end result; drawing again a thousand times is <em>code</em> or <em>toy</em> work. No loss — the book does it this way on purpose: the experience comes through a <strong>bootstrap toy</strong> in your browser (or through the R exercise book, where it is a handful of lines).</p>
+<p><a href="https://countcamp.org/oefenboeken/broertjes/jasp/speeltjes/w6_trek_interval.html" target="_blank">▶ Play the draw-again toy</a></p>
+<p>The toy still speaks Dutch for now: its title <em>Trek opnieuw</em> is ‘draw again’, <em>Trek</em> on the buttons is ‘draw’, <em>leeg</em> is ‘clear’, and it calls feed one and feed two <em>behandeling</em>, ‘treatment’, each with its number; it writes decimals with a comma, the Dutch way.</p>
+<p>What you see there: <strong>a thousand worlds dancing around your estimate</strong> — not around zero, as with shuffling, but around −0.87, because every world was drawn from <em>your</em> data and carries the difference with it. The middle 95% of that dance runs from −1.39 to −0.29. Almost the band JASP just gave you — that ran from −1.48 to −0.25. The confidence interval <em>is</em> the dance; the formula behind JASP’s columns is the highway to it.</p>
+<p><strong>Almost, and that “almost” is the lesson.</strong> Put the two side by side: JASP starts 0.09 grams lower and ends 0.04 grams higher. On both sides the formula tacks something on. It is not bad luck with those thousand draws — start the computer’s draws from a different starting number and the dance stays the narrower of the two.</p>
+<p>Where that tacked-on piece comes from: the formula charges a <strong>surcharge</strong> because you don’t <em>know</em> the spread but estimate it, and with ten pots per group that surcharge is hefty. The dance doesn’t pay it; it simply reads off where the middle 95% of the worlds lie. So narrower is not more careful here — rather cheeky. At <strong>Z)</strong> you see what that cheek costs.</p>
+<p>And zero lies <em>outside</em>: nearly all thousand worlds land below zero. In the R exercise book, with a fixed starting number, it is 999, and one stray one just made it over; your toy draws afresh every time and comes close to that. If zero lies outside the dance, the difference is really there. That is how you read <em>every</em> interval from now on: first look at where it lies, and only then at whether zero still gets to join in.</p>
+<section id="three-times-a-thousand-worlds-three-different-questions" class="level3">
+<h3 class="anchored" data-anchor-id="three-times-a-thousand-worlds-three-different-questions">Three times a thousand worlds, three different questions</h3>
+<p>This is the third time you see a thousand worlds dance, and the toys look suspiciously alike. Yet they answer different questions — and the difference is not in the move.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>what you do with the data</th>
+<th>the worlds dance around</th>
+<th>the question you ask</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>shuffling</strong> (Exercise 3.1)</td>
+<td>cut the two columns <strong>loose from each other</strong></td>
+<td>zero</td>
+<td>can chance mimic this?</td>
+</tr>
+<tr class="even">
+<td><strong>dipping</strong> (Exercise 4.1)</td>
+<td>grab from the <strong>population</strong>, putting back</td>
+<td>the truth (4202 grams)</td>
+<td>how hard does a mean wobble from sample to sample?</td>
+</tr>
+<tr class="odd">
+<td><strong>bootstrapping</strong> (here)</td>
+<td>grab from <strong>your own sample</strong>, putting back</td>
+<td>your estimate (−0.87)</td>
+<td>how sure is this one number?</td>
+</tr>
+</tbody>
+</table>
+<p>Dipping and bootstrapping are the same move: grab, note down, put back. The difference is where you put your arm in: in 4.1 into a barrel whose truth we know, a luxury that only exists in an exercise; here into the ten pots the grower really has, precisely <em>because</em> the greenhouse is out of reach.</p>
+<p><strong>Does that dance give you a <em>p</em> too?</strong> No.&nbsp;Your worlds dance around −0.87, your own answer — you just saw that in the toy. A <em>p</em> asks something else — <em>how far would chance get if there were nothing?</em> — and that is a dance around zero. You haven’t built that one here. So the bootstrap gives you an interval, not a test; the <em>p</em> in your JASP table comes from the <em>t</em>-test next to it, not from the dance. No loss: you have already answered the zero question, because the interval runs from −1.39 to −0.29 and zero falls outside.</p>
+<p>Do watch closely <em>what</em> you count with those worlds, though, because two things look alike and are not. <strong>Checking whether zero falls outside the middle 95%: that is allowed</strong> — you did that above, and that is reading off the interval. <strong>Calling the tail fraction a <em>p</em>: that is not allowed.</strong> Because that is the temptation: count how many worlds land on the other side of zero, and call that number your <em>p</em>. That is about one in a thousand, so it reads as <em>p</em> = .001 — while the test on the same data gave <em>p</em> = .009. Almost ten times as much, and that is no accident: that count measures how far <em>your</em> dance reaches over zero, not how often chance would hit your result. Had not a single world gone over, the count would have cried “less than .001” — a number that only gives away how many worlds you built.</p>
+<p>In Exercise 6.1 you <em>do</em> count worlds to get a <em>p</em>. Those are shuffled worlds, and they dance around zero. That is the whole difference.</p>
+<div class="kicker">
+<p>get it</p>
+</div>
+</section>
+</section>
+<section id="what-the-interval-does-and-doesnt-promise" class="level2">
+<h2 class="anchored" data-anchor-id="what-the-interval-does-and-doesnt-promise">What the interval does and doesn’t promise</h2>
+<p><span class="begrippen">95% sure · the strict reading · width and precision</span></p>
+<p>So what does that interval actually say? Simply what it seems to say: <strong>we are 95% sure that the real difference between the two feeds lies somewhere between a quarter of a gram and almost one and a half grams, in favour of feed two.</strong> (The minus sign in the output was just the order of subtraction.) The <em>real</em> difference, that is: the one for <em>all</em> possible pots, not just the ones in this greenhouse. You may simply think it like that, and you may say it like that — I call that the cosy reading. It is honest, too: the difference is real (zero doesn’t take part), but about how <em>big</em> it is, these data still leave plenty of room. And do you see straight away why the interval is richer than the test: <em>t</em> = −3.01, <em>p</em> = .009 only says “not zero”. The interval says “not zero, <em>and</em> somewhere between small and hefty”. That is why, estimating first, we look at the interval; the test is the side question that is already inside it.</p>
+<div class="formule callout callout-style-default callout-note callout-titled" title="The strict reading — what the method promises">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>The strict reading — what the method promises
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Strictly speaking, that 95% is about the <strong>method</strong>: do the whole ritual — grow the pots, work out the interval — a hundred times, and about 95 of those hundred intervals catch the real difference. Whether <em>this</em> interval is one of the 95, you cannot see. Think of a horseshoe and a post you can’t see. The method promises: throw a hundred times, and the post is inside about 95 times. Only, with <em>this</em> throw you can’t go and look.</p>
+<p>That doesn’t contradict the cosy reading. That one says how sure <em>you</em> are; the strict one says where that sureness comes from — from a method that hits 95 times out of 100.</p>
+</div>
+</div>
+</div>
+<p>One more look, at the <strong>width</strong>. Wide interval = uncertain estimate; narrow interval = precise one. This interval is on the wide side — makes sense, ten pots per group is a handful. Want it narrower? More pots. The question “how big is the effect, and how precisely do we know that?” is nearly always more interesting than “significant, yes or no” — and the interval answers both of them in one line.</p>
+<div class="kicker">
+<p>your turn</p>
+</div>
+</section>
+<section id="the-control-pots-join-in-again" class="level2">
+<h2 class="anchored" data-anchor-id="the-control-pots-join-in-again">The control pots join in again</h2>
+<p><span class="begrippen"><em>t</em>-test · bootstrap · an interval that grazes zero</span></p>
+<p>The control pots may finally come off the sidelines. Feed two beat feed one, but the real grower’s question is of course: <strong>does feed two also do better than plain water?</strong> First set up the two groups, then answer the questions. The last one is called <strong>Z)</strong>: the assumptions always come last, and that letter is deliberately not the next one in line.</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · set up the two groups · JASP 0.99.0">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In JASP · set up the two groups · JASP 0.99.0
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Open <code>plantgrowth.csv</code> in JASP.</li>
+<li>Set the <a href="../90_basishandelingen.html#filteren">funnel</a> to <code>group != "feed1"</code> — now the control pots and feed two take part, and feed one doesn’t.</li>
+</ol>
+<p><span class="even-checken">At the bottom of the data view it should say <em>30 rows, 20 … passed through filter</em>. If it says 30 of 30, your filter has not been applied — click <strong>Apply pass-through filter</strong> once more.</span></p>
+</div>
+</div>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Your turn">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Your turn
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> How much dry plant did each group yield on average, and how big is the difference? Tick <strong>Descriptives</strong> for that. (report both <em>M</em>s and the difference, in grams)</p>
+<p><strong>b)</strong> Run the <strong>Independent Samples T-Test</strong> with <code>weight</code> in <strong>Dependent Variables</strong> and <code>group</code> in <strong>Grouping Variable</strong>, under <strong>Tests</strong> leave the option <strong>Welch</strong> on, and under <strong>Additional Statistics</strong> tick the <strong>Location parameter</strong> with its <strong>Confidence interval</strong>. Read that interval off. (report the 95% CI with both limits)</p>
+<p><strong>c)</strong> Is zero inside that interval? Say what that means for the grower. (yes or no, and one sentence about plants — a number is allowed, as long as its unit is there)</p>
+<p><strong>d)</strong> Earlier in this exercise there was a minus sign in front of the difference, and here there isn’t. What changed between those two comparisons? (one sentence about the order of subtraction)</p>
+<p><strong>e)</strong> And now the dance — and here I have to be honest: for <em>this</em> pair there is no toy, because the draw-again toy is built on feed one against feed two and doesn’t know the control pots. In the R exercise book it is a handful of lines: per group draw a thousand times again, with replacement, and each world as feed two minus water. There the middle 95% runs from <strong>0.06</strong> to <strong>0.90</strong> grams. Does zero fall inside or outside that dance? (inside or outside, and say what was drawn)</p>
+<p><strong>f)</strong> In the R exercise book, 985 of those thousand worlds land above zero, so 15 below it. That 15 out of 1000 looks like a <em>p</em> of .015, and it isn’t one. (one sentence about what a <em>p</em> does count)</p>
+<p><strong>g)</strong> Put the two intervals side by side — JASP’s and the one from the bootstrap in e). How close are they, and which of the two is the narrower? (four limits and one sentence)</p>
+<p><strong>h)</strong> Compare the <strong>width</strong> of the interval JASP gave you with that of the feed-one-against-feed-two interval above. Both ten pots per group, and <em>yet</em> one is wider. Where does that difference come from? (two widths in grams, and what you see in the spread per group)</p>
+<p><strong>i)</strong> What does that 95% mean? Say it twice, each in one sentence: cosy and strict. (cosy: what the interval tells the grower; strict: what the method promises, from the fold-out box — your own words are fine)</p>
+<p><strong>j)</strong> Write the advice to the grower, in at most five sentences: “feed two works better than water”, or “grow another row of pots first”? (advice in which the uncertainty itself appears too; more than one answer is right — the other advice is fine too, as long as you justify it)</p>
+<p><strong>Z)</strong> Can you believe everything above? What does that band lean on — look at the shape of the twenty weights (<strong>Descriptives → Customizable Plots → Boxplots</strong>, split by <code>group</code>), at the two standard deviations in the Descriptives table, and at the question of whether every pot counts only once.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Answer — open after your own attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Answer — open after your own attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> Plain water <em>M</em> = 5.03 grams, feed two <em>M</em> = 5.53. Difference: <strong>0.49 grams</strong> in favour of feed two. (If you subtract the two rounded means from each other, you get 0.50. That is rounding, not a mistake: unrounded it is 5.526 − 5.032 = 0.494, and that is 0.49.)</p>
+<p><strong>b)</strong> 95% CI [0.01, 0.98]. According to these data, the real difference lies somewhere between a hair and almost a gram.</p>
+<p><strong>c)</strong> No — but only just. The lower limit is 0.01 — zero falls outside it by a hair’s breadth. For the grower: on these twenty pots, “feed two does nothing more than water” only just fails to fit what he saw. That is something different from proof that it works.</p>
+<p><strong>d)</strong> Earlier in this exercise, feed one stood against feed two, and JASP puts the group names in alphabetical order: <code>feed1</code> minus <code>feed2</code> is negative. Here it is <code>feed2</code> minus <code>water</code>, and that is positive. Nothing changed about the plants, only the order in which JASP subtracts.</p>
+<p><strong>e)</strong> Outside, just: the middle 95% of the thousand worlds runs from <strong>0.06 to 0.90</strong>, and zero lies below it. What was drawn: per group, ten pots from your own twenty, with replacement, and from those each time feed two minus water.</p>
+<p><strong>f)</strong> <strong>985 out of 1000</strong>. It is <em>not</em> a <em>p</em>: those worlds dance around 0.49, your own answer, and a <em>p</em> counts how far chance gets in worlds that dance around <strong>zero</strong>. Those were not built here.</p>
+<p><strong>g)</strong> JASP gave [0.01, 0.98], the bootstrap [0.06, 0.90] — the same stretch of the number line, both with zero <em>just</em> outside. The formula is the highway, the bootstrap the country road. Now look at the ends: the formula starts lower <em>and</em> ends higher, so its band is wider on both sides. Just as earlier on, the dance is the narrower one, and for the same reason — the formula charges a surcharge for the estimated spread, the dance doesn’t. Nor is it chance wobble: start from a different starting number and the dance stays narrower. Assuming less about the <em>shape</em> of your data does not, then, automatically make the dance more accurate; at <strong>Z)</strong> you see when that frugality <em>does</em> work in your favour.</p>
+<p><strong>h)</strong> Feed two against water is <strong>0.98 grams</strong> wide, feed one against feed two <strong>1.23 grams</strong>. (If you subtract the two limits as they stand at <strong>b)</strong>, you get 0.97 for the first. <em>There</em> it is rounding, and it is this exercise book’s: at b) the limits stand at two decimals, while the width comes from the whole numbers — 0.98287 − 0.00513 = 0.97774, and that is 0.98.) Yet the same ten pots per group. The difference is in the spread <em>within</em> the groups: feed two is the calmest tub of the three (<em>SD</em> = 0.44), water sits at <em>SD</em> = 0.58, and feed one is the wildest with <em>SD</em> = 0.79. So a wide interval comes not only from few pots, but also from pots that differ a lot from one another.</p>
+<p><strong>i)</strong> Cosy: we are 95% sure that the real difference between feed two and water lies somewhere between 0.01 and 0.98 grams of dry plant. Strict: the 95% is about the <strong>method</strong> — do the whole ritual a hundred times, and about 95 of those hundred intervals catch the real value; whether <em>this</em> interval is one of them, you cannot see. That is no contradiction: the method is where your sureness comes from. The dance in the draw-again toy already showed why: every draw turns out just slightly differently.</p>
+<p><strong>j)</strong> More than one answer is right, and here that goes for the <strong>advice itself</strong> too: whoever buys in on the strength of these twenty pots and whoever first grows another row are both defensible. What is not optional is the justification — the size <em>and</em> the shakiness both have to be in it. For example:</p>
+<blockquote class="blockquote">
+<p>In this experiment feed two yielded on average 0.49 grams more dry plant than water, 95% CI [0.01, 0.98]. Zero falls just outside it, so “water does just as well” hardly fits these twenty pots any more. But the lower limit lies so close to zero that the advantage could also be next to nothing. For a grower who bases his buying on this, that is too shaky. A second row of pots costs less than a whole year of the wrong feed.</p>
+</blockquote>
+<p>What has to be in it: <em>that</em> a difference was measured, <em>and</em> that its size is shaky. Advice that names only one of those two is half of it.</p>
+<p><strong>Z)</strong> Yes, it is allowed here. Three things to look at, and all three come out fine. The twenty weights lie reasonably symmetrically — the skewness is 0.23 for water and 0.48 for feed two, and with ten pots per group that is just noise, not a skewed distribution. The two spreads are not far apart: 0.58 against 0.44, a ratio of 1.32, and the rule of thumb in this book is under 2. And every pot was weighed once, so the observations are independent.</p>
+<p>And if it <em>had</em> gone wrong, this is the way back:</p>
+<ul>
+<li><strong>Stands:</strong> the two means and the difference of 0.49 grams at a). That is adding and dividing; no assumption changes anything about that.</li>
+<li><strong>You redo:</strong> the interval at b), and with it the conclusion at c) and j). Those lean on the assumption that the means wobble neatly around the truth.</li>
+</ul>
+<p>And the nice thing is that this way back is already there: <strong>the bootstrap interval at e) leans much less on that.</strong> Had the weights been badly skewed, then [0.06, 0.90] would have been the more honest answer and [0.01, 0.98] the suspect one. That the two lie in the same place here is a reassurance in itself. That the dance comes out narrower is not: that comes from the surcharge the formula charges, not from skewness in your pots.</p>
+<p>And not paying that surcharge costs something — that is what “cheeky” meant earlier on. Want to see it: grow thousands of imitation greenhouses of ten pots per group whose real difference you know, and count for each greenhouse whether the band catches that difference. The formula then sits at its promised 95 out of 100; the dance gets three to four fewer. That is why in a real analysis you take not bare percentiles but an adjusted bootstrap — the BCa interval, which corrects for exactly these two things: the skewness and the band that is too tight.</p>
+</div>
+</div>
+</div>
+<div class="kicker">
+<p>reporting</p>
+</div>
+</section>
+<section id="write-it-up-like-a-researcher" class="level2">
+<h2 class="anchored" data-anchor-id="write-it-up-like-a-researcher">Write it up like a researcher</h2>
+<p><span class="begrippen">CI in square brackets · the reading direction of the difference</span></p>
+<div class="apa callout callout-style-default callout-note callout-titled" title="Reporting">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Reporting
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>You know the shopping list in sentence form already: who, what, where it lay. From this chapter on, one thing is added — the band, in square brackets. Look:</p>
+<blockquote class="blockquote">
+<p>To find out whether two kinds of plant feed turned out differently, we grew twenty plants — ten per feed — and weighed them dried. The pots with feed two yielded on average 0.87 g more dry plant than those with feed one (<em>M</em> = 5.53 versus <em>M</em> = 4.66 g), 95% CI for the difference [0.25, 1.48].</p>
+</blockquote>
+<p>Still one breath, and the sentence stands on its own feet. Two things stand out. One: you write the interval as CI with the two limits in square brackets, small to large — and CI stays upright. What carries a value <em>itself</em> goes in italics (<em>M</em> = 5.53, and later <em>t</em> and <em>p</em>); CI carries none, it only names what is between the brackets. Two: JASP gave us −1.48 to −0.25, and here it says 0.25 to 1.48 — we tell the difference in the reading direction (“feed two yielded <em>more</em>”), and then the band simply turns round with it. The minus sign was only the order of subtraction anyway. And do you see what the sentence secretly <em>also</em> tells you? Zero is not between those brackets — the reader can answer the side question themselves. Writing up the <em>t</em> and the <em>p</em> neatly we save for the exercise on the <em>p</em>-value.</p>
+<p>Your turn: write such a self-standing sentence for the task above — feed two against plain water (difference 0.49 grams, <em>M</em> = 5.53 versus <em>M</em> = 5.03, 95% CI [0.01, 0.98]). And do you dare, with that lower limit of 0.01? Reading it out loud is allowed.</p>
+</div>
+</div>
+<div class="kicker">
+<p>exam practice</p>
+</div>
+</section>
+<section id="exam-style-questions" class="level2">
+<h2 class="anchored" data-anchor-id="exam-style-questions">Exam-style questions</h2>
+<p><span class="begrippen">the cosy reading · zero inside or outside · the middle of the band · interval against test</span></p>
+<p>Above were the open questions; here are the same topics once more, in the form an exam would ask them in. Six of them, four options, and exactly one is the best — the other three may well be true and still not the best answer. Calculating is only needed for question 3.</p>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Exam-style questions">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exam-style questions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>1.</strong> For the difference between feed two and water you found 95% CI [0.01, 0.98] grams. How do you read that interval in ordinary words?</p>
+<ol type="a">
+<li>95% of the pots fell within 0.01 and 0.98 grams of each other.</li>
+<li>We are 95% sure that the real difference between feed two and water lies somewhere between 0.01 and 0.98 grams.</li>
+<li>We are 95% sure that the difference in <em>these</em> twenty pots lies somewhere between 0.01 and 0.98 grams.</li>
+<li>If you do the experiment again, the new difference will fall between 0.01 and 0.98 grams again with 95% certainty.</li>
+</ol>
+<p><strong>2.</strong> That interval starts at 0.01 grams: zero falls <em>just</em> outside it. Which conclusion is the best?</p>
+<ol type="a">
+<li>It has now been proved that feed two works better than water.</li>
+<li>There is no difference, because 0.01 grams is practically zero.</li>
+<li>“Feed two does nothing more than water” only just fails to fit these twenty pots — and that is something different from proof that it works.</li>
+<li>You may say nothing about this; with twenty pots an interval cannot be trusted.</li>
+</ol>
+<p><strong>3.</strong> A researcher reports only this: 95% CI [0.01, 0.98] for the difference. How big was the mean difference he measured in his pots?</p>
+<ol type="a">
+<li>0.01 grams</li>
+<li>0.49 grams</li>
+<li>0.98 grams</li>
+<li>You can’t tell that from an interval.</li>
+</ol>
+<p><strong>4.</strong> Next to that interval you also found <em>t</em> = 2.13 and <em>p</em> = .048. What does the interval tell you that those two numbers don’t?</p>
+<ol type="a">
+<li>Whether the difference is big enough to be worth caring about.</li>
+<li>Whether the null hypothesis may be rejected.</li>
+<li>Roughly how big the real difference is, and how precisely you know that.</li>
+<li>How many pots you should have grown.</li>
+</ol>
+<p><strong>5.</strong> The bootstrap from e) built a thousand worlds, and 985 of them landed above zero. Why may you <em>not</em> report 15 out of 1000 as a <em>p</em>-value?</p>
+<ol type="a">
+<li>Because a thousand worlds are too few for a <em>p</em> of that order.</li>
+<li>Because you drew with replacement, and a <em>p</em> calls for drawing without replacement.</li>
+<li>Because your worlds dance around your own estimate of 0.49, while a <em>p</em> asks how far chance gets in worlds that dance around <strong>zero</strong>.</li>
+<li>Because the bootstrap makes no distributional assumption and a <em>p</em>-value needs one.</li>
+</ol>
+<p><strong>6.</strong> JASP gave [0.01, 0.98] and the bootstrap from e) [0.06, 0.90] — the same difference, two bands. Which statement about that is the best?</p>
+<ol type="a">
+<li>They are the same apart from rounding; which one you report doesn’t matter.</li>
+<li>The bootstrap’s band is narrower because it takes the skewness of these pots into account and the formula doesn’t.</li>
+<li>The formula’s band is wider because it charges a surcharge for the fact that you don’t know the spread but estimate it.</li>
+<li>The formula’s band is wider because it uses all thirty pots and the bootstrap only twenty.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Answer — open after your own attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Answer — open after your own attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>1 b · 2 c · 3 b · 4 c · 5 c · 6 c</strong></p>
+<p>Below, for each question, is <em>why</em> — and why the other three options are tempting. If you got one right, you can skip it.</p>
+<p><strong>1. b.</strong> That is the cosy reading, and you may simply think it and write it down like that: the interval is about the <strong>real</strong> difference — the one for <em>all</em> possible pots — and the 95% says how sure you are. Where that sureness comes from is in the box <em>The strict reading</em>; this question doesn’t ask about that. <strong>c</strong> looks most like it and misses exactly that one word. The difference in <em>these</em> twenty pots you don’t need to estimate; you already worked it out at <em>Your turn</em> a): 0.49 grams. No interval needs to go round that. <strong>a</strong> mixes the interval up with the spread of the pots: 0.01 to 0.98 is about the <em>difference between the two means</em>, not about where the single plants lie. <strong>d</strong> looks like your bootstrap, but those worlds danced around <em>your</em> 0.49. A new experiment dances around the <em>real</em> difference, and that lies somewhere else — so a new difference falls in this band less often than 95 times out of 100, on average.</p>
+<p><strong>2. c.</strong> Out by a hair is not the same as out, and not the same as proved either. The lower limit of 0.01 grams means that the advantage could also be next to nothing. <strong>a</strong> confuses “zero falls outside it” with proof; with a lower limit that grazes zero, that is in fact the thinnest possible statement. <strong>b</strong> reads the wrong number: 0.01 is not the measured difference but the <em>lower</em> limit of what still fits — the measured difference was 0.49 grams, and that is not practically zero. <strong>d</strong> is the safe way out and goes too far: an interval from twenty pots is not unreliable, it is <em>wide</em>, and that is exactly what it honestly writes down.</p>
+<p><strong>3. b.</strong> The measured difference lies in the middle of the band: <strong>0.49</strong> grams, and that is exactly what the grower measured at a). That is how such an interval is built — an estimate with an equal margin on either side. (If you take the middle of the two printed limits, you get 0.495 and so 0.50. <em>There</em> it is rounding, just as at <strong>h)</strong>: from the whole limits it is (0.00513 + 0.98287) / 2 = 0.494, and that is 0.49.) <strong>a</strong> and <strong>c</strong> take a limit instead of the middle; those are the two extremes of what still fits, not the estimate itself. <strong>d</strong> is too modest: an interval doesn’t hide its estimate, it sits right in the middle. (Mind you: with an interval around a ratio — an odds ratio, for example — the estimate does not lie in the ordinary middle. Here, with a difference between means, it does.)</p>
+<p><strong>4. c.</strong> <em>t</em> and <em>p</em> say “not zero”. The interval says “not zero, <em>and</em> somewhere between a hair and almost a gram” — it gives you the size <em>and</em> the precision. That is why an estimating researcher looks at the interval first; the test is the side question that is already inside it. <strong>b</strong> is just what the <em>p</em> <em>does</em> do, and what the interval throws in for free (zero lies outside it). <strong>a</strong> is the question that <em>neither</em> of the two answers: whether 0.49 grams of dry plant is “big enough” is something a grower knows, not a formula. <strong>d</strong> belongs to a quite different tool — how many pots you need, you work out beforehand with power, not afterwards from your interval.</p>
+<p><strong>5. c.</strong> A <em>p</em> asks: how far would chance get if there were <em>nothing</em>? That is a dance around zero, and you haven’t built that one here — your worlds were drawn from your own pots and carry the difference of 0.49 grams with them. <strong>a</strong> sounds methodically sensible and misses the core: with a million worlds it still isn’t allowed, because it is the wrong dance. More of the same doesn’t repair the wrong question. <strong>b</strong> names a real difference between the two moves and links it to the wrong consequence: the shuffling in Exercise 6.1 does indeed draw without replacement, but <em>that</em> is not <em>why</em> it yields a <em>p</em> — it is that it cuts the columns loose from each other and so brings the worlds to zero. <strong>d</strong> is right in its first half and not in its second: the bootstrap makes few assumptions, and a shuffled <em>p</em> makes hardly any <em>either</em> — it simply counts worlds.</p>
+<p><strong>6. c.</strong> The formula behind JASP’s columns charges a surcharge because you don’t <em>know</em> the spread but estimate it, and with ten pots per group that surcharge is hefty. The dance doesn’t pay it and so comes out narrower — that is not carefulness but cheek, and at <strong>Z)</strong> it says what that costs. <strong>a</strong> stood word for word in an earlier version of this exercise and has been withdrawn: from the whole limits the two bands are 0.98 and 0.84 grams wide, and over two hundred other starting numbers the dance is the narrower one <strong>199 out of 200</strong> times. So not rounding, and not chance wobble either — but mind that “always” is too strong: for one of those two hundred (starting number 7, in the R exercise book) the dance comes out just wider. <strong>b</strong> points to the skewness, and that is precisely not the cause here: the thousand bootstrap worlds are themselves nearly symmetrical. <strong>d</strong> invents a difference in the number of pots that isn’t there — both bands are about the same twenty pots, ten water and ten feed two.</p>
+<p>If you want to see the numbers from questions 3 and 6 come about for yourself, get your calculator. The limits are in your <em>t</em>-test under <strong>95% CI for Mean Difference</strong>, the two means under <strong>Descriptives</strong>:</p>
+<ul>
+<li>question 3: the middle of the band, with the limits as JASP shows them: (0.005 + 0.983) / 2 = 0.494</li>
+<li>question 3: and that is exactly the difference between the two means: 5.526 − 5.032 = 0.494</li>
+<li>question 6: this is how wide the formula’s band is: 0.983 − 0.005 = 0.978, and that is 0.98</li>
+<li>question 6: and this is how wide the dance from e) is: 0.90 − 0.06 = 0.84</li>
+</ul>
+<p>That the dance is the narrower one for 199 of the 200 starting numbers, you cannot recompute in JASP: that is two hundred times a thousand draws, and those are in the R exercise book.</p>
+</div>
+</div>
+</div>
+<div class="boekvorm" data-w="W6">
+<p>◠ <strong>Same shape in the book</strong></p>
+<p>Here: one difference of 0.87 grams, and a band around it that tells you how firmly that number stands.</p>
+<p>In the book: <strong><a href="https://countcamp.org/en/book/h5.html">Chapter 5 — Is It Really There?</a></strong></p>
+<p><em>There the interval comes before the test — first how big and how precise, and only then the side question of whether zero still gets to join in.</em></p>
+</div>
+
+
+</section>
+
+
+<div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>PlantGrowth — Dobson (1983), <em>An Introduction to Statistical Modelling</em>; the classic growth experiment that ships with R (<code>datasets::PlantGrowth</code>). Every number in this exercise has been recomputed on that real data.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../20_blokken/blok_steekproevenverdeling.html" class="pagination-link" aria-label="Exercise 4.1 · Sampling distribution and standard error">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Exercise 4.1 · Sampling distribution and standard error</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../90_basishandelingen.html" class="pagination-link" aria-label="Basic moves in JASP">
+        <span class="nav-page-text">Basic moves in JASP</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<script data-goatcounter="https://countcamp.goatcounter.com/count" async="" src="//gc.zgo.at/count.js"></script>
+<button id="toc-toggle" onclick="document.documentElement.classList.toggle('toc-weg'); this.textContent=document.documentElement.classList.contains('toc-weg')?'☰ contents':'⌫ hide contents';">⌫ hide contents</button>
+
+
+
+
+</body></html>
+<!-- countcamp-oefenboek jasp lab-commit=d7f98a5be3a78ff65c4c676d124d977dc707cd55 geleverd=2026-12-05T10:05:18 -->
