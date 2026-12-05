@@ -31,8 +31,23 @@
 #
 # WELKE SITE, WELK LAB — zoals pers_en_boek.sh
 #   site  $WACHTRIJ_SITE, anders $PUBLICATIE_SITE, anders de repo van dit script.
-#   lab   $WACHTRIJ_REPO als daar het Engelse boek staat, anders $PERS_LAB, anders
-#         countcamp_lab naast de site.
+#   lab   $WACHTRIJ_REPO als daar het Engelse boek staat, anders $PERS_LAB, anders een
+#         TIJDELIJK LAB: de pers haalt origin/<hoofdtak> op in het gedeelde lab (countcamp_lab
+#         naast de site), zet er een eigen schone werkboom van neer, los van elke tak
+#         (`git worktree add --detach <tmp> origin/main`, in $TMPDIR, naam
+#         pers_en_oefenboek_lab_<boek>_<fase>.*), werkt de hele fase daarin, en haalt hem
+#         daarna weg (trap, ook bij rood en bij Ctrl-C). Hij zegt het, met het pad.
+#         Waarom: het gedeelde lab heeft ongecommit werk dat niet van deze pers is. Op 5-12-2026
+#         stopte de eerste pers erop: toets_en.py (toets 9, naad) telde daar drie ongetrackte
+#         bestanden die niet van ons waren (.githooks/post-commit, .githooks/pre-push en een
+#         OZP1-pdf) als door dit spoor aangeraakt (zetter pers_eerste). Een ongecommitte
+#         Engelse bladzij daar zou publish_workbook.py laten weigeren. Het gedeelde lab zelf blijft zoals
+#         het is; alleen zijn origin/<hoofdtak> schuift mee (fetch), en zijn werkboomlijst
+#         heeft tijdens de fase één regel meer. Elke fase haalt opnieuw op en zet een eigen
+#         werkboom: dat links en echt dezelfde lab-commit zien als spook, meten de stempels
+#         (stap 4). Schoof origin/main er tussendoor, dan is links rood met "eerst fase spook".
+#         Viel een run om zonder op te ruimen (kill -9), dan blijft zijn werkboom staan: de
+#         volgende run noemt hem (LET OP), en weghalen doet een mens met git worktree remove.
 #
 # AFLOOP (huisafspraak): 0 deze fase is groen · 1 er is een gat (de regels erboven
 # zeggen welk) · 2 verkeerd aangeroepen, of iets ontbreekt · 3 kon niet kijken, of
@@ -40,7 +55,8 @@
 #
 # FASE SPOOK, stap voor stap
 #   0. het lab bevat origin/main (lokaal gemeten, zonder netwerk): anders zet de pers
-#      oude bladzijden online. In de rij is dat zo na het op main zetten; daarbuiten is
+#      oude bladzijden online. In de rij is dat zo na het op main zetten; met een tijdelijk
+#      lab per constructie (zojuist opgehaald, de werkboom staat erop); met PERS_LAB is
 #      origin/main zo vers als de laatste fetch, en dat zegt hij.
 #   1. quarto render <boek>/en in het lab. Afloop niet 0, of een regel met WARN, ERROR of
 #      "Unable to resolve" in de uitvoer: een gat (dezelfde maat als en_bouw.py bouw).
@@ -77,7 +93,9 @@
 # de gegenereerde en/*.html, en/libs/ en _tools/en_manifest.txt. Werkbestanden in
 # _site_en_werk/pers_en_oefenboek_<boek>/ (gitignored). In het lab: alleen de render
 # (boek/oefenboeken/broertjes/<boek>/en/_site/, en wat de pre-render daar vers kopieert;
-# allebei gitignored). Het commit niet en pusht niet; dat doet de rij, of met de hand:
+# allebei gitignored) -- met een tijdelijk lab gebeurt dat in de tijdelijke werkboom, en in
+# het gedeelde lab alleen een fetch van origin/<hoofdtak>. Het commit niet en pusht niet;
+# dat doet de rij, of met de hand:
 #     git add en _tools/taalparen.tsv oefenboeken/broertjes/<boek> _tools/en_manifest.txt && git commit
 #     bash _tools/naar_buiten.sh --productie
 #
@@ -119,6 +137,11 @@
 #      "(in Dutch)", de link naar <boek>/index.html, en vóór de tekst van de Nederlandse
 #      kaart één zin, zoals de JASP-kaart het voordeed. (De opdracht noemde een kaart
 #      "The R exercise book [planned]"; die sectie is op 24-11-2026 van de plank gehaald.)
+#      Zegt de Nederlandse kaart "the book" -- het boek van de sectie, zoals de R-kaart: "The
+#      book's own practice book in **R**" --, dan wordt dat de titel die de sectie linkt
+#      (../book/index.qmd: *The Regressive Backbone*). Anders stond er "The English edition of
+#      the book below, … The book's own practice book", en noemde "the book" in twee zinnen twee
+#      boeken (zetter pers_eerste, 5-12-2026). Linkt de sectie geen titel: een gat.
 #   b. de eerste zin van de plank noemt het boek (dezelfde notitie: "zet het in de eerste
 #      zin van de inleiding bovenaan erbij"). Voor R: "and [the JASP practice
 #      book](jasp/index.html)" wordt "and the [JASP](jasp/index.html) and [R](r/index.html)
@@ -127,8 +150,11 @@
 #      de zijbalk van het Engelse boek (en/_quarto.yml, section "Chapter <n> · …"), en
 #      wordt bij elke publicatie opnieuw uitgerekend. Zonder dit stond na de landing van
 #      H4 op de plank nog "0 to 3". Lopen de hoofdstukken niet aaneen vanaf 0: een gat.
+#      Staat die letterlijke zin niet (meer) op de Engelse kaart, dan is dat ook een gat:
+#      dan kan de pers het getal niet bijwerken, en "niets bijgewerkt" met groen liet het
+#      stil verouderen. Pas je de woorden aan, pas dan het patroon hier mee aan.
 #      Staan alle hoofdstukken van het Nederlands er, dan zegt hij dat "so far" weg kan;
-#      dat is een zin, en die zet een mens.
+#      dat is een zin, en die zet een mens -- en daarna is een kaart zonder "so far" groen.
 #
 # WEES? (r/en/LEESMIJ.md §7 punt 5: "niet nagegaan"). Nee, zolang de stempel er is:
 # en_bouw.py keurt een bladzij onder en/workbooks/<naam>/ met de stempel van
@@ -208,9 +234,50 @@ PY
 fi
 
 is_lab() { [ -f "$1/boek/oefenboeken/broertjes/$BOEK/en/_quarto.yml" ] && [ -f "$1/boek/oefenboeken/broertjes/$BOEK/en/_tools/toets_en.py" ]; }
-if [ -n "${WACHTRIJ_REPO:-}" ] && is_lab "$WACHTRIJ_REPO"; then LAB="$WACHTRIJ_REPO"
-elif [ -n "${PERS_LAB:-}" ]; then LAB="$PERS_LAB"
-else LAB="$(dirname "$SITE")/countcamp_lab"; fi
+# Zonder WACHTRIJ_REPO (met het Engelse boek erin) en zonder PERS_LAB: een eigen tijdelijke,
+# schone werkboom van het gedeelde lab, op origin/<hoofdtak> zoals die NU is (zie WELK LAB).
+GEDEELD=""; TIJDELIJK=""; LAB_WAAROM=""
+ruim_lab_op() {
+  [ -n "$TIJDELIJK" ] || return 0
+  local uit
+  if uit="$(git -C "$GEDEELD" worktree remove --force "$TIJDELIJK" 2>&1)"; then
+    zeg "  tijdelijk lab opgeruimd: $TIJDELIJK (git worktree remove)"
+  elif [ -d "$TIJDELIJK" ] && [ -z "$(ls -A "$TIJDELIJK")" ] && rmdir "$TIJDELIJK"; then
+    zeg "  tijdelijk lab opgeruimd: $TIJDELIJK (lege map; de werkboom kwam er nooit)"
+  else
+    zeg "  LET OP: tijdelijk lab NIET opgeruimd: $TIJDELIJK — ${uit:0:200}"
+    zeg "  ruim op met: git -C $GEDEELD worktree remove --force $TIJDELIJK"
+  fi
+}
+if [ -n "${WACHTRIJ_REPO:-}" ] && is_lab "$WACHTRIJ_REPO"; then LAB="$WACHTRIJ_REPO"; LAB_WAAROM="WACHTRIJ_REPO"
+elif [ -n "${PERS_LAB:-}" ]; then LAB="$PERS_LAB"; LAB_WAAROM="PERS_LAB"
+else
+  GEDEELD="$(dirname "$SITE")/countcamp_lab"
+  uit="$(git -C "$GEDEELD" rev-parse --git-dir 2>&1)" \
+    || stop 2 "het gedeelde lab $GEDEELD is geen git-repo (${uit:0:200}) — zet PERS_LAB"
+  hoofd="$(git -C "$GEDEELD" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>&1)" && hoofd="${hoofd#origin/}" || hoofd=main
+  uit="$(git -C "$GEDEELD" fetch --quiet origin "+refs/heads/$hoofd:refs/remotes/origin/$hoofd" 2>&1)" \
+    || stop 3 "origin/$hoofd ophalen in het gedeelde lab $GEDEELD lukte niet — kon niet kijken wat er op origin/$hoofd staat: ${uit:0:300}"
+  kop="$(git -C "$GEDEELD" rev-parse --verify --quiet "refs/remotes/origin/$hoofd^{commit}")" \
+    || stop 3 "het gedeelde lab $GEDEELD heeft na het ophalen geen origin/$hoofd"
+  # Andere tijdelijke labs van deze pers: een run die nu loopt (de andere fase of het andere
+  # boek), of een die omviel voor hij kon opruimen. Niet weghalen -- alleen zeggen.
+  achter=""; achter_fout=""
+  if lijst="$(git -C "$GEDEELD" worktree list --porcelain 2>&1)"; then
+    achter="$(printf '%s\n' "$lijst" | sed -n 's/^worktree \(.*\/pers_en_oefenboek_lab_[^/]*\)$/\1/p')"
+  else
+    achter_fout="${lijst:0:150}"
+  fi
+  TMP_BASIS="${TMPDIR:-/tmp}"; TMP_BASIS="${TMP_BASIS%/}"
+  trap ruim_lab_op EXIT
+  trap 'exit 129' HUP; trap 'exit 130' INT; trap 'exit 143' TERM
+  TIJDELIJK="$(mktemp -d "$TMP_BASIS/pers_en_oefenboek_lab_${BOEK}_${FASE}.XXXXXX")" \
+    || stop 3 "geen tijdelijke map te maken in $TMP_BASIS"
+  uit="$(git -C "$GEDEELD" worktree add --quiet --detach "$TIJDELIJK" "$kop" 2>&1)" \
+    || stop 3 "de tijdelijke werkboom van het gedeelde lab kwam er niet (git worktree add): ${uit:0:300}"
+  LAB="$TIJDELIJK"
+  LAB_WAAROM="tijdelijke schone werkboom van $GEDEELD op origin/$hoofd, zojuist opgehaald; weg na deze fase"
+fi
 is_lab "$LAB" || stop 2 "geen Engels $BOEK-oefenboek gevonden in $LAB (boek/oefenboeken/broertjes/$BOEK/en/_quarto.yml en _tools/toets_en.py) — zet PERS_LAB"
 LAB="$(cd "$LAB" && pwd)"
 BOEKMAP="$LAB/boek/oefenboeken/broertjes/$BOEK/en"
@@ -223,6 +290,17 @@ mkdir -p "$WERK" || stop 3 "de werkmap $WERK kon niet gemaakt worden"
 zeg "== pers_en_oefenboek.sh $BOEK $FASE"
 zeg "  site: $SITE"
 zeg "  lab:  $LAB  (kop ${LAB_KOP:0:12})$( [ "$IN_RIJ" = ja ] && echo "   (in de wachtrij, stap ${WACHTRIJ_STAP:-?})")"
+zeg "        via $LAB_WAAROM"
+if [ -n "$TIJDELIJK" ]; then
+  zeg "  tijdelijk lab: $TIJDELIJK"
+  zeg "        het gedeelde lab zelf ($GEDEELD) blijft zoals het is, met wat er ongecommit in ligt;"
+  zeg "        alleen zijn origin/$hoofd is bijgewerkt (git fetch) en zijn werkboomlijst heeft deze fase één regel meer"
+  if [ -n "$achter" ]; then
+    zeg "  LET OP: nog $(printf '%s\n' "$achter" | wc -l | tr -d ' ') ander(e) tijdelijk(e) lab(s) van deze pers in de werkboomlijst — een run die nu loopt, of een die omviel voor hij kon opruimen:"
+    printf '%s\n' "$achter" | sed 's/^/        /'
+  fi
+  [ -z "$achter_fout" ] || zeg "  NIET GEKEKEN of er andere tijdelijke labs van deze pers staan (git worktree list: $achter_fout)"
+fi
 zeg "  boek: boek/oefenboeken/broertjes/$BOEK/en  ->  $EN_DOEL/   (Nederlands: $NL_MAP/)"
 
 # ---- de stempels: alle bladzijden van dit oefenboek, van deze lab-commit ------
@@ -389,19 +467,37 @@ if i_eigen is None:
     if i_blok is None or not tekst or tekst.startswith(":::"):
         print(f"    - {PLANK}: de Nederlandse kaart van {boek} (regel {i_nl + 1}) heeft niet de vorm "
               f"'::: {{.cc-boek}}' / kop / één regel tekst; zet de Engelse kaart met de hand"); sys.exit(1)
+    # "the book" in de tekst van een kaart onder "With the book" is het boek van die sectie (de
+    # R-kaart: "The book's own practice book in **R**"). Na de eerste zin "The English edition of
+    # the book below" betekent hetzelfde woord dan twee dingen; daarom wordt het de titel die de
+    # sectie zelf linkt (../book/index.qmd), gezocht tussen de kop van de sectie en de kaart.
+    vervangen = ""
+    if re.search(r"\b[Tt]he book\b", tekst):
+        i_sectie = next((i for i in range(i_nl, -1, -1) if schoon[i].startswith("## ")), 0)
+        titel = next((mm.group(1) for i in range(i_sectie, i_nl)
+                      for mm in [re.search(r"\[(\*[^\]]+\*)\]\(\.\./book/index\.qmd\)", schoon[i])] if mm), None)
+        if titel is None:
+            print(f"    - {PLANK}: de Nederlandse kaart van {boek} zegt \"the book\", en de sectie erboven (regel "
+                  f"{i_sectie + 1}) linkt geen titel naar ../book/index.qmd om dat door te vervangen; na \"The English "
+                  f"edition of the book below\" zou \"the book\" twee dingen zijn — zet de Engelse kaart met de hand"); sys.exit(1)
+        vervangen = f"; \"the book\" in de tekst van de Nederlandse kaart werd {titel}"
+        tekst = re.sub(r"\b[Tt]he book\b", titel, tekst)
     blok = [schoon[i_blok].rstrip(),
             f"<!-- BEN (pers_oefenboek, {vandaag}): de kaart van het Engelse oefenboek, gezet door",
             f"     _tools/pers_en_oefenboek.sh {boek} bij zijn eerste publicatie, volgens de notitie onderaan deze",
             "     plank (\"WANNEER EEN ENGELS OEFENBOEK LANDT\") en op het model van de JASP-kaart: de kop van de",
             "     Nederlandse kaart eronder zonder \"(in Dutch)\", en één zin vóór haar tekst. Die zin is van de",
             "     zetter, niet van Ben; het getal erin rekent de pers bij elke publicatie uit de zijbalk van het",
-            f"     Engelse boek (lab boek/oefenboeken/broertjes/{boek}/en/_quarto.yml) -- niet met de hand bijwerken. -->",
-            f"### [{m.group(1)}{m.group(2) or ''}]({boek}/index.html){{hreflang=\"en\"}}{m.group(3)}",
-            f"The English edition of the book below, so far for chapters 0 to {hoogste}. {tekst}",
-            ":::",
-            ""]
+            f"     Engelse boek (lab boek/oefenboeken/broertjes/{boek}/en/_quarto.yml) -- niet met de hand bijwerken.",
+            "     Zegt de Nederlandse kaart \"the book\" (het boek van deze sectie), dan staat hier de titel die de",
+            "     sectie linkt: na \"the book below\" (de kaart eronder) zou hetzelfde woord twee boeken noemen",
+            "     (zetter pers_eerste, 5-12-2026). -->"]
+    kaart_kop = f"### [{m.group(1)}{m.group(2) or ''}]({boek}/index.html){{hreflang=\"en\"}}{m.group(3)}"
+    kaart_tekst = f"The English edition of the book below, so far for chapters 0 to {hoogste}. {tekst}"
+    blok += [kaart_kop, kaart_tekst, ":::", ""]
     regels[i_blok:i_blok] = blok
-    gedaan.append(f"kaart gezet boven de Nederlandse kaart (regel {i_blok + 1}): {blok[7]}")
+    gedaan.append(f"kaart gezet boven de Nederlandse kaart (regel {i_blok + 1}): {kaart_kop}")
+    gedaan.append(f"kaarttekst: {kaart_tekst}{vervangen}")
     t = "\n".join(regels)
     regels = t.split("\n")
     schoon = zonder_commentaar(t).split("\n")
@@ -411,8 +507,15 @@ else:
 # c. het hoogste hoofdstuk op de kaart
 kaart = regels[i_eigen + 1]
 zin = re.search(r"so far for chapters 0 to (\d+)", kaart)
-if not zin:
-    print(f"  kaartzin: geen 'so far for chapters 0 to n' op de kaart — niets bijgewerkt")
+alles = bool(nl_h) and set(nl_h) <= set(en_h)
+if not zin and alles and "so far" not in kaart:
+    print(f"  kaartzin: geen 'so far' meer, en alle {len(nl_h)} hoofdstukken van het Nederlands staan er in het Engels — klopt")
+elif not zin:
+    # Dit patroon is het enige wat de pers bijwerkt. Past de kaart er niet meer op (iemand
+    # herschreef de zin), dan zou het getal stil blijven staan op wat het was: rood, niet groen.
+    fout.append(f"{PLANK} regel {i_eigen + 2}: de Engelse kaart van {boek} zegt niet 'so far for chapters 0 to <n>', "
+                f"het enige wat deze pers kan bijwerken (het hoogste Engelse hoofdstuk is nu {hoogste}) — zet die "
+                f"woorden terug, of pas het patroon in de pers aan: {kaart.strip()[:140]}")
 elif int(zin.group(1)) == hoogste:
     print(f"  kaartzin: 'so far for chapters 0 to {hoogste}' klopt")
 else:
@@ -420,7 +523,7 @@ else:
     gedaan.append(f"kaartzin: 'so far for chapters 0 to {zin.group(1)}' werd '… 0 to {hoogste}'")
     t = "\n".join(regels)
     schoon = zonder_commentaar(t).split("\n")
-if nl_h and set(nl_h) <= set(en_h):
+if alles and zin:
     print(f"  LET OP: alle {len(nl_h)} hoofdstukken van het Nederlands staan er in het Engels; 'so far' op de kaart "
           f"kan weg — dat is een zin, en die zet een mens")
 # b. de eerste zin
@@ -537,7 +640,10 @@ spook)
     [ "$IN_RIJ" = ja ] && stop 3 "het lab heeft geen origin/$hoofd — kon niet meten of deze werkkopie bij is"
     zeg "  NIET GEMETEN: het lab heeft geen origin/$hoofd (buiten de rij: verder, maar dit is geen bewijs dat het lab bij is)"
   elif git -C "$LAB" merge-base --is-ancestor "origin/$hoofd" HEAD; then
-    zeg "  HEAD ($(git -C "$LAB" rev-parse --short HEAD)) bevat origin/$hoofd ($(git -C "$LAB" rev-parse --short "origin/$hoofd"))$( [ "$IN_RIJ" = ja ] || echo " — zo vers als de laatste fetch in dit lab")"
+    if [ -n "$TIJDELIJK" ]; then vers=" — zojuist opgehaald; de tijdelijke werkboom staat erop"
+    elif [ "$IN_RIJ" = ja ]; then vers=""
+    else vers=" — zo vers als de laatste fetch in dit lab"; fi
+    zeg "  HEAD ($(git -C "$LAB" rev-parse --short HEAD)) bevat origin/$hoofd ($(git -C "$LAB" rev-parse --short "origin/$hoofd"))$vers"
   else
     stop 1 "de werkkopie van het lab bevat origin/$hoofd niet: hij loopt achter, en dan zet de pers oude bladzijden online"
   fi

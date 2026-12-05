@@ -17,7 +17,19 @@
 # countcamp_lab (naast de gedeelde checkout van de site; anders $PROEF_LAB), zoals die
 # in het lab bekend is -- er wordt niets opgehaald.
 #
+# HET GEDEELDE LAB VAN DE PROEF. Per boek draait de pers ZONDER PERS_LAB, zoals met de hand
+# in de gedeelde checkout: dan maakt hij zijn eigen tijdelijke lab uit countcamp_lab naast de
+# site. Naast de kloon van de site staat dus een countcamp_lab, met een eigen oorsprong (een
+# kale repo met main = de stand van het lab, zodat de pers zonder netwerk kan ophalen), en
+# vuil zoals het echte op 5-12-2026: ongetrackt .githooks/post-commit, .githooks/pre-push en
+# een pdf, en een werknotitie die ongecommit in een Engelse bladzij staat. Zijn origin/main
+# staat één commit achter: een pers die niet ophaalt, stempelt dan de verkeerde commit.
+#
 # PER BOEK (jasp, r):
+#   0. het tijdelijke lab: na elke fase is het weg (de werkboomlijst van het gedeelde lab
+#      heeft weer één regel, en het pad dat de pers noemde bestaat niet meer); het vuil van
+#      het gedeelde lab staat er nog, en verder is er niets veranderd (git status gelijk);
+#      de stempel noemt de stand van de oorsprong (dus: hij haalde op).
 #   1. spook, links, echt: elk afloop 0.
 #   2. wat er geschreven is (git status van de kloon), elk pad in een toegestane plek:
 #      en/…, _tools/taalparen.tsv, _tools/en_manifest.txt, en Nederlandse bladzijden
@@ -26,7 +38,8 @@
 #   3. elke Engelse bladzij met een Nederlandse tweeling heeft haar rij in taalparen.tsv,
 #      en elke rij van het boek haar Engelse bladzij.
 #   4. de plank linkt het boek met hreflang="en", en de kaartzin noemt het hoogste
-#      Engelse hoofdstuk (uitgerekend uit de zijbalk in het lab).
+#      Engelse hoofdstuk (uitgerekend uit de zijbalk in het lab). Na "The English edition of
+#      the book below" zegt de kaart nergens nog "the book": dat zou een ander boek zijn.
 #   5. een tweede ronde spook verandert taalparen.tsv en de plank niet meer.
 #   6. DE RIJ, met de echte functies van wachtrij.py (als die er is): paden_toets op wat
 #      de pers schreef moet ZAKKEN met het rijbestand van nu, en DOOR met de regels van
@@ -35,11 +48,18 @@
 #      Nederlandse veranderingen en 0 nieuwe kapotte verwijzingen geven. Zonder wachtrij.py
 #      zegt hij "niet gemeten" -- en dat telt als niet groen (afloop 3).
 # MUTATIE (op een eigen lab-kloon, één commit erbij):
-#   m1. een werknotitie (::: {.werk}) in een Engelse bladzij: de Engelse wachter moet
-#       hem vinden, de pers rood worden met afloop 1 OP DE WACHTER, en de site
-#       onaangeroerd blijven.
-#   m2. een wachter die afloop 0 geeft zonder iets te zeggen: de pers moet weigeren met
-#       afloop 3 (stilte is niet groen).
+#   m1. een werknotitie (::: {.werk}) in een Engelse bladzij, gecommit op main van de
+#       oorsprong van een gedeeld lab (zonder PERS_LAB): de pers moet hem ophalen, de Engelse
+#       wachter hem vinden, de pers rood worden met afloop 1 OP DE WACHTER, de site
+#       onaangeroerd blijven, en het tijdelijke lab ook na rood weg zijn.
+#   m2. een wachter die afloop 0 geeft zonder iets te zeggen (via PERS_LAB): de pers moet
+#       weigeren met afloop 3 (stilte is niet groen).
+#   m3. de tegenproef bij het vuil: hetzelfde vuile gedeelde lab als bij jasp, maar nu ZELF
+#       als lab (PERS_LAB). Dan moet de pers rood worden -- zo niet, dan bewijst het groen
+#       van jasp en r niets over het tijdelijke lab.
+#   m4. de JASP-kaart op de plank zegt "chapters 0–n so far" in plaats van "so far for
+#       chapters 0 to n": het patroon van de pers past niet meer, en de pers moet rood worden
+#       op de plank (afloop 1), niet "niets bijgewerkt" zeggen en groen blijven.
 #
 # Afloop: 0 alles zoals geëist · 1 iets niet · 3 kon niet kijken (geen lab, geen quarto,
 # geen wachtrij.py).
@@ -98,8 +118,47 @@ maak_lab() {  # $1 = doelmap
   git -C "$1" checkout --quiet --detach "$LAB_SHA" || return 3
   git -C "$1" update-ref refs/remotes/origin/main "$LAB_SHA"
 }
-pers() {  # $1 = site, $2 = lab, $3 = boek, $4 = fase, $5 = logboek
-  PUBLICATIE_SITE="$1" PERS_LAB="$2" bash "$1/_tools/pers_en_oefenboek.sh" "$3" "$4" >"$5" 2>&1
+# Een gedeeld lab naast een kloon van de site (zie HET GEDEELDE LAB VAN DE PROEF in de kop).
+maak_gedeeld_lab() {  # $1 = doelmap, $2 = boek, $3 = vuil (ja/nee)
+  local doel="$1" boek="$2" vuil="$3" oorsprong="$1.oorsprong.git"
+  git clone --quiet --bare --shared "$LABREPO" "$oorsprong" || return 3
+  git -C "$oorsprong" update-ref refs/heads/main "$LAB_SHA" || return 3
+  git -C "$oorsprong" symbolic-ref HEAD refs/heads/main || return 3
+  git clone --quiet --shared "$oorsprong" "$doel" || return 3
+  # Eén commit achter: wie niet ophaalt, ziet de stand van de oorsprong niet.
+  git -C "$doel" update-ref refs/remotes/origin/main "$LAB_SHA~1" || return 3
+  [ "$vuil" = ja ] || return 0
+  mkdir -p "$doel/.githooks" || return 3
+  printf '#!/bin/sh\n# proefvuil: niet van deze pers\n' > "$doel/.githooks/post-commit"
+  printf '#!/bin/sh\n# proefvuil: niet van deze pers\n' > "$doel/.githooks/pre-push"
+  printf '%%PDF-1.4 proefvuil: niet van deze pers\n' > "$doel/ozp1_proefvuil.pdf"
+  printf '\n::: {.werk}\nONGECOMMITTE WERKNOTITIE IN HET GEDEELDE LAB -- niet van deze pers\n:::\n' \
+    >> "$doel/boek/oefenboeken/broertjes/$boek/en/20_blokken/blok_residuen.md" || return 3
+}
+pers() {  # $1 = site, $2 = lab (of "-": zonder PERS_LAB, dan maakt de pers een tijdelijk lab), $3 = boek, $4 = fase, $5 = logboek
+  if [ "$2" = - ]; then
+    env -u PERS_LAB -u WACHTRIJ_REPO -u WACHTRIJ_SITE PUBLICATIE_SITE="$1" \
+      bash "$1/_tools/pers_en_oefenboek.sh" "$3" "$4" >"$5" 2>&1
+  else
+    PUBLICATIE_SITE="$1" PERS_LAB="$2" bash "$1/_tools/pers_en_oefenboek.sh" "$3" "$4" >"$5" 2>&1
+  fi
+}
+# 0: na een fase zonder PERS_LAB is het tijdelijke lab weg, en het gedeelde lab onaangeroerd.
+keur_tijdelijk() {  # $1 = gedeeld lab, $2 = logboek, $3 = git status van het gedeelde lab vooraf (bestand), $4 = naam
+  local g="$1" log="$2" voor="$3" naam="$4" p paden nog=0 n_wb opg st
+  paden="$(sed -n 's/^  tijdelijk lab: //p' "$log")"
+  if [ -z "$paden" ]; then
+    zakt "$naam: de pers noemde geen tijdelijk lab ('tijdelijk lab: <pad>') — maakte hij er wel een?"; return
+  fi
+  while IFS= read -r p; do [ ! -e "$p" ] || nog=$((nog + 1)); done <<< "$paden"
+  n_wb="$(git -C "$g" worktree list --porcelain | grep -c '^worktree ')"
+  opg="$(grep -c '^  tijdelijk lab opgeruimd: ' "$log")"
+  st="$(git -C "$g" status --porcelain=v1 --untracked-files=all)"
+  if [ "$nog" -eq 0 ] && [ "$n_wb" -eq 1 ] && [ "$opg" -ge 1 ] && [ "$st" = "$(cat "$voor")" ]; then
+    ok "$naam: tijdelijk lab weg (${paden##*/}), werkboomlijst van het gedeelde lab weer 1 regel, zijn vuil onaangeroerd ($(wc -l < "$voor" | tr -d ' ') regel(s) in git status, bv. '$(head -1 "$voor")')"
+  else
+    zakt "$naam: tijdelijk lab ${paden##*/}: $nog pad(en) bestaan nog, werkboomlijst $n_wb regel(s) (verwacht 1), $opg opruimregel(s) in het logboek, git status van het gedeelde lab $( [ "$st" = "$(cat "$voor")" ] && echo gelijk || echo VERANDERD)"
+  fi
 }
 
 # ---- 2 t/m 4: wat er geschreven is, de taalparen en de plank ------------------
@@ -168,6 +227,14 @@ else:
           f"de zijbalk in het lab {hoogste}")
     if not zin or int(zin.group(1)) != hoogste:
         fout.append(f"en/workbooks/index.qmd: de kaartzin noemt niet hoofdstuk {hoogste}: {kaart.group(1)[:100]}")
+    # "the book below" is de Nederlandse kaart eronder; noemt de rest van de kaart nog eens "the
+    # book", dan is dat een ander boek (het boek van de sectie) met hetzelfde woord.
+    rest = re.sub(r"^The English edition of the book below[^.]*\.\s*", "", kaart.group(1))
+    if re.search(r"\b[Tt]he book\b", rest):
+        fout.append(f"en/workbooks/index.qmd: de kaart zegt \"the book below\" en daarna nog eens \"the book\" voor "
+                    f"een ander boek: {kaart.group(1)[:160]}")
+    else:
+        print(f"  plank: kaarttekst zonder tweede \"the book\": {kaart.group(1)[:160]}")
 intro = next((r for r in plank.splitlines() if "are in English." in r), "")
 if f"]({boek}/index.html)" not in intro:
     fout.append(f"en/workbooks/index.qmd: de eerste zin noemt {boek}/index.html niet: {intro[:120]}")
@@ -265,28 +332,42 @@ PY
 
 proef_boek() {  # $1 = jasp | r
   local boek="$1" w="$T/$1"
-  echo; echo "== $boek: spook, links, echt op een kloon van de site, lab origin/main ${LAB_SHA:0:9}"
+  echo; echo "== $boek: spook, links, echt op een kloon van de site, zonder PERS_LAB (tijdelijk lab uit een vuil gedeeld lab, oorsprong ${LAB_SHA:0:9})"
   mkdir -p "$w"
   maak_site "$w/site" || { blind "$boek: de kloon van de site lukte niet"; return; }
-  maak_lab "$w/lab" || { blind "$boek: de kloon van het lab lukte niet"; return; }
+  local gl="$w/countcamp_lab"   # naast de site: daar zoekt de pers het gedeelde lab
+  maak_gedeeld_lab "$gl" "$boek" ja || { blind "$boek: het gedeelde lab van de proef lukte niet"; return; }
+  git -C "$gl" status --porcelain=v1 --untracked-files=all > "$w/gedeeld_status.voor"
+  local om_voor; om_voor="$(git -C "$gl" rev-parse refs/remotes/origin/main)"
   local f code
   for f in spook links echt; do
     local t0=$SECONDS
-    pers "$w/site" "$w/lab" "$boek" "$f" "$w/$f.log"; code=$?
+    pers "$w/site" - "$boek" "$f" "$w/$f.log"; code=$?
     if [ "$code" -eq 0 ]; then
       ok "fase $f: afloop 0 in $((SECONDS - t0)) s — $(grep -m1 '^FASE ' "$w/$f.log")"
+      keur_tijdelijk "$gl" "$w/$f.log" "$w/gedeeld_status.voor" "fase $f"
     else
       zakt "fase $f: afloop $code in $((SECONDS - t0)) s — $(grep -m1 'NIET GROEN' "$w/$f.log")"
       tail -25 "$w/$f.log" | sed 's/^/          /'
+      keur_tijdelijk "$gl" "$w/$f.log" "$w/gedeeld_status.voor" "fase $f (rood)"
       return
     fi
   done
+  # Opgehaald: origin/main van het gedeelde lab stond één commit achter de oorsprong.
+  local stempel om_na
+  stempel="$(grep -o 'lab-commit=[0-9a-f]\{40\}' "$w/site/en/workbooks/$boek/index.html" | head -1 | cut -d= -f2)"
+  om_na="$(git -C "$gl" rev-parse refs/remotes/origin/main)"
+  if [ "$om_voor" != "$LAB_SHA" ] && [ "$om_na" = "$LAB_SHA" ] && [ "$stempel" = "$LAB_SHA" ]; then
+    ok "opgehaald: origin/main van het gedeelde lab stond op ${om_voor:0:9}, de oorsprong op ${LAB_SHA:0:9}; nu ${om_na:0:9}, en de stempel noemt ${stempel:0:9}"
+  else
+    zakt "ophalen: origin/main van het gedeelde lab vóór ${om_voor:0:9}, na ${om_na:0:9}, oorsprong ${LAB_SHA:0:9}, stempel ${stempel:0:9} (verwacht: na = oorsprong = stempel, vóór anders)"
+  fi
   # Wat de spook-fase zelf telde, als voorbeeld bij de uitslag.
   sed -nE '/^  [0-9]+ Engelse bladzij\(den\) onder|rij\(en\) in _tools\/taalparen|^  kaart|^  kaartzin|^  inleiding|zwaarste Nederlandse|^  stempel:|^  taalstukken:|LET OP, EERSTE/p' "$w/spook.log" | cut -c1-260 | sed 's/^/        /'
-  keur_schrijven "$w/site" "$boek" "$w/lab" && ok "wat er geschreven is, de taalparen en de plank" || zakt "wat er geschreven is, de taalparen of de plank (zie hierboven)"
+  keur_schrijven "$w/site" "$boek" "$gl" && ok "wat er geschreven is, de taalparen en de plank" || zakt "wat er geschreven is, de taalparen of de plank (zie hierboven)"
   # 5. een tweede ronde: geen rij en geen plankwijziging meer erbij.
   cp "$w/site/_tools/taalparen.tsv" "$w/taalparen.na1"; cp "$w/site/en/workbooks/index.qmd" "$w/plank.na1"
-  pers "$w/site" "$w/lab" "$boek" spook "$w/spook2.log"; code=$?
+  pers "$w/site" - "$boek" spook "$w/spook2.log"; code=$?
   if [ "$code" -ne 0 ]; then
     zakt "tweede ronde spook: afloop $code — $(grep -m1 'NIET GROEN' "$w/spook2.log")"
   elif cmp -s "$w/taalparen.na1" "$w/site/_tools/taalparen.tsv" && cmp -s "$w/plank.na1" "$w/site/en/workbooks/index.qmd"; then
@@ -294,6 +375,7 @@ proef_boek() {  # $1 = jasp | r
   else
     zakt "tweede ronde spook veranderde taalparen.tsv of de plank nog (niet idempotent)"
   fi
+  keur_tijdelijk "$gl" "$w/spook2.log" "$w/gedeeld_status.voor" "tweede ronde spook"
   keur_rij "$w/site" "$boek" "$w"
 }
 
@@ -302,23 +384,29 @@ proef_mutatie() {
   echo; echo "== mutatie: maak de Engelse wachter rood, en kijk of de pers rood wordt"
   mkdir -p "$w"
   maak_site "$w/site" || { blind "mutatie: de kloon van de site lukte niet"; return; }
-  # m1: een werknotitie in een Engelse bladzij, gecommit (zodat alleen de wachter hem kan zien)
+  # m1: een werknotitie in een Engelse bladzij, gecommit (zodat alleen de wachter hem kan zien),
+  # en alleen op main van de oorsprong van een schoon gedeeld lab: de pers moet hem ophalen.
   maak_lab "$w/lab1" || { blind "mutatie: de kloon van het lab lukte niet"; return; }
   local blz="$w/lab1/boek/oefenboeken/broertjes/jasp/en/20_blokken/blok_residuen.md"
   printf '\n::: {.werk}\nWERKNOTITIE VAN DE MUTATIEPROEF -- hoort nooit in het Engels\n:::\n' >> "$blz"
   git -C "$w/lab1" "${GIT_PROEF[@]}" commit --quiet -am "mutatieproef: werknotitie in het Engels"
-  git -C "$w/lab1" update-ref refs/remotes/origin/main HEAD
+  local gl="$w/countcamp_lab"
+  maak_gedeeld_lab "$gl" jasp nee || { blind "mutatie: het gedeelde lab van de proef lukte niet"; return; }
+  git -C "$gl.oorsprong.git" fetch --quiet "$w/lab1" "+HEAD:refs/heads/main" \
+    || { blind "mutatie: de werknotitie kwam niet op main van de oorsprong"; return; }
+  git -C "$gl" status --porcelain=v1 --untracked-files=all > "$w/gedeeld_status.voor"
   local voor; voor="$(git -C "$w/site" status --porcelain --untracked-files=all | wc -l | tr -d ' ')"
-  pers "$w/site" "$w/lab1" jasp spook "$w/m1.log"; code=$?
+  pers "$w/site" - jasp spook "$w/m1.log"; code=$?
   local na; na="$(git -C "$w/site" status --porcelain --untracked-files=all | wc -l | tr -d ' ')"
   local waarom; waarom="$(grep -m1 'NIET GROEN' "$w/m1.log")"
   if [ "$code" -eq 1 ] && [[ "$waarom" == *"Engelse wachter"* ]] && [ "$na" = "$voor" ]; then
-    ok "m1 werknotitie in blok_residuen.md: pers afloop 1 op de wachter, site onaangeroerd ($na pad(en) in git status) — $waarom"
+    ok "m1 werknotitie in blok_residuen.md, alleen op de oorsprong: opgehaald, pers afloop 1 op de wachter, site onaangeroerd ($na pad(en) in git status) — $waarom"
     sed -n '/(de laatste regels van de wachter:)/,$p' "$w/m1.log" | grep -m2 'werknotitie' | cut -c1-160 | sed 's/^/          /'
   else
     zakt "m1 werknotitie: verwacht afloop 1 op de wachter en een schone site; kreeg afloop $code, site $voor -> $na pad(en): $waarom"
     tail -15 "$w/m1.log" | sed 's/^/          /'
   fi
+  keur_tijdelijk "$gl" "$w/m1.log" "$w/gedeeld_status.voor" "m1 (rood)"
   # m2: een wachter die afloop 0 geeft en niets zegt
   maak_lab "$w/lab2" || { blind "mutatie: de kloon van het lab lukte niet"; return; }
   printf 'import sys\nsys.exit(0)\n' > "$w/lab2/boek/oefenboeken/broertjes/jasp/en/_tools/toets_en.py"
@@ -330,6 +418,38 @@ proef_mutatie() {
     ok "m2 stille wachter (afloop 0, geen woord): pers afloop 3 — $waarom"
   else
     zakt "m2 stille wachter: verwacht afloop 3 ('geen gaten' ontbreekt); kreeg afloop $code: $waarom"
+  fi
+  # m3: de tegenproef bij het vuil. Hetzelfde vuile gedeelde lab als bij jasp en r, nu zelf als lab.
+  maak_gedeeld_lab "$w/vuil_lab" jasp ja || { blind "mutatie: het vuile lab van de tegenproef lukte niet"; return; }
+  pers "$w/site" "$w/vuil_lab" jasp spook "$w/m3.log"; code=$?
+  waarom="$(grep -m1 'NIET GROEN' "$w/m3.log")"
+  if [ "$code" -eq 1 ]; then
+    ok "m3 tegenproef: het vuile gedeelde lab zelf als PERS_LAB geeft afloop 1 — $waarom"
+    sed -n '/(de laatste regels van de wachter:)/,$p' "$w/m3.log" | grep -m3 -iE 'werknotitie|proefvuil|githooks|naad' | cut -c1-160 | sed 's/^/          /'
+  else
+    zakt "m3 tegenproef: het vuile lab zelf als PERS_LAB moet rood zijn (afloop 1), anders bewijst het groen van jasp en r niets; kreeg afloop $code: $waarom"
+    tail -15 "$w/m3.log" | sed 's/^/          /'
+  fi
+  # m4: de kaartzin herschreven, zodat het patroon van de pers er niet meer op past. Vroeger:
+  # "niets bijgewerkt" en groen, en het getal verouderde stil. Nu: rood op de plank.
+  maak_lab "$w/lab4" || { blind "mutatie: de kloon van het lab lukte niet"; return; }
+  local plank="$w/site/en/workbooks/index.qmd"
+  python3 - "$plank" <<'PY' || { blind "mutatie m4: de JASP-kaart heeft geen 'so far for chapters 0 to <n>' om te herschrijven"; return; }
+import re, sys
+p = sys.argv[1]; t = open(p, encoding="utf-8").read()
+k = re.search(r"(\(jasp/index\.html\)\{hreflang=\"en\"\}.*\n.*?)so far for chapters 0 to (\d+)", t)
+if not k:
+    sys.exit(1)
+open(p, "w", encoding="utf-8").write(t[:k.start(2) - len("so far for chapters 0 to ")] + f"chapters 0–{k.group(2)} so far" + t[k.end(2):])
+PY
+  pers "$w/site" "$w/lab4" jasp spook "$w/m4.log"; code=$?
+  waarom="$(grep -m1 'NIET GROEN' "$w/m4.log")"
+  if [ "$code" -eq 1 ] && [[ "$waarom" == *"plank"* ]] && grep -q "zegt niet 'so far for chapters 0 to <n>'" "$w/m4.log"; then
+    ok "m4 kaartzin herschreven tot 'chapters 0–n so far': pers afloop 1 op de plank — $waarom"
+    grep -m1 "zegt niet 'so far for chapters 0 to <n>'" "$w/m4.log" | cut -c1-200 | sed 's/^ *- */          /'
+  else
+    zakt "m4 kaartzin herschreven: verwacht afloop 1 op de plank; kreeg afloop $code: $waarom"
+    tail -15 "$w/m4.log" | sed 's/^/          /'
   fi
 }
 
