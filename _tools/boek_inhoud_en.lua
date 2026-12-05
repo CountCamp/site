@@ -44,6 +44,18 @@ Hardop, in twee soorten
 Elke bouw meldt daarnaast één regel met wat hij zag ("MELD: inhoud ..."), ook
 als alles klopt: stilte zegt niet dat er gekeken is.
 
+De zin die uitlegt wat een grijze rij is
+----------------------------------------
+Op de bladzij staat "A chapter in grey isn't in English yet; ..." als
+[...]{.alleen-bij-grijs}. Dit filter laat die zin staan als er minstens één grijze
+rij is, en haalt hem weg (met de spatie ervoor) als er geen is. Waarom: sinds
+en_h12 (5-12-2026) zijn alle dertien hoofdstukken Engels, en toen zei de bladzij
+nog steeds dat er grijze hoofdstukken waren. Ben, 5-12-2026 (voorstel
+oefenboek_wegwijzer, regel 4): een zin die een toestand noemt, rekent hem uit of
+noemt hem niet. Komt er een hoofdstuk bij dat nog niet Engels is, dan staat de zin
+er bij de volgende bouw vanzelf weer. De MELD-regel zegt welke van de twee het werd.
+Spoor wegwijzer_site, 5-12-2026.
+
 Ontstaan: spoor boek_overzicht_en, 28-11-2026. Getoetst door
 _tools/tests/boek_inhoud_en_test.sh, met een bijtproef per FOUT en per MELD.
 ]]
@@ -52,6 +64,7 @@ local NL = "manuscript"
 local EN = "en/book"
 local VOORVOEGSEL = { nl = "Hoofdstuk", en = "Chapter" }
 local NAAM = "boek_inhoud_en.lua"
+local n_grijs = 0  -- gezet door maak(), gelezen door zin_bij_grijs()
 
 -- HOE DIT FILTER STOPT, en waarom niet met error(). Gemeten 28-11-2026 op Quarto
 -- 1.9.38, in een wegwerpproject, zestien combinaties: error() in een eigen filter
@@ -268,7 +281,43 @@ local function maak(div, wortel)
   meld(string.format("inhoud en/book/index: %d hoofdstukken uit %s/, %d in het Engels (%s), %d grijs met een "
     .. "link naar het Nederlands (%s), %d bewegingen",
     #nl_nrs, NL, #engels, table.concat(engels, ", "), #grijs, table.concat(grijs, ", "), #groepen))
+  n_grijs = #grijs
   return pandoc.RawBlock("html", table.concat(html, "\n"))
+end
+
+-- De zin [...]{.alleen-bij-grijs}: staan bij minstens één grijze rij, anders weg,
+-- en dan ook de spatie ervoor, anders eindigt de alinea op een losse spatie. Zie
+-- de kop ("De zin die uitlegt wat een grijze rij is").
+local GRIJS_KLASSE = "alleen-bij-grijs"
+local function zin_bij_grijs(doc)
+  local n = 0
+  doc = doc:walk({
+    Inlines = function(inl)
+      local uit, veranderd = pandoc.Inlines({}), false
+      for _, el in ipairs(inl) do
+        if el.t == "Span" and el.classes:includes(GRIJS_KLASSE) then
+          n, veranderd = n + 1, true
+          if n_grijs > 0 then
+            uit:extend(el.content)
+          else
+            local vorige = uit[#uit]
+            if vorige and (vorige.t == "Space" or vorige.t == "SoftBreak") then uit:remove(#uit) end
+          end
+        else
+          uit:insert(el)
+        end
+      end
+      if veranderd then return uit end
+    end,
+  })
+  if n == 0 then
+    meld("inhoud en/book/index: geen zin met {." .. GRIJS_KLASSE .. "} op de bladzij; een grijze rij legt zichzelf uit")
+  elseif n_grijs > 0 then
+    meld("inhoud en/book/index: de zin over grijze rijen staat erbij (" .. n_grijs .. " grijs)")
+  else
+    meld("inhoud en/book/index: de zin over grijze rijen is weggelaten (geen grijze rij)")
+  end
+  return doc
 end
 
 local gezien = 0
@@ -288,7 +337,9 @@ return {
       if gezien ~= 1 then
         fout("het blok ::: {#boek-inhoud-en} staat " .. gezien .. " keer op de bladzij (hoort 1)")
       end
-      return doc
+      -- Hier en niet in een eigen Span-functie: Lua-filters lopen per soort, en een
+      -- Span-functie zou draaien vóór het blok heeft geteld hoeveel rijen grijs zijn.
+      return zin_bij_grijs(doc)
     end,
   },
 }

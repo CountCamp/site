@@ -31,7 +31,10 @@
 #
 # WAT HET AANRAAKT. In de site: en/book/h<n>.html (de lab-pers), de taalstukken in
 # die bladzij en in haar Nederlandse tweeling manuscript/h<n>.html (taalonderdelen.py
-# los), en — alleen in fase echt, bij afloop 0 — wat publiceer_en.sh bij afloop 0
+# los), het adres van de wegwijzers naar de oefeningen in ELK Engels hoofdstuk
+# en/book/h<n>.html, niet alleen de gevraagde (oefenwijzer.py vul, sinds 5-12-2026: een
+# hoofdstuk dat het lab opnieuw perst, staat weer op zijn vangnet, en een ander kan intussen
+# een Engelse oefening hebben gekregen), en — alleen in fase echt, bij afloop 0 — wat publiceer_en.sh bij afloop 0
 # schrijft: de gegenereerde en/*.html, en/libs/ en _tools/en_manifest.txt. In het lab:
 # alleen de render naast de bron (boek/en/H<n>_en.html, gitignored). Het commit niet
 # en pusht niet; dat doet de rij, of de meesterknecht met de hand:
@@ -223,6 +226,10 @@ spook)
   zeg; zeg "-- 3. de taalstukken in beide kanten: taalonderdelen.py los"
   rc=0; python3 "$SITE/_tools/taalonderdelen.py" los | sed 's/^/  /' || rc=$?
   [ "$rc" -eq 0 ] || stop 1 "taalonderdelen.py los gaf afloop $rc"
+  zeg; zeg "-- 3b. de wegwijzers naar de oefeningen, in elk Engels hoofdstuk: oefenwijzer.py vul"
+  rc=0; python3 "$SITE/_tools/oefenwijzer.py" vul --site "$SITE" | sed 's/^/  /' || rc=$?
+  [ "$rc" -eq 0 ] || zeg "  LET OP: oefenwijzer.py vul gaf afloop $rc (zie hierboven). Wat hij niet kon invullen, blijft
+  op zijn vangnet (de Engelse plank); de pers gaat door, en de keuring telt het (R4 in oefenwijzer.py wacht)."
   rc=0; keur_nederlands || rc=$?
   [ "$rc" -eq 0 ] || stop "$rc" "er veranderde meer Nederlands dan het knopje"
   zeg; zeg "-- 4. de spooksite: publiceer_en.sh --alleen-spook"

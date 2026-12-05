@@ -81,6 +81,10 @@
 #      hij was.
 #   6. taalonderdelen.py los: knopje, hreflang en (Nederlandse kant) taalbalk op beide
 #      kanten van elk nieuw paar.
+#   6b. oefenwijzer.py vul: het adres van de wegwijzers in ELK Engels boekhoofdstuk
+#      en/book/h<n>.html, want een oefenhoofdstuk dat landt, verandert de beste oefening
+#      ("(in Dutch)" wordt Engels). Stopt de pers niet: wat hij niet kan invullen, blijft op
+#      zijn vangnet, en de keuring telt het (sinds 5-12-2026, spoor wegwijzer_site).
 #   7. de plank (en/workbooks/index.qmd), zie DE PLANK.
 #   8. de enige Nederlandse wijziging (zie hieronder), gemeten.
 #   9. publiceer_en.sh --alleen-spook: de spooksite gebouwd en gekeurd (en_bouw.py keur:
@@ -89,7 +93,8 @@
 # WAT HET AANRAAKT. In de site: en/workbooks/<boek>/ (publish_workbook.py),
 # _tools/taalparen.tsv (rijen erbij), de Nederlandse tweelingen onder
 # oefenboeken/broertjes/<boek>/ (alleen hun taalstukken), en/workbooks/index.qmd (de
-# plank), en -- alleen in fase echt, bij afloop 0 -- wat publiceer_en.sh dan schrijft:
+# plank), de wegwijzers in en/book/h<n>.html (alleen hun href, hreflang en "(in Dutch)";
+# oefenwijzer.py vul), en -- alleen in fase echt, bij afloop 0 -- wat publiceer_en.sh dan schrijft:
 # de gegenereerde en/*.html, en/libs/ en _tools/en_manifest.txt. Werkbestanden in
 # _site_en_werk/pers_en_oefenboek_<boek>/ (gitignored). In het lab: alleen de render
 # (boek/oefenboeken/broertjes/<boek>/en/_site/, en wat de pre-render daar vers kopieert;
@@ -169,9 +174,15 @@
 # jasp/en/LEESMIJ.md §4 noemt (narekenen_en.py, getallen_4_1_en.R, proef_jasp_versie.py,
 # taalnaad naad --streng, …): die draait deze pers niet -- de opdracht noemt toets_en.py,
 # en de rest is van de zetter en van de poort van het lab. Of de andere plekken die het
-# Engelse oefenboek noemen meegaan: en/index.qmd zegt "the JASP practice book … is in
-# English for those first chapters too", en en/book/index.qmd wijst bij "The practice
-# books" naar de Nederlandse R- en JASP-kaarten. Die raakt deze pers niet.
+# Engelse oefenboek noemen meegaan: die raakt deze pers niet, en sinds 5-12-2026 hoeft dat
+# ook niet meer. De drie kaarten op en/book/index.qmd kiest oefenboek_kaart_en.lua bij elke
+# bouw (het Engelse boek als het er is), de hoofdstukken krijgen hun adres in stap 6b, en
+# en/index.qmd en en/about.qmd noemen geen toestand meer (voorstel oefenboek_wegwijzer,
+# §6.1 regel 4). Wat er dan nog naar het Nederlands wijst terwijl het Engels er is, ziet de
+# keuring (oefenwijzer.py, R1). INGETROKKEN 5-12-2026: "en/index.qmd zegt 'the JASP practice
+# book … is in English for those first chapters too', en en/book/index.qmd wijst bij 'The
+# practice books' naar de Nederlandse R- en JASP-kaarten" -- de eerste zin stond daar sinds
+# 3-12 al niet meer, de tweede is het filter geworden.
 #
 # Ontstaan: spoor pers_oefenboek, 5-12-2026. Ben, 5-12: "publiceer per hoofstuk, niet
 # wachten tot alles af is." Model: pers_en_boek.sh (en_boekpers, 25-10-2026).
@@ -701,6 +712,12 @@ spook)
   # met pipefail afloop 1 als er niets overblijft, en dan zou een schone tabel rood zijn).
   rc=0; python3 "$SITE/_tools/taalonderdelen.py" los 2>&1 | sed '/: in orde$/d; s/^/  /' || rc=$?
   [ "$rc" -eq 0 ] || stop "$( [ "$rc" -eq 3 ] && echo 3 || echo 1)" "taalonderdelen.py los gaf afloop $rc"
+  zeg; zeg "-- 6b. de wegwijzers in de Engelse hoofdstukken: oefenwijzer.py vul"
+  # Een Engels oefenhoofdstuk dat landt, verandert de beste oefening van een boekhoofdstuk
+  # (de Nederlandse "(in Dutch)" wordt de Engelse). Daarom alle Engelse hoofdstukken opnieuw.
+  rc=0; python3 "$SITE/_tools/oefenwijzer.py" vul --site "$SITE" 2>&1 | sed 's/^/  /' || rc=$?
+  [ "$rc" -eq 0 ] || zeg "  LET OP: oefenwijzer.py vul gaf afloop $rc (zie hierboven). Wat hij niet kon invullen, blijft
+  op zijn vangnet (de Engelse plank); de pers gaat door, en de keuring telt het (R4 in oefenwijzer.py wacht)."
 
   zeg; zeg "-- 7. de plank: en/workbooks/index.qmd"
   rc=0; zet_plank || rc=$?
@@ -722,6 +739,10 @@ links)
   zeg; zeg "-- de tweelingen: taalonderdelen.py los --controleer"
   rc=0; python3 "$SITE/_tools/taalonderdelen.py" los --controleer 2>&1 | sed '/: in orde$/d; s/^/  /' || rc=$?
   [ "$rc" -eq 0 ] || stop "$( [ "$rc" -eq 3 ] && echo 3 || echo 1)" "een tweeling mist zijn taalstukken, of er is een wees (zie hierboven)"
+  zeg; zeg "-- de wegwijzers in de Engelse hoofdstukken: oefenwijzer.py vul --controleer (schrijft niets)"
+  rc=0; python3 "$SITE/_tools/oefenwijzer.py" vul --site "$SITE" --controleer 2>&1 | sed 's/^/  /' || rc=$?
+  [ "$rc" -eq 0 ] || zeg "  LET OP: oefenwijzer.py vul --controleer gaf afloop $rc (zie hierboven): een wegwijzer staat niet
+  op zijn beste oefening. Dat houdt deze fase niet tegen; de keuring hieronder telt het (R4)."
   zeg; zeg "-- de echte keuring op een verse Nederlandse bouw: publiceer_en.sh --nakijken"
   rc=0; bash "$SITE/_tools/publiceer_en.sh" --nakijken || rc=$?
   [ "$rc" -eq 0 ] || stop "$rc" "de keuring vond gaten (zie hierboven)"

@@ -15,9 +15,10 @@ volgorde kan zetten en een toets ze één voor één kan proeven:
 
     python3 _tools/en_bouw.py keur --site <map> --soort echt|spook
         alle keuringen op een gebouwde site: links, merktekens, tweelingen,
-        contactgegevens, verweesde bladzijden, werkbriefjes, en de stempel van
+        contactgegevens, verweesde bladzijden, werkbriefjes, de stempel van
         de bijlagen uit het lab (en/book/, zie LAB_STEMPEL; en/workbooks/<naam>/,
-        zie WERKBOEK_STEMPEL).
+        zie WERKBOEK_STEMPEL), en de wegwijzers naar de oefenboeken
+        (_tools/oefenwijzer.py, R1-R5; een gat alleen bij een regel die blokkeert).
 
     python3 _tools/en_bouw.py bronnen
         de nl_bron-stempels in en/*.qmd: bestaat het pad, bestaat de commit,
@@ -1059,6 +1060,26 @@ def cmd_keur(a) -> int:
         + (f" ({uit_lab} uit het lab niet meegeteld: {len(lab)} uit het boek, {len(werkboek)} uit een oefenboek; "
            f"hun bron staat daar)" if uit_lab else ""))
     gaten += wees
+
+    # 8. wegwijzers naar de oefenboeken (5-12-2026, spoor wegwijzer_site; Ben: "1 t/m 7
+    #    allemaal Ja!" op het voorstel oefenboek_wegwijzer). _tools/oefenwijzer.py draait
+    #    de vijf regels R1-R5 op deze gebouwde site. Een regel die waarschuwt, zegt zijn
+    #    zakkers en is geen gat; een regel die blokkeert (_tools/oefenwijzer_regels.tsv)
+    #    wel. Eerst waarschuwen, per regel blokkeren zodra hij op nul staat (voorstel
+    #    §6.3, punt 9): anders hield deze keuring elke Engelse stap tegen tot het lab
+    #    zijn wegwijzers heeft gezet. Loopt de wachter vast, dan is dat een gat: wat hij
+    #    had moeten nakijken, is dan niet nagekeken.
+    try:
+        import oefenwijzer
+        ow_regels, ow_gaten = oefenwijzer.keur(site)
+    except Exception as e:  # noqa: BLE001 -- een wachter die vastloopt is een gat, geen stilte
+        ow_regels = []
+        ow_gaten = [f"oefenwijzer: de wachter liep vast ({type(e).__name__}: {e}) — de wegwijzers naar de "
+                    f"oefenboeken zijn NIET nagekeken"]
+    zeg("  wegwijzers naar de oefenboeken (oefenwijzer.py, R1-R5):")
+    for r in ow_regels:
+        zeg("    " + r)
+    gaten += ow_gaten
 
     zeg()
     if gaten:

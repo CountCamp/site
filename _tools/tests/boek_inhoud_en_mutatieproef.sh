@@ -70,6 +70,21 @@ proef "grijze rij zonder link naar het Nederlands" \
 proef "de kop niet meer tegen de bestandsnaam houden" \
   'if tonumber(m) ~= n then' \
   'if false then'
+# De zin over grijze rijen (5-12-2026): altijd laten staan, altijd weghalen, of de
+# spatie ervoor laten staan -- alle drie moeten zakken.
+proef "de zin over grijs altijd laten staan" \
+  '          if n_grijs > 0 then
+            uit:extend(el.content)' \
+  '          if true then
+            uit:extend(el.content)'
+proef "de zin over grijs altijd weghalen" \
+  '          if n_grijs > 0 then
+            uit:extend(el.content)' \
+  '          if false then
+            uit:extend(el.content)'
+proef "de spatie voor een weggehaalde zin laten staan" \
+  'then uit:remove(#uit) end' \
+  'then end'
 
 echo
 echo "$getal mutatie(s), $((getal - zorgelijk)) opgemerkt, $zorgelijk versiering of mislukt"

@@ -215,6 +215,8 @@ bedraad() {  # $1 = naam -> proefsite met de echte pers, en nagemaakte plank- en
   printf 'print("variabelenwacht - nagemaakt, alles in orde")\n' > "$S/_tools/variabelenwacht.py"
   # Sinds 23-11-2026 ook de perswacht; zijn eigen zaken staan in perswacht_test.sh.
   printf 'print("perswacht - nagemaakt, schoon")\n' > "$S/_tools/perswacht.py"
+  # Sinds 5-12-2026 ook de oefenwijzer (zijn eigen toets: oefenwijzer_test.py).
+  printf 'print("oefenwijzer - nagemaakt, geen zakker in een regel die blokkeert")\n' > "$S/_tools/oefenwijzer.py"
   echo "$S"
 }
 S="$(bedraad pers_groen)"

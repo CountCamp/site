@@ -357,6 +357,42 @@ perswacht_nakijken() {   # $1 = blokkerend | melden   $2.. = extra voor perswach
   return 0
 }
 
+# ---- de wegwijzers naar de oefenboeken --------------------------------------
+# Ben, 5-12-2026, op het voorstel oefenboek_wegwijzer: "1 t/m 7 allemaal Ja!".
+# `oefenwijzer.py wacht` draait vijf regels (R1-R5, voorstel §6.3): een Engelse
+# bladzij die naar het Nederlands wijst terwijl het Engels er is, een Nederlands doel
+# zonder hreflang="nl", "(in Dutch)" bij een Engels doel, een Engels hoofdstuk zonder
+# link naar zijn oefening, en een getikt "chapters 0 to N" dat niet bij de zijbalk
+# past. Aanleiding: de kaarten op het Engelse boekoverzicht wezen twee keer naar het
+# Nederlands terwijl het Engels er stond, en niets zag het.
+# EERST WAARSCHUWEN, dan per regel blokkeren zodra hij op nul staat (voorstel punt 9):
+# welke regel blokkeert staat in _tools/oefenwijzer_regels.tsv, en dat beslist de
+# wachter zelf (afloop 1). Dus ook hier: blokkerend op --nakijken en --productie,
+# meldend op de proefwegen -- maar "blokkerend" houdt alleen tegen bij een regel die
+# in die tabel op blokkeert staat. Een regel die waarschuwt, zegt zijn zakkers en
+# laat je door, ook op --productie.
+# Geen bouw nodig: hij leest de bladzijden zoals ze in de repo staan (de Nederlandse
+# Quarto-bladzijden die pas de Action bouwt, leidt hij af uit hun pad).
+oefenwijzer_nakijken() {   # $1 = blokkerend | melden
+  local streng="$1" code=0
+  python3 "$HIER/_tools/oefenwijzer.py" wacht "$HIER" | sed 's/^/  /' || code=$?
+  if [ "$code" -eq 0 ]; then return 0; fi
+  case "$code" in
+    1) echo "  Een regel die blokkeert (_tools/oefenwijzer_regels.tsv) zakt: een wegwijzer"
+       echo "  naar een oefenboek wijst naar de verkeerde taal of naar niets. De regels"
+       echo "  hierboven zeggen welke, met de bladzij." ;;
+    3) echo "  De oefenwijzer kon niet (helemaal) kijken: de stand per regel of taalparen.tsv"
+       echo "  is niet te lezen, of hij is BLIND voor een regel die blokkeert (een zijbalk"
+       echo "  die hij niet herkent). Stilte betekent ongeldig, nooit goed." ;;
+    *) echo "  De oefenwijzer zelf liep vast (afloopcode $code). Wat hij had moeten meten"
+       echo "  is dus ONGEMETEN -- dit zegt niets over de bladzijden."
+       echo "  Staat _tools/oefenwijzer.py er, en draait hij los?" ;;
+  esac
+  if [ "$streng" = blokkerend ]; then return 1; fi
+  echo "  (op een proefweg houdt dit je niet tegen -- op --productie wel)"
+  return 0
+}
+
 # ---- de GEBOUWDE site: elke bladzij precies één teller, of geen ---------
 # `tellers_nakijken` hierboven leest de BRONNEN van de bijlagen. Sinds
 # 14-11-2026 (spoor teller2; ontworpen 9-10, spoor teller) zet de bouw zelf de
@@ -483,6 +519,7 @@ case "$WEG" in
   variabelen_nakijken  blokkerend || code=1
   namen_nakijken       blokkerend "$(nog_te_pushen)" || code=1
   perswacht_nakijken   blokkerend || code=1
+  oefenwijzer_nakijken blokkerend || code=1
   echo
   if [ "$code" = 0 ]; then
     echo "Alle poorten staan groen. --productie zou hierop niet struikelen."
@@ -502,6 +539,7 @@ case "$WEG" in
   variabelen_nakijken melden
   namen_nakijken melden "$(nog_te_pushen)"
   perswacht_nakijken melden
+  oefenwijzer_nakijken melden
   doe bash _spooksite/maak_banner.sh "lokale proefdruk" "tak $(huidige_tak)"
   if [ -z "$DROOG" ]; then
     # Niet ter plaatse: Quarto loopt dan de hele map af, ook .claude/worktrees/
@@ -533,6 +571,7 @@ case "$WEG" in
   taalstukken_nakijken melden
   variabelen_nakijken melden
   namen_nakijken melden "$(nog_te_pushen)"
+  oefenwijzer_nakijken melden
   [ "$TAK" != main ] || { echo "STOP: main is de echte site, niet een proefdruk."; echo "  Maak eerst een tak: git switch -c <naam>"; exit 1; }
   git rev-parse --verify --quiet "$TAK" >/dev/null || { echo "STOP: tak '$TAK' bestaat niet"; exit 1; }
   if [ -n "$(git status --porcelain)" ]; then
@@ -588,6 +627,7 @@ case "$WEG" in
   variabelen_nakijken blokkerend || { echo "  Niet geleverd."; exit 1; }
   namen_nakijken blokkerend origin/main..main || { echo "  Niet geleverd."; exit 1; }
   perswacht_nakijken blokkerend   || { echo "  Niet geleverd."; exit 1; }
+  oefenwijzer_nakijken blokkerend || { echo "  Niet geleverd."; exit 1; }
   echo
   echo "  dan bouwen en controleren dat dit géén proefdruk is:"
   if [ -z "$DROOG" ]; then

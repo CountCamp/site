@@ -22,6 +22,8 @@
 #      en de bouw meldt de tabelrij H1 als overbodig (BIJ TE WERKEN)
 #   3  de Nederlandse onderwerpregel van h2 verandert: de rij blijft, BIJ TE WERKEN
 #   4  gekrulde en rechte apostrof, en opmaak (<em>), tellen niet als verschil
+#   12 met grijze rijen staat de zin [...]{.alleen-bij-grijs} erbij (5-12-2026)
+#   13 zonder grijze rij is die zin weg, met de spatie ervoor (5-12-2026)
 #   BIJTPROEF (de bouw moet stoppen, en zeggen waarom)
 #   5  een Nederlands hoofdstuk zonder Engelse bladzij en zonder tabelrij
 #   6  een beweging zonder Engels hoofdstuk en zonder tabelrij
@@ -74,6 +76,8 @@ index() {  # $1 = tabel (leeg = zonder blok)
   mkdir -p "$P/en/book"
   {
     printf -- '---\ntitle: proef\nfilters:\n  - ../../_tools/boek_inhoud_en.lua\n---\n\n'
+    # de zin die alleen bij een grijze rij hoort (gevallen 12 en 13)
+    printf 'Open a chapter. [A chapter in grey is grey.]{.alleen-bij-grijs}\n\n'
     if [ -n "$1" ]; then
       printf '::: {#boek-inhoud-en later="Coming soon" in-nl="in Dutch"}\n\n%s\n\n:::\n' "$1"
     else
@@ -132,6 +136,25 @@ uitslag "$AFLOOP" "3 een veranderde Nederlandse regel houdt de bouw niet tegen (
 uitslag "$(zegt 'BIJ TE WERKEN: en/book/index.qmd, rij H2 is vertaald van' && zegt 'Iets heel anders' && echo 0 || echo 1)" \
   "3 ... maar meldt hem, met de nieuwe Nederlandse regel"
 uitslag "$(heeft 'Probabilities, odds and odds ratios' && echo 0 || echo 1)" "3 de rij blijft staan, met de vertaling van gisteren"
+
+# ----------------------------------------------------------------- 12 ----
+basis; bouw
+uitslag "$(heeft '<p>Open a chapter. A chapter in grey is grey.</p>' && echo 0 || echo 1)" \
+  "12 met grijze rijen staat de zin over grijs erbij, zonder de span eromheen"
+uitslag "$(zegt 'de zin over grijze rijen staat erbij (2 grijs)' && echo 0 || echo 1)" \
+  "12 ... en de MELD-regel zegt het"
+
+# ----------------------------------------------------------------- 13 ----
+basis
+hoofdstuk en/book/h1.html "First movement · Loupe" "Chapter 1 — One" "Mean and spread"
+hoofdstuk en/book/h2.html "Second movement · Coupling" "Chapter 2 — Two" "Probabilities"
+bouw
+uitslag "$AFLOOP" "13 alles Engels bouwt (afloop $AFLOOP)"
+uitslag "$(heeft '<p>Open a chapter.</p>' && echo 0 || echo 1)" \
+  "13 zonder grijze rij is de zin weg, en de spatie ervoor ook"
+uitslag "$(heeft 'grey' && echo 1 || echo 0)" "13 het woord grey staat nergens meer op de bladzij"
+uitslag "$(zegt 'de zin over grijze rijen is weggelaten (geen grijze rij)' && echo 0 || echo 1)" \
+  "13 ... en de MELD-regel zegt het"
 
 # --------------------------------------------------------- bijtproeven ----
 # Een stop is: afloop niet 0, de reden in de uitvoer, en GEEN bladzij. Dat laatste is

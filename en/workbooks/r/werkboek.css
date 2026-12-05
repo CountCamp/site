@@ -1,6 +1,6 @@
 /* GEGENEREERD uit oefenboeken/broertjes/_huisstijl/werkboek.css -- niet hier bewerken.
    Wijzig de bron en draai _huisstijl/uitrol.sh. */
-/* stempel sha256:5f29ba84312568811e5b1ef3030bbbf35f1709b9e979313d18acd5f5d59a0eba -- deze hash hoort bij de tekst hieronder. Klopt hij niet, dan is er met de hand in dit bestand geschreven en weigert uitrol.sh te overschrijven. */
+/* stempel sha256:2c9196cd8b654f7aa37527c15d10aaf61185386f7d280099912dceb566e2712d -- deze hash hoort bij de tekst hieronder. Klopt hij niet, dan is er met de hand in dit bestand geschreven en weigert uitrol.sh te overschrijven. */
 /* ============================================================
    werkboek.css — GGZ-VS/JASP-werkboek
    De DOEN-arm van "De regressieve ruggengraat".
@@ -476,13 +476,120 @@ hr {
   .verderwil { margin-left: 0; margin-right: 0; padding-left: 1em; padding-right: 1em; }
 }
 
-/* JASP-output-screenshots (later, in één ronde) — zachte kaderlijn */
-img[src*="/pics/"], img[src*="screenshot"] {
+/* JASP-output-screenshots (later, in één ronde) — zachte kaderlijn.
+   Sinds 27-11-2026 ook de klikbeelden (`_figuren/klik31/` en wie er volgt):
+   echte schermafdrukken met genummerde pijlen. Nooit breder dan de tekst, en
+   een tik erop opent het beeld op ware grootte -- op een telefoon is dat de
+   enige manier om de kleine schermletters te lezen (gemeten op 390 px). */
+img[src*="/pics/"], img[src*="screenshot"], img[src*="_figuren/klik"] {
   border: 1px solid #c5c8d4;
   border-radius: 4px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   margin: 1rem 0;
   max-width: 100%;
+}
+a:has(> img[src*="_figuren/klik"]) { cursor: zoom-in; }
+
+/* De klikbeelden achter een knop (sinds 27-11-2026). Elk beeld staat in een
+   dichtgeklapt `.callout-note .jasp collapse="true"`, dezelfde vorm als de andere
+   uitklapkaders; hier verandert alleen de maat:
+   (1) Binnen zo'n kader is de zijmarge smal, want het beeld is de reden dat
+       je hem opent. Met de gewone marge (1.15rem + 0.5em aan elke kant) werd
+       een klikbeeld op een smal scherm merkbaar kleiner.
+   (2) Quarto geeft het laatste kind van een kaderlijf 0.5rem ruimte onderaan.
+       Is dat laatste kind een dichtgeklapt kader, dan valt die ruimte binnen
+       zijn rand en zie je onder de knop een los randje.
+   Het besluit, de metingen en wie wat zei: BROERTJE_REGELS.md, besluit van
+   27-11-2026 (een klikbeeld staat achter een knop). */
+.callout-note.jasp:has(img[src*="_figuren/klik"]) > div.callout-collapse {
+  padding-left: 0.4rem !important;
+  padding-right: 0.4rem !important;
+}
+.callout-note.jasp:has(img[src*="_figuren/klik"]) > div.callout-collapse > .callout-body {
+  padding-left: 0.4rem;
+  padding-right: 0.4rem;
+}
+.callout-body > .callout:last-child:has(> div.callout-collapse) {
+  padding-bottom: 0 !important;
+}
+
+/* Sinds 5-12-2026 heeft ook het R-oefenboek klikbeelden (spoor klik_r); zijn kaders heten
+   .rcode, niet .jasp. Zelfde maat, zelfde reden als hierboven. .spss staat erbij voor als dat
+   broertje ze krijgt; zonder klikbeeld in het kader doet de regel niets (:has). */
+.callout-note.rcode:has(img[src*="_figuren/klik"]) > div.callout-collapse,
+.callout-note.spss:has(img[src*="_figuren/klik"]) > div.callout-collapse {
+  padding-left: 0.4rem !important;
+  padding-right: 0.4rem !important;
+}
+.callout-note.rcode:has(img[src*="_figuren/klik"]) > div.callout-collapse > .callout-body,
+.callout-note.spss:has(img[src*="_figuren/klik"]) > div.callout-collapse > .callout-body {
+  padding-left: 0.4rem;
+  padding-right: 0.4rem;
+}
+
+/* De telefoon (klikstijl v2, 28-11-2026). Op een smal scherm zegt een klikbeeld
+   alleen nog WAAR je klikt; de stap in de tekst zegt WAT. Dan moet het beeld zo
+   breed als het scherm: in een kader in een kader, met de papiermarge van 3.4em,
+   bleef er op 390 px minder dan de helft van over.
+   (1) De papiermarge wordt 1em, en de leeskolom is nooit breder dan zijn plek in
+       het raster: zonder die regel werd hij zo breed als zijn breedste inhoud.
+   (2) Een klikbeeld gebruikt de hele schermbreedte, met negatieve marges (niet
+       met left of transform: die schoven de bladzij zelf breder).
+   (3) In een genummerde stap springt de lijst 2rem in; het beeld schuift 1rem
+       terug, anders staat het 1rem rechts van het midden.
+   (4) Een lang woord zonder afbreekpunt mag breken: de titel van een oefening
+       (*standaardafwijking* in grote letters) en inline code (`luchtkwaliteit.csv`)
+       duwden de hele bladzij breder dan het scherm.
+   (5) Een codeblok met een lange regel scrollt zelf, in plaats van de bladzij op
+       te rekken. Daarvoor moet ook het lijf van het kader eromheen mogen krimpen
+       (min-width: 0): als flex-onderdeel wilde het minstens zo breed zijn als de
+       langste coderegel. Zo kwamen 3.1 en de naslag op 715 en 554 px.
+   Stijl en reden: _figuren/klik31/bron/STIJL.md (regel 10). */
+@media (max-width: 600px) {
+  main.content,
+  #quarto-document-content {
+    padding-left: 1em !important;
+    padding-right: 1em !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  .callout:has(img[src*="_figuren/klik"]),
+  .callout:has(img[src*="_figuren/klik"]) .callout-body,
+  .callout:has(img[src*="_figuren/klik"]) .callout-collapse {
+    overflow: visible !important;
+  }
+  img[src*="_figuren/klik"] {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    margin-left: calc(50% - 50vw) !important;
+    margin-right: calc(50% - 50vw) !important;
+    border-radius: 0 !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+  }
+  li img[src*="_figuren/klik"] {
+    margin-left: calc(50% - 50vw - 1rem) !important;
+    margin-right: calc(50% - 50vw + 1rem) !important;
+  }
+  h1.title,
+  .quarto-title h1 {
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  :not(pre) > code {
+    overflow-wrap: anywhere;
+  }
+  pre,
+  div.sourceCode {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .callout-body-container,
+  .callout-body,
+  .callout-collapse {
+    min-width: 0;
+  }
 }
 
 /* ============================================================

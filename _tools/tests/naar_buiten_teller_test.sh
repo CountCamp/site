@@ -57,6 +57,9 @@ nep_basis() {  # $1 = naam -> maakt de repo, geeft het pad terug
   # Sinds 23-11-2026 een ZEVENDE: de perswacht. Zelfde reden; zijn eigen zaken
   # staan in perswacht_test.sh, met de echte naar_buiten.sh.
   printf 'print("perswacht - nagemaakt, schoon")\n' > "$r/_tools/perswacht.py"
+  # Sinds 5-12-2026 een ACHTSTE: de oefenwijzer (wegwijzers naar de oefenboeken).
+  # Zelfde reden; zijn eigen toets is oefenwijzer_test.py.
+  printf 'print("oefenwijzer - nagemaakt, geen zakker in een regel die blokkeert")\n' > "$r/_tools/oefenwijzer.py"
   echo "$r"
 }
 
