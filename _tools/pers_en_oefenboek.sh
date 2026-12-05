@@ -130,8 +130,19 @@
 #      Staan alle hoofdstukken van het Nederlands er, dan zegt hij dat "so far" weg kan;
 #      dat is een zin, en die zet een mens.
 #
+# WEES? (r/en/LEESMIJ.md §7 punt 5: "niet nagegaan"). Nee, zolang de stempel er is:
+# en_bouw.py keurt een bladzij onder en/workbooks/<naam>/ met de stempel van
+# publish_workbook.py als bijlage, niet als wees (WERKBOEK_STEMPEL, spoor vb_site2,
+# 28-10-2026). Gemeten 5-12-2026 in alle drie de fasen, met R en JASP erop: "verweesd: 0
+# Quarto-bladzij(den) onder en/ zonder bron (… 34 uit een oefenboek)" -- 14 TS, 10 JASP,
+# 10 R. Met de hand gekopieerd, zonder stempel, is hij wél een wees:
+# tests/en_werkboek_lab_test.py C, "de stempel weg van de voorpagina (echt): dan is hij een wees".
+#
 # WAT DIT NIET DEKT. Of het goed Engels is (Mieke) en of een zin iets anders zegt dan het
-# Nederlands: dat zien de wachters van het lab ook niet. Of de andere plekken die het
+# Nederlands: dat zien de wachters van het lab ook niet. De andere wachters die
+# jasp/en/LEESMIJ.md §4 noemt (narekenen_en.py, getallen_4_1_en.R, proef_jasp_versie.py,
+# taalnaad naad --streng, …): die draait deze pers niet -- de opdracht noemt toets_en.py,
+# en de rest is van de zetter en van de poort van het lab. Of de andere plekken die het
 # Engelse oefenboek noemen meegaan: en/index.qmd zegt "the JASP practice book … is in
 # English for those first chapters too", en en/book/index.qmd wijst bij "The practice
 # books" naar de Nederlandse R- en JASP-kaarten. Die raakt deze pers niet.
@@ -532,7 +543,9 @@ spook)
   fi
 
   zeg; zeg "-- 1. render: quarto render boek/oefenboeken/broertjes/$BOEK/en"
-  rc=0; quarto render "$BOEKMAP" >"$WERK/render.log" 2>&1 || rc=$?
+  # Zonder QUARTO_PROFILE: een profiel van de site (spook, echt) hoort niet in de render
+  # van een lab-project, en de rij zet hem niet voor de pers vast.
+  rc=0; env -u QUARTO_PROFILE quarto render "$BOEKMAP" >"$WERK/render.log" 2>&1 || rc=$?
   if [ "$rc" -ne 0 ]; then
     tail -15 "$WERK/render.log" | sed 's/^/    /'
     stop 1 "de render liep vast (afloop $rc); log: $WERK/render.log"

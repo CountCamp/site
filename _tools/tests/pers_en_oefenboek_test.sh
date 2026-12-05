@@ -282,7 +282,7 @@ proef_boek() {  # $1 = jasp | r
     fi
   done
   # Wat de spook-fase zelf telde, als voorbeeld bij de uitslag.
-  sed -nE '/^  [0-9]+ Engelse bladzij\(den\) onder|rij\(en\) in _tools\/taalparen|^  kaart|^  kaartzin|^  inleiding|zwaarste Nederlandse|^  stempel:|^  taalstukken:/p' "$w/spook.log" | sed 's/^/        /'
+  sed -nE '/^  [0-9]+ Engelse bladzij\(den\) onder|rij\(en\) in _tools\/taalparen|^  kaart|^  kaartzin|^  inleiding|zwaarste Nederlandse|^  stempel:|^  taalstukken:|LET OP, EERSTE/p' "$w/spook.log" | cut -c1-260 | sed 's/^/        /'
   keur_schrijven "$w/site" "$boek" "$w/lab" && ok "wat er geschreven is, de taalparen en de plank" || zakt "wat er geschreven is, de taalparen of de plank (zie hierboven)"
   # 5. een tweede ronde: geen rij en geen plankwijziging meer erbij.
   cp "$w/site/_tools/taalparen.tsv" "$w/taalparen.na1"; cp "$w/site/en/workbooks/index.qmd" "$w/plank.na1"
