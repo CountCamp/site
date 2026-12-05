@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Exercise 4.1 · Sampling distribution and standard error – The JASP Exercise Book</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../libs/quarto-nav/quarto-nav.js"></script>
+<script src="../libs/quarto-nav/headroom.min.js"></script>
+<script src="../libs/clipboard/clipboard.min.js"></script>
+<script src="../libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../libs/quarto-search/fuse.min.js"></script>
+<script src="../libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../90_basishandelingen.html" rel="next">
+<link href="../20_blokken/blok_residuen.html" rel="prev">
+<script src="../libs/quarto-html/quarto.js" type="module"></script>
+<script src="../libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../libs/quarto-html/popper.min.js"></script>
+<script src="../libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../libs/quarto-html/anchor.min.js"></script>
+<link href="../libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../libs/bootstrap/bootstrap.min.js"></script>
+<link href="../libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../libs/bootstrap/bootstrap-48057d16311d9d91ed8b4f19d25c6006.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../werkboek.css">
+<link rel="stylesheet" href="../werkboek_en.css">
+<link rel="alternate" hreflang="nl" href="https://countcamp.org/oefenboeken/broertjes/jasp/20_blokken/blok_steekproevenverdeling.html">
+<link rel="alternate" hreflang="en" href="https://countcamp.org/en/workbooks/jasp/20_blokken/blok_steekproevenverdeling.html">
+<link rel="alternate" hreflang="x-default" href="https://countcamp.org/oefenboeken/broertjes/jasp/20_blokken/blok_steekproevenverdeling.html">
+<style>
+/* taalknopje NL · EN op een losse bladzij die Quarto niet bouwt (_tools/taalwissel/stijl_knop_los.html) */
+.taalwissel-los{float:right;margin-left:1rem;font-size:.92rem;letter-spacing:.05em;line-height:1.6;color:inherit;}
+.taalwissel-los a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+.taalwissel-los [aria-current]{font-weight:600;}
+.taalwissel-los .taalwissel-sep{margin:0 .45em;}
+</style>
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+<nav class="taalwissel taalwissel-los" aria-label="language"><a href="../../../../oefenboeken/broertjes/jasp/20_blokken/blok_steekproevenverdeling.html" hreflang="nl" lang="nl" title="Deze bladzij in het Nederlands">NL</a><span class="taalwissel-sep" aria-hidden="true">·</span><span aria-current="page">EN</span></nav>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Third movement · Difference put to the test</li><li class="breadcrumb-item"><a href="../20_blokken/blok_steekproevenverdeling.html">Chapter 4 · The Lucky-Dip Barrel, Shaken</a></li><li class="breadcrumb-item"><a href="../20_blokken/blok_steekproevenverdeling.html">Exercise 4.1 · Sampling distribution and standard error</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">The JASP Exercise Book</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/en/book/h0.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">← Back to the book</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The JASP Exercise Book</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">First movement · Difference under the microscope</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 0 · In the Beginning</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../installatie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 0.0 · Installing &amp; setting up</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_voor_je_begint.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 0.1 · Looking at the data</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 1 · The Average Gulp</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_gemiddelde_spreiding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 1.1 · The mean and the standard deviation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 2 · The Shape of the Heap</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_mediaan_scheefheid.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 2.1 · Median, quartiles and skewness</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">Second movement · Coupling differences</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 3 · The Little Rectangle</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_correlatie_scatterplot.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.1 · Correlation and the scatterplot</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_enkelvoudige_regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.2 · Simple regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_residuen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.3 · Looking at the residuals</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true">
+ <span class="menu-text">Third movement · Difference put to the test</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 4 · The Lucky-Dip Barrel, Shaken</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth2 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_steekproevenverdeling.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Exercise 4.1 · Sampling distribution and standard error</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false">
+ <span class="menu-text">Reference</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../90_basishandelingen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Basic moves in JASP</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../91_datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The datasets</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false">
+ <span class="menu-text">Shuffle toys</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/en/toys/shuffle-correlation.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Shuffle the correlation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+<p class="beweging">Third movement · Difference put to the test</p>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Third movement · Difference put to the test</li><li class="breadcrumb-item"><a href="../20_blokken/blok_steekproevenverdeling.html">Chapter 4 · The Lucky-Dip Barrel, Shaken</a></li><li class="breadcrumb-item"><a href="../20_blokken/blok_steekproevenverdeling.html">Exercise 4.1 · Sampling distribution and standard error</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Exercise 4.1 · Sampling distribution and standard error</h1>
+<p class="subtitle lead">Sampling distribution and standard error</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+<nav id="TOC" role="doc-toc">
+    <h2 id="toc-title">In this exercise</h2>
+   
+  <ul>
+  <li><a href="#just-once-we-know-the-whole-truth" id="toc-just-once-we-know-the-whole-truth">Just once, we know the whole truth</a></li>
+  <li><a href="#work-out-the-standard-error-in-jasp" id="toc-work-out-the-standard-error-in-jasp">Work out the standard error in JASP</a></li>
+  <li><a href="#dip-into-the-barrel-a-thousand-times" id="toc-dip-into-the-barrel-a-thousand-times">Dip into the barrel a thousand times</a></li>
+  <li><a href="#what-the-standard-error-does-and-doesnt-say" id="toc-what-the-standard-error-does-and-doesnt-say">What the standard error does and doesn’t say</a></li>
+  <li><a href="#from-thirty-to-sixty-penguins" id="toc-from-thirty-to-sixty-penguins">From thirty to sixty penguins</a></li>
+  <li><a href="#write-it-up-like-a-researcher" id="toc-write-it-up-like-a-researcher">Write it up like a researcher</a></li>
+  <li><a href="#exam-style-questions" id="toc-exam-style-questions">Exam-style questions</a></li>
+  </ul>
+</nav>
+<div class="datastrook">
+<p><strong>Data for this exercise</strong> — <a href="../10_data/penguins.csv" download="penguins.csv">penguins.csv</a> 342 penguins · <a href="../10_data/stones.csv" download="stones.csv">stones.csv</a> the twelve stones from the book · <a href="../91_datasets.html">what each column means</a></p>
+</div>
+<div class="kicker">
+<p>hook</p>
+</div>
+<section id="just-once-we-know-the-whole-truth" class="level2">
+<h2 class="anchored" data-anchor-id="just-once-we-know-the-whole-truth">Just once, we know the whole truth</h2>
+<p><span class="begrippen">population · sample · true mean and spread</span></p>
+<p>Put all 342 penguins together in one enormous lucky-dip barrel. Today we do something that can never happen for real: we agree that <em>this</em> is the whole world. Not a single penguin outside it. These 342 together are our <strong>population</strong>, and so — just this once — we know the whole truth: the <em>true</em> mean weight is <strong>4202 grams</strong>, the true spread <strong>802 grams</strong>.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
+<p>Normally nobody knows that. A researcher on a bare rock doesn’t weigh 342 of them but, say, thirty — and has to make do with that. And now the question that itches: if you put your arm into that barrel and dip out thirty penguins, does your mean come out at 4202? Surely not exactly. But how far off are you — ten grams, a hundred grams, five hundred? And, this is the real question of this exercise: can you find that out <em>without</em> emptying the barrel to count them all?</p>
+<div class="kicker">
+<p>play with it</p>
+</div>
+</section>
+<section id="work-out-the-standard-error-in-jasp" class="level2">
+<h2 class="anchored" data-anchor-id="work-out-the-standard-error-in-jasp">Work out the standard error in JASP</h2>
+<p><span class="begrippen">formula <em>SD</em>/√<em>n</em> · the wobble of the mean</span></p>
+<p>First pin down the truth, then dip. Bring in the barrel and look at what we’ve got.</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="First as in the book — the twelve stones · JASP 0.99.0">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>First as in the book — the twelve stones · JASP 0.99.0
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><strong>Descriptives</strong>, <code>shine</code> to <strong>Variables</strong>.</li>
+<li>Under <strong>Statistics</strong>, <strong>Std. deviation</strong> is on already; tick <strong>S.E. mean</strong> as well.</li>
+</ol>
+<p><em>SD</em> = 21.74, but the standard error is 6.28 — the spread of the mean itself, not of the stones.</p>
+</div>
+</div>
+<p>The stones themselves spread with <em>SD</em> = 21.74, but the mean of twelve stones wobbles much less: <em>SE</em> = 6.28. That distinction is the heart of this chapter.</p>
+<p><strong>Now you</strong> — the penguins again, the same animals as before. See what 342 instead of 12 does to that standard error.</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · JASP 0.99.0">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In JASP · JASP 0.99.0
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Open <code>penguins.csv</code> in JASP (menu top left → Open).</li>
+<li>Click <strong>Descriptives</strong> at the top.</li>
+<li>Drag <code>body_mass_g</code> to the <strong>Variables</strong> box.</li>
+<li>Open the <strong>Statistics</strong> section and, next to <strong>Mean (arithmetic)</strong> and <strong>Std. deviation</strong> (those are on already), tick <strong>S.E. mean</strong> as well.</li>
+</ol>
+</div>
+</div>
+<p>The first two numbers you know: the mean (in the row <em>Mean (arithmetic)</em>, about 4202) and the standard deviation (<em>Std. Deviation</em>, about 802) — how much penguins differ from one another (and that is quite a lot: the lightest weighs 2700 grams, the heaviest 6300). But between them there’s a new one: <em>Std. Error of A. Mean</em>, about 43.</p>
+<p>Why 43? Because JASP doesn’t know that today we’re playing God. It always calculates SD/√n with <em>its own</em> n — here all 342 rows — and 802/√342 ≈ 43. But our question was about a researcher who weighs only thirty. Get your calculator: √30 ≈ 5.48, and 802 / 5.48 ≈ <strong>146</strong>. <em>That</em> is the number to remember, and it claims something cheeky: <em>draw a sample of thirty, and your sample mean wobbles by about 146 grams around the truth.</em> One little line of arithmetic, and it <em>dares</em> to predict how wrong you’re going to be — before you’ve dipped even once.</p>
+<p>That calls for a check. Do you believe it? I only do once I’ve seen it.</p>
+<div class="kicker">
+<p>shuffle it</p>
+</div>
+</section>
+<section id="dip-into-the-barrel-a-thousand-times" class="level2">
+<h2 class="anchored" data-anchor-id="dip-into-the-barrel-a-thousand-times">Dip into the barrel a thousand times</h2>
+<p><span class="begrippen">simulation · sampling distribution · standard error</span></p>
+<p>Careful for a moment, because <em>shuffling</em> means something different here from what you’re used to in the other exercises. There we break the data on purpose — uncoupling columns from each other, so that whatever is left can only be chance: a thousand worlds dancing around zero. Today we break nothing and cut nothing loose. No zero-world is needed, because we have something far rarer: the truth itself, right there in the barrel. Today, shuffling simply means shaking the barrel and <strong>dipping — and again, and again</strong>: doing a thousand times what a researcher may do only once. Take one out, weigh it, throw it back into the barrel. Thirty times. Write down the mean of those thirty, and then start all over again.</p>
+<p>That throwing back — drawing <em>with replacement</em>, as textbooks call it — is not sloppiness but the whole agreement, and the reason lies in the word <em>random</em>: put the penguin back, and every draw starts from the same barrel, and the previous draw has nothing to say about the next. Keep it out of the barrel, and after thirty times the barrel is no longer the same barrel — and then your draw <em>does</em> depend on what you just drew.</p>
+<p><strong>And here I have to be honest: dipping a thousand times is not a button in JASP.</strong> JASP works out one tidy result; drawing again and again and looking again is a job for a <em>toy</em>. That is no shortcoming of yours or of JASP’s — the book does it this way on purpose: the experience of the simulation comes through the <strong>lucky-dip toy</strong> in your browser, or through the R exercise book, where it is two lines of code.</p>
+<p><a href="https://countcamp.org/manuscript/h3_grabbel.html" target="_blank">▶ Play the shuffle toy</a></p>
+<p>The toy still speaks Dutch for now: <em>Grabbel</em> is ‘dip’, <em>hoeveel pak je per greep?</em> ‘how many per handful?’, <em>Scheve ton</em> ‘lopsided barrel’ and <em>Eerlijke dobbelstenen</em> ‘fair dice’.</p>
+<p>Mind you: that toy rolls <strong>dice</strong> instead of weighing penguins. You slide <em>n</em> up, watch the wall of means get narrower, and read σ/√n beside it — the same move, a different creature. So the grams below don’t come from the toy but from the R exercise book, which does the thousand dips on the real penguins.</p>
+<p>And then you see this: <strong>a thousand samples dancing around the true mean</strong> — not a single dip lands exactly <em>on</em> it, but they all swarm tightly around it: nearly all thousand means lie between roughly 3910 and 4510 grams, while the <em>single</em> penguins run from 2700 to 6300. So the mean of thirty wobbles, but it wobbles narrowly.</p>
+<p>That collection has a name: the <strong>sampling distribution</strong> — a distribution not of penguins, but of means. And its spread, how wide the dance is, is called the <strong>standard error</strong>. Measure it, and you come out at 149 grams — close to the 146 the formula promised.<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a> So the formula really knew, without dipping once.</p>
+<p>You will meet that putting back once more, and then it does something else: in Exercise 5.1 the <strong>bootstrap</strong> also draws <em>with</em> putting back, but then from your own sample instead of from a barrel whose truth you know. Same move, different pot — and there all three kinds of a thousand worlds stand side by side for once.</p>
+<div class="kicker">
+<p>get it</p>
+</div>
+</section>
+<section id="what-the-standard-error-does-and-doesnt-say" class="level2">
+<h2 class="anchored" data-anchor-id="what-the-standard-error-does-and-doesnt-say">What the standard error does and doesn’t say</h2>
+<p><span class="begrippen"><em>SE</em> versus <em>SD</em> · root-<em>n</em> · precision and bias</span></p>
+<p>What have you seen now? Three things, each bigger than it looks.</p>
+<p><strong>One: your mean is one dancer from a dance.</strong> A real researcher dips once and gets one number — somewhere on that hill. That number is not “right” or “wrong”; it is one sample mean out of a whole distribution of possible sample means. Had the dip caught slightly different penguins, it would have been a slightly different number. That is not sloppiness, that is how samples <em>work</em>.</p>
+<p><strong>Two: the wobble has a size — and you can know it without knowing the truth.</strong> This is the real magic. In real life you have no barrel and no thousand dips; you have one sample. But in that one sample there is a standard deviation, and sd/√n gives you the standard error: an honest estimate of how hard <em>your</em> mean wobbles. You don’t know <em>where</em> the truth lies, but you do know roughly how far off it you could be. (It is on exactly that idea that the confidence interval will soon build its house.)</p>
+<p><strong>Three: the square root is a miser.</strong> Look what happens to the standard error when you make the sample bigger: <em>n</em> = 10 gives <strong>254 grams</strong>, <em>n</em> = 30 gives <strong>146</strong>, <em>n</em> = 100 gives <strong>80</strong>. Weighing four times as many penguins — from 10 to 40, from 100 to 400 — only <em>halves</em> the wobble; the SE shrinks with √n, not with n itself. So measuring more always helps, but each time a little less. Anyone who wants to go from 80 to 40 grams of wobble has to catch three hundred <em>extra</em> penguins.</p>
+<p>And two things the standard error does <em>not</em> say — that belongs to getting it just as much:</p>
+<ul>
+<li><strong>SE is not SD.</strong> The 802 describes the penguins: they simply go on differing from each other quite a lot, however big your sample gets. The 146 describes <em>your</em> uncertainty about the mean. A big sample does not make the penguins more alike — only your estimate calmer.</li>
+<li><strong>Precise is not the same as hitting the target.</strong> The standard error only measures the wobble of chance, not the lean of your dipping hand. Weigh only the tame, fat penguins that waddle up to the scales by themselves, and with an enormous sample you get a beautifully narrow little dance — tightly around the <em>wrong</em> number. Precision says nothing about bias.</li>
+</ul>
+<div class="kicker">
+<p>your turn</p>
+</div>
+</section>
+<section id="from-thirty-to-sixty-penguins" class="level2">
+<h2 class="anchored" data-anchor-id="from-thirty-to-sixty-penguins">From thirty to sixty penguins</h2>
+<p><span class="begrippen">standard error with a bigger <em>n</em> · halving the wobble</span></p>
+<p>Dip deeper. You’ve seen what <em>n</em> = 30 does; now I want to know what happens when your arm goes in twice as deep. Get your calculator out and answer the questions. The last one is called <strong>Z)</strong>: the assumptions always come last, and that letter is deliberately not the next one in line.</p>
+<p><span class="even-checken">You don’t need a file here: the two numbers you calculate with — 802 grams of spread and 342 penguins — are in the hook. Keep the <a href="https://countcamp.org/manuscript/h3_grabbel.html" target="_blank">lucky-dip toy</a> open alongside.</span></p>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Your turn">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Your turn
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> First let the formula predict: what is the standard error at <em>n</em> = 60? (report <em>SE</em> to two decimals)</p>
+<p><strong>b)</strong> Twice as many penguins as before, but the wobble has not halved. Divide the <em>SE</em> at <em>n</em> = 30 by the one at <em>n</em> = 60 and say which number comes out. (one number, and where you see it again in the formula)</p>
+<p><strong>c)</strong> Now check, just as before: set the lucky-dip toy to <em>n</em> = 60 and see what happens to the wall. The numbers in grams are in the R exercise book, which does the same thousand dips on the penguins. (describe what happens to the wall, and give the number from the R exercise book)</p>
+<p><strong>d)</strong> Your measured value is a little off the formula’s. Is that allowed, and can you predict which side it lies on? (yes or no for both, and one sentence about where that swing comes from)</p>
+<p><strong>e)</strong> In the R exercise book you can switch the putting back off. Then something else comes out: not 106 but 95. Is <em>that</em> a swing too? (yes or no, with one sentence why)</p>
+<p><strong>f)</strong> The section ‘get it’ says that anyone who wants to go from 80 to 40 grams of wobble has to catch three hundred <em>extra</em> penguins. Don’t believe me — work out the <em>SE</em> at <em>n</em> = 400. (report <em>SE</em>)</p>
+<p><strong>g)</strong> Now turn it round: at which <em>n</em> does SD/√n give exactly 40? (calculator out, it is one sum — and say how many extra animals that is compared with <em>n</em> = 100)</p>
+<p><strong>h)</strong> The <em>SD</em> of the penguins is 802 grams, and the <em>SE</em> at <em>n</em> = 60 is a good deal smaller. Which of the two gets smaller as you weigh more penguins, and which does not? (two sentences, each about what the number describes)</p>
+<p><strong>i)</strong> A colleague weighs a thousand penguins, but only the tame ones that come waddling up to the scales by themselves. Their standard error becomes tiny. Do they now know the true mean better than you? (yes or no, and one sentence about penguins — a number is allowed, as long as its unit is there)</p>
+<p><strong>j)</strong> Sum up in one sentence what a standard error is, without using the words ‘standard error’ and ‘spread’. (one sentence, and a mean has to appear in it; more than one answer is right)</p>
+<p><strong>Z)</strong> Can you believe everything above? This whole exercise leans on one agreement that never holds in real life — look back at the hook and find it. Ask yourself as well where the thousand dips come from, and whether every penguin gets the same chance in the dipping.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Answer — open after your own attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Answer — open after your own attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> <em>SE</em> = <strong>103.53</strong> grams, or 104 rounded. (801.95 divided by √60; with the rounded 802 you get 103.54, and that is the same wobble.)</p>
+<p><strong>b)</strong> 146.42 / 103.53 = <strong>1.41</strong>, and that is √2. There’s the miser: the denominator is √n, so if you double <em>n</em>, you divide the wobble by √2 and not by 2. If you really want to halve the wobble, you need four times as many penguins.</p>
+<p><strong>c)</strong> The wall gets narrower and σ/√n drops with it. The R exercise book measures that narrower wall at <strong>105.78</strong>, 106 grams rounded.</p>
+<p><strong>d)</strong> Yes, that’s allowed — and no, you can’t predict it. Your thousand dips are <em>themselves</em> just one draw, too, so the measured spread swings a few grams around what the formula promises. <em>Which</em> side is chance: here it lies above (106 against 103.5), for the two other runs from the footnote it lies below. Repeat the whole simulation two hundred times, and on average it comes out at the formula.</p>
+<p><strong>e)</strong> No, that is not a swing any more. Without putting back, the barrel is no longer the same barrel after each draw, and then the second draw comes to depend on the first. That makes you come out <strong>systematically</strong> lower, every time, at every repetition. A swing goes both ways; this goes only one.</p>
+<p><strong>f)</strong> <em>SE</em> = <strong>40.10</strong> grams at <em>n</em> = 400.</p>
+<p><strong>g)</strong> You are looking for the <em>n</em> for which 801.95/√<em>n</em> = 40, so <em>n</em> = (801.955/40)² = <strong>401.96</strong>, or 402 penguins. (In the sum the <em>SD</em> has one more decimal: with 801.95 you get 401.95.) At <em>n</em> = 100 the <em>SE</em> was 80.20, so for that one halving <strong>302</strong> animals are added. The square root doesn’t hand anything out; it holds back.</p>
+<p><strong>h)</strong> The <em>SD</em> of 802 describes the penguins themselves, and they go on differing from each other just as much however often you weigh — so that one does not shrink. The <em>SE</em> describes how hard <em>your</em> mean wobbles, and that one <em>does</em> shrink. A bigger sample does not make the penguins more alike, only your estimate calmer.</p>
+<p><strong>i)</strong> No.&nbsp;Their standard error only measures the wobble of chance, not the lean of their dipping hand. Tame penguins are probably not the average penguin, so they get a beautifully narrow little dance tightly around the <em>wrong</em> number. Precise is not the same as hitting the target, and the standard error cannot see the difference.</p>
+<p><strong>j)</strong> More than one answer is right; there is no prescribed wording. For example: <em>“It is how far a mean from a sample this size is usually off.”</em> Or: <em>“It says how far your mean would have shifted if you had happened to catch different penguins.”</em> What matters: the number is about a <strong>mean</strong>, not about the animals.</p>
+<p><strong>Z)</strong> No — and that is on purpose. The agreement is in the hook: <em>“we agree that this is the whole world”</em>. In reality these 342 penguins are <em>themselves</em> a sample, and the real penguin population is much larger. Only <em>because</em> we make that agreement can we know the “truth” of 4202 grams and check the formula. In real life you have no barrel and no thousand dips — you have one sample, and then SD/√n is exactly the tool you learned to trust in <em>this</em> exercise.</p>
+<p>Two things that <em>are</em> fine: every penguin has the same chance of being grabbed, and because it goes back afterwards, the barrel stays just as full at every draw, so SD/√n holds exactly.</p>
+<p>The way back, if you let go of that agreement:</p>
+<ul>
+<li><strong>Stands:</strong> the formula itself, and everything you worked out at a), b), f) and g). SD/√n needs no barrel; it calculates with the spread you measure.</li>
+<li><strong>You redo:</strong> the comparison with “the truth” at c) and d). Without the agreement you don’t know where the truth lies, and then you <em>can’t</em> check the formula — you have to believe it. <em>That</em> is the ordinary situation, and this exercise is the one time you got to see it work first.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="kicker">
+<p>reporting</p>
+</div>
+</section>
+<section id="write-it-up-like-a-researcher" class="level2">
+<h2 class="anchored" data-anchor-id="write-it-up-like-a-researcher">Write it up like a researcher</h2>
+<p><span class="begrippen">reporting <em>M</em>, <em>SD</em> and <em>SE</em> · italic symbols</span></p>
+<div class="apa callout callout-style-default callout-note callout-titled" title="Reporting">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Reporting
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In Exercise 1.1 the report was a shopping list: what was measured, where it lies, how spread out. Today exactly one item is added to that list — how sure you are of that mean. And that, too, simply stays one sentence. Look, for all 342 penguins at once:</p>
+<blockquote class="blockquote">
+<p>The 342 penguins in the sample weighed 4201.75 g on average (<em>SD</em> = 801.95, <em>SE</em> = 43.36).</p>
+</blockquote>
+<p>That’s it — and the sentence stands on its own feet: who got weighed, what they weighed on average, and in brackets the two wobble numbers. The <em>SD</em> = 802 still describes the penguins; the <em>SE</em> = 43 says how steady the mean itself stands (802/√342 — with 342 animals in your sample, that mean wobbles by only 43 grams or so). Two numbers that look alike and say something completely different — whoever reports both shows they know the difference. And the same small conventions as always: <em>only</em> the symbols <em>SD</em> and <em>SE</em> in italics, the ordinary words upright, decimals with a point.</p>
+<p>Your turn: write a self-standing sentence like that yourself for the bill length, with <em>M</em> = 43.92 and <em>SD</em> = 5.46 and the <em>SE</em> added (802/√342 for the weight showed you the way — for the bill you divide the bill’s <em>SD</em> by √342; to check: <strong>0.30</strong> mm). And taste for a moment how strange that sounds: bills that differ from each other by a good five millimetres, but a mean that is fixed to within a third of a millimetre. <em>That</em> is what 342 measurements do for you.</p>
+</div>
+</div>
+<div class="kicker">
+<p>exam practice</p>
+</div>
+</section>
+<section id="exam-style-questions" class="level2">
+<h2 class="anchored" data-anchor-id="exam-style-questions">Exam-style questions</h2>
+<p><span class="begrippen">working out <em>SD</em>/√<em>n</em> · <em>SE</em> against <em>SD</em> · what the sampling distribution distributes · precision against bias</span></p>
+<p>Above were the open questions; here are the same topics once more, in the form an exam would ask them in. Six of them, four options, and exactly one is the best — the other three may well be true and still not the best answer. Calculating is only needed for questions 1 and 4, and there the options lie far enough apart to estimate; you don’t need an exact number.</p>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Exam-style questions">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exam-style questions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>1.</strong> The standard deviation of the penguin weights is <em>SD</em> = 801.95 grams. What is the standard error of the mean for a sample of <em>n</em> = 25?</p>
+<ol type="a">
+<li>5.66 grams</li>
+<li>32.08 grams</li>
+<li>160.39 grams</li>
+<li>4009.75 grams</li>
+</ol>
+<p><strong>2.</strong> You weigh first 30 and then 300 penguins from the same barrel. Which of the two numbers gets smaller as a result: the standard deviation of the weights or the standard error of the mean?</p>
+<ol type="a">
+<li>Only the standard error.</li>
+<li>Both, because a bigger sample lies closer to the population.</li>
+<li>Only the standard deviation.</li>
+<li>Neither; they are properties of the barrel, and that doesn’t change.</li>
+</ol>
+<p><strong>3.</strong> The sampling distribution from this exercise is a distribution <strong>of</strong> something. Of what?</p>
+<ol type="a">
+<li>Of the 342 weights in the barrel.</li>
+<li>Of the distances between each penguin and the mean.</li>
+<li>Of the means of samples of <em>n</em> = 30.</li>
+<li>Of the standard errors of every sample you could draw.</li>
+</ol>
+<p><strong>4.</strong> At <em>n</em> = 30 the standard error is 146.42 grams. You want to <strong>halve</strong> it. How many penguins do you have to weigh then?</p>
+<ol type="a">
+<li>60</li>
+<li>42</li>
+<li>120</li>
+<li>That can’t be done; the standard error never gets smaller than half the <em>SD</em>.</li>
+</ol>
+<p><strong>5.</strong> A colleague weighs a thousand penguins, but only the tame ones that come waddling up to the scales by themselves. Their standard error becomes tiny. Which statement is the best?</p>
+<ol type="a">
+<li>They now know the true mean better than you, because their standard error is smaller.</li>
+<li>Their small standard error says nothing about whether they are anywhere near the true mean.</li>
+<li>They don’t know it better, because a thousand penguins is still only a sample from the barrel.</li>
+<li>Their standard error has been worked out wrongly; with a lopsided draw, SD/√n doesn’t hold.</li>
+</ol>
+<p><strong>6.</strong> The formula promised 146 grams; the thousand dips that the R exercise book did for this exercise measure 149. What is the best explanation for that?</p>
+<ol type="a">
+<li>Those thousand dips are themselves just one draw, so it swings — and which side is chance.</li>
+<li>SD/√n only holds exactly for big samples.</li>
+<li>A thousand dips is too few; with more, the measurement runs towards 149.</li>
+<li>The putting back lets penguins appear twice, and that makes the measurement systematically bigger.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Answer — open after your own attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Answer — open after your own attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>1 c · 2 a · 3 c · 4 c · 5 b · 6 a</strong></p>
+<p>Below, for each question, is <em>why</em> — and why the other three options are tempting. If you got one right, you can skip it.</p>
+<p><strong>1. c.</strong> 801.95 / √25 = 801.95 / 5 = <strong>160.39</strong> grams. <strong>b</strong> divides by <em>n</em> instead of by √n — the most common mistake with this formula, and it always gives an answer that is too small and so too flattering. <strong>a</strong> takes the square root of the whole quotient (√(801.95/25) = 5.66); the root belongs only below the line, around the <em>n</em>. <strong>d</strong> multiplies by √n instead of dividing, and you can reject that without calculating: a mean always wobbles <em>less</em> than the single animals, so the standard error is never bigger than the <em>SD</em>.</p>
+<p><strong>2. a.</strong> The <em>SD</em> of 801.95 describes the penguins, and they go on differing from each other just as much however often you weigh. The <em>SE</em> describes how hard <em>your</em> mean wobbles, and that does shrink: from 146 to 46 grams. <strong>b</strong> is the finest mistake in thinking of this exercise: “closer to the population” holds for your <em>estimate</em>, not for the spread you are estimating. <strong>c</strong> has it exactly the wrong way round. <strong>d</strong> is right for the <em>SD</em> and not for the <em>SE</em>, because that one <em>also</em> hangs on your sample size.</p>
+<p><strong>3. c.</strong> A distribution not of penguins but of <strong>means</strong> — that is the whole leap of this exercise. <strong>a</strong> is the distribution of the weight itself: it runs from 2700 to 6300 grams, where nearly all the means fall between 3910 and 4510. <strong>b</strong> describes the building blocks of the standard deviation, not of the standard error. <strong>d</strong> mixes up the dance with its width — the standard error is the number that says <em>how</em> wide this distribution is.</p>
+<p><strong>4. c.</strong> The denominator is √n, so to halve the wobble you need <strong>four times</strong> as many animals: 4 × 30 = <strong>120</strong>, and 801.95 / √120 = 73.21 grams — exactly half of 146.42. <strong>a</strong> is the first hunch, and it doesn’t halve but divides by √2: at <em>n</em> = 60 the standard error stands at 103.53. <strong>b</strong> adds twelve penguins to thirty and has no arithmetical ground at all. <strong>d</strong> invents a floor that isn’t there: the standard error shrinks without a lower limit, it only does so more and more slowly — that is the miser, not a wall.</p>
+<p><strong>5. b.</strong> The standard error measures the wobble of chance, not the lean of their dipping hand. Tame penguins are probably not the average penguin, so they get a beautifully narrow little dance tightly around the <em>wrong</em> number. Precise is not the same as hitting the target. <strong>a</strong> reads a small standard error as a seal of quality, and that is exactly what it is not. <strong>c</strong> comes out right for the wrong reason: the problem is not the number but <em>which</em> animals are in it — and according to <strong>c</strong>, they would know better as soon as they weigh <em>more</em>. <strong>d</strong> is untrue: the formula calculates on neatly and doesn’t notice that it is looking at the wrong barrel.</p>
+<p><strong>6. a.</strong> Two ways, so chance: two other runs gave 143.9 and 145.6 (the footnote to the dips) — both <em>below</em> the 146, while our 149 lies above it. <strong>c</strong> has the wrong one of the two numbers: more worlds bring you to the formula’s 146, not to that 149. <strong>b</strong> invents a condition — <em>with</em> putting back, SD/√n holds exactly, however small your sample. <strong>d</strong> names something true about the putting back and turns the consequence round: <em>leave out</em> the putting back, and you come out systematically <strong>lower</strong>, around 140.</p>
+<p>If you want to see the numbers from questions 1 and 4 come about for yourself, get your calculator. You need nothing more than the <em>SD</em> = 801.95 from question 1:</p>
+<ul>
+<li>question 1: 801.95 / √25 = 801.95 / 5 = 160.39</li>
+<li>question 1, distractor <strong>b</strong> — divided by <em>n</em> instead of by the root: 801.95 / 25 = 32.08</li>
+<li>question 1, distractor <strong>a</strong> — the whole quotient under the root: √(801.95 / 25) = 5.66</li>
+<li>question 1, distractor <strong>d</strong> — multiplied instead of divided: 801.95 × √25 = 4009.75</li>
+<li>question 4: 801.95 / √120 = 73.21, and 146.42 / 73.21 = 2 — exactly half</li>
+<li>question 4, distractor <strong>a</strong> — twice as many divides only by √2: 801.95 / √60 = 103.53</li>
+<li>question 2: this is how steady the mean stands at <em>n</em> = 300: 801.95 / √300 = 46.30</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="boekvorm" data-w="W3">
+<p>◠ <strong>Same shape in the book</strong></p>
+<p>Here: dipping a thousand times from a barrel whose truth you know, and seeing that the wobble of the mean has a size of its own.</p>
+<p>In the book: <strong><a href="https://countcamp.org/en/book/h4.html">Chapter 4 — The Lucky-Dip Barrel, Shaken</a></strong></p>
+<p><em>There the barrel gets its story — here you have shaken it a thousand times yourself.</em></p>
+</div>
+
+
+</section>
+
+
+<div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>Palmer Penguins — Gorman, Williams &amp; Fraser (2014), Palmer Station Antarctica LTER; via the R package <code>palmerpenguins</code> (CC0), column <code>body_mass_g</code> (body weight in grams). Every number in this exercise has been recomputed on that real data.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>Why not exactly 146? Because you only do those thousand dips once, too. Run the whole simulation again and a different answer comes out: two other runs gave 143.9 and 145.6 — both <em>below</em> the 146, while our 149 lies <em>above</em> it. So it swings a few grams back and forth around what the formula promises, and which way is chance; repeat it two hundred times, and on average it comes out around 146.</p>
+<p>What is <em>not</em> in it any more, then, is a systematic deviation, and <em>that</em> is the gain of putting back: the barrel stays just as full at every draw, and then SD/√n holds exactly. If you drew <em>without</em> putting back, you would come out systematically lower — around 140. That sounds back to front (less in the barrel, and yet <em>less</em> wobble?), but think it through to the extreme: draw all 342 penguins without putting back, and each time you hold exactly the same 342 animals in your arms, so each time the same mean, so wobble <strong>zero</strong>. The more of the barrel you hold in your hands, the less room there is to be off. With thirty out of the 342 that effect is small, but it is there.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../20_blokken/blok_residuen.html" class="pagination-link" aria-label="Exercise 3.3 · Looking at the residuals">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Exercise 3.3 · Looking at the residuals</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../90_basishandelingen.html" class="pagination-link" aria-label="Basic moves in JASP">
+        <span class="nav-page-text">Basic moves in JASP</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<script data-goatcounter="https://countcamp.goatcounter.com/count" async="" src="//gc.zgo.at/count.js"></script>
+<button id="toc-toggle" onclick="document.documentElement.classList.toggle('toc-weg'); this.textContent=document.documentElement.classList.contains('toc-weg')?'☰ contents':'⌫ hide contents';">⌫ hide contents</button>
+
+
+
+
+</body></html>
+<!-- countcamp-oefenboek jasp lab-commit=ad81eb544684a82faf9bb3a64afeb36962215a27 geleverd=2026-12-05T08:52:09 -->
