@@ -49,6 +49,7 @@
 #      --draai` (r/en/LEESMIJ.md §5). Rood is een rode pers -- OOK bij BIJ TE WERKEN: een
 #      Engelse bladzij waarvan het Nederlands sinds de vertaling veranderde, is voor die
 #      wachter een gat (afloop 1), en dan staat de rij stil tot de vertaling bij is.
+#      Afloop 0 zonder "geen gaten" als laatste regel telt als niet gemeten (afloop 3).
 #   3. publish_workbook.py --section en/workbooks --name <boek>: stempel, teller,
 #      perswacht, en de taalstukken voor de rijen die er al zijn. Hij weigert vóór hij
 #      iets weggooit als de bron in het lab niet schoon is of niet bij de render hoort.
@@ -100,6 +101,15 @@
 # plus elke Nederlandse bladzij van het boek die een Engelse tweeling kan krijgen (alles
 # onder oefenboeken/broertjes/<boek>/ behalve site_libs/ en speeltjes/: de speeltjes van
 # het Engelse boek staan op en/toys/, niet in het boek).
+#   DE EERSTE PUBLICATIE VAN EEN BOEK komt ook met die regels niet door de rij. Krijgt de
+#   voorpagina haar paar, dan zet _tools/taallabel.py (post-render, bij elke bouw) een
+#   EN-label bij de kaart van het boek op de Nederlandse plank, oefenboeken/index.html.
+#   Dat is een Nederlandse bladzij die verandert, het label staat niet in '#: nl_negeer',
+#   en nl_controle stopt de rij (gemeten 5-12-2026 met de echte nl_verschil op twee
+#   renders: "1 Nederlands veranderd, oefenboeken/index.html"). taallabel.py zegt dat zelf
+#   al (NIET GEDEKT): "Of het label een uitzondering krijgt, beslist Ben." Spook zegt het
+#   hardop (LET OP, EERSTE PUBLICATIE). Voor JASP speelt het niet meer: dat label staat er
+#   sinds de publicatie met de hand van 28-11. Voor R wel: dat is zijn eerste.
 #
 # DE PLANK (en/workbooks/index.qmd), drie dingen, alleen als ze nog niet kloppen:
 #   a. de Engelse kaart van dit boek, met link en hreflang="en", direct boven de
@@ -291,6 +301,11 @@ if fout:
     sys.exit(1)
 if not nieuw:
     sys.exit(0)
+if any(n == f"{nl_map}/index.html" for n, _e in nieuw):
+    print(f"  LET OP, EERSTE PUBLICATIE: de voorpagina krijgt haar paar, en dan zet taallabel.py bij de volgende bouw een "
+          f"EN-label op de Nederlandse plank (oefenboeken/index.html, bij de kaart van dit boek). De wachtrij laat dat niet "
+          f"door: het label staat niet in '#: nl_negeer' (taallabel.py, NIET GEDEKT). Land deze publicatie met de hand, of "
+          f"laat Ben beslissen over een uitzondering; volgende publicaties van dit boek raken de plank niet meer.")
 regels = open(TO.PAREN, encoding="utf-8").read().splitlines()
 laatste = None
 for i, r in enumerate(regels):

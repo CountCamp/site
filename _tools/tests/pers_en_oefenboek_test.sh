@@ -9,7 +9,7 @@
 #   bash _tools/tests/pers_en_oefenboek_test.sh jasp       alleen het JASP-boek
 #   bash _tools/tests/pers_en_oefenboek_test.sh r          alleen het R-boek (eerste publicatie)
 #   bash _tools/tests/pers_en_oefenboek_test.sh mutatie    alleen de mutaties
-#   PROEF_HOUD=1 …   laat de weggooimappen staan, en zegt waar
+#   --houd (of PROEF_HOUD=1)   laat de weggooimappen staan, en zegt waar
 #
 # DE SITE is deze werkkopie zoals hij NU is: een kloon van HEAD, met elk bestand dat
 # git status hier anders of nieuw noemt erover, als één proefcommit in de kloon. Zo
@@ -48,7 +48,11 @@ set -uo pipefail
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) PATH="$HOME/.local/bin:$PATH";; esac
 export PATH
 HIER="$(cd "$(dirname "$0")/../.." && pwd)"
-DELEN=("$@"); [ ${#DELEN[@]} -gt 0 ] || DELEN=(jasp r mutatie)
+DELEN=()
+for a in "$@"; do
+  case "$a" in --houd) PROEF_HOUD=1 ;; *) DELEN+=("$a") ;; esac
+done
+[ ${#DELEN[@]} -gt 0 ] || DELEN=(jasp r mutatie)
 GEDEELD="$(dirname "$(git -C "$HIER" rev-parse --path-format=absolute --git-common-dir)")"
 LABREPO="${PROEF_LAB:-$(dirname "$GEDEELD")/countcamp_lab}"
 RIJ_PY="${PROEF_WACHTRIJ_PY:-$HOME/Ben_OS_brain/drukkerij/wachtrij/wachtrij.py}"
@@ -59,7 +63,11 @@ command -v quarto >/dev/null || { echo "quarto staat niet op het pad — kon nie
 LAB_SHA="$(git -C "$LABREPO" rev-parse --verify --quiet 'origin/main^{commit}')" \
   || { echo "het lab heeft geen origin/main — kon niet kijken"; exit 3; }
 
-T="$(mktemp -d "${TMPDIR:-/tmp}/pers_en_oefenboek_test.XXXXXX")" || exit 3
+# Zonder schuine streep achteraan: $TMPDIR eindigt op macOS op "/", en met "T//pers…"
+# leest wachtrij.kapotte_verwijzingen elke link als kapot (hij vergelijkt een
+# genormaliseerd doel met de map zoals hij gegeven is; gemeten 5-12-2026: 350 vals).
+TMP_BASIS="${TMPDIR:-/tmp}"; TMP_BASIS="${TMP_BASIS%/}"
+T="$(mktemp -d "$TMP_BASIS/pers_en_oefenboek_test.XXXXXX")" || exit 3
 if [ -n "${PROEF_HOUD:-}" ]; then trap 'echo "weggooimappen blijven staan: $T"' EXIT
 else trap 'rm -rf "$T"' EXIT; fi
 echo "pers_en_oefenboek_test — site: deze werkkopie ($(git -C "$HIER" rev-parse --short HEAD) + wat er los ligt), lab: origin/main ${LAB_SHA:0:9}"
@@ -179,9 +187,9 @@ keur_rij() {  # $1 = site (na de pers, ongecommit), $2 = boek, $3 = werkmap
     blind "de rij: $RIJ_PY of $RIJ_TSV niet gevonden — niet gemeten"; return
   fi
   bash "$site/_tools/pers_en_oefenboek.sh" "$boek" rijregels > "$w/rijregels.txt" || { zakt "rijregels gaf afloop $?"; return; }
-  python3 - "$RIJ_PY" "$RIJ_TSV" "$site" "$w" <<'PY'
+  python3 - "$RIJ_PY" "$RIJ_TSV" "$site" "$w" "$boek" <<'PY'
 import copy, importlib.util, os, subprocess, sys, tempfile
-rij_py, rij_tsv, site, w = sys.argv[1:5]
+rij_py, rij_tsv, site, w, boek = sys.argv[1:6]
 spec = importlib.util.spec_from_file_location("wachtrij", rij_py)
 W = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(W)
@@ -200,7 +208,11 @@ erbij = [r.split("\t")[2] for r in open(os.path.join(w, "rijregels.txt"), encodi
 met = copy.deepcopy(instel)
 met["pers_schrijft"].setdefault(met["site"], []).extend(erbij)
 met_door, metr = toets(met, "de pers (met de rijregels)")
-print(f"  rij, paden_toets op {len(geschreven)} geschreven pad(en):")
+# Zakken hoort alleen als de pers buiten en/ schreef: een rij in taalparen.tsv of een
+# Nederlandse tweeling. Herpubliceert hij een boek dat al gekoppeld is, dan niet.
+buiten = [p for p in geschreven if p == "_tools/taalparen.tsv" or p.startswith(f"oefenboeken/broertjes/{boek}/")]
+print(f"  rij, paden_toets op {len(geschreven)} geschreven pad(en), {len(buiten)} daarvan taalparen.tsv of een "
+      f"Nederlandse tweeling (dan hoort het rijbestand van nu te zakken)" + (f", bv. {buiten[0]}" if buiten else ""))
 print(f"    rijbestand van nu: {'DOOR' if nu_door else 'ZAKT'} — {nu}")
 print(f"    met de {len(erbij)} rijregels erbij: {'DOOR' if met_door else 'ZAKT'} — {metr}")
 # De Nederlandse toets: twee renders, vóór (HEAD van de kloon) en ná (HEAD + wat de pers schreef).
@@ -225,17 +237,29 @@ except W.Stop as e:
     verschil, n_weg, nl_fout = [], 0, str(e)
 kapot = sorted(W.kapotte_verwijzingen(mappen["na"]) - W.kapotte_verwijzingen(mappen["voor"]))
 n_voor, n_na = len(W.bestanden(mappen["voor"])), len(W.bestanden(mappen["na"]))
+# Eén Nederlandse verandering hoort erbij, en alleen bij een eerste publicatie: kreeg de
+# voorpagina van het boek in deze ronde haar paar, dan zet taallabel.py een EN-label op de
+# Nederlandse plank (zie de kop van de pers, DE EERSTE PUBLICATIE VAN EEN BOEK).
+rij_index = f"oefenboeken/broertjes/{boek}/index.html\ten/workbooks/{boek}/index.html\tlos"
+oude_tabel = subprocess.run(["git", "-C", site, "show", "HEAD~1:_tools/taalparen.tsv"],
+                            capture_output=True, text=True, check=True).stdout.splitlines()
+eerste = rij_index not in oude_tabel
+verwacht = [("oefenboeken/index.html", "anders")] if eerste else []
 print(f"    nl_verschil: {n_voor} bestanden vóór, {n_na} na, {len(verschil)} Nederlands veranderd, "
       f"{n_weg} keer iets weggelaten volgens nl_negeer" + (f" — STOP: {nl_fout[:200]}" if nl_fout else "")
-      + (f" — bv. {verschil[0]}" if verschil else ""))
+      + (f" — {', '.join(f'{p} ({s})' for p, s in verschil[:3])}" if verschil else ""))
+if eerste:
+    print(f"    VERWACHT bij deze eerste publicatie van {boek}: precies oefenboeken/index.html (het EN-label van "
+          f"taallabel.py). Daarop houdt de rij hem tegen; deze publicatie landt met de hand, of Ben beslist "
+          f"over een uitzondering in nl_negeer.")
 print(f"    kapotte_verwijzingen: {len(kapot)} nieuw" + (f" — bv. {kapot[0]}" if kapot else ""))
-ok = (not nu_door) and met_door and not verschil and not nl_fout and not kapot
+ok = (nu_door == (not buiten)) and met_door and verschil == verwacht and not nl_fout and not kapot
 sys.exit(0 if ok else 1)
 PY
   case $? in
-    0) ok "de rij: zakt nu op wat de pers schrijft, gaat door met de rijregels; 0 Nederlands anders, 0 nieuwe kapotte links" ;;
+    0) ok "de rij: het rijbestand van nu zakt precies als de pers buiten en/ schreef, met de rijregels gaat hij door; Nederlands anders: alleen wat verwacht is (hierboven), 0 nieuwe kapotte links" ;;
     3) blind "de rij: een render liep vast — niet gemeten" ;;
-    *) zakt "de rij: zie de regels hierboven (verwacht: nu ZAKT, met rijregels DOOR, 0 Nederlands, 0 kapot)" ;;
+    *) zakt "de rij: zie de regels hierboven (verwacht: nu ZAKT als de pers buiten en/ schreef, met rijregels DOOR, alleen het verwachte Nederlands, 0 kapot)" ;;
   esac
 }
 
@@ -290,7 +314,7 @@ proef_mutatie() {
   local waarom; waarom="$(grep -m1 'NIET GROEN' "$w/m1.log")"
   if [ "$code" -eq 1 ] && [[ "$waarom" == *"Engelse wachter"* ]] && [ "$na" = "$voor" ]; then
     ok "m1 werknotitie in blok_residuen.md: pers afloop 1 op de wachter, site onaangeroerd ($na pad(en) in git status) — $waarom"
-    sed -n '/(de laatste regels van de wachter:)/,$p' "$w/m1.log" | grep -m2 -iE 'werk' | cut -c1-160 | sed 's/^/          /'
+    sed -n '/(de laatste regels van de wachter:)/,$p' "$w/m1.log" | grep -m2 'werknotitie' | cut -c1-160 | sed 's/^/          /'
   else
     zakt "m1 werknotitie: verwacht afloop 1 op de wachter en een schone site; kreeg afloop $code, site $voor -> $na pad(en): $waarom"
     tail -15 "$w/m1.log" | sed 's/^/          /'
