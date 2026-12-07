@@ -46,8 +46,9 @@
 #      regels), en zonder dat veld komt er een merk; sluit het aanmelden eerder,
 #      dan geen staart.
 #      Ronde 5 (7-12-2026), doorgaat: ja wordt "Doorgaan: ja, de les gaat door",
-#      nee wordt "... gaat niet door; heb je betaald, dan krijg je je geld terug",
-#      zonder knop, betaalzin, regel Aanmelden of regel Proeftentamen, en met
+#      zonder regel Groep; nee wordt vet bovenaan "Deze les gaat niet door. Heb je
+#      betaald, dan krijg je je geld terug.", boven de datum, zonder knop,
+#      betaalzin of regels Aanmelden, Proeftentamen, Prijs en Groep, en met
 #      EventCancelled als enige verschil in de JSON-LD; een andere waarde (true) is
 #      een merk; bij een cursus hetzelfde. Is de doorgaan-dag voorbij en doorgaat
 #      leeg: DOORGAAT_NOG_KIEZEN in plaats van de staart.
@@ -788,8 +789,21 @@ in_bestand "doorgaat ja: de betaalzin blijft" "$KDJ" '<p class="cc-les-betalen">
 in_bestand "doorgaat ja: aanmelden kan tot de sluitdag" "$KDJ" "<dt>Aanmelden</dt><dd>kan tot en met $(dag 2099-08-15) 15 augustus 2099</dd>"
 in_bestand "doorgaat ja: wie laat komt, houdt de zin van ronde 4 bij Proeftentamen" "$KDJ" \
   "<dd>krijg je uiterlijk $(dag 2099-08-12) 12 augustus 2099; meld je je later aan, dan krijg je het meteen</dd>"
-in_bestand "doorgaat Nee (hoofdletter): de uitkomst en het geld terug" "$KDN" \
-  "<dt>Doorgaan</dt><dd>nee, de les gaat niet door; heb je betaald, dan krijg je je geld terug</dd>"
+in_bestand "doorgaat Nee (hoofdletter): de uitkomst en het geld terug, vet bovenaan" "$KDN" \
+  '<p class="cc-les-wat cc-les-dicht">Deze les gaat niet door. Heb je betaald, dan krijg je je geld terug.</p>'
+getoetst=$((getoetst + 1))
+if python3 - "$KDN" > "$M/uit" 2>&1 <<'PY'
+s = open(__import__("sys").argv[1], encoding="utf-8").read()
+assert 0 <= s.find("Deze les gaat niet door.") < s.find("<dt>Les</dt>"), "de uitkomst staat niet boven de datum"
+PY
+then echo "  ok    doorgaat nee: de uitkomst staat boven de datum"
+else echo "  ZAKT  doorgaat nee: de uitkomst staat niet boven de datum"; sed 's/^/          /' "$M/uit"; gezakt=$((gezakt + 1)); fi
+niet_in_bestand "doorgaat nee: geen regel Doorgaan meer (die staat bovenaan)" "$KDN" "<dt>Doorgaan"
+niet_in_bestand "doorgaat nee: geen prijs" "$KDN" "<dt>Prijs</dt>"
+niet_in_bestand "doorgaat nee: geen regel Groep" "$KDN" "<dt>Groep</dt>"
+niet_in_bestand "doorgaat ja: geen regel Groep" "$KDJ" "<dt>Groep</dt>"
+in_bestand "doorgaat ja: de prijs blijft" "$KDJ" "<dt>Prijs</dt>"
+in_bestand "nog niet besloten: de regel Groep blijft" "$KDV" "<dt>Groep</dt>"
 niet_in_bestand "doorgaat nee: geen knop" "$KDN" 'href="https://example.org/dg-nee"'
 niet_in_bestand "doorgaat nee: geen knop (ook niet onder een ander adres)" "$KDN" ">Aanmelden</a>"
 niet_in_bestand "doorgaat nee: geen betaalzin" "$KDN" "cc-les-betalen"
@@ -800,8 +814,9 @@ niet_in_bestand "doorgaat nee: geen merk" "$KDN" "_NOG_KIEZEN"
 in_bestand "doorgaat nee: datum en tijd van de les blijven" "$KDN" "$(dag 2099-08-16) 16 augustus 2099, <span class=\"cc-les-tijd\">14:00–18:00</span>"
 in_bestand "doorgaat ja zonder doorgaan_bekend: toch de uitkomst" "$KDZ" "<dt>Doorgaan</dt><dd>ja, de les gaat door</dd>"
 in_bestand "doorgaat true (geen ja of nee): het merk" "$KDK" "<dt>Doorgaan</dt><dd>DOORGAAT_ONLEESBAAR_NOG_KIEZEN</dd>"
-in_bestand "cursus, doorgaat nee: de uitkomst" "$KCN" \
-  "<dt>Doorgaan</dt><dd>nee, de cursus gaat niet door; heb je betaald, dan krijg je je geld terug</dd>"
+in_bestand "cursus, doorgaat nee: de uitkomst, vet bovenaan" "$KCN" \
+  '<p class="cc-les-wat cc-les-dicht">Deze cursus gaat niet door. Heb je betaald, dan krijg je je geld terug.</p>'
+niet_in_bestand "cursus, doorgaat nee: geen prijs" "$KCN" "<dt>Prijs</dt>"
 niet_in_bestand "cursus, doorgaat nee: geen knop" "$KCN" "Aanmelden voor de cursus"
 niet_in_bestand "cursus, doorgaat nee: geen regel Aanmelden" "$KCN" "<dt>Aanmelden</dt>"
 niet_in_bestand "cursus, doorgaat nee: geen betaalzin" "$KCN" "cc-les-betalen"
@@ -870,7 +885,7 @@ in_bestand "2026-12-11, nog niet besloten: het merk" "$KO" \
 in_bestand "2026-12-11, ja: de uitkomst" "$KJ" "<dt>Doorgaan</dt><dd>ja, de les gaat door</dd>"
 in_bestand "2026-12-11, ja: aanmelden kan nog, tot en met zaterdag" "$KJ" "<dt>Aanmelden</dt><dd>kan tot en met zaterdag 12 december 2026</dd>"
 in_bestand "2026-12-11, ja: de knop" "$KJ" 'href="https://example.org/ts-ja">Aanmelden</a>'
-in_bestand "2026-12-11, nee: de uitkomst" "$KN" "<dt>Doorgaan</dt><dd>nee, de les gaat niet door; heb je betaald, dan krijg je je geld terug</dd>"
+in_bestand "2026-12-11, nee: de uitkomst" "$KN" "Deze les gaat niet door. Heb je betaald, dan krijg je je geld terug."
 niet_in_bestand "2026-12-11, nee: geen knop" "$KN" 'href="https://example.org/ts-nee"'
 # De wachter zelf, op elke nagebootste bouw. Op de echte site komt zo'n bouw nooit:
 # het bouwdag-merk houdt hem tegen. Wat telt is welk merk hij noemt.
