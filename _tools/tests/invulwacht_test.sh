@@ -528,6 +528,7 @@ cat > "$P/agenda/lessen.yml" <<'YML'
   soort: "hertentamen"
   tentamen: "2099-09-16"
   tentamenles_van: "dg-cursus-nee"
+  doorgaat: "nee"
   prijs: "35"
   minimum: "7"
   aanmelden: "https://example.org/dg-cursus-nee-los"
@@ -829,6 +830,10 @@ in_bestand "cursus, doorgaat nee: de uitkomst, vet bovenaan" "$KCN" \
   '<p class="cc-les-wat cc-les-dicht">Deze cursus gaat niet door. Heb je betaald, dan krijg je je geld terug.</p>'
 niet_in_bestand "cursus, doorgaat nee: geen prijs" "$KCN" "<dt>Prijs</dt>"
 niet_in_bestand "cursus, doorgaat nee: biedt zijn tentamenles niet los aan" "$KCN" "los boeken"
+KCL="$(kaart dg-cursus-nee-los)"
+in_bestand "losse tentamenles, doorgaat nee: de uitkomst bovenaan" "$KCL" "Deze les gaat niet door. Heb je betaald, dan krijg je je geld terug."
+niet_in_bestand "losse tentamenles, doorgaat nee: niet 'los te boeken' eronder" "$KCL" "los te boeken"
+in_bestand "losse tentamenles zonder doorgaat: 'los te boeken' blijft" "$H" 'Alleen de laatste les van de <a href="#herfst">cursus Herfst</a>: de tentamenles met het proeftentamen, los te boeken.'
 niet_in_bestand "cursus, doorgaat nee: geen knop" "$KCN" "Aanmelden voor de cursus"
 niet_in_bestand "cursus, doorgaat nee: geen regel Aanmelden" "$KCN" "<dt>Aanmelden</dt>"
 niet_in_bestand "cursus, doorgaat nee: geen betaalzin" "$KCN" "cc-les-betalen"

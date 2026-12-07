@@ -50,6 +50,8 @@
 #  33. een afgelaste cursus biedt zijn tentamenles nog los aan;
 #  34. op een kaart met doorgaat: ja blijft "gaat de les niet door, dan krijg je je
 #      geld terug" onder de knop staan.
+#  35. een afgelaste losse tentamenles zegt onder "Deze les gaat niet door" nog
+#      "los te boeken".
 # Afloop: 0 elke mutatie gevangen, 1 minstens één bleef groen of paste niet meer.
 # ============================================================
 set -uo pipefail
@@ -114,7 +116,7 @@ proef "11 tentamenles_van genegeerd" SJABLOON="$(kreupel_sjabloon m11 'return t.
 proef "12 altijd avond" SJABLOON="$(kreupel_sjabloon m12 '(u < 12 ? "ochtend" : (u < 18 ? "middag" : "avond"))' '"avond"')"
 proef "13 in voorbereiding blijft staan" SJABLOON="$(kreupel_sjabloon m13 'if (isJa(les.in_voorbereiding)) return tekst(les.tentamen);' '')"
 proef "14 mailknop zonder vak" SJABLOON="$(kreupel_sjabloon m14 'if (!/^mailto:\S*[?&]subject=/i.test(maillijst) || v === "") return maillijst;' 'return maillijst;')"
-proef "15 betaalzin onder de knop" SJABLOON="$(kreupel_sjabloon m15 $'<p class="cc-les-betalen"><%= html(betalen) %></p>\n<p class="cc-les-knop"><a class="cc-knop" href="<%= html(aanmelden) %>">Aanmelden</a></p>' $'<p class="cc-les-knop"><a class="cc-knop" href="<%= html(aanmelden) %>">Aanmelden</a></p>\n<p class="cc-les-betalen"><%= html(betalen) %></p>')"
+proef "15 betaalzin onder de knop" SJABLOON="$(kreupel_sjabloon m15 $'<p class="cc-les-betalen"><%= html(besloten ? zonderGeldTerug(betalen) : betalen) %></p>\n<p class="cc-les-knop"><a class="cc-knop" href="<%= html(aanmelden) %>">Aanmelden</a></p>' $'<p class="cc-les-knop"><a class="cc-knop" href="<%= html(aanmelden) %>">Aanmelden</a></p>\n<p class="cc-les-betalen"><%= html(besloten ? zonderGeldTerug(betalen) : betalen) %></p>')"
 proef "16 losse les negeert aanmelden_tot" SJABLOON="$(kreupel_sjabloon m16 'const sluit = sluiting(les, false);' 'const sluit = null;')"
 proef "17 late aanmelding zonder merk" SJABLOON="$(kreupel_sjabloon m17 'return sluit && sluit.dag > dag ? "; LAAT_AANGEMELD_NOG_KIEZEN" : "";' 'return "";')"
 proef "18 losse les dicht, knop blijft" SJABLOON="$(kreupel_sjabloon m18 '<% } else if (sluit && sluit.dicht) { %>' '<% } else if (false) { %>')"
@@ -134,6 +136,7 @@ proef "31 nee laat de regel Proeftentamen staan" SJABLOON="$(kreupel_sjabloon m3
 proef "32 wachter zonder uitleg bij DOORGAAT_NOG_KIEZEN" GEREEDSCHAP="$(kreupel_wacht m32 '        if m in UITLEG:' '        if False:')"
 proef "33 afgelaste cursus biedt los aan" SJABLOON="$(kreupel_sjabloon m33 '<% if (los && !afgelast) { %>' '<% if (los) { %>')"
 proef "34 ja-kaart houdt de hele betaalzin" SJABLOON="$(kreupel_sjabloon m34 'return m ? m[1] + "." : zin;' 'return zin;')"
+proef "35 afgelaste losse tentamenles blijft los te boeken" SJABLOON="$(kreupel_sjabloon m35 '<% if (van && !afgelast) { %>' '<% if (van) { %>')"
 
 echo
 [ "$ontsnapt" = 0 ] && echo "alle $gedaan mutaties gevangen" || echo "$ontsnapt van de $gedaan mutatie(s) ontsnapt"
