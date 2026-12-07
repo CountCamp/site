@@ -37,6 +37,13 @@
 #      onleesbare lesdatum of sluitdatum wordt een merk; een cursus die voorbij
 #      is valt weg; de JSON-LD is één Event met de lessen als subEvent; de
 #      lengte van een losse les in de JSON-LD komt uit begin en eind.
+#      Ronde 4 (7-12-2026), aanmelden_tot bij een LOSSE les: staat hij er, dan een
+#      regel "Aanmelden: kan tot ..." (23:59 wordt "tot en met <dag>") en
+#      validThrough in de JSON-LD; ontbreekt hij, dan geen regel en geen
+#      validThrough; voorbij: "gesloten", geen knop en geen betaalzin; onleesbaar:
+#      een merk. Ligt de sluitdag na de proeftentamen-dag, dan zegt
+#      proeftentamen_laat wat een late aanmelding krijgt, en zonder dat veld komt
+#      er een merk.
 #   F. DE BEDRADING. _quarto.yml draait hem na elke bouw, vóór sitemap_zetten.py.
 #
 # Afloop: 0 alles goed, 1 minstens één zaak zakt, 3 kon niet bouwen (geen quarto).
@@ -184,6 +191,8 @@ cat > "$P/agenda/lessen.yml" <<'YML'
   minimum: "7"
   aanmelden: "https://example.org/a?b=1&c=2"
   proeftentamen: "2099-12-10"
+  proeftentamen_laat: "meteen"
+  aanmelden_tot: "2099-12-12 23:59"
 - anker: "zomer"
   vak: "Zomer"
   opleiding: "Proef"
@@ -318,6 +327,57 @@ cat > "$P/agenda/lessen.yml" <<'YML'
   tentamen: "2000-03-01"
   in_voorbereiding: "ja"
   wat: "x"
+- anker: "lesdicht"
+  vak: "Lesdicht"
+  opleiding: "Proef"
+  soort: "tentamen"
+  tentamen: "2099-05-12"
+  lesdatum: "2099-05-10"
+  begin: "14:00"
+  eind: "18:00"
+  prijs: "35"
+  minimum: "7"
+  aanmelden: "https://example.org/lesdicht"
+  aanmelden_tot: "2000-01-01 12:00"
+- anker: "laat"
+  vak: "Laat"
+  opleiding: "Proef"
+  soort: "tentamen"
+  tentamen: "2099-05-19"
+  lesdatum: "2099-05-17"
+  begin: "14:00"
+  eind: "18:00"
+  prijs: "35"
+  minimum: "7"
+  aanmelden: "https://example.org/laat"
+  proeftentamen: "2099-05-12"
+  aanmelden_tot: "2099-05-14 20:00"
+- anker: "leskapot"
+  vak: "Leskapot"
+  opleiding: "Proef"
+  soort: "tentamen"
+  tentamen: "2099-05-26"
+  lesdatum: "2099-05-24"
+  begin: "14:00"
+  eind: "18:00"
+  prijs: "35"
+  minimum: "7"
+  aanmelden: "https://example.org/leskapot"
+  proeftentamen: "2099-05-20"
+  proeftentamen_laat: "direct"
+  aanmelden_tot: "zaterdag"
+- anker: "geentot"
+  vak: "Geentot"
+  opleiding: "Proef"
+  soort: "tentamen"
+  tentamen: "2099-06-02"
+  lesdatum: "2099-05-31"
+  begin: "14:00"
+  eind: "18:00"
+  prijs: "35"
+  minimum: "7"
+  aanmelden: "https://example.org/geentot"
+  proeftentamen: "2099-05-27"
 YML
 ( cd "$P" && quarto render ) > "$M/bouw.log" 2>&1
 code=$?
@@ -341,9 +401,16 @@ in_bestand "onder Aanmelden staat hoe je betaalt" "$H" '<p class="cc-les-betalen
 in_bestand "de betaalzin komt uit template-params" "$H" "Zodra de les doorgaat, krijg je een Tikkie."
 PROEFDAG="$(python3 -c 'import datetime as d; n=["maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag","zondag"]; print(n[d.date(2099,12,10).weekday()])')"
 in_bestand "proeftentamen: een regel als de datum er staat" "$H" "krijg je uiterlijk $PROEFDAG 10 december 2099"
+# Op de kaart zomer zelf, niet geteld over de bladzij: sinds ronde 4 hebben ook
+# laat en leskapot een proeftentamen.
 getoetst=$((getoetst + 1))
-if [ "$(command grep -c 'krijg je uiterlijk' "$H")" = 1 ]; then echo "  ok    en geen regel waar hij ontbreekt (1 keer, niet bij zomer)"
-else echo "  ZAKT  proeftentamen-regel staat er $(command grep -c 'krijg je uiterlijk' "$H") keer"; gezakt=$((gezakt + 1)); fi
+if python3 - "$H" > "$M/uit" 2>&1 <<'PY'
+import re, sys
+s = open(sys.argv[1], encoding="utf-8").read()
+assert "krijg je uiterlijk" not in re.search(r'id="zomer">(.*?)</article>', s, re.S).group(1)
+PY
+then echo "  ok    en geen regel waar hij ontbreekt (niet bij zomer)"
+else echo "  ZAKT  proeftentamen-regel staat op zomer"; sed 's/^/          /' "$M/uit"; gezakt=$((gezakt + 1)); fi
 K="$P/_site/agenda/kaal.html"
 in_bestand "zonder template-params: de maillijst wordt een merk" "$K" 'href="MAILLIJST_NOG_KIEZEN"'
 in_bestand "zonder template-params: de betaalzin wordt een merk" "$K" "BETAALROUTE_NOG_KIEZEN"
@@ -408,8 +475,15 @@ import json, re, sys
 s = open(sys.argv[1], encoding="utf-8").read()
 blokken = re.findall(r'<script type="application/ld\+json">(.*?)</script>', s, re.S)
 d = {b["url"].split("#")[1]: b for b in (json.loads(x) for x in blokken)}
-# winter, zomer, herfst (cursus), herfst-los, dicht; niet kapot (onleesbare datum), niet de voorbije
-assert sorted(d) == ["dicht", "herfst", "herfst-los", "winter", "zomer"], sorted(d)
+# winter, zomer, herfst (cursus), herfst-los, dicht, en de losse lessen van ronde 4
+# (lesdicht, laat, leskapot); niet kapot (onleesbare datum), niet de voorbije
+assert sorted(d) == ["dicht", "geentot", "herfst", "herfst-los", "laat", "lesdicht", "leskapot", "winter", "zomer"], sorted(d)
+# aanmelden_tot bij een losse les (ronde 4): validThrough als hij leesbaar is, anders niet
+assert d["winter"]["offers"]["validThrough"] == "2099-12-12T23:59:00+01:00", d["winter"]["offers"]
+assert d["laat"]["offers"]["validThrough"] == "2099-05-14T20:00:00+02:00", d["laat"]["offers"]
+assert "validThrough" not in d["zomer"]["offers"], d["zomer"]["offers"]
+assert "validThrough" not in d["leskapot"]["offers"], d["leskapot"]["offers"]
+assert "validThrough" not in d["geentot"]["offers"], d["geentot"]["offers"]
 assert d["winter"]["offers"]["price"] == "35" and d["winter"]["offers"]["url"] == "https://example.org/a?b=1&c=2", d["winter"]["offers"]
 assert "online les van vier uur" in d["winter"]["description"], d["winter"]["description"]
 assert d["zomer"]["startDate"].endswith("+02:00"), d["zomer"]["startDate"]
@@ -421,7 +495,7 @@ assert c["offers"]["validThrough"] == "2099-09-28T12:00:00+02:00", c["offers"]
 assert c["subEvent"][0]["name"] == "Les 1: het toetsingsschema, t-toetsen", c["subEvent"][0]["name"]
 assert c["subEvent"][2]["name"].startswith("Tentamenles: "), c["subEvent"][2]["name"]
 assert d["herfst-los"]["startDate"] == "2099-10-11T14:00:00+02:00", d["herfst-los"]["startDate"]
-print("5 blokken; winter 35 en vier uur, zomer +02:00 en drie uur, cursus 3 subEvents van 4 tot 11 oktober, los op 11 oktober")
+print("%d blokken; winter 35 en vier uur, zomer +02:00 en drie uur, cursus 3 subEvents van 4 tot 11 oktober, los op 11 oktober; validThrough bij winter en laat, niet bij zomer, leskapot en geentot" % len(d))
 PY
 then echo "  ok    de JSON-LD leest terug als JSON ($(cat "$M/uit"))"
 else echo "  ZAKT  de JSON-LD leest niet terug"; sed 's/^/          /' "$M/uit"; gezakt=$((gezakt + 1)); fi
@@ -461,6 +535,42 @@ print("lente zonder prijs/knop Aanmelden/JSON-LD; mailregel 3 van 3 knoppen, 0 o
 PY
 then echo "  ok    in voorbereiding en de knoppen ($(cat "$M/uit"))"
 else echo "  ZAKT  in voorbereiding en de knoppen"; sed 's/^/          /' "$M/uit"; gezakt=$((gezakt + 1)); fi
+
+# -- aanmelden_tot bij een losse les (ronde 4, 7-12-2026). Per kaart, met de
+# regelovergangen die Quarto tussen de tags zet eruit.
+kaart() {  # $1 = anker; schrijft de kaart naar $M/kaart_$1 en geeft dat pad
+  python3 - "$H" "$1" > "$M/kaart_$1" <<'PY'
+import re, sys
+s = open(sys.argv[1], encoding="utf-8").read()
+m = re.search(r'id="%s">(.*?)</article>' % re.escape(sys.argv[2]), s, re.S)
+print(m.group(1).replace("\n", "") if m else "")
+PY
+  echo "$M/kaart_$1"
+}
+KW="$(kaart winter)"; KZ="$(kaart zomer)"; KD="$(kaart lesdicht)"; KL="$(kaart laat)"; KK="$(kaart leskapot)"; KG="$(kaart geentot)"
+in_bestand "losse les, aanmelden_tot 23:59: 'kan tot en met <dag>', zonder uur" "$KW" \
+  "<dt>Aanmelden</dt><dd>kan tot en met $(dag 2099-12-12) 12 december 2099</dd>"
+in_bestand "losse les, aanmelden_tot: de knop blijft zolang het open is" "$KW" '>Aanmelden</a>'
+in_bestand "losse les, proeftentamen_laat meteen: wie laat komt, krijgt het meteen" "$KW" \
+  "<dd>krijg je uiterlijk $(dag 2099-12-10) 10 december 2099; meld je je later aan, dan krijg je het meteen</dd>"
+in_bestand "losse les, aanmelden_tot met een ander uur: dag en uur" "$KL" \
+  "<dt>Aanmelden</dt><dd>kan tot $(dag 2099-05-14) 14 mei 2099, 20:00</dd>"
+in_bestand "losse les, sluitdag na de proeftentamen-dag zonder proeftentamen_laat: het merk" "$KL" "PROEFTENTAMEN_LAAT_NOG_KIEZEN"
+niet_in_bestand "losse les, met proeftentamen_laat: geen merk" "$KW" "_NOG_KIEZEN"
+in_bestand "losse les zonder aanmelden_tot: de knop staat er" "$KZ" '>Aanmelden</a>'
+niet_in_bestand "losse les zonder aanmelden_tot: geen regel Aanmelden" "$KZ" "<dt>Aanmelden</dt>"
+in_bestand "losse les met proeftentamen, zonder aanmelden_tot: de regel zoals vóór ronde 4" "$KG" \
+  "<dd>krijg je uiterlijk $(dag 2099-05-27) 27 mei 2099</dd>"
+niet_in_bestand "losse les met proeftentamen, zonder aanmelden_tot: geen regel Aanmelden" "$KG" "<dt>Aanmelden</dt>"
+niet_in_bestand "losse les met proeftentamen, zonder aanmelden_tot: geen merk" "$KG" "_NOG_KIEZEN"
+in_bestand "losse les, aanmelden_tot voorbij: 'gesloten' bij Aanmelden" "$KD" "<dt>Aanmelden</dt><dd>gesloten</dd>"
+in_bestand "losse les, aanmelden_tot voorbij: de zin in plaats van de knop" "$KD" \
+  '<p class="cc-les-knop cc-les-dicht">Aanmelden voor deze les is gesloten.</p>'
+niet_in_bestand "losse les, aanmelden_tot voorbij: geen knop" "$KD" 'href="https://example.org/lesdicht"'
+niet_in_bestand "losse les, aanmelden_tot voorbij: geen betaalzin" "$KD" "cc-les-betalen"
+in_bestand "losse les, onleesbare sluitdatum: het merk" "$KK" "AANMELDEN_TOT_ONLEESBAAR_NOG_KIEZEN"
+in_bestand "losse les, onleesbare proeftentamen_laat: het merk" "$KK" "PROEFTENTAMEN_LAAT_ONLEESBAAR_NOG_KIEZEN"
+in_bestand "cursus, aanmelden_tot: dezelfde regel als een losse les" "$H" "kan tot $(dag 2099-09-28) 28 september 2099, 12:00"
 
 echo "== F. de bedrading"
 getoetst=$((getoetst + 1))
