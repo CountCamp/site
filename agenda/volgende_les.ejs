@@ -1,0 +1,110 @@
+<%
+/* ============================================================
+   agenda/volgende_les.ejs — de ene regel op de voorpagina die naar de
+   eerstvolgende les wijst. Uit agenda/lessen.yml, niet met de hand.
+   ------------------------------------------------------------
+   Spoor stoom_vindbaar, 7-12-2026. Ben, die dag, na de live bladzij: "Ik zag geen
+   agenda als kopje op bovenaan zeg maar nu nog niet goed zichtbaar dat we een
+   agenda hebben met onlinecursussen". Het kopje is het menu (_quarto-nl.yml,
+   "Tentamenlessen"); dit is de regel op de voorpagina uit dezelfde briefing.
+   index.qmd zet hem met een Quarto-listing onder de held, net zoals
+   agenda/index.qmd de kaarten zet met agenda.ejs.
+
+   WELKE LES. De eerstvolgende op datum (niet de eerste in het bestand) waarvoor
+   je je bij de bouw nog kunt aanmelden:
+     - een losse les met een echte lesdatum, vandaag of later;
+     - een losse tentamenles van een cursus (tentamenles_van), met de datum van
+       de les met tentamenles: ja van die cursus;
+     - een cursus (lessen), op de dag van zijn eerste les, vandaag of later;
+     - en NIET als aanmelden_tot ("JJJJ-MM-DD UU:MM") voorbij is: dan wijst de
+       regel niet meer naar een kaart waar je niets meer kunt. Zoals op de
+       kaarten telt de dag, niet het uur (agenda.ejs: vandaag > de sluitdag).
+   Niet: een les op "volgt", een blok in voorbereiding, een les met een datum
+   die nog een merk is. Staat er geen, dan staat er niets: geen regel, geen
+   "geen les gepland" (dat zegt de agenda zelf al).
+   Velden die hier niet staan, slaat dit sjabloon over; een nieuw veld in
+   lessen.yml breekt de regel dus niet.
+
+   ZELFDE REKENWERK ALS agenda.ejs. tekst(), html(), isDatum(), de dag van de
+   week en "vandaag" (de dag van de bouw, in UTC) staan hier woordelijk zoals
+   daar: een listingsjabloon kan het andere niet inlezen, en agenda.ejs is van
+   een ander spoor. Of de twee nog hetzelfde zeggen, toetst
+   _tools/tests/volgende_les_test.sh: hij bouwt een wegwerpsite met allebei
+   en eist dat de datum en het anker op de regel die van een kaart zijn.
+
+   NOG TE KIEZEN. Staan de datums van de les nog als voorstel (bevestigd:
+   <IETS>_NOG_KIEZEN, ook geërfd via tentamenles_van), dan komt dat merk op de
+   regel. Zo ziet een proefdruk het ook op de voorpagina, en houdt
+   _tools/invulwacht.py een echte bouw tegen.
+
+   Uitvoertags: zie de val in de kop van agenda.ejs (het is-teken is hier de
+   kale vorm). Alles wat tekst is, gaat door html().
+   ============================================================ */
+const MAANDEN = ["januari", "februari", "maart", "april", "mei", "juni", "juli",
+  "augustus", "september", "oktober", "november", "december"];
+const DAGEN = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"];
+const OPEN = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_NOG_KIEZEN$/;
+const tekst = (w) => (w instanceof Date ? w.toISOString().slice(0, 10)
+  : (w === undefined || w === null ? "" : String(w).trim()));
+const html = (w) => tekst(w).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const isDatum = (s) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [j, m, d] = s.split("-").map(Number);
+  const t = new Date(Date.UTC(j, m - 1, d));
+  return t.getUTCFullYear() === j && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+};
+const isJa = (w) => /^(ja|true)$/i.test(tekst(w));
+// Zonder jaartal: "zondag 13 december". De kaart erachter heeft het jaar.
+function datumKort(s) {
+  const [j, m, d] = s.split("-").map(Number);
+  return DAGEN[new Date(Date.UTC(j, m - 1, d)).getUTCDay()] + " " + d + " " + MAANDEN[m - 1];
+}
+const vandaag = new Date().toISOString().slice(0, 10);
+const ankerVan = (les) => (/^[a-z0-9-]+$/.test(tekst(les.anker)) ? tekst(les.anker) : "");
+const lessenVan = (les) => (Array.isArray(les.lessen) && les.lessen.length > 0 ? les.lessen : null);
+// De sluitdag uit aanmelden_tot, of "" als hij er niet staat of onleesbaar is (dan
+// beslist de agenda: die maakt er een merk van, en de invulwacht houdt de bouw tegen).
+function sluitdag(les) {
+  const m = /^(\d{4}-\d{2}-\d{2}) ([01]\d|2[0-3]):[0-5]\d$/.exec(tekst(les.aanmelden_tot));
+  return m && isDatum(m[1]) ? m[1] : "";
+}
+// "": bevestigd (of niets gezegd); anders het merk.
+function bevestigdVan(les) {
+  const s = tekst(les.bevestigd);
+  if (s === "" || isJa(s)) return "";
+  return OPEN.test(s) ? s : "BEVESTIGD_ONLEESBAAR_NOG_KIEZEN";
+}
+// Per blok: { dag, wat, vak, anker, merk }, of null als het geen kandidaat is.
+function kandidaat(les) {
+  const anker = ankerVan(les);
+  if (anker === "" || isJa(les.in_voorbereiding)) return null;
+  const tot = sluitdag(les);
+  if (tot !== "" && vandaag > tot) return null;
+  let dag = "", wat = "", bron = les;
+  const lessen = lessenVan(les);
+  if (lessen) {
+    dag = tekst(lessen[0].datum);
+    wat = "Online cursus";
+  } else if (tekst(les.tentamenles_van) !== "") {
+    const cursus = items.find((x) => tekst(x.anker) === tekst(les.tentamenles_van));
+    const t = cursus ? (lessenVan(cursus) || []).filter((s) => isJa(s.tentamenles)) : [];
+    if (t.length !== 1) return null;
+    dag = tekst(t[0].datum);
+    wat = "Online tentamenles";
+    bron = cursus;
+  } else {
+    dag = tekst(les.lesdatum);
+    wat = "Online tentamenles";
+  }
+  if (!isDatum(dag) || dag < vandaag) return null;
+  return { dag: dag, wat: wat, vak: tekst(les.vak), anker: anker,
+    merk: bevestigdVan(bron) || bevestigdVan(les) };
+}
+const kandidaten = items.map(kandidaat).filter((k) => k !== null && k.vak !== "");
+// De vroegste; bij gelijke datum de eerste in het bestand (sort is stabiel).
+const volgende = kandidaten.sort((a, b) => (a.dag < b.dag ? -1 : (a.dag > b.dag ? 1 : 0)))[0];
+%>
+<% if (volgende) { %>
+<p class="cc-volgende-les"><%= html(volgende.wat) %> <strong><%= html(volgende.vak) %></strong>, <%= datumKort(volgende.dag) %><%= volgende.merk !== "" ? " (" + html(volgende.merk) + ")" : "" %> — <a href="agenda/index.html#<%= volgende.anker %>">naar de tentamenlessen&nbsp;›</a></p>
+<% } %>
