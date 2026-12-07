@@ -1,0 +1,458 @@
+<%
+/* ============================================================
+   agenda/agenda.ejs — van elk blok in lessen.yml een kaart op de bladzij, en
+   van elke les met een datum de gestructureerde gegevens voor zoekmachines.
+   ------------------------------------------------------------
+   Spoor stoom_agenda, 5-12-2026. Een Quarto-listing met dit sjabloon
+   (agenda/index.qmd, listing: template). Quarto geeft de blokken als `items`,
+   en wat onder listing: template-params staat als `templateParams`: daar komen
+   de twee keuzes voor de hele bladzij binnen (betalen, maillijst; ze staan
+   bovenin agenda/index.qmd). Zo kan de knop "Houd me op de hoogte" op een kaart
+   meteen naar de maillijst, in plaats van naar een tweede, gelijknamige link
+   onderaan (een testlezer, 5-12-2026: "voelt als een knop die niets doet"), en
+   staat bij elke Aanmelden-knop hoe je betaalt (sinds ronde 3 erboven: de
+   volgorde staat bij de kaarten hieronder, de reden in styles.css) ("moet ik nu betalen? zit ik
+   er dan aan vast?").
+
+   WAT HIER UITGEREKEND WORDT, en dus nergens met de hand staat:
+     - de dag van de week, uit de datum (zondag 13 december 2026);
+     - het verschil met UTC in Nederland op die dag (+01:00 in de winter,
+       +02:00 in de zomer), via Intl met tijdzone Europe/Amsterdam;
+     - welke lessen voorbij zijn: een les met een datum vóór de dag van de bouw
+       komt niet meer op de bladzij.
+
+   DE GESTRUCTUREERDE GEGEVENS zijn schema.org Event in JSON-LD: een blokje
+   <script type="application/ld+json"> per les, dat Google kan tonen als
+   evenement. Uit dezelfde velden als de kaart, zodat ze niet uiteen kunnen
+   lopen. Alleen voor een les met een echte datum en tijden: een Event zonder
+   startDate is ongeldig.
+
+   EEN VAL, gemeten op Quarto 1.9.38: in dit sjabloon is de uitvoertag met het
+   minteken de vorm die escapet, en die met het is-teken de kale (andersom dan
+   in gewone EJS). Met het minteken kwam de JSON-LD eruit als
+   {&quot;name&quot;...}, en binnen een <script> leest geen browser of
+   zoekmachine dat terug als JSON. Hieronder gaat alles dus via het is-teken, en
+   wordt wat tekst is met html() zelf veilig gemaakt; in de JSON wordt elke <
+   een <, zodat een waarde het script niet kan afsluiten.
+   (De tags zelf staan hier niet uitgeschreven: hun sluitteken zou dit
+   commentaarblok halverwege afsluiten.)
+
+   NOG TE KIEZEN. Een waarde die eindigt op _NOG_KIEZEN komt ongewijzigd op de
+   bladzij, zodat een proefdruk laat zien wat er open staat en
+   _tools/invulwacht.py een echte bouw tegenhoudt. Een waarde in een vorm die
+   dit sjabloon niet kan lezen (een prijs "35,-", een datum "13-12-2026", een
+   aanmeldadres zonder https://) wordt <VELD>_ONLEESBAAR_NOG_KIEZEN: dan houdt
+   dezelfde wachter hem tegen, in plaats van dat er iets half op de site komt.
+
+   EEN CURSUS (6-12-2026, ronde 2: OZP 2 als cursus van zes lessen plus de
+   tentamenles). Een blok met `lessen` krijgt een cursuskaart met het rooster.
+   Wat daarop uitgerekend wordt: hoeveel lessen over de stof (alles behalve de
+   les met tentamenles: ja), hoeveel uur samen, van welke dag tot welke dag, en
+   of het aanmelden al dicht is (aanmelden_tot, vergeleken met de dag van de
+   bouw). Ook de lengte van een losse les ("een online les van vier uur" in de
+   JSON-LD) komt nu uit begin en eind, en staat niet meer vast in de tekst.
+   De JSON-LD van een cursus is één Event van de eerste tot de laatste les, met
+   de lessen als subEvent. Geen EventSeries: Google beschrijft voor iets dat
+   over meer dagen loopt één Event met begin- en einddatum, en een aparte Event
+   per les alleen als elke les een eigen kaartje heeft; hier koop je de hele
+   cursus in één keer (zie het verslag van het spoor, 6-12-2026).
+   Een blok met tentamenles_van: <anker> neemt de datum en tijden over van de
+   les met tentamenles: ja in die cursus, en ook diens `bevestigd`.
+
+   IN VOORBEREIDING (7-12-2026, ronde 3; Ben: "Je kunt wel een opmerking zetten
+   dat OZP2 voor in herkansing in voorbereiding is"). Een blok met
+   in_voorbereiding: ja is nog geen les: een kleine kaart met het vak, het
+   tentamen (de weekdag uitgerekend), één zin (`wat`) en de knop "Houd me op de
+   hoogte". Geen prijs, geen datum, geen JSON-LD: er wordt niets beloofd. Hij
+   blijft staan tot de dag van het tentamen, en telt mee in de regel "Ga naar".
+   Waarom uit lessen.yml en niet met de hand in index.qmd: de testlezer (ronde 3)
+   stuitte als TS-student eerst op deze kaart ("niet mijn vak"), en als
+   OZP 2-student vond ze hem pas na een heel scherm TS. Met de kaart ná de lessen
+   en een sprong ernaar in "Ga naar" bovenaan zien ze allebei meteen het hunne,
+   en die regel moet weten welke kaarten er zijn.
+
+   DE KNOP "HOUD ME OP DE HOOGTE" op een kaart (ronde 3). Is de maillijst een
+   mailto: met een onderwerp, dan komt het vak (en tentamen of hertentamen)
+   achter dat onderwerp: "Houd me op de hoogte: Onderzoekspracticum 2
+   (hertentamen)". Een lege mail zegt dan nog waarvoor hij is (testlezer: "ik
+   stuur hem, maar zegt hij wel waarover het gaat?"). Erboven één regel wat de
+   knop doet: een mail-app die onverwacht opengaat, schrok haar af.
+   ============================================================ */
+const MAANDEN = ["januari", "februari", "maart", "april", "mei", "juni", "juli",
+  "augustus", "september", "oktober", "november", "december"];
+const DAGEN = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"];
+const ADRES = "https://countcamp.org/agenda/";
+const OPEN = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_NOG_KIEZEN$/;
+const tekst = (w) => (w instanceof Date ? w.toISOString().slice(0, 10)
+  : (w === undefined || w === null ? "" : String(w).trim()));
+const html = (w) => tekst(w).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const isDatum = (s) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [j, m, d] = s.split("-").map(Number);
+  const t = new Date(Date.UTC(j, m - 1, d));
+  return t.getUTCFullYear() === j && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+};
+const isUur = (s) => /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+// Een veld zoals het op de bladzij mag: de waarde als hij klopt, het merk als hij
+// nog gekozen moet worden, en anders <VELD>_ONLEESBAAR_NOG_KIEZEN.
+function veld(les, naam, klopt) {
+  const s = tekst(les[naam]);
+  if (OPEN.test(s) || klopt(s)) return s;
+  return naam.toUpperCase() + "_ONLEESBAAR_NOG_KIEZEN";
+}
+function datum(s) {
+  if (!isDatum(s)) return html(s);
+  const [j, m, d] = s.split("-").map(Number);
+  return DAGEN[new Date(Date.UTC(j, m - 1, d)).getUTCDay()] + " " + d + " " + MAANDEN[m - 1] + " " + j;
+}
+// Zonder jaartal, voor het rooster (alle lessen staan onder een kop mét jaar).
+function datumKort(s) {
+  if (!isDatum(s)) return html(s);
+  const [j, m, d] = s.split("-").map(Number);
+  return DAGEN[new Date(Date.UTC(j, m - 1, d)).getUTCDay()] + " " + d + " " + MAANDEN[m - 1];
+}
+// Minuten tussen begin en eind (UU:MM), of null als een van de twee niet klopt.
+function minuten(begin, eind) {
+  if (!isUur(begin) || !isUur(eind)) return null;
+  const [bu, bm] = begin.split(":").map(Number);
+  const [eu, em] = eind.split(":").map(Number);
+  const n = (eu * 60 + em) - (bu * 60 + bm);
+  return n > 0 ? n : null;
+}
+// Een aantal in woorden tot en met twintig ("zes lessen"), daarboven in cijfers;
+// een half uur met een komma ("2,5 uur").
+const TELWOORDEN = ["nul", "één", "twee", "drie", "vier", "vijf", "zes", "zeven", "acht", "negen", "tien",
+  "elf", "twaalf", "dertien", "veertien", "vijftien", "zestien", "zeventien", "achttien", "negentien", "twintig"];
+const telwoord = (n) => (Number.isInteger(n) && n >= 0 && n <= 20 ? TELWOORDEN[n] : String(n).replace(".", ","));
+const uren = (min) => String(min / 60).replace(".", ",");
+// *t* in een onderwerp wordt cursief (een Latijnse letter als symbool); de rest
+// wordt gewoon veilig gemaakt.
+// Een symbool met een koppelteken eraan ("*t*-toetsen") blijft op één regel: op
+// 390 px brak hij na "t-" (ronde 2, gezien op de afdruk).
+const opmaak = (w) => html(w)
+  .replace(/\*([^*<>]+)\*-([A-Za-zÀ-ÿ]+)/g, '<span class="cc-heel"><em>$1</em>-$2</span>')
+  .replace(/\*([^*<>]+)\*/g, "<em>$1</em>");
+const isJa = (w) => /^(ja|true)$/i.test(tekst(w));
+// "zondagmiddag", "dinsdagavond": de dag van de week en het dagdeel van het begin.
+const dagdeel = (dag, uur) => {
+  const [j, m, d] = dag.split("-").map(Number);
+  const u = Number(uur.slice(0, 2));
+  return DAGEN[new Date(Date.UTC(j, m - 1, d)).getUTCDay()] + (u < 12 ? "ochtend" : (u < 18 ? "middag" : "avond"));
+};
+const opsomming = (rij) => (rij.length < 2 ? rij.join("") : rij.slice(0, -1).join(", ") + " en " + rij[rij.length - 1]);
+// "14:00–18:00" breekt niet (cc-les-tijd, white-space: nowrap); twee open waarden
+// wel, anders duwen ze op een telefoon de bladzij over de rand (ronde 2, gemeten).
+const tijdKlasse = (b, e) => (isUur(b) && isUur(e) ? "cc-les-tijd" : "cc-les-tijd-open");
+// "+01:00" of "+02:00": het verschil met UTC in Nederland op dat moment. Gevraagd
+// aan Intl voor het tijdstip een uur vóór de opgegeven tijd in UTC; rond de
+// nacht van een klokwissel kan dat een uur ernaast zitten, en daar staat geen les.
+function zone(dag, uur) {
+  const [j, m, d] = dag.split("-").map(Number);
+  const [u, mi] = uur.split(":").map(Number);
+  const moment = new Date(Date.UTC(j, m - 1, d, u - 1, mi));
+  const deel = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Amsterdam", timeZoneName: "longOffset" })
+    .formatToParts(moment).find((p) => p.type === "timeZoneName");
+  const z = deel ? deel.value.replace("GMT", "") : "";
+  return /^[+-]\d{2}:\d{2}$/.test(z) ? z : (z === "" ? "+00:00" : "");
+}
+// De keuzes voor de hele bladzij. Ontbreken ze (een bouw zonder template-params),
+// dan het merk, zodat de wachter het ziet in plaats van dat er een lege knop staat.
+const P = (typeof templateParams !== "undefined" && templateParams) || {};
+const betalen = tekst(P.betalen) || "BETAALROUTE_NOG_KIEZEN";
+// Dezelfde route, met "de cursus" waar de les-zin "de les" zegt.
+const betalenCursus = tekst(P.betalen_cursus) || "BETAALROUTE_CURSUS_NOG_KIEZEN";
+const maillijst = (() => {
+  const s = tekst(P.maillijst);
+  if (s === "") return "MAILLIJST_NOG_KIEZEN";
+  return OPEN.test(s) || /^(https:\/\/|mailto:)\S+$/.test(s) ? s : "MAILLIJST_ONLEESBAAR_NOG_KIEZEN";
+})();
+// De maillijst voor de knop op één kaart: bij een mailto: met onderwerp komt het
+// vak erachter ("...: Toetsende Statistiek (hertentamen)"). Een formulier
+// (https://) of een open merk blijft zoals het is.
+const mailVoor = (les) => {
+  const v = tekst(les.vak) === "" ? "" : tekst(les.vak) + (tekst(les.soort) !== "" ? " (" + tekst(les.soort) + ")" : "");
+  if (!/^mailto:\S*[?&]subject=/i.test(maillijst) || v === "") return maillijst;
+  return maillijst.replace(/([?&]subject=)([^&]*)/i, (m, a, b) => a + b + encodeURIComponent(": " + v));
+};
+const isMail = /^mailto:/i.test(maillijst);
+// Het adres zelf, zichtbaar in de regel boven de knop: zonder mail-app gebeurt er
+// bij een mailto: niets, en dan heeft de lezer het adres nodig (neerlandicus, ronde 3).
+const mailAdres = (() => {
+  if (!isMail) return "";
+  let a = maillijst.slice(7).split("?")[0];
+  try { a = decodeURIComponent(a); } catch (e) { return ""; }
+  return /^[^@\s,]+@[^@\s,]+\.[a-z]{2,}$/i.test(a) ? a : "";
+})();
+const mailRegel = mailAdres !== ""
+  ? "De knop opent een mail aan " + html(mailAdres) + ", met het vak al ingevuld. Versturen is genoeg."
+  : "";
+const vandaag = new Date().toISOString().slice(0, 10);
+const ankerVan = (les) => (/^[a-z0-9-]+$/.test(tekst(les.anker)) ? tekst(les.anker) : "les");
+// De lessen van een cursus, elk veld nagekeken zoals bij een losse les; null als
+// het blok geen cursus is.
+function lessenVan(les) {
+  if (!Array.isArray(les.lessen) || les.lessen.length === 0) return null;
+  return les.lessen.map((s) => ({
+    datum: veld(s, "datum", isDatum),
+    begin: veld(s, "begin", isUur),
+    eind: veld(s, "eind", isUur),
+    onderwerp: tekst(s.onderwerp),
+    tentamenles: isJa(s.tentamenles)
+  }));
+}
+// tentamenles_van: de cursus en zijn les met tentamenles: ja (precies één), of null.
+function tentamenlesVan(les) {
+  const naar = tekst(les.tentamenles_van);
+  if (naar === "") return null;
+  const cursus = items.find((x) => tekst(x.anker) === naar);
+  const t = cursus ? (lessenVan(cursus) || []).filter((s) => s.tentamenles) : [];
+  return t.length === 1 ? { cursus: cursus, les: t[0] } : null;
+}
+// Tot wanneer een blok op de bladzij blijft: de dag van de les, of bij een cursus
+// de dag van de laatste les.
+function laatsteDag(les) {
+  if (isJa(les.in_voorbereiding)) return tekst(les.tentamen);
+  const l = lessenVan(les);
+  if (l) return l.map((s) => s.datum).filter(isDatum).sort().pop() || "";
+  const t = tentamenlesVan(les);
+  if (t) return t.les.datum;
+  return tekst(les.lesdatum);
+}
+// "": bevestigd (of niets gezegd); anders het merk dat op de kaart komt.
+function bevestigdVan(les) {
+  const s = tekst(les.bevestigd);
+  if (s === "" || isJa(s)) return "";
+  return OPEN.test(s) ? s : "BEVESTIGD_ONLEESBAAR_NOG_KIEZEN";
+}
+const komend = items.filter((les) => { const d = laatsteDag(les); return !isDatum(d) || d >= vandaag; });
+const prijsKlopt = (s) => /^\d{1,4}$/.test(s);
+const PERSOON = { "@type": "Person", "name": "Benjamin Telkamp", "url": "https://countcamp.org/" };
+%>
+<% if (komend.length === 0) { %>
+<p class="cc-les-geen">Er staat nu geen les gepland.</p>
+<% } %>
+<%
+// Bij meer dan één vak: één regel bovenaan met een sprong naar elk vak. Een
+// testlezer van Pedagogiek (ronde 2, 6-12-2026) zag eerst een kaart Psychologie
+// van een heel scherm en dacht "niet voor mij". Per vak de eerste kaart; de
+// opleiding zonder universiteit (wat vóór de eerste komma staat).
+const vakken = [];
+for (const les of komend) {
+  const sleutel = tekst(les.vak) + "|" + tekst(les.opleiding);
+  if (!vakken.some((v) => v.sleutel === sleutel)) {
+    vakken.push({ sleutel: sleutel, vak: tekst(les.vak), opleiding: tekst(les.opleiding).split(",")[0], anker: ankerVan(les) });
+  }
+}
+%>
+<% if (vakken.length > 1) { %>
+<p class="cc-les-index">Ga naar: <%= vakken.map((v) => '<a href="#' + v.anker + '">' + html(v.vak) + "</a> (" + html(v.opleiding) + ")").join(" · ") %></p>
+<% } %>
+<% for (const les of komend) {
+  const anker = ankerVan(les);
+  const lessen = lessenVan(les);
+  const van = tentamenlesVan(les);
+  const tentamen = veld(les, "tentamen", isDatum);
+  const prijs = veld(les, "prijs", prijsKlopt);
+  const minimum = veld(les, "minimum", (s) => /^\d{1,3}$/.test(s));
+  const aanmelden = veld(les, "aanmelden", (s) => /^https:\/\/\S+$/.test(s));
+  const bevestigd = bevestigdVan(van ? van.cursus : les) || bevestigdVan(les);
+  const voor = tekst(les.voor);
+  // Niet verplicht: de dag waarop je uiterlijk hoort of hij doorgaat (testlezer, ronde 2:
+  // "ik betaal en weet niet wanneer ik hoor of hij doorgaat").
+  const doorgaan = tekst(les.doorgaan_bekend) === "" ? "" : veld(les, "doorgaan_bekend", isDatum);
+  const voorbereiding = !lessen && !van && isJa(les.in_voorbereiding);
+%>
+<article class="cc-les<%= lessen ? " cc-cursus" : (voorbereiding ? " cc-les-voorbereiding" : "") %>" id="<%= anker %>">
+<h3 class="cc-les-vak"><%= html(les.vak) %> <span class="cc-les-vorm"><%= lessen ? "cursus" : (voorbereiding ? "in voorbereiding" : "tentamenles") %></span></h3>
+<p class="cc-les-wie"><%= html(les.opleiding) %><%= voor !== "" ? ", " + html(voor) : "" %> · <%= html(les.soort) %> <%= datum(tentamen) %></p>
+<% if (bevestigd !== "") { %>
+<p class="cc-les-open"><%= html(bevestigd) %>: de datums en tijden op deze kaart zijn nog een voorstel.</p>
+<% } %>
+<% if (voorbereiding) {
+  // ---------------------------------------------------------------- in voorbereiding
+  const watNu = tekst(les.wat) === "" ? "WAT_NOG_KIEZEN" : tekst(les.wat);
+%>
+<p class="cc-les-wat"><%= html(watNu) %></p>
+<% if (mailRegel !== "") { %>
+<p class="cc-les-mail"><%= mailRegel %></p>
+<% } %>
+<p class="cc-les-knop"><a class="cc-knop" href="<%= html(mailVoor(les)) %>">Houd me op de hoogte</a></p>
+<% } else if (lessen) {
+  // ---------------------------------------------------------------- cursus
+  const stof = lessen.filter((s) => !s.tentamenles);
+  const metTentamenles = lessen.some((s) => s.tentamenles);
+  const duur = lessen.map((s) => minuten(s.begin, s.eind));
+  const totaal = duur.every((m) => m !== null) ? duur.reduce((a, b) => a + b, 0) : null;
+  const eerste = lessen[0].datum;
+  const laatste = lessen[lessen.length - 1].datum;
+  const vanTot = (isDatum(eerste) && isDatum(laatste) && eerste.slice(0, 4) === laatste.slice(0, 4)
+    ? datumKort(eerste) : datum(eerste)) + " tot en met " + datum(laatste);
+  const wat = telwoord(stof.length) + (stof.length === 1 ? " les" : " lessen") + " over de stof"
+    + (metTentamenles ? ", en als laatste de tentamenles met het proeftentamen" : "") + "."
+    + (totaal !== null ? " In totaal " + uren(totaal) + " uur." : "");
+  const tot = tekst(les.aanmelden_tot);
+  const mTot = /^(\d{4}-\d{2}-\d{2}) (([01]\d|2[0-3]):[0-5]\d)$/.exec(tot);
+  const totDag = mTot && isDatum(mTot[1]) ? mTot[1] : "";
+  const totUur = totDag !== "" ? mTot[2] : "";
+  const totTekst = totDag !== "" ? datum(totDag) + ", " + totUur
+    : (tot === "" ? "AANMELDEN_TOT_NOG_KIEZEN" : (OPEN.test(tot) ? tot : "AANMELDEN_TOT_ONLEESBAAR_NOG_KIEZEN"));
+  const dicht = totDag !== "" && vandaag > totDag;
+  // De losse tentamenles die naar deze cursus wijst, als die er staat.
+  const losIndex = komend.findIndex((x) => tekst(x.tentamenles_van) === tekst(les.anker));
+  const los = losIndex >= 0 ? komend[losIndex] : null;
+  const losPrijs = los ? veld(los, "prijs", prijsKlopt) : "";
+  const oefenboek = /^[a-z0-9_\/.-]+\.html$/.test(tekst(les.oefenboek)) ? tekst(les.oefenboek) : "";
+  // Op welke dagen en dagdelen, uit het rooster: "zondagmiddag, dinsdagavond en
+  // donderdagavond" (testlezer, ronde 2: "3 tot en met 17 januari zegt niet hoe vaak").
+  const dagen = [];
+  for (const s of lessen) {
+    if (!isDatum(s.datum) || !isUur(s.begin)) continue;
+    const w = dagdeel(s.datum, s.begin);
+    if (!dagen.includes(w)) dagen.push(w);
+  }
+%>
+<p class="cc-les-wat"><%= html(wat.charAt(0).toUpperCase() + wat.slice(1)) %></p>
+<dl class="cc-les-feiten">
+<dt>Lessen</dt><dd><%= vanTot %></dd>
+<% if (dagen.length > 0) { %>
+<dt>Dagen</dt><dd><%= opsomming(dagen) %></dd>
+<% } %>
+<dt>Waar</dt><dd>live online</dd>
+<dt>Prijs</dt><dd>€&nbsp;<%= html(prijs) %> voor de hele cursus</dd>
+<dt>Groep</dt><dd>gaat door vanaf <%= html(minimum) %> deelnemers</dd>
+<% if (doorgaan !== "") { %>
+<dt>Doorgaan of niet</dt><dd>hoor je uiterlijk <%= datum(doorgaan) %></dd>
+<% } %>
+<dt>Aanmelden</dt><dd><%= dicht ? "gesloten" : "tot " + totTekst %></dd>
+</dl>
+<% /* De knop direct onder de feiten, het rooster eronder: een testlezer (ronde 2)
+    scrolde op de telefoon door zeven lessen heen naar de knop, en de sluitdatum
+    stond dan een scherm hoger. */ %>
+<% if (dicht) { %>
+<p class="cc-les-knop cc-les-dicht">Aanmelden voor deze cursus is gesloten.</p>
+<% } else { %>
+<p class="cc-les-betalen"><%= html(betalenCursus) %></p>
+<p class="cc-les-knop"><a class="cc-knop" href="<%= html(aanmelden) %>">Aanmelden voor de cursus</a></p>
+<% } %>
+<% if (los) { %>
+<p class="cc-les-verder">Alleen de tentamenles? Die kun je ook <a href="#<%= ankerVan(los) %>">los boeken</a>, voor €&nbsp;<%= html(losPrijs) %>.</p>
+<% } %>
+<h4 class="cc-rooster-kop">Rooster</h4>
+<ol class="cc-rooster">
+<% for (const s of lessen) { %>
+<li<%= s.tentamenles ? ' class="cc-rooster-tentamenles"' : "" %>><span class="cc-rooster-wanneer"><%= datumKort(s.datum) %>, <span class="<%= tijdKlasse(s.begin, s.eind) %>"><%= html(s.begin) %>–<%= html(s.eind) %></span></span> <span class="cc-rooster-wat"><%= s.tentamenles ? "<strong>tentamenles:</strong> " : "" %><%= opmaak(s.onderwerp) %></span></li>
+<% } %>
+</ol>
+<% if (oefenboek !== "") { %>
+<p class="cc-les-verder">Het gratis <a href="../<%= html(oefenboek) %>">oefenboek <%= html(les.vak) %></a> volgt dezelfde thema's.</p>
+<% } %>
+<% if (totaal !== null && lessen.every((s) => isDatum(s.datum))) {
+  const kaal = (w) => tekst(w).replace(/\*/g, "");
+  const offer = { "@type": "Offer", "price": prijs, "priceCurrency": "EUR",
+    "availability": "https://schema.org/InStock", "url": aanmelden };
+  if (totDag !== "") offer.validThrough = totDag + "T" + totUur + ":00" + zone(totDag, totUur);
+  const gegevens = {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    "name": "Online cursus voor het " + tekst(les.soort) + " " + tekst(les.vak),
+    "description": "Cursus voor het " + tekst(les.soort) + " " + tekst(les.vak) + " (" + tekst(les.opleiding)
+      + (voor !== "" ? ", " + voor : "") + ") met Benjamin Telkamp, live online: " + wat
+      + " Voor het " + tekst(les.soort) + " van " + datum(tentamen) + ".",
+    "startDate": eerste + "T" + lessen[0].begin + ":00" + zone(eerste, lessen[0].begin),
+    "endDate": laatste + "T" + lessen[lessen.length - 1].eind + ":00" + zone(laatste, lessen[lessen.length - 1].eind),
+    "eventStatus": "https://schema.org/EventScheduled",
+    "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
+    "location": { "@type": "VirtualLocation", "url": ADRES + "#" + anker },
+    "inLanguage": "nl",
+    "organizer": PERSOON,
+    "performer": { "@type": "Person", "name": "Benjamin Telkamp" },
+    "offers": offer,
+    "subEvent": lessen.map((s, i) => ({
+      "@type": "Event",
+      "name": (s.tentamenles ? "Tentamenles" : "Les " + (i + 1)) + ": " + kaal(s.onderwerp),
+      "startDate": s.datum + "T" + s.begin + ":00" + zone(s.datum, s.begin),
+      "endDate": s.datum + "T" + s.eind + ":00" + zone(s.datum, s.eind),
+      "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
+      "location": { "@type": "VirtualLocation", "url": ADRES + "#" + anker }
+    })),
+    "url": ADRES + "#" + anker
+  };
+%>
+<script type="application/ld+json"><%= JSON.stringify(gegevens).replace(/</g, "\\u003c") %></script>
+<% } %>
+<% } else {
+  // ---------------------------------------------------------------- losse les
+  const volgt = !van && tekst(les.lesdatum).toLowerCase() === "volgt";
+  const lesdatum = van ? van.les.datum : (volgt ? "volgt"
+    : (tekst(les.tentamenles_van) !== "" ? "TENTAMENLES_VAN_ONLEESBAAR_NOG_KIEZEN" : veld(les, "lesdatum", isDatum)));
+  const begin = van ? van.les.begin : veld(les, "begin", isUur);
+  const eind = van ? van.les.eind : veld(les, "eind", isUur);
+  // Niet verplicht: staat er geen proeftentamen-datum, dan geen regel.
+  const proef = tekst(les.proeftentamen) === "" ? "" : veld(les, "proeftentamen", isDatum);
+  const duur = minuten(begin, eind);
+%>
+<% if (van) { %>
+<% /* Bovenaan, niet onderaan: een testlezer zag twee kaarten met dezelfde vaknaam
+      onder elkaar en dacht even "staat dit er dubbel?" (ronde 2). */ %>
+<p class="cc-les-wat">Alleen de laatste les van de <a href="#<%= ankerVan(van.cursus) %>">cursus <%= html(van.cursus.vak) %></a>: de tentamenles met het proeftentamen, los te boeken.</p>
+<% } %>
+<% if (volgt) { %>
+<dl class="cc-les-feiten">
+<dt>Les</dt><dd>datum volgt</dd>
+<dt>Waar</dt><dd>live online</dd>
+<% if (prijsKlopt(prijs)) { %>
+<dt>Prijs</dt><dd>€&nbsp;<%= html(prijs) %></dd>
+<% } %>
+</dl>
+<% if (mailRegel !== "") { %>
+<p class="cc-les-mail"><%= mailRegel %></p>
+<% } %>
+<p class="cc-les-knop"><a class="cc-knop" href="<%= html(mailVoor(les)) %>">Houd me op de hoogte</a></p>
+<% } else { %>
+<dl class="cc-les-feiten">
+<dt>Les</dt><dd><%= datum(lesdatum) %>, <span class="<%= tijdKlasse(begin, eind) %>"><%= html(begin) %>–<%= html(eind) %></span></dd>
+<dt>Waar</dt><dd>live online</dd>
+<% if (proef !== "") { %>
+<dt>Proeftentamen</dt><dd>krijg je uiterlijk <%= datum(proef) %></dd>
+<% } %>
+<dt>Prijs</dt><dd>€&nbsp;<%= html(prijs) %></dd>
+<dt>Groep</dt><dd>gaat door vanaf <%= html(minimum) %> deelnemers</dd>
+<% if (doorgaan !== "") { %>
+<dt>Doorgaan of niet</dt><dd>hoor je uiterlijk <%= datum(doorgaan) %></dd>
+<% } %>
+</dl>
+<p class="cc-les-betalen"><%= html(betalen) %></p>
+<p class="cc-les-knop"><a class="cc-knop" href="<%= html(aanmelden) %>">Aanmelden</a></p>
+<% if (isDatum(lesdatum) && duur !== null) {
+  const gegevens = {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    "name": "Online stoomcursus " + tekst(les.vak),
+    "description": "Je maakt thuis een proeftentamen " + tekst(les.vak) + " (" + tekst(les.opleiding)
+      + "), en in een online les van " + telwoord(duur / 60) + " uur loopt Benjamin Telkamp het hele tentamen met je door. Voor het "
+      + tekst(les.soort) + " van " + datum(tentamen) + ".",
+    "startDate": lesdatum + "T" + begin + ":00" + zone(lesdatum, begin),
+    "endDate": lesdatum + "T" + eind + ":00" + zone(lesdatum, eind),
+    "eventStatus": "https://schema.org/EventScheduled",
+    "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
+    "location": { "@type": "VirtualLocation", "url": ADRES + "#" + anker },
+    "inLanguage": "nl",
+    "organizer": PERSOON,
+    "performer": { "@type": "Person", "name": "Benjamin Telkamp" },
+    "offers": {
+      "@type": "Offer",
+      "price": prijs,
+      "priceCurrency": "EUR",
+      "availability": "https://schema.org/InStock",
+      "url": aanmelden
+    },
+    "url": ADRES + "#" + anker
+  };
+%>
+<script type="application/ld+json"><%= JSON.stringify(gegevens).replace(/</g, "\\u003c") %></script>
+<% } %>
+<% } %>
+<% } %>
+</article>
+<% } %>

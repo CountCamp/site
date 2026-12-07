@@ -908,3 +908,142 @@ a.cc-boek-steun-ander {
   color: var(--cc-ink-soft);
   white-space: nowrap;
 }
+
+/* ============================================================
+   Agenda (5-12-2026, spoor stoom_agenda): agenda/index.qmd, de kaarten uit
+   agenda/agenda.ejs. Eén kaart per les, in de vorm van de kaarten op de
+   voorpagina (.cc-card): wit vlak, zachte rand, een gekleurde bovenrand -- het
+   goud van de kaart Diensten, omdat dit Bens betaalde tijd is en niet het
+   gratis materiaal. Geen schuif bij aanwijzen: de kaart zelf is geen link.
+   De feiten als een rijtje kop-waarde (dt/dd), zodat "Les", "Prijs" en
+   "Gaat door" onder elkaar staan en het oog ze kan aflopen.
+   De knop is .cc-knop (omlijnd, gevuld bij aanwijzen), niet .cc-steun-knop:
+   die naam zegt "deze gaat naar Stripe".
+   ============================================================ */
+.cc-les {
+  background: var(--cc-card);
+  border: 1px solid var(--cc-line);
+  border-top: 4px solid var(--cc-gold);
+  border-radius: 8px;
+  padding: 1.2rem 1.5rem 1.4rem;
+  margin: 1.2rem 0 1.6rem;
+  max-width: 36rem;
+  /* Een woord zonder breekpunt (een open waarde als MINIMUM_NOG_KIEZEN op een
+     proefdruk, of een lang adres) mag afbreken. Zonder dit maakte zo'n woord de
+     kolom van de feiten breder dan het scherm, en liep op 390 px de hele bladzij
+     rechts over de rand (ronde 2, 6-12-2026, gemeten met _logs/overloop.py). */
+  overflow-wrap: anywhere;
+}
+.cc-les dl.cc-les-feiten dd { min-width: 0; }
+/* Met main#quarto-document-content ervoor: anders wint de regel hierboven
+   (main#quarto-document-content h3, margin-top 1.8em) en staat er boven de
+   vaknaam een halve kaart wit (gezien in de eerste proefdruk op 390 px). */
+main#quarto-document-content .cc-les h3.cc-les-vak {
+  font-size: 1.3rem;
+  margin: 0 0 0.2rem;
+}
+.cc-les p.cc-les-wie {
+  margin: 0 0 0.9rem;
+  color: var(--cc-ink-soft);
+  font-size: 0.95rem;
+}
+.cc-les dl.cc-les-feiten {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0 0 1.1rem;
+}
+.cc-les dl.cc-les-feiten dt {
+  font-weight: 600;
+  color: var(--cc-blue-deep);
+}
+.cc-les dl.cc-les-feiten dd { margin: 0; }
+/* "14:00–18:00" blijft heel; hij brak bij het streepje (390 px). */
+.cc-les span.cc-les-tijd { white-space: nowrap; }
+/* Op een telefoon het label boven de waarde: naast elkaar drukte het lange
+   label "Proeftentamen" de waarden in een kolom van een paar woorden breed
+   (de datum liep over drie regels, gezien op 390 px). */
+@media (max-width: 30rem) {
+  .cc-les dl.cc-les-feiten { grid-template-columns: 1fr; gap: 0; }
+  .cc-les dl.cc-les-feiten dt { font-size: 0.85rem; margin-top: 0.5rem; }
+  .cc-les dl.cc-les-feiten dt:first-child { margin-top: 0; }
+}
+.cc-les p.cc-les-knop { margin: 0; }
+/* Hoe je betaalt, direct bij Aanmelden: een testlezer vroeg zich bij de knop
+   af of ze er dan al aan vastzat. In de inkt van de lopende tekst, niet in het
+   zachte grijs: "klein grijs naast een knop zijn overal de voorwaarden" (zie
+   .cc-boek-steun hierboven). Sinds ronde 3 (7-12-2026) BOVEN de knop: "mijn
+   duim lag al op Aanmelden voor ik het las" (testlezer, op 390 px). Zo ook de
+   regel wat "Houd me op de hoogte" doet (cc-les-mail): een mail-app die
+   onverwacht opengaat, schrok haar af. */
+.cc-les p.cc-les-betalen,
+.cc-les p.cc-les-mail {
+  margin: 0 0 0.6rem;
+  font-size: 0.92rem;
+  color: var(--cc-ink);
+}
+/* Ronde 2 (6-12-2026): een cursus naast losse lessen. Het etiketje achter de
+   vaknaam zegt wat de kaart is ("cursus" of "tentamenles"): bij OZP 2 staan er
+   twee kaarten met dezelfde vaknaam, en zonder etiket zijn die alleen aan hun
+   prijs uit elkaar te houden. */
+.cc-les h3.cc-les-vak .cc-les-vorm {
+  display: inline-block;
+  vertical-align: 0.15em;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--cc-line);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--cc-ink-soft);
+}
+.cc-les p.cc-les-wat { margin: 0 0 0.9rem; }
+/* Een voorstel dat Ben nog moet bevestigen (bevestigd: DATUMS_NOG_KIEZEN): op een
+   proefdruk opvallend, op de echte site staat hij er nooit (de invulwacht). */
+.cc-les p.cc-les-open {
+  margin: 0 0 0.9rem;
+  padding: 0.4rem 0.6rem;
+  border-left: 3px solid var(--cc-gold);
+  font-size: 0.9rem;
+}
+main#quarto-document-content .cc-les h4.cc-rooster-kop {
+  font-size: 1rem;
+  margin: 1.1rem 0 0.4rem;
+}
+.cc-les .cc-heel { white-space: nowrap; }
+/* Het rooster: per les de dag en tijd, en daarnaast waarover het gaat; op een
+   telefoon onder elkaar. */
+.cc-les ol.cc-rooster {
+  margin: 0 0 1.1rem;
+  padding-left: 1.4rem;
+}
+.cc-les ol.cc-rooster li { margin: 0 0 0.35rem; }
+/* Dag en tijd kleiner dan de lopende tekst: in de lopende maat liep "zondag 10
+   januari, 14:00–17:00" op 390 px over twee regels, en werd het rooster zeven
+   keer drie regels (testlezer, ronde 2: "dat scan ik"). */
+.cc-les ol.cc-rooster .cc-rooster-wanneer {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--cc-blue-deep);
+}
+/* "Ga naar: Toetsende Statistiek (Psychologie) · Onderzoekspracticum 2 (...)" */
+.cc-les-index {
+  margin: 0.2rem 0 0.4rem;
+  font-size: 0.95rem;
+}
+.cc-les ol.cc-rooster li.cc-rooster-tentamenles .cc-rooster-wat strong { color: var(--cc-ink); }
+.cc-les p.cc-les-verder {
+  margin: 0.8rem 0 0;
+  font-size: 0.92rem;
+}
+.cc-les p.cc-les-dicht { font-weight: 600; }
+/* De regel dat CountCamp los staat van de Universiteit Leiden: klein, maar in
+   de zachte inkt van de lopende tekst en niet lichter (contrast gemeten in het
+   verslag van het spoor). */
+.cc-agenda-noot p {
+  font-size: 0.9rem;
+  color: var(--cc-ink-soft);
+  margin: 1.4rem 0;
+}

@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# ============================================================
+# invulwacht_mutatieproef.sh — ziet invulwacht_test.sh het als de wachter of het
+# sjabloon kreupel wordt?
+#
+#   bash _tools/tests/invulwacht_mutatieproef.sh
+#
+# Een toets die altijd groen staat, toetst niets. Hier krijgt de toets vijf
+# kreupele kopieën, en bij elk moet hij zakken (afloop niet 0):
+#   1. de wachter zakt nooit, ook niet op een echte bouw (streng altijd uit);
+#   2. de wachter zoekt alleen in .html (search.json en .xml vallen weg);
+#   3. de wachter noemt een lege uitvoermap schoon (0 in plaats van 3);
+#   4. het sjabloon schrijft altijd "zondag", wat de datum ook is;
+#   5. het sjabloon zet een onleesbare prijs gewoon op de bladzij.
+# Ronde 2 (6-12-2026), de cursus:
+#   6. de tentamenles telt mee als "les over de stof";
+#   7. de losse tentamenles erft `bevestigd` niet van zijn cursus;
+#   8. aanmelden_tot sluit nooit;
+#   9. de uren van een cursus staan er overgetikt ("22") in plaats van opgeteld;
+#  10. de lengte van een losse les in de JSON-LD staat er vast ("vier uur");
+#  11. tentamenles_van wordt genegeerd (de losse les vindt zijn cursus niet);
+#  12. het dagdeel is altijd "avond" (ook voor een les die om 14:00 begint).
+# Ronde 3 (7-12-2026), in voorbereiding en de knoppen:
+#  13. een kaart "in voorbereiding" blijft staan na zijn tentamen;
+#  14. de knop "Houd me op de hoogte" krijgt het vak niet in het onderwerp;
+#  15. de betaalzin staat weer ONDER de knop Aanmelden.
+# Afloop: 0 elke mutatie gevangen, 1 minstens één bleef groen.
+# ============================================================
+set -uo pipefail
+cd "$(dirname "$0")/../.."
+M="$(mktemp -d)"
+trap 'rm -rf "$M"' EXIT
+ontsnapt=0
+gedaan=0
+
+kreupel_wacht() {  # $1 = naam, $2 = oud, $3 = nieuw
+  local d="$M/$1"; mkdir -p "$d"
+  python3 - _tools/invulwacht.py "$d/invulwacht.py" "$2" "$3" <<'PY'
+import sys
+s = open(sys.argv[1], encoding="utf-8").read()
+assert sys.argv[3] in s, "mutatie past niet meer: %r" % sys.argv[3]
+open(sys.argv[2], "w", encoding="utf-8").write(s.replace(sys.argv[3], sys.argv[4], 1))
+PY
+  echo "$d"
+}
+
+kreupel_sjabloon() {  # $1 = naam, $2 = oud, $3 = nieuw
+  local f="$M/$1.ejs"
+  python3 - agenda/agenda.ejs "$f" "$2" "$3" <<'PY'
+import sys
+s = open(sys.argv[1], encoding="utf-8").read()
+assert sys.argv[3] in s, "mutatie past niet meer: %r" % sys.argv[3]
+open(sys.argv[2], "w", encoding="utf-8").write(s.replace(sys.argv[3], sys.argv[4], 1))
+PY
+  echo "$f"
+}
+
+proef() {  # $1 = naam, $2.. = env-toewijzingen voor de toets
+  local naam="$1"; shift
+  gedaan=$((gedaan + 1))
+  if env "$@" bash _tools/tests/invulwacht_test.sh > "$M/uit" 2>&1; then
+    echo "  ONTSNAPT  $naam — de toets bleef groen"; ontsnapt=$((ontsnapt + 1))
+  else
+    echo "  gevangen  $naam ($(command grep -c 'ZAKT' "$M/uit") zaak/zaken zakten)"
+  fi
+}
+
+proef "1 wachter zakt nooit" GEREEDSCHAP="$(kreupel_wacht m1 'streng = profiel != "spook"' 'streng = False')"
+proef "2 alleen .html" GEREEDSCHAP="$(kreupel_wacht m2 'SOORTEN = (".html", ".json", ".xml")' 'SOORTEN = (".html",)')"
+proef "3 leeg heet schoon" GEREEDSCHAP="$(kreupel_wacht m3 'if gelezen == 0:' 'if False:')"
+proef "4 altijd zondag" SJABLOON="$(kreupel_sjabloon m4 'DAGEN[new Date(Date.UTC(j, m - 1, d)).getUTCDay()]' 'DAGEN[0]')"
+proef "5 onleesbaar gaat door" SJABLOON="$(kreupel_sjabloon m5 'return naam.toUpperCase() + "_ONLEESBAAR_NOG_KIEZEN";' 'return s;')"
+proef "6 tentamenles telt als stof" SJABLOON="$(kreupel_sjabloon m6 'const stof = lessen.filter((s) => !s.tentamenles);' 'const stof = lessen;')"
+proef "7 bevestigd niet geërfd" SJABLOON="$(kreupel_sjabloon m7 'const bevestigd = bevestigdVan(van ? van.cursus : les) || bevestigdVan(les);' 'const bevestigd = bevestigdVan(les);')"
+proef "8 aanmelden sluit nooit" SJABLOON="$(kreupel_sjabloon m8 'const dicht = totDag !== "" && vandaag > totDag;' 'const dicht = false;')"
+proef "9 uren overgetikt" SJABLOON="$(kreupel_sjabloon m9 '" In totaal " + uren(totaal) + " uur."' '" In totaal 22 uur."')"
+proef "10 les altijd vier uur" SJABLOON="$(kreupel_sjabloon m10 'telwoord(duur / 60)' '"vier"')"
+proef "11 tentamenles_van genegeerd" SJABLOON="$(kreupel_sjabloon m11 'return t.length === 1 ? { cursus: cursus, les: t[0] } : null;' 'return null;')"
+proef "12 altijd avond" SJABLOON="$(kreupel_sjabloon m12 '(u < 12 ? "ochtend" : (u < 18 ? "middag" : "avond"))' '"avond"')"
+proef "13 in voorbereiding blijft staan" SJABLOON="$(kreupel_sjabloon m13 'if (isJa(les.in_voorbereiding)) return tekst(les.tentamen);' '')"
+proef "14 mailknop zonder vak" SJABLOON="$(kreupel_sjabloon m14 'if (!/^mailto:\S*[?&]subject=/i.test(maillijst) || v === "") return maillijst;' 'return maillijst;')"
+proef "15 betaalzin onder de knop" SJABLOON="$(kreupel_sjabloon m15 $'<p class="cc-les-betalen"><%= html(betalen) %></p>\n<p class="cc-les-knop"><a class="cc-knop" href="<%= html(aanmelden) %>">Aanmelden</a></p>' $'<p class="cc-les-knop"><a class="cc-knop" href="<%= html(aanmelden) %>">Aanmelden</a></p>\n<p class="cc-les-betalen"><%= html(betalen) %></p>')"
+
+echo
+[ "$ontsnapt" = 0 ] && echo "alle $gedaan mutaties gevangen" || echo "$ontsnapt van de $gedaan mutatie(s) ontsnapt"
+[ "$ontsnapt" = 0 ]

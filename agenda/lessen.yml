@@ -1,0 +1,164 @@
+# ============================================================
+# agenda/lessen.yml — de lessen op countcamp.org/agenda/, één blok per les.
+# ------------------------------------------------------------
+# Spoor stoom_agenda, 5-12-2026. Ben: "Ik dacht een nog een pagina op de site
+# met agenda voor online stoomcursussen, zodat we daar de boel kunnen
+# aankondigen." Zijn vorm van die dag: één online les van vier uur per vak; je
+# meldt je aan, betaalt, krijgt vooraf een proeftentamen dat je thuis maakt, en
+# in de les loopt hij het hele tentamen door.
+#
+# Een nieuwe les = een nieuw blok hieronder, verder niets. agenda/index.qmd zet
+# ze met een Quarto-listing op de bladzij, in deze volgorde, en
+# agenda/agenda.ejs maakt van elk blok de kaart én de gestructureerde gegevens
+# voor zoekmachines (schema.org Event). Niets daarvan staat met de hand in HTML.
+#
+# WAT NOG GEKOZEN MOET WORDEN heet <IETS>_NOG_KIEZEN. Zolang zo'n waarde ergens
+# op de gebouwde site staat, zakt elke echte bouw (_tools/invulwacht.py,
+# post-render in _quarto.yml). Een proefdruk laat hem door en zegt het hardop.
+# Zo kan deze bladzij niet per ongeluk live gaan met een verkeerde prijs.
+#
+# DE VELDEN
+#   anker      het stukje achter # in het adres (countcamp.org/agenda/#ts-2026-12);
+#              kleine letters, cijfers en streepjes
+#   vak        de naam van het vak zoals de studenten hem kennen
+#   opleiding  opleiding en universiteit
+#   soort      "tentamen" of "hertentamen"
+#   tentamen   de datum van het tentamen, JJJJ-MM-DD
+#   lesdatum   de datum van de les, JJJJ-MM-DD -- of "volgt": dan staat er
+#              "Les: datum volgt" met de knop "Houd me op de hoogte", en worden
+#              begin, eind, minimum en aanmelden nog niet getoond (en dus ook
+#              niet nagekeken). De prijs alleen als hij al gekozen is (een getal);
+#              staat er nog een merk, dan blijft hij weg. Een les die voorbij
+#              is, laat de bouw weg.
+#   begin/eind de tijd van de les, UU:MM (Nederlandse tijd)
+#   prijs      in hele euro's, alleen het getal (Ben, 5-12: 30, 35 of 40)
+#   minimum    het aantal deelnemers vanaf waar de les doorgaat (advies: 7)
+#   aanmelden  het adres achter de knop Aanmelden: een aanmeldformulier, of een
+#              betaallink waar betalen het aanmelden is (de TS-les van 13-12: een
+#              Stripe-link in Bens account, door C gemaakt op 7-12). Niets met
+#              namen of mailadressen van studenten in deze repo.
+#   proeftentamen  NIET VERPLICHT: de datum (JJJJ-MM-DD) waarop je het
+#              proeftentamen uiterlijk krijgt. Staat hij er, dan komt er een regel
+#              "Proeftentamen: krijg je uiterlijk <dag>" op de kaart. Een testlezer
+#              miste dat als eerste ("wanneer krijg ik het, hoeveel dagen heb ik
+#              ervoor?"); Ben kiest of en welke dag.
+#   doorgaan_bekend  NIET VERPLICHT: de dag (JJJJ-MM-DD) waarop je uiterlijk hoort
+#              of de les of cursus doorgaat. Staat hij er, dan komt onder Groep een
+#              eigen regel "Doorgaan of niet: hoor je uiterlijk <dag>" (sinds ronde
+#              3; daarvoor stond het achter een puntkomma bij Groep, en die regel las
+#              de testlezer twee keer). Een testlezer
+#              (ronde 2, 6-12-2026): "ik betaal 169 euro en weet niet of ik dat op
+#              de 28e hoor of pas op 2 januari". Ben kiest of en welke dag.
+#   voor       NIET VERPLICHT: voor wie, als dat meer zegt dan de opleiding
+#              ("tweedejaars en premaster"). Komt achter de opleiding op de kaart.
+#   bevestigd  NIET VERPLICHT: staan de datums en tijden er als VOORSTEL (nog niet
+#              door Ben bevestigd), zet dan "DATUMS_NOG_KIEZEN". De kaart toont dat
+#              merk, en de echte bouw zakt, net als bij een open prijs. Bevestigd:
+#              haal de regel weg. Zo kan een voorstel er wel als echte datum staan
+#              (om te zien hoe het oogt) zonder dat het ongemerkt live gaat.
+#
+# EEN CURSUS (6-12-2026, Ben: OZP 2 wordt "een echte herkansingscursus", zes
+# lessen plus de tentamenles) is een blok met `lessen` in plaats van lesdatum,
+# begin en eind. De bouw rekent zelf uit hoeveel lessen het zijn, hoeveel uur
+# samen, en van wanneer tot wanneer; dat staat hier dus nergens als getal.
+#   lessen     een lijst, één regel per les, in de volgorde van het rooster:
+#                datum (JJJJ-MM-DD), begin, eind, onderwerp (kort; *t* wordt
+#                cursief), en bij de laatste: tentamenles: ja.
+#   aanmelden_tot  tot wanneer je je kunt aanmelden, "JJJJ-MM-DD UU:MM". Na die
+#              dag staat er "Aanmelden is gesloten" in plaats van de knop.
+#   oefenboek  NIET VERPLICHT: het pad (vanaf de wortel van de site) naar het
+#              gratis oefenboek dat dezelfde thema's volgt.
+#
+# IN VOORBEREIDING (7-12-2026, ronde 3): een vak waarvoor nog niets te boeken is,
+# maar waar wel iets aankomt. Een blok met vak, opleiding, soort, tentamen,
+#   in_voorbereiding  "ja"
+#   wat        één zin, bijvoorbeeld "Een herkansingscursus is in voorbereiding."
+# en verder niets: de kaart toont geen datum, prijs of minimum, alleen de knop
+# "Houd me op de hoogte". Hij blijft staan tot de dag van het tentamen.
+#
+# DE TENTAMENLES LOS, als die ook de laatste les van een cursus is: een gewoon
+# blok, maar met `tentamenles_van: <anker van de cursus>` in plaats van lesdatum,
+# begin en eind. De datum en de tijden komen dan uit de les met tentamenles: ja
+# van die cursus, en ook `bevestigd` erft hij. Zo kunnen de losse les en de
+# laatste les van de cursus niet uit elkaar lopen; de twee kaarten wijzen naar
+# elkaar.
+#
+# Wat voor de hele bladzij geldt (hoe je betaalt, het adres achter "Houd me op de
+# hoogte") staat bovenin agenda/index.qmd, niet hier.
+#
+# De dag van de week staat hier nergens: de bouw rekent hem uit de datum uit.
+#
+# DE DATUMS van de tentamens komen uit MyTimetable, opgezocht op 5-12-2026 door
+# een agent en door C niet nagekeken (briefing stoom_agenda); zie het verslag van
+# het spoor voor wat er wel en niet is nagetrokken. Het hertentamen OZP 2 (vrijdag
+# 22 januari 2027, 13:00-16:00) heeft C op 5-12 zelf in MyTimetable nagekeken.
+#
+# DE PRIJS van de lessen Toetsende Statistiek: 35 euro, Ben 6-12-2026 (aan C). De
+# losse tentamenles OZP 2 ook 35 euro (briefing ronde 2, 6-12). De prijs van de
+# cursus OZP 2 is nog niet gekozen (C adviseert 169 euro).
+#
+# DE CURSUS OZP 2 STAAT HIER NIET MEER (Ben, 7-12-2026): de cursus en de losse
+# tentamenles zijn woordelijk verhuisd naar agenda/_klaar_ozp2.yml, tot rooster,
+# prijs en minimum vastliggen. Op de bladzij staat zolang een kleine kaart dat
+# een herkansingscursus in voorbereiding is: het blok "ozp2" onderaan dit bestand
+# (in_voorbereiding: ja). Hoe de cursus terugkomt staat bovenin _klaar_ozp2.yml.
+#
+# DE JANUARILES Toetsende Statistiek (ts-2027-01) staat op lesdatum "volgt" (Ben,
+# 7-12). Begin, eind, minimum en aanmelden staan er nog als _NOG_KIEZEN: met
+# "volgt" komen ze niet op de bladzij, en zodra er een datum staat, houdt de
+# invulwacht de bouw tegen tot ook zij gekozen zijn.
+# ============================================================
+
+# Ben, 7-12-2026 (aan C, daarna "Ja op alle"): minimum 7, de Stripe-betaallink
+# die C die dag in Bens account maakte (35 euro; vraagt naam en mailadres; betalen
+# IS aanmelden, er is geen apart formulier), en donderdag 10 december als de dag
+# waarop je het proeftentamen krijgt en hoort of de les doorgaat. De
+# bevestigingspagina van de link zegt hetzelfde (proeftentamen en lesadres op do
+# 10-12 per mail; geld terug als de les niet doorgaat; vragen naar
+# vragen@countcamp.org).
+- anker: "ts-2026-12"
+  vak: "Toetsende Statistiek"
+  opleiding: "Psychologie, Universiteit Leiden"
+  soort: "tentamen"
+  tentamen: "2026-12-16"
+  lesdatum: "2026-12-13"
+  begin: "14:00"
+  eind: "18:00"
+  prijs: "35"
+  minimum: "7"
+  aanmelden: "https://book.stripe.com/aFaeVf0iweY42cG8qN0oM01"
+  proeftentamen: "2026-12-10"
+  doorgaan_bekend: "2026-12-10"
+
+
+- anker: "ts-2027-01"
+  vak: "Toetsende Statistiek"
+  opleiding: "Psychologie, Universiteit Leiden"
+  soort: "hertentamen"
+  tentamen: "2027-01-27"
+  lesdatum: "volgt"
+  begin: "BEGIN_NOG_KIEZEN"
+  eind: "EIND_NOG_KIEZEN"
+  prijs: "35"
+  minimum: "MINIMUM_NOG_KIEZEN"
+  aanmelden: "AANMELDLINK_NOG_KIEZEN"
+
+# OZP 2 IN VOORBEREIDING (Ben, 7-12-2026: "Je kunt wel een opmerking zetten dat
+# OZP2 voor in herkansing in voorbereiding is"). Geen les: een kleine kaart met het
+# vak, het hertentamen en de knop "Houd me op de hoogte"; geen datums, prijs of
+# aantal lessen, want er is nog niets beloofd. Het anker #ozp2 is om naar te
+# linken. "Herkansingscursus" is Bens woord ("een echte herkansingscursus", 6-12).
+# Het hertentamen (vrijdag 22 januari 2027) heeft C op 5-12 in MyTimetable
+# nagekeken; zie het blok in agenda/_klaar_ozp2.yml. "Tweedejaars en premaster"
+# ook uit dat blok: het premastervak (6470POP2Y) heeft hetzelfde hertentamen, en
+# zonder die woorden herkende een premasterstudent zich misschien niet (neerlandicus,
+# ronde 3). Komt de cursus terug, haal
+# dan dit blok weg (twee kaarten met anker ozp2 kan niet).
+- anker: "ozp2"
+  vak: "Onderzoekspracticum 2"
+  opleiding: "Pedagogische Wetenschappen, Universiteit Leiden"
+  voor: "tweedejaars en premaster"
+  soort: "hertentamen"
+  tentamen: "2027-01-22"
+  in_voorbereiding: "ja"
+  wat: "Een herkansingscursus is in voorbereiding."

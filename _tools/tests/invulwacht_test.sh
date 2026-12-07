@@ -1,0 +1,483 @@
+#!/usr/bin/env bash
+# ============================================================
+# invulwacht_test.sh — bijtproef voor _tools/invulwacht.py, zijn bedrading, en het
+# agenda-sjabloon dat zijn merken maakt.
+#
+#   bash _tools/tests/invulwacht_test.sh
+#   GEREEDSCHAP=<map met een kreupele invulwacht.py> bash _tools/tests/invulwacht_test.sh
+#   SJABLOON=<kreupele agenda.ejs> bash _tools/tests/invulwacht_test.sh
+#
+# Wat de wachter moet vangen (5-12-2026, spoor stoom_agenda): de agenda van de
+# stoomcursussen gaat live met PRIJS_NOG_KIEZEN erop, of met een prijs die iemand
+# alvast invulde. Wat deze toets eist, in vijf delen:
+#
+#   A. SCHOON IS SCHOON. Een gebouwde site zonder merk: afloop 0, en hij zegt
+#      hoeveel bestanden hij las. Woorden die op een merk lijken maar het niet zijn
+#      (kleine letters, geen voorvoegsel, <IETS>_NOG_KIEZEN uit een uitleg): 0.
+#   B. HIJ BIJT. Een merk in een .html, alleen in search.json, of in een .xml, op
+#      een echte bouw: afloop 1, en hij noemt bestand en merk. Ook zonder profiel
+#      (streng), en ook PRIJS_ONLEESBAAR_NOG_KIEZEN.
+#   C. EEN PROEFDRUK MAG HET TONEN. QUARTO_PROFILE=spook,nl: afloop 0, en hij noemt
+#      het merk toch. Staan spook en echt er allebei in: spook (als teller_zetten).
+#   D. HIJ ZEGT NIET "SCHOON" ALS HIJ NIET KEEK. Geen uitvoermap, een lege, of een
+#      met alleen .css: afloop 3.
+#   E. HET SJABLOON. Een wegwerpbouw met het echte agenda/agenda.ejs: de dag van de
+#      week en het verschil met UTC worden uitgerekend (zondag 13 december 2099,
+#      +01:00; woensdag 8 juli 2099, +02:00), een waarde in een onleesbare vorm wordt
+#      <VELD>_ONLEESBAAR_NOG_KIEZEN, een les op "volgt" toont geen prijs, de JSON-LD
+#      is gewone JSON (niet &quot;-geëscapet), een les die voorbij is, valt weg;
+#      de keuzes voor de hele bladzij (template-params) komen op de kaart: de knop
+#      "Houd me op de hoogte" gaat meteen naar de maillijst, de betaalzin staat
+#      onder Aanmelden, en zonder template-params worden ze allebei een merk.
+#      Ronde 2 (6-12-2026), een CURSUS: het aantal lessen over de stof, de uren
+#      samen en de eerste en laatste dag worden uitgerekend uit de lessen; *t*
+#      wordt cursief; bevestigd: <IETS>_NOG_KIEZEN komt op de kaart (en op de
+#      losse tentamenles die naar de cursus wijst, die datum en tijden van de
+#      cursus overneemt); aanmelden_tot in het verleden sluit het aanmelden; een
+#      onleesbare lesdatum of sluitdatum wordt een merk; een cursus die voorbij
+#      is valt weg; de JSON-LD is één Event met de lessen als subEvent; de
+#      lengte van een losse les in de JSON-LD komt uit begin en eind.
+#   F. DE BEDRADING. _quarto.yml draait hem na elke bouw, vóór sitemap_zetten.py.
+#
+# Afloop: 0 alles goed, 1 minstens één zaak zakt, 3 kon niet bouwen (geen quarto).
+# ============================================================
+set -uo pipefail
+cd "$(dirname "$0")/../.."
+REPO="$(pwd)"
+GEREEDSCHAP="${GEREEDSCHAP:-_tools}"
+SJABLOON="${SJABLOON:-agenda/agenda.ejs}"
+WACHT="$REPO/$GEREEDSCHAP/invulwacht.py"
+case "$GEREEDSCHAP" in /*) WACHT="$GEREEDSCHAP/invulwacht.py" ;; esac
+case "$SJABLOON" in /*) ;; *) SJABLOON="$REPO/$SJABLOON" ;; esac
+M="$(mktemp -d)"
+trap 'rm -rf "$M"' EXIT
+gezakt=0
+getoetst=0
+
+zaak() {  # $1 = naam, $2 = verwachte afloopcode, $3.. = commando
+  local naam="$1" verwacht="$2"; shift 2
+  getoetst=$((getoetst + 1))
+  "$@" > "$M/uit" 2>&1
+  local echt=$?
+  if [ "$echt" = "$verwacht" ]; then
+    echo "  ok    $naam (afloopcode $echt)"
+  else
+    echo "  ZAKT  $naam — verwacht afloopcode $verwacht, kreeg $echt"
+    sed 's/^/          /' "$M/uit" | tail -12
+    gezakt=$((gezakt + 1))
+  fi
+}
+
+in_uitvoer() {  # $1 = naam, $2 = tekst die in de laatste `zaak`-uitvoer moet staan
+  getoetst=$((getoetst + 1))
+  if command grep -qF -- "$2" "$M/uit"; then
+    echo "  ok    $1"
+  else
+    echo "  ZAKT  $1 — '$2' staat niet in de uitvoer"
+    sed 's/^/          /' "$M/uit" | tail -10
+    gezakt=$((gezakt + 1))
+  fi
+}
+
+in_bestand() {  # $1 = naam, $2 = bestand, $3 = tekst die erin moet staan
+  getoetst=$((getoetst + 1))
+  if command grep -qF -- "$3" "$2"; then echo "  ok    $1"
+  else echo "  ZAKT  $1 — '$3' staat niet in $(basename "$2")"; gezakt=$((gezakt + 1)); fi
+}
+
+niet_in_bestand() {  # $1 = naam, $2 = bestand, $3 = tekst die er NIET in mag staan
+  getoetst=$((getoetst + 1))
+  if command grep -qF -- "$3" "$2"; then echo "  ZAKT  $1 — '$3' staat in $(basename "$2")"; gezakt=$((gezakt + 1))
+  else echo "  ok    $1"; fi
+}
+
+site() {  # $1 = map; maakt een kleine gebouwde site met één schone bladzij
+  mkdir -p "$1/agenda"
+  printf '<!doctype html><html><head><title>t</title></head><body><p>Prijs: 35</p></body></html>\n' > "$1/index.html"
+  printf '[{"title":"Agenda","text":"Prijs 35"}]\n' > "$1/search.json"
+}
+
+wacht() { env -u QUARTO_PROFILE -u QUARTO_PROJECT_OUTPUT_DIR python3 -B "$WACHT" "$@"; }
+wacht_profiel() { local p="$1"; shift; env -u QUARTO_PROJECT_OUTPUT_DIR QUARTO_PROFILE="$p" python3 -B "$WACHT" "$@"; }
+
+echo "== A. schoon is schoon"
+site "$M/a"
+zaak "een site zonder merk (--echt)" 0 wacht --echt --site "$M/a"
+in_uitvoer "hij zegt hoeveel hij las" "2 bestanden gelezen"
+site "$M/a2"
+printf '<p>nog_kiezen, _NOG_KIEZEN, NOG_KIEZEN, &lt;IETS&gt;_NOG_KIEZEN en <IETS>_NOG_KIEZEN</p>\n' > "$M/a2/uitleg.html"
+zaak "woorden die op een merk lijken, maar het niet zijn" 0 wacht --echt --site "$M/a2"
+
+echo "== B. hij bijt"
+site "$M/b1"; printf '<dd>€&nbsp;PRIJS_NOG_KIEZEN</dd>\n' > "$M/b1/agenda/index.html"
+zaak "een merk in een .html (--echt)" 1 wacht --echt --site "$M/b1"
+in_uitvoer "hij noemt bestand en merk" "agenda/index.html: PRIJS_NOG_KIEZEN"
+site "$M/b2"; printf '[{"text":"vanaf MINIMUM_NOG_KIEZEN deelnemers"}]\n' > "$M/b2/search.json"
+zaak "een merk alleen in search.json" 1 wacht --echt --site "$M/b2"
+site "$M/b3"; printf '<x>MAILLIJST_NOG_KIEZEN</x>\n' > "$M/b3/feed.xml"
+zaak "een merk in een .xml" 1 wacht --echt --site "$M/b3"
+zaak "zonder profiel is hij streng" 1 wacht --site "$M/b1"
+zaak "QUARTO_PROFILE=echt,nl" 1 wacht_profiel "echt,nl" --site "$M/b1"
+site "$M/b4"; printf '<a href="AANMELDEN_ONLEESBAAR_NOG_KIEZEN">x</a>\n' > "$M/b4/agenda/index.html"
+zaak "een onleesbare waarde uit het sjabloon" 1 wacht --echt --site "$M/b4"
+site "$M/b5"; printf '"price":"PRIJS_NOG_KIEZEN"\n' > "$M/b5/agenda/index.html"
+zaak "QUARTO_PROJECT_OUTPUT_DIR wijst de map aan (zoals Quarto hem zet)" 1 \
+  env QUARTO_PROFILE=echt QUARTO_PROJECT_OUTPUT_DIR="$M/b5" python3 -B "$WACHT"
+
+echo "== C. een proefdruk mag het tonen"
+zaak "QUARTO_PROFILE=spook,nl" 0 wacht_profiel "spook,nl" --site "$M/b1"
+in_uitvoer "en hij noemt het merk toch" "PRIJS_NOG_KIEZEN"
+zaak "spook en echt allebei: spook wint" 0 wacht_profiel "spook,echt" --site "$M/b1"
+zaak "--spook" 0 wacht --spook --site "$M/b1"
+
+echo "== D. niet gekeken is niet schoon"
+zaak "geen uitvoermap" 3 wacht --echt --site "$M/bestaat_niet"
+mkdir -p "$M/d1"
+zaak "een lege uitvoermap" 3 wacht --echt --site "$M/d1"
+mkdir -p "$M/d2"; printf 'p{color:red}\n' > "$M/d2/styles.css"
+zaak "alleen een .css" 3 wacht --echt --site "$M/d2"
+
+echo "== E. het sjabloon, in een wegwerpbouw"
+if ! command -v quarto >/dev/null 2>&1; then
+  echo "  KON NIET BOUWEN — quarto staat niet op het pad"; exit 3
+fi
+P="$M/proef"
+mkdir -p "$P/agenda"
+cp "$SJABLOON" "$P/agenda/agenda.ejs"
+printf 'project:\n  type: website\n  render:\n    - "*.qmd"\nwebsite:\n  title: proef\nlang: nl\n' > "$P/_quarto.yml"
+printf -- '---\ntitle: thuis\n---\nhoi\n' > "$P/index.qmd"
+cat > "$P/agenda/index.qmd" <<'QMD'
+---
+title: "Agenda"
+betalen: &betalen "Zodra de les doorgaat, krijg je een Tikkie."
+betalen_cursus: &betalen_cursus "Gaat de cursus proef niet door, dan geld terug."
+maillijst: &maillijst "mailto:proef@example.org?subject=Hou%20me"
+listing:
+  id: lessen
+  contents: lessen.yml
+  template: agenda.ejs
+  sort: false
+  sort-ui: false
+  filter-ui: false
+  template-params:
+    betalen: *betalen
+    betalen_cursus: *betalen_cursus
+    maillijst: *maillijst
+---
+
+::: {#lessen}
+:::
+QMD
+# Dezelfde lessen op een tweede bladzij ZONDER template-params: dan het merk.
+sed -e '/^betalen:/d' -e '/^betalen_cursus:/d' -e '/^maillijst:/d' -e '/template-params:/,/maillijst: \*maillijst/d' \
+  "$P/agenda/index.qmd" > "$P/agenda/kaal.qmd"
+cat > "$P/agenda/lessen.yml" <<'YML'
+- anker: "winter"
+  vak: "Winter & co"
+  opleiding: "Proef"
+  soort: "tentamen"
+  tentamen: "2099-12-16"
+  lesdatum: "2099-12-13"
+  begin: "14:00"
+  eind: "18:00"
+  prijs: "35"
+  minimum: "7"
+  aanmelden: "https://example.org/a?b=1&c=2"
+  proeftentamen: "2099-12-10"
+- anker: "zomer"
+  vak: "Zomer"
+  opleiding: "Proef"
+  soort: "tentamen"
+  tentamen: "2099-07-10"
+  lesdatum: "2099-07-08"
+  begin: "10:00"
+  eind: "13:00"
+  prijs: "35,-"
+  minimum: "zeven"
+  aanmelden: "www.example.org"
+- anker: "volgt"
+  vak: "Volgt"
+  opleiding: "Proef"
+  soort: "hertentamen"
+  tentamen: "2099-01-22"
+  lesdatum: "volgt"
+  prijs: "PRIJS_VERBORGEN_NOG_KIEZEN"
+- anker: "volgt-met-prijs"
+  vak: "Volgt met prijs"
+  opleiding: "Proef"
+  soort: "hertentamen"
+  tentamen: "2099-01-27"
+  lesdatum: "volgt"
+  prijs: "40"
+- anker: "voorbij"
+  vak: "Voorbij"
+  opleiding: "Proef"
+  soort: "tentamen"
+  tentamen: "2000-01-05"
+  lesdatum: "2000-01-02"
+  begin: "14:00"
+  eind: "18:00"
+  prijs: "35"
+  minimum: "7"
+  aanmelden: "https://example.org/voorbij"
+- anker: "herfst"
+  vak: "Herfst"
+  opleiding: "Proef"
+  voor: "tweedejaars en premaster"
+  soort: "hertentamen"
+  tentamen: "2099-10-16"
+  bevestigd: "DATUMS_PROEF_NOG_KIEZEN"
+  aanmelden_tot: "2099-09-28 12:00"
+  doorgaan_bekend: "2099-09-29"
+  prijs: "169"
+  minimum: "7"
+  aanmelden: "https://example.org/cursus"
+  oefenboek: "oefenboeken/ozp2/index.html"
+  lessen:
+    - datum: "2099-10-04"
+      begin: "19:00"
+      eind: "22:00"
+      onderwerp: "het toetsingsschema, *t*-toetsen"
+    - datum: "2099-10-06"
+      begin: "19:30"
+      eind: "21:30"
+      onderwerp: "rangtoetsen"
+    - datum: "2099-10-11"
+      begin: "14:00"
+      eind: "18:00"
+      onderwerp: "het proeftentamen"
+      tentamenles: "ja"
+- anker: "herfst-los"
+  vak: "Herfst"
+  opleiding: "Proef"
+  soort: "hertentamen"
+  tentamen: "2099-10-16"
+  tentamenles_van: "herfst"
+  prijs: "35"
+  minimum: "7"
+  aanmelden: "https://example.org/los"
+- anker: "dicht"
+  vak: "Dicht"
+  opleiding: "Proef"
+  soort: "tentamen"
+  tentamen: "2099-11-12"
+  bevestigd: "ja"
+  aanmelden_tot: "2000-01-01 12:00"
+  prijs: "169"
+  minimum: "7"
+  aanmelden: "https://example.org/dicht"
+  lessen:
+    - datum: "2099-11-01"
+      begin: "14:00"
+      eind: "17:00"
+      onderwerp: "x"
+    - datum: "2099-11-08"
+      begin: "14:00"
+      eind: "18:00"
+      onderwerp: "y"
+      tentamenles: "ja"
+- anker: "kapot"
+  vak: "Kapot"
+  opleiding: "Proef"
+  soort: "tentamen"
+  tentamen: "2099-12-20"
+  aanmelden_tot: "28-12"
+  prijs: "169"
+  minimum: "7"
+  aanmelden: "https://example.org/kapot"
+  lessen:
+    - datum: "1-12-2099"
+      begin: "14:00"
+      eind: "17:00"
+      onderwerp: "x"
+- anker: "voorbij-cursus"
+  vak: "Voorbij-cursus"
+  opleiding: "Proef"
+  soort: "tentamen"
+  tentamen: "2000-02-10"
+  aanmelden_tot: "2000-01-20 12:00"
+  prijs: "169"
+  minimum: "7"
+  aanmelden: "https://example.org/voorbij-cursus"
+  lessen:
+    - datum: "2000-02-01"
+      begin: "14:00"
+      eind: "17:00"
+      onderwerp: "x"
+- anker: "lente"
+  vak: "Lente & zo"
+  opleiding: "Proef"
+  soort: "hertentamen"
+  tentamen: "2099-03-19"
+  in_voorbereiding: "ja"
+  wat: "Een cursus is in voorbereiding."
+- anker: "voorbij-voorbereiding"
+  vak: "Voorbij-voorbereiding"
+  opleiding: "Proef"
+  soort: "hertentamen"
+  tentamen: "2000-03-01"
+  in_voorbereiding: "ja"
+  wat: "x"
+YML
+( cd "$P" && quarto render ) > "$M/bouw.log" 2>&1
+code=$?
+H="$P/_site/agenda/index.html"
+getoetst=$((getoetst + 1))
+if [ "$code" = 0 ] && [ -f "$H" ]; then echo "  ok    de wegwerpbouw slaagt (quarto $(quarto --version))"
+else echo "  ZAKT  de wegwerpbouw (afloop $code)"; tail -15 "$M/bouw.log" | sed 's/^/          /'; gezakt=$((gezakt + 1)); H=/dev/null; fi
+# De weekdagen zijn hier uitgerekend, niet overgetikt: 13-12-2099 en 8-7-2099, met opzet
+# twee verschillende dagen: een sjabloon dat altijd "zondag" schrijft, moet zakken.
+WINTER="$(python3 -c 'import datetime as d; n=["maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag","zondag"]; print(n[d.date(2099,12,13).weekday()])')"
+ZOMER="$(python3 -c 'import datetime as d; n=["maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag","zondag"]; print(n[d.date(2099,7,8).weekday()])')"
+in_bestand "weekdag uit de datum ($WINTER 13 december 2099)" "$H" "$WINTER 13 december 2099, <span class=\"cc-les-tijd\">14:00–18:00</span>"
+in_bestand "winter: +01:00 in de JSON-LD" "$H" '"startDate":"2099-12-13T14:00:00+01:00"'
+in_bestand "weekdag in de zomer ($ZOMER 8 juli 2099)" "$H" "$ZOMER 8 juli 2099"
+in_bestand "prijs \"35,-\" wordt een merk" "$H" "PRIJS_ONLEESBAAR_NOG_KIEZEN"
+in_bestand "minimum \"zeven\" wordt een merk" "$H" "MINIMUM_ONLEESBAAR_NOG_KIEZEN"
+in_bestand "aanmelden zonder https:// wordt een merk" "$H" 'href="AANMELDEN_ONLEESBAAR_NOG_KIEZEN"'
+in_bestand "een les op volgt: datum volgt" "$H" "datum volgt"
+in_bestand "de knop op een les zonder datum gaat meteen naar de maillijst, met het vak in het onderwerp" "$H" 'href="mailto:proef@example.org?subject=Hou%20me%3A%20Volgt%20(hertentamen)">Houd me op de hoogte'
+in_bestand "onder Aanmelden staat hoe je betaalt" "$H" '<p class="cc-les-betalen">'
+in_bestand "de betaalzin komt uit template-params" "$H" "Zodra de les doorgaat, krijg je een Tikkie."
+PROEFDAG="$(python3 -c 'import datetime as d; n=["maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag","zondag"]; print(n[d.date(2099,12,10).weekday()])')"
+in_bestand "proeftentamen: een regel als de datum er staat" "$H" "krijg je uiterlijk $PROEFDAG 10 december 2099"
+getoetst=$((getoetst + 1))
+if [ "$(command grep -c 'krijg je uiterlijk' "$H")" = 1 ]; then echo "  ok    en geen regel waar hij ontbreekt (1 keer, niet bij zomer)"
+else echo "  ZAKT  proeftentamen-regel staat er $(command grep -c 'krijg je uiterlijk' "$H") keer"; gezakt=$((gezakt + 1)); fi
+K="$P/_site/agenda/kaal.html"
+in_bestand "zonder template-params: de maillijst wordt een merk" "$K" 'href="MAILLIJST_NOG_KIEZEN"'
+in_bestand "zonder template-params: de betaalzin wordt een merk" "$K" "BETAALROUTE_NOG_KIEZEN"
+niet_in_bestand "een les op volgt toont een open prijs niet" "$H" "PRIJS_VERBORGEN_NOG_KIEZEN"
+in_bestand "een les op volgt toont een gekozen prijs wel" "$H" "€&nbsp;40"
+niet_in_bestand "een les die voorbij is, valt weg" "$H" "example.org/voorbij"
+in_bestand "de JSON-LD is gewone JSON" "$H" '{"@context":"https://schema.org","@type":"Event"'
+niet_in_bestand "en niet &quot;-geëscapet" "$H" '&quot;@context'
+in_bestand "een & in de vaknaam komt als &amp; op de kaart" "$H" "Winter &amp; co"
+# -- de cursus (ronde 2). De weekdagen weer uitgerekend, niet overgetikt.
+dag() { python3 -c 'import datetime as d,sys; n=["maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag","zondag"]; j,m,t=map(int,sys.argv[1].split("-")); print(n[d.date(j,m,t).weekday()])' "$1"; }
+in_bestand "cursus: lessen over de stof geteld, uren opgeteld (3+2+4)" "$H" \
+  "Twee lessen over de stof, en als laatste de tentamenles met het proeftentamen. In totaal 9 uur."
+in_bestand "cursus: van de eerste tot de laatste les, jaartal één keer" "$H" \
+  "$(dag 2099-10-04) 4 oktober tot en met $(dag 2099-10-11) 11 oktober 2099"
+in_bestand "cursus: *t* wordt cursief in het rooster, en *t*-toetsen breekt niet" "$H" 'het toetsingsschema, <span class="cc-heel"><em>t</em>-toetsen</span>'
+in_bestand "cursus: sluitdatum met weekdag en uur" "$H" "tot $(dag 2099-09-28) 28 september 2099, 12:00"
+in_bestand "cursus: 'voor' achter de opleiding" "$H" "Proef, tweedejaars en premaster · hertentamen"
+in_bestand "cursus: de betaalzin voor een cursus komt uit template-params" "$H" "Gaat de cursus proef niet door, dan geld terug."
+in_bestand "cursus: wijst naar de losse tentamenles, met diens prijs" "$H" 'ook <a href="#herfst-los">los boeken</a>, voor €&nbsp;35.'
+in_bestand "cursus: en naar het oefenboek" "$H" 'href="../oefenboeken/ozp2/index.html">oefenboek Herfst</a>'
+in_bestand "losse tentamenles: datum en tijden uit de cursus" "$H" \
+  "$(dag 2099-10-11) 11 oktober 2099, <span class=\"cc-les-tijd\">14:00–18:00</span>"
+in_bestand "losse tentamenles: zegt bovenaan dat hij de laatste les van de cursus is" "$H" 'Alleen de laatste les van de <a href="#herfst">cursus Herfst</a>: de tentamenles'
+in_bestand "cursus: de dagen en dagdelen uit het rooster" "$H" \
+  "$(dag 2099-10-04)avond, $(dag 2099-10-06)avond en $(dag 2099-10-11)middag"
+# Op een eigen regel "Doorgaan of niet" (ronde 3; de testlezer las "...deelnemers; of de
+# les doorgaat, hoor je..." twee keer). Quarto zet dt en dd elk op eigen regels, dus
+# hier de tekst zonder de opmaak ertussen.
+in_bestand "doorgaan_bekend: een eigen regel Doorgaan of niet" "$H" "Doorgaan of niet"
+in_bestand "doorgaan_bekend: de dag waarop je hoort of hij doorgaat" "$H" \
+  "hoor je uiterlijk $(dag 2099-09-29) 29 september 2099"
+niet_in_bestand "doorgaan_bekend: niet meer achter de puntkomma bij Groep" "$H" "; of de cursus doorgaat"
+getoetst=$((getoetst + 1))
+if [ "$(command grep -c 'hoor je uiterlijk' "$H")" = 1 ]; then echo "  ok    doorgaan_bekend: en geen regel waar hij ontbreekt (1 keer)"
+else echo "  ZAKT  'hoor je uiterlijk' staat er $(command grep -c 'hoor je uiterlijk' "$H") keer"; gezakt=$((gezakt + 1)); fi
+getoetst=$((getoetst + 1))
+if [ "$(command grep -c 'DATUMS_PROEF_NOG_KIEZEN' "$H")" = 2 ]; then echo "  ok    bevestigd: het merk op de cursus én op de losse les die ervan erft (2 regels)"
+else echo "  ZAKT  bevestigd-merk staat er $(command grep -c 'DATUMS_PROEF_NOG_KIEZEN' "$H") keer, verwacht 2"; gezakt=$((gezakt + 1)); fi
+in_bestand "aanmelden_tot voorbij: gesloten" "$H" "Aanmelden voor deze cursus is gesloten."
+niet_in_bestand "aanmelden_tot voorbij: geen knop" "$H" 'href="https://example.org/dicht"'
+in_bestand "onleesbare lesdatum in een cursus wordt een merk" "$H" "DATUM_ONLEESBAAR_NOG_KIEZEN"
+in_bestand "onleesbare sluitdatum wordt een merk" "$H" "AANMELDEN_TOT_ONLEESBAAR_NOG_KIEZEN"
+niet_in_bestand "een cursus die voorbij is, valt weg" "$H" "Voorbij-cursus"
+in_bestand "zonder template-params: de cursus-betaalzin wordt een merk" "$K" "BETAALROUTE_CURSUS_NOG_KIEZEN"
+in_bestand "meer dan één vak: een regel 'Ga naar' bovenaan, per vak de eerste kaart" "$H" \
+  'Ga naar: <a href="#winter">Winter &amp; co</a> (Proef) · <a href="#zomer">Zomer</a> (Proef)'
+getoetst=$((getoetst + 1))
+if python3 - "$H" > "$M/uit" 2>&1 <<'PY'
+import re, sys
+s = open(sys.argv[1], encoding="utf-8").read()
+kaart = re.search(r'<article class="cc-les cc-cursus" id="herfst">(.*?)</article>', s, re.S).group(1)
+knop, rooster = kaart.find("Aanmelden voor de cursus"), kaart.find('<ol class="cc-rooster">')
+assert 0 <= knop < rooster, (knop, rooster)
+print("knop op %d, rooster op %d" % (knop, rooster))
+PY
+then echo "  ok    cursus: de knop staat vóór het rooster ($(cat "$M/uit"))"
+else echo "  ZAKT  cursus: de knop staat niet vóór het rooster"; sed 's/^/          /' "$M/uit"; gezakt=$((gezakt + 1)); fi
+getoetst=$((getoetst + 1))
+if python3 - "$H" > "$M/uit" 2>&1 <<'PY'
+import json, re, sys
+s = open(sys.argv[1], encoding="utf-8").read()
+blokken = re.findall(r'<script type="application/ld\+json">(.*?)</script>', s, re.S)
+d = {b["url"].split("#")[1]: b for b in (json.loads(x) for x in blokken)}
+# winter, zomer, herfst (cursus), herfst-los, dicht; niet kapot (onleesbare datum), niet de voorbije
+assert sorted(d) == ["dicht", "herfst", "herfst-los", "winter", "zomer"], sorted(d)
+assert d["winter"]["offers"]["price"] == "35" and d["winter"]["offers"]["url"] == "https://example.org/a?b=1&c=2", d["winter"]["offers"]
+assert "online les van vier uur" in d["winter"]["description"], d["winter"]["description"]
+assert d["zomer"]["startDate"].endswith("+02:00"), d["zomer"]["startDate"]
+assert "online les van drie uur" in d["zomer"]["description"], d["zomer"]["description"]
+c = d["herfst"]
+assert c["@type"] == "Event" and len(c["subEvent"]) == 3, c
+assert c["startDate"] == "2099-10-04T19:00:00+02:00" and c["endDate"] == "2099-10-11T18:00:00+02:00", (c["startDate"], c["endDate"])
+assert c["offers"]["validThrough"] == "2099-09-28T12:00:00+02:00", c["offers"]
+assert c["subEvent"][0]["name"] == "Les 1: het toetsingsschema, t-toetsen", c["subEvent"][0]["name"]
+assert c["subEvent"][2]["name"].startswith("Tentamenles: "), c["subEvent"][2]["name"]
+assert d["herfst-los"]["startDate"] == "2099-10-11T14:00:00+02:00", d["herfst-los"]["startDate"]
+print("5 blokken; winter 35 en vier uur, zomer +02:00 en drie uur, cursus 3 subEvents van 4 tot 11 oktober, los op 11 oktober")
+PY
+then echo "  ok    de JSON-LD leest terug als JSON ($(cat "$M/uit"))"
+else echo "  ZAKT  de JSON-LD leest niet terug"; sed 's/^/          /' "$M/uit"; gezakt=$((gezakt + 1)); fi
+
+# -- in voorbereiding en de knoppen (ronde 3, 7-12-2026)
+in_bestand "in voorbereiding: een kaart met eigen klasse en anker" "$H" '<article class="cc-les cc-les-voorbereiding" id="lente">'
+in_bestand "in voorbereiding: het etiket zegt het" "$H" 'Lente &amp; zo <span class="cc-les-vorm">in voorbereiding</span>'
+in_bestand "in voorbereiding: weekdag van het tentamen uitgerekend" "$H" "Proef · hertentamen $(dag 2099-03-19) 19 maart 2099"
+in_bestand "in voorbereiding: de zin uit wat" "$H" "Een cursus is in voorbereiding."
+in_bestand "in voorbereiding: knop met vak in het onderwerp, & veilig gecodeerd" "$H" \
+  'href="mailto:proef@example.org?subject=Hou%20me%3A%20Lente%20%26%20zo%20(hertentamen)">Houd me op de hoogte'
+in_bestand "Ga naar: ook naar een vak in voorbereiding" "$H" '<a href="#lente">Lente &amp; zo</a> (Proef)'
+niet_in_bestand "in voorbereiding: na het tentamen valt hij weg" "$H" 'id="voorbij-voorbereiding"'
+getoetst=$((getoetst + 1))
+if python3 - "$H" "$P/_site/agenda/kaal.html" > "$M/uit" 2>&1 <<'PY'
+import re, sys
+s = open(sys.argv[1], encoding="utf-8").read()
+k = open(sys.argv[2], encoding="utf-8").read()
+kaart = re.search(r'<article class="cc-les cc-les-voorbereiding" id="lente">(.*?)</article>', s, re.S).group(1)
+for niet in ("€", "Aanmelden", "Prijs", "Groep", "ld+json"):
+    assert niet not in kaart, "in voorbereiding toont %r" % niet
+# De regel wat de mailknop doet: boven elke mailknop op een kaart (volgt, volgt-met-prijs,
+# lente), en niet als de maillijst geen mailto: is (kaal: het merk).
+regel = "De knop opent een mail aan proef@example.org, met het vak al ingevuld. Versturen is genoeg."
+n, knoppen = s.count(regel), s.count(">Houd me op de hoogte</a>")
+assert n == knoppen == 3, (n, knoppen)
+assert k.count(regel) == 0, k.count(regel)
+for anker in ("volgt", "lente"):
+    c = re.search(r'id="%s">(.*?)</article>' % anker, s, re.S).group(1)
+    assert 0 <= c.find(regel) < c.find("Houd me op de hoogte</a>"), anker
+# De betaalzin staat BOVEN de knop, bij een les en bij een cursus.
+w = re.search(r'id="winter">(.*?)</article>', s, re.S).group(1)
+assert 0 <= w.find("cc-les-betalen") < w.find(">Aanmelden</a>"), "les"
+h = re.search(r'id="herfst">(.*?)</article>', s, re.S).group(1)
+assert 0 <= h.find("cc-les-betalen") < h.find(">Aanmelden voor de cursus</a>"), "cursus"
+print("lente zonder prijs/knop Aanmelden/JSON-LD; mailregel 3 van 3 knoppen, 0 op kaal; betaalzin boven de knop bij les en cursus")
+PY
+then echo "  ok    in voorbereiding en de knoppen ($(cat "$M/uit"))"
+else echo "  ZAKT  in voorbereiding en de knoppen"; sed 's/^/          /' "$M/uit"; gezakt=$((gezakt + 1)); fi
+
+echo "== F. de bedrading"
+getoetst=$((getoetst + 1))
+if python3 - > "$M/uit" 2>&1 <<'PY'
+import re, sys
+t = open("_quarto.yml", encoding="utf-8").read()
+m = re.search(r"^  post-render:\n((?:    - .+\n)+)", t, re.M)
+stappen = re.findall(r"- (\S+)", m.group(1)) if m else []
+if "_tools/invulwacht.py" not in stappen:
+    sys.exit("invulwacht.py staat niet in post-render: %s" % stappen)
+if stappen.index("_tools/invulwacht.py") > stappen.index("_tools/sitemap_zetten.py"):
+    sys.exit("invulwacht.py staat na sitemap_zetten.py: %s" % stappen)
+print(stappen)
+PY
+then echo "  ok    _quarto.yml: invulwacht.py na elke bouw, vóór sitemap_zetten.py"
+else echo "  ZAKT  bedrading"; sed 's/^/          /' "$M/uit"; gezakt=$((gezakt + 1)); fi
+
+echo
+echo "$getoetst getoetst, $gezakt gezakt"
+[ "$gezakt" = 0 ]
