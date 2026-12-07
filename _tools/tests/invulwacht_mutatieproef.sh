@@ -24,6 +24,17 @@
 #  13. een kaart "in voorbereiding" blijft staan na zijn tentamen;
 #  14. de knop "Houd me op de hoogte" krijgt het vak niet in het onderwerp;
 #  15. de betaalzin staat weer ONDER de knop Aanmelden.
+# Ronde 4 (7-12-2026), aanmelden_tot bij een losse les (8 raakt sindsdien cursus
+# en losse les allebei: ze delen de functie sluiting):
+#  16. een losse les negeert aanmelden_tot;
+#  17. een sluitdag na de proeftentamen- of doorgaan-dag geeft zonder
+#      laat_aangemeld geen merk;
+#  18. een losse les houdt de knop als het aanmelden dicht is;
+#  19. 23:59 wordt niet "tot en met <dag>" maar "tot <dag>, 23:59";
+#  20. "Doorgaan of niet" op een losse les krijgt de staart voor wie laat komt niet
+#      (de testlezer van ronde 4 haakte daar af);
+#  21. de staart komt er ook als het aanmelden vóór die dag al sluit;
+#  22. de staart blijft staan als het aanmelden dicht is (boven "is gesloten").
 # Afloop: 0 elke mutatie gevangen, 1 minstens één bleef groen.
 # ============================================================
 set -uo pipefail
@@ -72,7 +83,7 @@ proef "4 altijd zondag" SJABLOON="$(kreupel_sjabloon m4 'DAGEN[new Date(Date.UTC
 proef "5 onleesbaar gaat door" SJABLOON="$(kreupel_sjabloon m5 'return naam.toUpperCase() + "_ONLEESBAAR_NOG_KIEZEN";' 'return s;')"
 proef "6 tentamenles telt als stof" SJABLOON="$(kreupel_sjabloon m6 'const stof = lessen.filter((s) => !s.tentamenles);' 'const stof = lessen;')"
 proef "7 bevestigd niet geërfd" SJABLOON="$(kreupel_sjabloon m7 'const bevestigd = bevestigdVan(van ? van.cursus : les) || bevestigdVan(les);' 'const bevestigd = bevestigdVan(les);')"
-proef "8 aanmelden sluit nooit" SJABLOON="$(kreupel_sjabloon m8 'const dicht = totDag !== "" && vandaag > totDag;' 'const dicht = false;')"
+proef "8 aanmelden sluit nooit" SJABLOON="$(kreupel_sjabloon m8 'const dicht = dag !== "" && vandaag > dag;' 'const dicht = false;')"
 proef "9 uren overgetikt" SJABLOON="$(kreupel_sjabloon m9 '" In totaal " + uren(totaal) + " uur."' '" In totaal 22 uur."')"
 proef "10 les altijd vier uur" SJABLOON="$(kreupel_sjabloon m10 'telwoord(duur / 60)' '"vier"')"
 proef "11 tentamenles_van genegeerd" SJABLOON="$(kreupel_sjabloon m11 'return t.length === 1 ? { cursus: cursus, les: t[0] } : null;' 'return null;')"
@@ -80,6 +91,13 @@ proef "12 altijd avond" SJABLOON="$(kreupel_sjabloon m12 '(u < 12 ? "ochtend" : 
 proef "13 in voorbereiding blijft staan" SJABLOON="$(kreupel_sjabloon m13 'if (isJa(les.in_voorbereiding)) return tekst(les.tentamen);' '')"
 proef "14 mailknop zonder vak" SJABLOON="$(kreupel_sjabloon m14 'if (!/^mailto:\S*[?&]subject=/i.test(maillijst) || v === "") return maillijst;' 'return maillijst;')"
 proef "15 betaalzin onder de knop" SJABLOON="$(kreupel_sjabloon m15 $'<p class="cc-les-betalen"><%= html(betalen) %></p>\n<p class="cc-les-knop"><a class="cc-knop" href="<%= html(aanmelden) %>">Aanmelden</a></p>' $'<p class="cc-les-knop"><a class="cc-knop" href="<%= html(aanmelden) %>">Aanmelden</a></p>\n<p class="cc-les-betalen"><%= html(betalen) %></p>')"
+proef "16 losse les negeert aanmelden_tot" SJABLOON="$(kreupel_sjabloon m16 'const sluit = sluiting(les, false);' 'const sluit = null;')"
+proef "17 late aanmelding zonder merk" SJABLOON="$(kreupel_sjabloon m17 'return sluit && sluit.dag > dag ? "; LAAT_AANGEMELD_NOG_KIEZEN" : "";' 'return "";')"
+proef "18 losse les dicht, knop blijft" SJABLOON="$(kreupel_sjabloon m18 '<% if (sluit && sluit.dicht) { %>' '<% if (false) { %>')"
+proef "19 23:59 met uur" SJABLOON="$(kreupel_sjabloon m19 'uur === "23:59" ?' 'false ?')"
+proef "20 doorgaan zonder staart" SJABLOON="$(kreupel_sjabloon m20 $'<%= laatStaart(les, doorgaan, sluit, "hoor je het") %></dd>\n<% } %>\n<% if (sluit) { %>' $'</dd>\n<% } %>\n<% if (sluit) { %>')"
+proef "21 staart ook als het eerder sluit" SJABLOON="$(kreupel_sjabloon m21 'return later ? "; meld je je later aan, dan " + wat + " meteen" : "";' 'return "; meld je je later aan, dan " + wat + " meteen";')"
+proef "22 staart op een dichte kaart" SJABLOON="$(kreupel_sjabloon m22 'if (!isDatum(dag) || (sluit && sluit.dicht)) return "";' 'if (!isDatum(dag)) return "";')"
 
 echo
 [ "$ontsnapt" = 0 ] && echo "alle $gedaan mutaties gevangen" || echo "$ontsnapt van de $gedaan mutatie(s) ontsnapt"

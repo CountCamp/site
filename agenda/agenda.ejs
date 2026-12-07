@@ -77,6 +77,16 @@
    (hertentamen)". Een lege mail zegt dan nog waarvoor hij is (testlezer: "ik
    stuur hem, maar zegt hij wel waarover het gaat?"). Erboven één regel wat de
    knop doet: een mail-app die onverwacht opengaat, schrok haar af.
+
+   AANMELDEN_TOT OOK BIJ EEN LOSSE LES (7-12-2026, ronde 4; Ben koos die dag dat
+   je je voor de TS-les van zondag 13-12 tot en met zaterdag 12-12 aanmeldt, en
+   dat wie laat komt het proeftentamen meteen krijgt). Niet verplicht; dezelfde
+   functie als bij een cursus (sluiting, hieronder). Ligt de sluitdag na de dag
+   van het proeftentamen of van "doorgaan of niet", dan zegt laat_aangemeld wat
+   een late aanmelding krijgt (laatStaart); zonder dat veld komt er een merk op de
+   kaart, want "krijg je uiterlijk donderdag" is voor wie op vrijdag betaalt een
+   belofte die al voorbij is. Bij "Doorgaan of niet" ook, sinds de testlezer van
+   ronde 4 ("op vrijdag leest het als een beslissing die ik gemist heb").
    ============================================================ */
 const MAANDEN = ["januari", "februari", "maart", "april", "mei", "juni", "juli",
   "augustus", "september", "oktober", "november", "december"];
@@ -225,6 +235,46 @@ function bevestigdVan(les) {
   if (s === "" || isJa(s)) return "";
   return OPEN.test(s) ? s : "BEVESTIGD_ONLEESBAAR_NOG_KIEZEN";
 }
+// aanmelden_tot, "JJJJ-MM-DD UU:MM": tot wanneer je je aanmeldt. Bij een cursus
+// verplicht (leeg wordt een merk), bij een losse les niet (leeg: null, geen regel).
+// Eén functie voor allebei (ronde 4), zodat ze hetzelfde zeggen en op dezelfde
+// manier dichtgaan. 23:59 is het eind van de dag: dan "tot en met <dag>", zonder uur
+// (Ben, 7-12-2026: "t/m zaterdag ... 23.59"). Dicht: de dag van de bouw ligt ná de
+// sluitdag. geldig: het moment voor validThrough in de JSON-LD.
+function sluiting(les, verplicht) {
+  const tot = tekst(les.aanmelden_tot);
+  if (tot === "" && !verplicht) return null;
+  const m = /^(\d{4}-\d{2}-\d{2}) (([01]\d|2[0-3]):[0-5]\d)$/.exec(tot);
+  const dag = m && isDatum(m[1]) ? m[1] : "";
+  const uur = dag !== "" ? m[2] : "";
+  const wanneer = dag === ""
+    ? "tot " + (tot === "" ? "AANMELDEN_TOT_NOG_KIEZEN" : (OPEN.test(tot) ? tot : "AANMELDEN_TOT_ONLEESBAAR_NOG_KIEZEN"))
+    : (uur === "23:59" ? "tot en met " + datum(dag) : "tot " + datum(dag) + ", " + uur);
+  const dicht = dag !== "" && vandaag > dag;
+  return {
+    dag: dag,
+    dicht: dicht,
+    regel: dicht ? "gesloten" : "kan " + wanneer,
+    geldig: dag !== "" ? dag + "T" + uur + ":00" + zone(dag, uur) : ""
+  };
+}
+// De staart achter een regel "... uiterlijk <dag>" (proeftentamen, doorgaan_bekend)
+// voor wie zich na die dag nog aanmeldt: die heeft "uiterlijk donderdag" al gemist.
+// Wat hij dan krijgt, zegt laat_aangemeld ("meteen", Ben 7-12-2026); `wat` is
+// "krijg je het" of "hoor je het". Ligt de sluitdag na <dag> en ontbreekt
+// laat_aangemeld, dan het merk. Zonder sluitdag (aanmelden_tot leeg) geen merk:
+// dan blijft de kaart zoals vóór ronde 4. Is het aanmelden dicht, dan geen staart: een
+// kaart die "meld je je later aan" zegt boven "is gesloten" spreekt zichzelf tegen
+// (neerlandicus, ronde 4).
+function laatStaart(les, dag, sluit, wat) {
+  if (!isDatum(dag) || (sluit && sluit.dicht)) return "";
+  const s = tekst(les.laat_aangemeld);
+  const later = !sluit || sluit.dag === "" || sluit.dag > dag;
+  if (s === "") return sluit && sluit.dag > dag ? "; LAAT_AANGEMELD_NOG_KIEZEN" : "";
+  const v = veld(les, "laat_aangemeld", (x) => x === "meteen");
+  if (v !== "meteen") return "; " + html(v);
+  return later ? "; meld je je later aan, dan " + wat + " meteen" : "";
+}
 const komend = items.filter((les) => { const d = laatsteDag(les); return !isDatum(d) || d >= vandaag; });
 const prijsKlopt = (s) => /^\d{1,4}$/.test(s);
 const PERSOON = { "@type": "Person", "name": "Benjamin Telkamp", "url": "https://countcamp.org/" };
@@ -291,13 +341,7 @@ for (const les of komend) {
   const wat = telwoord(stof.length) + (stof.length === 1 ? " les" : " lessen") + " over de stof"
     + (metTentamenles ? ", en als laatste de tentamenles met het proeftentamen" : "") + "."
     + (totaal !== null ? " In totaal " + uren(totaal) + " uur." : "");
-  const tot = tekst(les.aanmelden_tot);
-  const mTot = /^(\d{4}-\d{2}-\d{2}) (([01]\d|2[0-3]):[0-5]\d)$/.exec(tot);
-  const totDag = mTot && isDatum(mTot[1]) ? mTot[1] : "";
-  const totUur = totDag !== "" ? mTot[2] : "";
-  const totTekst = totDag !== "" ? datum(totDag) + ", " + totUur
-    : (tot === "" ? "AANMELDEN_TOT_NOG_KIEZEN" : (OPEN.test(tot) ? tot : "AANMELDEN_TOT_ONLEESBAAR_NOG_KIEZEN"));
-  const dicht = totDag !== "" && vandaag > totDag;
+  const sluit = sluiting(les, true);
   // De losse tentamenles die naar deze cursus wijst, als die er staat.
   const losIndex = komend.findIndex((x) => tekst(x.tentamenles_van) === tekst(les.anker));
   const los = losIndex >= 0 ? komend[losIndex] : null;
@@ -322,14 +366,14 @@ for (const les of komend) {
 <dt>Prijs</dt><dd>€&nbsp;<%= html(prijs) %> voor de hele cursus</dd>
 <dt>Groep</dt><dd>gaat door vanaf <%= html(minimum) %> deelnemers</dd>
 <% if (doorgaan !== "") { %>
-<dt>Doorgaan of niet</dt><dd>hoor je uiterlijk <%= datum(doorgaan) %></dd>
+<dt>Doorgaan of niet</dt><dd>hoor je uiterlijk <%= datum(doorgaan) %><%= laatStaart(les, doorgaan, sluit, "hoor je het") %></dd>
 <% } %>
-<dt>Aanmelden</dt><dd><%= dicht ? "gesloten" : "tot " + totTekst %></dd>
+<dt>Aanmelden</dt><dd><%= sluit.regel %></dd>
 </dl>
 <% /* De knop direct onder de feiten, het rooster eronder: een testlezer (ronde 2)
     scrolde op de telefoon door zeven lessen heen naar de knop, en de sluitdatum
     stond dan een scherm hoger. */ %>
-<% if (dicht) { %>
+<% if (sluit.dicht) { %>
 <p class="cc-les-knop cc-les-dicht">Aanmelden voor deze cursus is gesloten.</p>
 <% } else { %>
 <p class="cc-les-betalen"><%= html(betalenCursus) %></p>
@@ -351,7 +395,7 @@ for (const les of komend) {
   const kaal = (w) => tekst(w).replace(/\*/g, "");
   const offer = { "@type": "Offer", "price": prijs, "priceCurrency": "EUR",
     "availability": "https://schema.org/InStock", "url": aanmelden };
-  if (totDag !== "") offer.validThrough = totDag + "T" + totUur + ":00" + zone(totDag, totUur);
+  if (sluit.geldig !== "") offer.validThrough = sluit.geldig;
   const gegevens = {
     "@context": "https://schema.org",
     "@type": "Event",
@@ -391,6 +435,8 @@ for (const les of komend) {
   // Niet verplicht: staat er geen proeftentamen-datum, dan geen regel.
   const proef = tekst(les.proeftentamen) === "" ? "" : veld(les, "proeftentamen", isDatum);
   const duur = minuten(begin, eind);
+  // Niet verplicht (ronde 4): tot wanneer je je aanmeldt; leeg is geen regel.
+  const sluit = sluiting(les, false);
 %>
 <% if (van) { %>
 <% /* Bovenaan, niet onderaan: een testlezer zag twee kaarten met dezelfde vaknaam
@@ -414,16 +460,23 @@ for (const les of komend) {
 <dt>Les</dt><dd><%= datum(lesdatum) %>, <span class="<%= tijdKlasse(begin, eind) %>"><%= html(begin) %>–<%= html(eind) %></span></dd>
 <dt>Waar</dt><dd>live online</dd>
 <% if (proef !== "") { %>
-<dt>Proeftentamen</dt><dd>krijg je uiterlijk <%= datum(proef) %></dd>
+<dt>Proeftentamen</dt><dd>krijg je uiterlijk <%= datum(proef) %><%= laatStaart(les, proef, sluit, "krijg je het") %></dd>
 <% } %>
 <dt>Prijs</dt><dd>€&nbsp;<%= html(prijs) %></dd>
 <dt>Groep</dt><dd>gaat door vanaf <%= html(minimum) %> deelnemers</dd>
 <% if (doorgaan !== "") { %>
-<dt>Doorgaan of niet</dt><dd>hoor je uiterlijk <%= datum(doorgaan) %></dd>
+<dt>Doorgaan of niet</dt><dd>hoor je uiterlijk <%= datum(doorgaan) %><%= laatStaart(les, doorgaan, sluit, "hoor je het") %></dd>
+<% } %>
+<% if (sluit) { %>
+<dt>Aanmelden</dt><dd><%= sluit.regel %></dd>
 <% } %>
 </dl>
+<% if (sluit && sluit.dicht) { %>
+<p class="cc-les-knop cc-les-dicht">Aanmelden voor deze les is gesloten.</p>
+<% } else { %>
 <p class="cc-les-betalen"><%= html(betalen) %></p>
 <p class="cc-les-knop"><a class="cc-knop" href="<%= html(aanmelden) %>">Aanmelden</a></p>
+<% } %>
 <% if (isDatum(lesdatum) && duur !== null) {
   const gegevens = {
     "@context": "https://schema.org",
@@ -449,6 +502,7 @@ for (const les of komend) {
     },
     "url": ADRES + "#" + anker
   };
+  if (sluit && sluit.geldig !== "") gegevens.offers.validThrough = sluit.geldig;
 %>
 <script type="application/ld+json"><%= JSON.stringify(gegevens).replace(/</g, "\\u003c") %></script>
 <% } %>
