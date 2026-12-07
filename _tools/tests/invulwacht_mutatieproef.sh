@@ -27,9 +27,13 @@
 # Ronde 4 (7-12-2026), aanmelden_tot bij een losse les (8 raakt sindsdien cursus
 # en losse les allebei: ze delen de functie sluiting):
 #  16. een losse les negeert aanmelden_tot;
-#  17. een sluitdag na de proeftentamen-dag geeft zonder proeftentamen_laat geen merk;
+#  17. een sluitdag na de proeftentamen- of doorgaan-dag geeft zonder
+#      laat_aangemeld geen merk;
 #  18. een losse les houdt de knop als het aanmelden dicht is;
-#  19. 23:59 wordt niet "tot en met <dag>" maar "tot <dag>, 23:59".
+#  19. 23:59 wordt niet "tot en met <dag>" maar "tot <dag>, 23:59";
+#  20. "Doorgaan of niet" op een losse les krijgt de staart voor wie laat komt niet
+#      (de testlezer van ronde 4 haakte daar af);
+#  21. de staart komt er ook als het aanmelden vóór die dag al sluit.
 # Afloop: 0 elke mutatie gevangen, 1 minstens één bleef groen.
 # ============================================================
 set -uo pipefail
@@ -87,9 +91,11 @@ proef "13 in voorbereiding blijft staan" SJABLOON="$(kreupel_sjabloon m13 'if (i
 proef "14 mailknop zonder vak" SJABLOON="$(kreupel_sjabloon m14 'if (!/^mailto:\S*[?&]subject=/i.test(maillijst) || v === "") return maillijst;' 'return maillijst;')"
 proef "15 betaalzin onder de knop" SJABLOON="$(kreupel_sjabloon m15 $'<p class="cc-les-betalen"><%= html(betalen) %></p>\n<p class="cc-les-knop"><a class="cc-knop" href="<%= html(aanmelden) %>">Aanmelden</a></p>' $'<p class="cc-les-knop"><a class="cc-knop" href="<%= html(aanmelden) %>">Aanmelden</a></p>\n<p class="cc-les-betalen"><%= html(betalen) %></p>')"
 proef "16 losse les negeert aanmelden_tot" SJABLOON="$(kreupel_sjabloon m16 'const sluit = sluiting(les, false);' 'const sluit = null;')"
-proef "17 late aanmelding zonder merk" SJABLOON="$(kreupel_sjabloon m17 '? "PROEFTENTAMEN_LAAT_NOG_KIEZEN" : ""' '? "" : ""')"
+proef "17 late aanmelding zonder merk" SJABLOON="$(kreupel_sjabloon m17 'return sluit && sluit.dag > dag ? "; LAAT_AANGEMELD_NOG_KIEZEN" : "";' 'return "";')"
 proef "18 losse les dicht, knop blijft" SJABLOON="$(kreupel_sjabloon m18 '<% if (sluit && sluit.dicht) { %>' '<% if (false) { %>')"
 proef "19 23:59 met uur" SJABLOON="$(kreupel_sjabloon m19 'uur === "23:59" ?' 'false ?')"
+proef "20 doorgaan zonder staart" SJABLOON="$(kreupel_sjabloon m20 $'<%= laatStaart(les, doorgaan, sluit, "hoor je het") %></dd>\n<% } %>\n<% if (sluit) { %>' $'</dd>\n<% } %>\n<% if (sluit) { %>')"
+proef "21 staart ook als het eerder sluit" SJABLOON="$(kreupel_sjabloon m21 'return later ? "; meld je je later aan, dan " + wat + " meteen" : "";' 'return "; meld je je later aan, dan " + wat + " meteen";')"
 
 echo
 [ "$ontsnapt" = 0 ] && echo "alle $gedaan mutaties gevangen" || echo "$ontsnapt van de $gedaan mutatie(s) ontsnapt"

@@ -81,10 +81,12 @@
    AANMELDEN_TOT OOK BIJ EEN LOSSE LES (7-12-2026, ronde 4; Ben koos die dag dat
    je je voor de TS-les van zondag 13-12 tot en met zaterdag 12-12 aanmeldt, en
    dat wie laat komt het proeftentamen meteen krijgt). Niet verplicht; dezelfde
-   functie als bij een cursus (sluiting, hieronder). Ligt de sluitdag na de
-   proeftentamen-dag, dan zegt proeftentamen_laat wat een late aanmelding krijgt;
-   zonder dat veld komt er een merk op de kaart, want "krijg je uiterlijk
-   donderdag" is voor wie op vrijdag betaalt een belofte die al voorbij is.
+   functie als bij een cursus (sluiting, hieronder). Ligt de sluitdag na de dag
+   van het proeftentamen of van "doorgaan of niet", dan zegt laat_aangemeld wat
+   een late aanmelding krijgt (laatStaart); zonder dat veld komt er een merk op de
+   kaart, want "krijg je uiterlijk donderdag" is voor wie op vrijdag betaalt een
+   belofte die al voorbij is. Bij "Doorgaan of niet" ook, sinds de testlezer van
+   ronde 4 ("op vrijdag leest het als een beslissing die ik gemist heb").
    ============================================================ */
 const MAANDEN = ["januari", "februari", "maart", "april", "mei", "juni", "juli",
   "augustus", "september", "oktober", "november", "december"];
@@ -256,6 +258,21 @@ function sluiting(les, verplicht) {
     geldig: dag !== "" ? dag + "T" + uur + ":00" + zone(dag, uur) : ""
   };
 }
+// De staart achter een regel "... uiterlijk <dag>" (proeftentamen, doorgaan_bekend)
+// voor wie zich na die dag nog aanmeldt: die heeft "uiterlijk donderdag" al gemist.
+// Wat hij dan krijgt, zegt laat_aangemeld ("meteen", Ben 7-12-2026); `wat` is
+// "krijg je het" of "hoor je het". Ligt de sluitdag na <dag> en ontbreekt
+// laat_aangemeld, dan het merk. Zonder sluitdag (aanmelden_tot leeg) geen merk:
+// dan blijft de kaart zoals vóór ronde 4.
+function laatStaart(les, dag, sluit, wat) {
+  if (!isDatum(dag)) return "";
+  const s = tekst(les.laat_aangemeld);
+  const later = !sluit || sluit.dag === "" || sluit.dag > dag;
+  if (s === "") return sluit && sluit.dag > dag ? "; LAAT_AANGEMELD_NOG_KIEZEN" : "";
+  const v = veld(les, "laat_aangemeld", (x) => x === "meteen");
+  if (v !== "meteen") return "; " + html(v);
+  return later ? "; meld je je later aan, dan " + wat + " meteen" : "";
+}
 const komend = items.filter((les) => { const d = laatsteDag(les); return !isDatum(d) || d >= vandaag; });
 const prijsKlopt = (s) => /^\d{1,4}$/.test(s);
 const PERSOON = { "@type": "Person", "name": "Benjamin Telkamp", "url": "https://countcamp.org/" };
@@ -347,7 +364,7 @@ for (const les of komend) {
 <dt>Prijs</dt><dd>€&nbsp;<%= html(prijs) %> voor de hele cursus</dd>
 <dt>Groep</dt><dd>gaat door vanaf <%= html(minimum) %> deelnemers</dd>
 <% if (doorgaan !== "") { %>
-<dt>Doorgaan of niet</dt><dd>hoor je uiterlijk <%= datum(doorgaan) %></dd>
+<dt>Doorgaan of niet</dt><dd>hoor je uiterlijk <%= datum(doorgaan) %><%= laatStaart(les, doorgaan, sluit, "hoor je het") %></dd>
 <% } %>
 <dt>Aanmelden</dt><dd><%= sluit.regel %></dd>
 </dl>
@@ -418,13 +435,6 @@ for (const les of komend) {
   const duur = minuten(begin, eind);
   // Niet verplicht (ronde 4): tot wanneer je je aanmeldt; leeg is geen regel.
   const sluit = sluiting(les, false);
-  // Kun je je na de proeftentamen-dag nog aanmelden, dan klopt "krijg je uiterlijk
-  // <dag>" voor wie laat komt niet meer: wat die krijgt, zegt proeftentamen_laat
-  // ("meteen", Ben 7-12-2026). Ontbreekt het dan, dan het merk, zodat de kaart niets
-  // belooft wat een late aanmelding al gemist heeft.
-  const laat = tekst(les.proeftentamen_laat) !== "" ? veld(les, "proeftentamen_laat", (s) => s === "meteen")
-    : (isDatum(proef) && sluit && sluit.dag > proef ? "PROEFTENTAMEN_LAAT_NOG_KIEZEN" : "");
-  const laatTekst = laat === "meteen" ? "; meld je je later aan, dan krijg je het meteen" : (laat !== "" ? "; " + html(laat) : "");
 %>
 <% if (van) { %>
 <% /* Bovenaan, niet onderaan: een testlezer zag twee kaarten met dezelfde vaknaam
@@ -448,12 +458,12 @@ for (const les of komend) {
 <dt>Les</dt><dd><%= datum(lesdatum) %>, <span class="<%= tijdKlasse(begin, eind) %>"><%= html(begin) %>–<%= html(eind) %></span></dd>
 <dt>Waar</dt><dd>live online</dd>
 <% if (proef !== "") { %>
-<dt>Proeftentamen</dt><dd>krijg je uiterlijk <%= datum(proef) %><%= laatTekst %></dd>
+<dt>Proeftentamen</dt><dd>krijg je uiterlijk <%= datum(proef) %><%= laatStaart(les, proef, sluit, "krijg je het") %></dd>
 <% } %>
 <dt>Prijs</dt><dd>€&nbsp;<%= html(prijs) %></dd>
 <dt>Groep</dt><dd>gaat door vanaf <%= html(minimum) %> deelnemers</dd>
 <% if (doorgaan !== "") { %>
-<dt>Doorgaan of niet</dt><dd>hoor je uiterlijk <%= datum(doorgaan) %></dd>
+<dt>Doorgaan of niet</dt><dd>hoor je uiterlijk <%= datum(doorgaan) %><%= laatStaart(les, doorgaan, sluit, "hoor je het") %></dd>
 <% } %>
 <% if (sluit) { %>
 <dt>Aanmelden</dt><dd><%= sluit.regel %></dd>

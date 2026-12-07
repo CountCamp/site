@@ -41,9 +41,10 @@
 #      regel "Aanmelden: kan tot ..." (23:59 wordt "tot en met <dag>") en
 #      validThrough in de JSON-LD; ontbreekt hij, dan geen regel en geen
 #      validThrough; voorbij: "gesloten", geen knop en geen betaalzin; onleesbaar:
-#      een merk. Ligt de sluitdag na de proeftentamen-dag, dan zegt
-#      proeftentamen_laat wat een late aanmelding krijgt, en zonder dat veld komt
-#      er een merk.
+#      een merk. Ligt de sluitdag na de dag van proeftentamen of doorgaan_bekend,
+#      dan zegt laat_aangemeld wat een late aanmelding krijgt (achter allebei de
+#      regels), en zonder dat veld komt er een merk; sluit het aanmelden eerder,
+#      dan geen staart.
 #   F. DE BEDRADING. _quarto.yml draait hem na elke bouw, vóór sitemap_zetten.py.
 #
 # Afloop: 0 alles goed, 1 minstens één zaak zakt, 3 kon niet bouwen (geen quarto).
@@ -191,7 +192,8 @@ cat > "$P/agenda/lessen.yml" <<'YML'
   minimum: "7"
   aanmelden: "https://example.org/a?b=1&c=2"
   proeftentamen: "2099-12-10"
-  proeftentamen_laat: "meteen"
+  doorgaan_bekend: "2099-12-10"
+  laat_aangemeld: "meteen"
   aanmelden_tot: "2099-12-12 23:59"
 - anker: "zomer"
   vak: "Zomer"
@@ -338,6 +340,8 @@ cat > "$P/agenda/lessen.yml" <<'YML'
   prijs: "35"
   minimum: "7"
   aanmelden: "https://example.org/lesdicht"
+  proeftentamen: "2099-05-08"
+  laat_aangemeld: "meteen"
   aanmelden_tot: "2000-01-01 12:00"
 - anker: "laat"
   vak: "Laat"
@@ -351,6 +355,7 @@ cat > "$P/agenda/lessen.yml" <<'YML'
   minimum: "7"
   aanmelden: "https://example.org/laat"
   proeftentamen: "2099-05-12"
+  doorgaan_bekend: "2099-05-12"
   aanmelden_tot: "2099-05-14 20:00"
 - anker: "leskapot"
   vak: "Leskapot"
@@ -364,7 +369,7 @@ cat > "$P/agenda/lessen.yml" <<'YML'
   minimum: "7"
   aanmelden: "https://example.org/leskapot"
   proeftentamen: "2099-05-20"
-  proeftentamen_laat: "direct"
+  laat_aangemeld: "direct"
   aanmelden_tot: "zaterdag"
 - anker: "geentot"
   vak: "Geentot"
@@ -444,9 +449,17 @@ in_bestand "doorgaan_bekend: een eigen regel Doorgaan of niet" "$H" "Doorgaan of
 in_bestand "doorgaan_bekend: de dag waarop je hoort of hij doorgaat" "$H" \
   "hoor je uiterlijk $(dag 2099-09-29) 29 september 2099"
 niet_in_bestand "doorgaan_bekend: niet meer achter de puntkomma bij Groep" "$H" "; of de cursus doorgaat"
+# Per kaart en niet geteld over de bladzij: sinds ronde 4 hebben ook winter en laat
+# een doorgaan_bekend.
 getoetst=$((getoetst + 1))
-if [ "$(command grep -c 'hoor je uiterlijk' "$H")" = 1 ]; then echo "  ok    doorgaan_bekend: en geen regel waar hij ontbreekt (1 keer)"
-else echo "  ZAKT  'hoor je uiterlijk' staat er $(command grep -c 'hoor je uiterlijk' "$H") keer"; gezakt=$((gezakt + 1)); fi
+if python3 - "$H" > "$M/uit" 2>&1 <<'PY'
+import re, sys
+s = open(sys.argv[1], encoding="utf-8").read()
+for anker in ("zomer", "geentot", "lesdicht"):
+    assert "hoor je uiterlijk" not in re.search(r'id="%s">(.*?)</article>' % anker, s, re.S).group(1), anker
+PY
+then echo "  ok    doorgaan_bekend: en geen regel waar hij ontbreekt (zomer, geentot, lesdicht)"
+else echo "  ZAKT  'hoor je uiterlijk' staat op een kaart zonder doorgaan_bekend"; sed 's/^/          /' "$M/uit"; gezakt=$((gezakt + 1)); fi
 getoetst=$((getoetst + 1))
 if [ "$(command grep -c 'DATUMS_PROEF_NOG_KIEZEN' "$H")" = 2 ]; then echo "  ok    bevestigd: het merk op de cursus én op de losse les die ervan erft (2 regels)"
 else echo "  ZAKT  bevestigd-merk staat er $(command grep -c 'DATUMS_PROEF_NOG_KIEZEN' "$H") keer, verwacht 2"; gezakt=$((gezakt + 1)); fi
@@ -551,12 +564,19 @@ KW="$(kaart winter)"; KZ="$(kaart zomer)"; KD="$(kaart lesdicht)"; KL="$(kaart l
 in_bestand "losse les, aanmelden_tot 23:59: 'kan tot en met <dag>', zonder uur" "$KW" \
   "<dt>Aanmelden</dt><dd>kan tot en met $(dag 2099-12-12) 12 december 2099</dd>"
 in_bestand "losse les, aanmelden_tot: de knop blijft zolang het open is" "$KW" '>Aanmelden</a>'
-in_bestand "losse les, proeftentamen_laat meteen: wie laat komt, krijgt het meteen" "$KW" \
+in_bestand "losse les, laat_aangemeld meteen: wie laat komt, krijgt het proeftentamen meteen" "$KW" \
   "<dd>krijg je uiterlijk $(dag 2099-12-10) 10 december 2099; meld je je later aan, dan krijg je het meteen</dd>"
+in_bestand "losse les, laat_aangemeld meteen: en hoort meteen of hij doorgaat" "$KW" \
+  "<dd>hoor je uiterlijk $(dag 2099-12-10) 10 december 2099; meld je je later aan, dan hoor je het meteen</dd>"
 in_bestand "losse les, aanmelden_tot met een ander uur: dag en uur" "$KL" \
   "<dt>Aanmelden</dt><dd>kan tot $(dag 2099-05-14) 14 mei 2099, 20:00</dd>"
-in_bestand "losse les, sluitdag na de proeftentamen-dag zonder proeftentamen_laat: het merk" "$KL" "PROEFTENTAMEN_LAAT_NOG_KIEZEN"
-niet_in_bestand "losse les, met proeftentamen_laat: geen merk" "$KW" "_NOG_KIEZEN"
+in_bestand "losse les, sluitdag na proeftentamen zonder laat_aangemeld: het merk" "$KL" \
+  "<dd>krijg je uiterlijk $(dag 2099-05-12) 12 mei 2099; LAAT_AANGEMELD_NOG_KIEZEN</dd>"
+in_bestand "losse les, sluitdag na doorgaan_bekend zonder laat_aangemeld: het merk" "$KL" \
+  "<dd>hoor je uiterlijk $(dag 2099-05-12) 12 mei 2099; LAAT_AANGEMELD_NOG_KIEZEN</dd>"
+niet_in_bestand "losse les, met laat_aangemeld: geen merk" "$KW" "_NOG_KIEZEN"
+in_bestand "losse les, laat_aangemeld maar het aanmelden sluit eerder: geen staart" "$KD" \
+  "<dd>krijg je uiterlijk $(dag 2099-05-08) 8 mei 2099</dd>"
 in_bestand "losse les zonder aanmelden_tot: de knop staat er" "$KZ" '>Aanmelden</a>'
 niet_in_bestand "losse les zonder aanmelden_tot: geen regel Aanmelden" "$KZ" "<dt>Aanmelden</dt>"
 in_bestand "losse les met proeftentamen, zonder aanmelden_tot: de regel zoals vóór ronde 4" "$KG" \
@@ -569,7 +589,7 @@ in_bestand "losse les, aanmelden_tot voorbij: de zin in plaats van de knop" "$KD
 niet_in_bestand "losse les, aanmelden_tot voorbij: geen knop" "$KD" 'href="https://example.org/lesdicht"'
 niet_in_bestand "losse les, aanmelden_tot voorbij: geen betaalzin" "$KD" "cc-les-betalen"
 in_bestand "losse les, onleesbare sluitdatum: het merk" "$KK" "AANMELDEN_TOT_ONLEESBAAR_NOG_KIEZEN"
-in_bestand "losse les, onleesbare proeftentamen_laat: het merk" "$KK" "PROEFTENTAMEN_LAAT_ONLEESBAAR_NOG_KIEZEN"
+in_bestand "losse les, onleesbare laat_aangemeld: het merk" "$KK" "LAAT_AANGEMELD_ONLEESBAAR_NOG_KIEZEN"
 in_bestand "cursus, aanmelden_tot: dezelfde regel als een losse les" "$H" "kan tot $(dag 2099-09-28) 28 september 2099, 12:00"
 
 echo "== F. de bedrading"
