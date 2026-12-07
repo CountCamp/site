@@ -50,12 +50,14 @@
 #      betaald, dan krijg je je geld terug.", boven de datum, zonder knop,
 #      betaalzin of regels Aanmelden, Proeftentamen, Prijs en Groep, en met
 #      EventCancelled als enige verschil in de JSON-LD; een andere waarde (true) is
-#      een merk; bij een cursus hetzelfde. Is de doorgaan-dag voorbij en doorgaat
+#      een merk; bij een cursus hetzelfde, en een afgelaste cursus biedt zijn
+#      tentamenles niet meer los aan. Is de doorgaan-dag voorbij en doorgaat
 #      leeg: DOORGAAT_NOG_KIEZEN in plaats van de staart.
 #   G. DE DAG VAN DE BOUW NAGEBOOTST (AGENDA_BOUWDAG). De TS-les van 13-12-2026 met
 #      haar echte datums, gebouwd alsof het woensdag 9, donderdag 10 en vrijdag 11
 #      december is: vóór en óp de doorgaan-dag geen DOORGAAT_NOG_KIEZEN, erna wel;
-#      ja en nee op vrijdag; bovenaan het bouwdag-merk, zodat --echt op elke
+#      ja en nee op vrijdag (ja: de betaalzin uit agenda/index.qmd zonder zijn
+#      staart over geld terug); bovenaan het bouwdag-merk, zodat --echt op elke
 #      nagebootste bouw zakt; een onleesbare AGENDA_BOUWDAG is ook een merk.
 #   H. DE ECHTE BOUW, ZONDER NABOOTSEN. Vier kleine sites met één les: de wachter
 #      zakt alleen als de doorgaan-dag voorbij is en doorgaat leeg, en dan met
@@ -520,6 +522,15 @@ cat > "$P/agenda/lessen.yml" <<'YML'
       eind: "18:00"
       onderwerp: "y"
       tentamenles: "ja"
+- anker: "dg-cursus-nee-los"
+  vak: "Cursus nee"
+  opleiding: "Proef"
+  soort: "hertentamen"
+  tentamen: "2099-09-16"
+  tentamenles_van: "dg-cursus-nee"
+  prijs: "35"
+  minimum: "7"
+  aanmelden: "https://example.org/dg-cursus-nee-los"
 - anker: "dg-cursus-verlopen"
   vak: "Cursus verlopen"
   opleiding: "Proef"
@@ -643,7 +654,7 @@ blokken = re.findall(r'<script type="application/ld\+json">(.*?)</script>', s, r
 d = {b["url"].split("#")[1]: b for b in (json.loads(x) for x in blokken)}
 # winter, zomer, herfst (cursus), herfst-los, dicht, en de losse lessen van ronde 4
 # (lesdicht, laat, leskapot); niet kapot (onleesbare datum), niet de voorbije
-assert sorted(d) == ["dg-cursus-nee", "dg-cursus-verlopen", "dg-ja", "dg-ja-zonder-dag", "dg-kapot", "dg-nee", "dg-verlopen",
+assert sorted(d) == ["dg-cursus-nee", "dg-cursus-nee-los", "dg-cursus-verlopen", "dg-ja", "dg-ja-zonder-dag", "dg-kapot", "dg-nee", "dg-verlopen",
                      "dicht", "dichtlaat", "geentot", "herfst", "herfst-los", "laat", "lesdicht", "leskapot", "vroeg", "winter", "zomer"], sorted(d)
 # doorgaat (ronde 5): nee is EventCancelled, en verder verandert er niets (Google:
 # "keep all values as the same as they were before the cancelation"); ja en nog
@@ -817,6 +828,7 @@ in_bestand "doorgaat true (geen ja of nee): het merk" "$KDK" "<dt>Doorgaan</dt><
 in_bestand "cursus, doorgaat nee: de uitkomst, vet bovenaan" "$KCN" \
   '<p class="cc-les-wat cc-les-dicht">Deze cursus gaat niet door. Heb je betaald, dan krijg je je geld terug.</p>'
 niet_in_bestand "cursus, doorgaat nee: geen prijs" "$KCN" "<dt>Prijs</dt>"
+niet_in_bestand "cursus, doorgaat nee: biedt zijn tentamenles niet los aan" "$KCN" "los boeken"
 niet_in_bestand "cursus, doorgaat nee: geen knop" "$KCN" "Aanmelden voor de cursus"
 niet_in_bestand "cursus, doorgaat nee: geen regel Aanmelden" "$KCN" "<dt>Aanmelden</dt>"
 niet_in_bestand "cursus, doorgaat nee: geen betaalzin" "$KCN" "cc-les-betalen"
@@ -834,7 +846,16 @@ G="$M/dag"
 mkdir -p "$G/agenda"
 cp "$SJABLOON" "$G/agenda/agenda.ejs"
 cp "$P/_quarto.yml" "$P/index.qmd" "$G/"
-cp "$P/agenda/index.qmd" "$G/agenda/index.qmd"
+# Met de echte betaalzin uit agenda/index.qmd: op een ja-kaart valt zijn staart
+# "gaat de les niet door, dan krijg je je geld terug" weg, en dat moet hier op de
+# zin zelf geproefd worden. Verandert die zin, dan zegt deze toets het.
+python3 - "$REPO/agenda/index.qmd" "$P/agenda/index.qmd" "$G/agenda/index.qmd" <<'PY'
+import re, sys
+echt = re.search(r'^betalen: &betalen "(.*)"$', open(sys.argv[1], encoding="utf-8").read(), re.M).group(1)
+s = open(sys.argv[2], encoding="utf-8").read()
+s = re.sub(r'^betalen: &betalen ".*"$', lambda m: 'betalen: &betalen "%s"' % echt, s, count=1, flags=re.M)
+open(sys.argv[3], "w", encoding="utf-8").write(s)
+PY
 ts_blok() {  # $1 = anker, $2 = extra regel(s) of leeg
   cat <<YML
 - anker: "$1"
@@ -885,6 +906,10 @@ in_bestand "2026-12-11, nog niet besloten: het merk" "$KO" \
 in_bestand "2026-12-11, ja: de uitkomst" "$KJ" "<dt>Doorgaan</dt><dd>ja, de les gaat door</dd>"
 in_bestand "2026-12-11, ja: aanmelden kan nog, tot en met zaterdag" "$KJ" "<dt>Aanmelden</dt><dd>kan tot en met zaterdag 12 december 2026</dd>"
 in_bestand "2026-12-11, ja: de knop" "$KJ" 'href="https://example.org/ts-ja">Aanmelden</a>'
+in_bestand "2026-12-11, ja: de betaalzin zonder 'gaat de les niet door'" "$KJ" \
+  '<p class="cc-les-betalen">Je meldt je aan door te betalen via de knop Aanmelden.</p>'
+in_bestand "2026-12-11, nog niet besloten: de betaalzin heel" "$KO" \
+  '<p class="cc-les-betalen">Je meldt je aan door te betalen via de knop Aanmelden; gaat de les niet door, dan krijg je je geld terug.</p>'
 in_bestand "2026-12-11, nee: de uitkomst" "$KN" "Deze les gaat niet door. Heb je betaald, dan krijg je je geld terug."
 niet_in_bestand "2026-12-11, nee: geen knop" "$KN" 'href="https://example.org/ts-nee"'
 # De wachter zelf, op elke nagebootste bouw. Op de echte site komt zo'n bouw nooit:

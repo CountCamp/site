@@ -338,6 +338,16 @@ function doorgaanFeit(les, doorgaan, sluit, soort) {
 // Bovenaan een afgelaste kaart (doorgaat: nee), naar Bens zin van 5-12: "gaat de les
 // niet door, dan krijg je je geld terug".
 const afgelastZin = (soort) => "Deze " + soort + " gaat niet door. Heb je betaald, dan krijg je je geld terug.";
+// De betaalzin boven de knop op een kaart met doorgaat: ja. Daar zegt de kaart al dat
+// hij doorgaat, en "gaat de les niet door, dan krijg je je geld terug" twee regels
+// onder "ja, de les gaat door" trok bij de testlezer de zekerheid terug; de
+// neerlandicus (ronde 5): niet onwaar, wel een tegenstrijdig signaal. Dan alleen de
+// eerste helft, Bens eigen woorden. Alleen precies die staart valt weg; staat de zin
+// anders in index.qmd, dan blijft hij heel. In "Hoe het werkt" staat hij altijd heel.
+const zonderGeldTerug = (zin) => {
+  const m = /^([^;]+); gaat de (les|cursus) niet door, dan krijg je je geld terug\.$/.exec(zin);
+  return m ? m[1] + "." : zin;
+};
 const komend = items.filter((les) => { const d = laatsteDag(les); return !isDatum(d) || d >= vandaag; });
 const prijsKlopt = (s) => /^\d{1,4}$/.test(s);
 const PERSOON = { "@type": "Person", "name": "Benjamin Telkamp", "url": "https://countcamp.org/" };
@@ -459,10 +469,13 @@ for (const les of komend) {
 <% } else if (sluit.dicht) { %>
 <p class="cc-les-knop cc-les-dicht">Aanmelden voor deze cursus is gesloten.</p>
 <% } else { %>
-<p class="cc-les-betalen"><%= html(betalenCursus) %></p>
+<p class="cc-les-betalen"><%= html(besloten ? zonderGeldTerug(betalenCursus) : betalenCursus) %></p>
 <p class="cc-les-knop"><a class="cc-knop" href="<%= html(aanmelden) %>">Aanmelden voor de cursus</a></p>
 <% } %>
-<% if (los) { %>
+<% /* Niet op een afgelaste cursus: dan bood hij zijn laatste les los te koop aan
+    (neerlandicus, ronde 5). Of die les los doorgaat, beslist Ben; de losse kaart
+    zegt het zelf, met haar eigen doorgaat. */ %>
+<% if (los && !afgelast) { %>
 <p class="cc-les-verder">Alleen de tentamenles? Die kun je ook <a href="#<%= ankerVan(los) %>">los boeken</a>, voor €&nbsp;<%= html(losPrijs) %>.</p>
 <% } %>
 <h4 class="cc-rooster-kop">Rooster</h4>
@@ -563,7 +576,7 @@ for (const les of komend) {
 <% } else if (sluit && sluit.dicht) { %>
 <p class="cc-les-knop cc-les-dicht">Aanmelden voor deze les is gesloten.</p>
 <% } else { %>
-<p class="cc-les-betalen"><%= html(betalen) %></p>
+<p class="cc-les-betalen"><%= html(besloten ? zonderGeldTerug(betalen) : betalen) %></p>
 <p class="cc-les-knop"><a class="cc-knop" href="<%= html(aanmelden) %>">Aanmelden</a></p>
 <% } %>
 <% if (isDatum(lesdatum) && duur !== null) {

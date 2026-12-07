@@ -47,6 +47,9 @@
 #  30. een cursus negeert doorgaat;
 #  31. bij nee blijft de regel Proeftentamen staan;
 #  32. de wachter noemt DOORGAAT_NOG_KIEZEN zonder te zeggen wat C moet doen.
+#  33. een afgelaste cursus biedt zijn tentamenles nog los aan;
+#  34. op een kaart met doorgaat: ja blijft "gaat de les niet door, dan krijg je je
+#      geld terug" onder de knop staan.
 # Afloop: 0 elke mutatie gevangen, 1 minstens één bleef groen of paste niet meer.
 # ============================================================
 set -uo pipefail
@@ -129,6 +132,8 @@ proef "29 AGENDA_BOUWDAG genegeerd" SJABLOON="$(kreupel_sjabloon m29 'const vand
 proef "30 cursus negeert doorgaat" SJABLOON="$(kreupel_sjabloon m30 'const feit = doorgaanFeit(les, doorgaan, sluit, "cursus");' 'const feit = doorgaan === "" ? null : { dt: "Doorgaan of niet", dd: "hoor je uiterlijk " + datum(doorgaan) };')"
 proef "31 nee laat de regel Proeftentamen staan" SJABLOON="$(kreupel_sjabloon m31 '<% if (proef !== "" && !afgelast) { %>' '<% if (proef !== "") { %>')"
 proef "32 wachter zonder uitleg bij DOORGAAT_NOG_KIEZEN" GEREEDSCHAP="$(kreupel_wacht m32 '        if m in UITLEG:' '        if False:')"
+proef "33 afgelaste cursus biedt los aan" SJABLOON="$(kreupel_sjabloon m33 '<% if (los && !afgelast) { %>' '<% if (los) { %>')"
+proef "34 ja-kaart houdt de hele betaalzin" SJABLOON="$(kreupel_sjabloon m34 'return m ? m[1] + "." : zin;' 'return zin;')"
 
 echo
 [ "$ontsnapt" = 0 ] && echo "alle $gedaan mutaties gevangen" || echo "$ontsnapt van de $gedaan mutatie(s) ontsnapt"
