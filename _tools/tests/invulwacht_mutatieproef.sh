@@ -5,8 +5,8 @@
 #
 #   bash _tools/tests/invulwacht_mutatieproef.sh
 #
-# Een toets die altijd groen staat, toetst niets. Hier krijgt de toets vijf
-# kreupele kopieën, en bij elk moet hij zakken (afloop niet 0):
+# Een toets die altijd groen staat, toetst niets. Hier krijgt de toets kreupele
+# kopieën (hoeveel, zegt de laatste regel), en bij elk moet hij zakken (afloop niet 0):
 #   1. de wachter zakt nooit, ook niet op een echte bouw (streng altijd uit);
 #   2. de wachter zoekt alleen in .html (search.json en .xml vallen weg);
 #   3. de wachter noemt een lege uitvoermap schoon (0 in plaats van 3);
@@ -35,7 +35,19 @@
 #      (de testlezer van ronde 4 haakte daar af);
 #  21. de staart komt er ook als het aanmelden vóór die dag al sluit;
 #  22. de staart blijft staan als het aanmelden dicht is (boven "is gesloten").
-# Afloop: 0 elke mutatie gevangen, 1 minstens één bleef groen.
+# Ronde 5 (7-12-2026), doorgaat en de wachter op de doorgaan-dag (20 hangt
+# sindsdien aan de gedeelde functie doorgaanFeit):
+#  23. doorgaat wordt genegeerd;
+#  24. een verlopen doorgaan-dag zonder doorgaat geeft geen merk;
+#  25. het merk komt er al óp de doorgaan-dag (dan klopt "uiterlijk donderdag" nog);
+#  26. bij nee blijft de knop Aanmelden staan;
+#  27. bij nee blijft de JSON-LD EventScheduled;
+#  28. een nagebootste bouwdag (AGENDA_BOUWDAG) geeft geen merk;
+#  29. AGENDA_BOUWDAG wordt genegeerd (dan is vóór/óp/na niet te proeven);
+#  30. een cursus negeert doorgaat;
+#  31. bij nee blijft de regel Proeftentamen staan;
+#  32. de wachter noemt DOORGAAT_NOG_KIEZEN zonder te zeggen wat C moet doen.
+# Afloop: 0 elke mutatie gevangen, 1 minstens één bleef groen of paste niet meer.
 # ============================================================
 set -uo pipefail
 cd "$(dirname "$0")/../.."
@@ -46,29 +58,38 @@ gedaan=0
 
 kreupel_wacht() {  # $1 = naam, $2 = oud, $3 = nieuw
   local d="$M/$1"; mkdir -p "$d"
-  python3 - _tools/invulwacht.py "$d/invulwacht.py" "$2" "$3" <<'PY'
+  if python3 - _tools/invulwacht.py "$d/invulwacht.py" "$2" "$3" >&2 <<'PY'
 import sys
 s = open(sys.argv[1], encoding="utf-8").read()
 assert sys.argv[3] in s, "mutatie past niet meer: %r" % sys.argv[3]
 open(sys.argv[2], "w", encoding="utf-8").write(s.replace(sys.argv[3], sys.argv[4], 1))
 PY
-  echo "$d"
+  then echo "$d"; else echo ""; fi
 }
 
 kreupel_sjabloon() {  # $1 = naam, $2 = oud, $3 = nieuw
   local f="$M/$1.ejs"
-  python3 - agenda/agenda.ejs "$f" "$2" "$3" <<'PY'
+  if python3 - agenda/agenda.ejs "$f" "$2" "$3" >&2 <<'PY'
 import sys
 s = open(sys.argv[1], encoding="utf-8").read()
 assert sys.argv[3] in s, "mutatie past niet meer: %r" % sys.argv[3]
 open(sys.argv[2], "w", encoding="utf-8").write(s.replace(sys.argv[3], sys.argv[4], 1))
 PY
-  echo "$f"
+  then echo "$f"; else echo ""; fi
 }
 
 proef() {  # $1 = naam, $2.. = env-toewijzingen voor de toets
   local naam="$1"; shift
   gedaan=$((gedaan + 1))
+  # Past de mutatie niet meer (haar ankertekst is weg), dan is er niets geproefd.
+  # Tot ronde 5 telde dat als "gevangen": de toets zakte op een sjabloon dat niet
+  # bestond. Zo glipte mutatie 18 erdoor toen haar anker in ronde 5 verhuisde.
+  local a
+  for a in "$@"; do
+    if [ -z "${a#*=}" ]; then
+      echo "  PAST NIET $naam — de mutatie vindt haar ankertekst niet meer"; ontsnapt=$((ontsnapt + 1)); return
+    fi
+  done
   if env "$@" bash _tools/tests/invulwacht_test.sh > "$M/uit" 2>&1; then
     echo "  ONTSNAPT  $naam — de toets bleef groen"; ontsnapt=$((ontsnapt + 1))
   else
@@ -93,11 +114,21 @@ proef "14 mailknop zonder vak" SJABLOON="$(kreupel_sjabloon m14 'if (!/^mailto:\
 proef "15 betaalzin onder de knop" SJABLOON="$(kreupel_sjabloon m15 $'<p class="cc-les-betalen"><%= html(betalen) %></p>\n<p class="cc-les-knop"><a class="cc-knop" href="<%= html(aanmelden) %>">Aanmelden</a></p>' $'<p class="cc-les-knop"><a class="cc-knop" href="<%= html(aanmelden) %>">Aanmelden</a></p>\n<p class="cc-les-betalen"><%= html(betalen) %></p>')"
 proef "16 losse les negeert aanmelden_tot" SJABLOON="$(kreupel_sjabloon m16 'const sluit = sluiting(les, false);' 'const sluit = null;')"
 proef "17 late aanmelding zonder merk" SJABLOON="$(kreupel_sjabloon m17 'return sluit && sluit.dag > dag ? "; LAAT_AANGEMELD_NOG_KIEZEN" : "";' 'return "";')"
-proef "18 losse les dicht, knop blijft" SJABLOON="$(kreupel_sjabloon m18 '<% if (sluit && sluit.dicht) { %>' '<% if (false) { %>')"
+proef "18 losse les dicht, knop blijft" SJABLOON="$(kreupel_sjabloon m18 '<% } else if (sluit && sluit.dicht) { %>' '<% } else if (false) { %>')"
 proef "19 23:59 met uur" SJABLOON="$(kreupel_sjabloon m19 'uur === "23:59" ?' 'false ?')"
-proef "20 doorgaan zonder staart" SJABLOON="$(kreupel_sjabloon m20 $'<%= laatStaart(les, doorgaan, sluit, "hoor je het") %></dd>\n<% } %>\n<% if (sluit) { %>' $'</dd>\n<% } %>\n<% if (sluit) { %>')"
+proef "20 doorgaan zonder staart" SJABLOON="$(kreupel_sjabloon m20 '(verlopen ? "; DOORGAAT_NOG_KIEZEN" : laatStaart(les, doorgaan, sluit, "hoor je het"))' '(verlopen ? "; DOORGAAT_NOG_KIEZEN" : "")')"
 proef "21 staart ook als het eerder sluit" SJABLOON="$(kreupel_sjabloon m21 'return later ? "; meld je je later aan, dan " + wat + " meteen" : "";' 'return "; meld je je later aan, dan " + wat + " meteen";')"
 proef "22 staart op een dichte kaart" SJABLOON="$(kreupel_sjabloon m22 'if (!isDatum(dag) || (sluit && sluit.dicht)) return "";' 'if (!isDatum(dag)) return "";')"
+proef "23 doorgaat genegeerd" SJABLOON="$(kreupel_sjabloon m23 'if (s === "" || /^(ja|nee)$/i.test(s)) return s.toLowerCase();' 'return "";')"
+proef "24 geen wachter op een verlopen doorgaan-dag" SJABLOON="$(kreupel_sjabloon m24 'const verlopen = isDatum(doorgaan) && vandaag > doorgaan;' 'const verlopen = false;')"
+proef "25 wachter bijt al óp de dag" SJABLOON="$(kreupel_sjabloon m25 'const verlopen = isDatum(doorgaan) && vandaag > doorgaan;' 'const verlopen = isDatum(doorgaan) && vandaag >= doorgaan;')"
+proef "26 nee houdt de knop" SJABLOON="$(kreupel_sjabloon m26 $'<% if (afgelast) { %>\n<% } else if (sluit && sluit.dicht) { %>' $'<% if (false) { %>\n<% } else if (sluit && sluit.dicht) { %>')"
+proef "27 nee blijft EventScheduled" SJABLOON="$(kreupel_sjabloon m27 $'"endDate": lesdatum + "T" + eind + ":00" + zone(lesdatum, eind),\n    "eventStatus": afgelast ?' $'"endDate": lesdatum + "T" + eind + ":00" + zone(lesdatum, eind),\n    "eventStatus": false ?')"
+proef "28 nagebootste bouwdag zonder merk" SJABLOON="$(kreupel_sjabloon m28 'const bouwdagMerk = bouwdag === "" ? "" :' 'const bouwdagMerk = true ? "" :')"
+proef "29 AGENDA_BOUWDAG genegeerd" SJABLOON="$(kreupel_sjabloon m29 'const vandaag = isDatum(bouwdag) ? bouwdag :' 'const vandaag = false ? bouwdag :')"
+proef "30 cursus negeert doorgaat" SJABLOON="$(kreupel_sjabloon m30 'const feit = doorgaanFeit(les, doorgaan, sluit, "cursus");' 'const feit = doorgaan === "" ? null : { dt: "Doorgaan of niet", dd: "hoor je uiterlijk " + datum(doorgaan) };')"
+proef "31 nee laat de regel Proeftentamen staan" SJABLOON="$(kreupel_sjabloon m31 '<% if (proef !== "" && !afgelast) { %>' '<% if (proef !== "") { %>')"
+proef "32 wachter zonder uitleg bij DOORGAAT_NOG_KIEZEN" GEREEDSCHAP="$(kreupel_wacht m32 '        if m in UITLEG:' '        if False:')"
 
 echo
 [ "$ontsnapt" = 0 ] && echo "alle $gedaan mutaties gevangen" || echo "$ontsnapt van de $gedaan mutatie(s) ontsnapt"

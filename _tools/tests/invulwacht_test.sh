@@ -9,7 +9,7 @@
 #
 # Wat de wachter moet vangen (5-12-2026, spoor stoom_agenda): de agenda van de
 # stoomcursussen gaat live met PRIJS_NOG_KIEZEN erop, of met een prijs die iemand
-# alvast invulde. Wat deze toets eist, in vijf delen:
+# alvast invulde. Wat deze toets eist, in acht delen (G en H sinds ronde 5):
 #
 #   A. SCHOON IS SCHOON. Een gebouwde site zonder merk: afloop 0, en hij zegt
 #      hoeveel bestanden hij las. Woorden die op een merk lijken maar het niet zijn
@@ -45,6 +45,20 @@
 #      dan zegt laat_aangemeld wat een late aanmelding krijgt (achter allebei de
 #      regels), en zonder dat veld komt er een merk; sluit het aanmelden eerder,
 #      dan geen staart.
+#      Ronde 5 (7-12-2026), doorgaat: ja wordt "Doorgaan: ja, de les gaat door",
+#      nee wordt "... gaat niet door; heb je betaald, dan krijg je je geld terug",
+#      zonder knop, betaalzin, regel Aanmelden of regel Proeftentamen, en met
+#      EventCancelled als enige verschil in de JSON-LD; een andere waarde (true) is
+#      een merk; bij een cursus hetzelfde. Is de doorgaan-dag voorbij en doorgaat
+#      leeg: DOORGAAT_NOG_KIEZEN in plaats van de staart.
+#   G. DE DAG VAN DE BOUW NAGEBOOTST (AGENDA_BOUWDAG). De TS-les van 13-12-2026 met
+#      haar echte datums, gebouwd alsof het woensdag 9, donderdag 10 en vrijdag 11
+#      december is: vóór en óp de doorgaan-dag geen DOORGAAT_NOG_KIEZEN, erna wel;
+#      ja en nee op vrijdag; bovenaan het bouwdag-merk, zodat --echt op elke
+#      nagebootste bouw zakt; een onleesbare AGENDA_BOUWDAG is ook een merk.
+#   H. DE ECHTE BOUW, ZONDER NABOOTSEN. Vier kleine sites met één les: de wachter
+#      zakt alleen als de doorgaan-dag voorbij is en doorgaat leeg, en dan met
+#      DOORGAAT_NOG_KIEZEN als enige merk; ja en nee laten hem door.
 #   F. DE BEDRADING. _quarto.yml draait hem na elke bouw, vóór sitemap_zetten.py.
 #
 # Afloop: 0 alles goed, 1 minstens één zaak zakt, 3 kon niet bouwen (geen quarto).
@@ -412,6 +426,115 @@ cat > "$P/agenda/lessen.yml" <<'YML'
   minimum: "7"
   aanmelden: "https://example.org/geentot"
   proeftentamen: "2099-05-27"
+- anker: "dg-verlopen"
+  vak: "Doorgaan"
+  opleiding: "Proef"
+  soort: "tentamen"
+  tentamen: "2099-08-18"
+  lesdatum: "2099-08-16"
+  begin: "14:00"
+  eind: "18:00"
+  prijs: "35"
+  minimum: "7"
+  aanmelden: "https://example.org/dg-verlopen"
+  proeftentamen: "2099-08-12"
+  doorgaan_bekend: "2000-01-04"
+  laat_aangemeld: "meteen"
+  aanmelden_tot: "2099-08-15 23:59"
+- anker: "dg-ja"
+  vak: "Doorgaan"
+  opleiding: "Proef"
+  soort: "tentamen"
+  tentamen: "2099-08-18"
+  lesdatum: "2099-08-16"
+  begin: "14:00"
+  eind: "18:00"
+  prijs: "35"
+  minimum: "7"
+  aanmelden: "https://example.org/dg-ja"
+  proeftentamen: "2099-08-12"
+  doorgaan_bekend: "2000-01-04"
+  doorgaat: ja
+  laat_aangemeld: "meteen"
+  aanmelden_tot: "2099-08-15 23:59"
+- anker: "dg-nee"
+  vak: "Doorgaan"
+  opleiding: "Proef"
+  soort: "tentamen"
+  tentamen: "2099-08-18"
+  lesdatum: "2099-08-16"
+  begin: "14:00"
+  eind: "18:00"
+  prijs: "35"
+  minimum: "7"
+  aanmelden: "https://example.org/dg-nee"
+  proeftentamen: "2099-08-12"
+  doorgaan_bekend: "2000-01-04"
+  doorgaat: "Nee"
+  laat_aangemeld: "meteen"
+  aanmelden_tot: "2099-08-15 23:59"
+- anker: "dg-ja-zonder-dag"
+  vak: "Ja zonder dag"
+  opleiding: "Proef"
+  soort: "tentamen"
+  tentamen: "2099-08-25"
+  lesdatum: "2099-08-23"
+  begin: "14:00"
+  eind: "18:00"
+  prijs: "35"
+  minimum: "7"
+  aanmelden: "https://example.org/dg-ja-zonder-dag"
+  doorgaat: "ja"
+- anker: "dg-kapot"
+  vak: "Kapot doorgaan"
+  opleiding: "Proef"
+  soort: "tentamen"
+  tentamen: "2099-08-25"
+  lesdatum: "2099-08-23"
+  begin: "14:00"
+  eind: "18:00"
+  prijs: "35"
+  minimum: "7"
+  aanmelden: "https://example.org/dg-kapot"
+  doorgaan_bekend: "2099-08-20"
+  doorgaat: true
+- anker: "dg-cursus-nee"
+  vak: "Cursus nee"
+  opleiding: "Proef"
+  soort: "hertentamen"
+  tentamen: "2099-09-16"
+  aanmelden_tot: "2099-08-30 23:59"
+  doorgaan_bekend: "2000-01-04"
+  doorgaat: "nee"
+  prijs: "169"
+  minimum: "7"
+  aanmelden: "https://example.org/dg-cursus-nee"
+  lessen:
+    - datum: "2099-09-01"
+      begin: "19:00"
+      eind: "22:00"
+      onderwerp: "x"
+    - datum: "2099-09-08"
+      begin: "14:00"
+      eind: "18:00"
+      onderwerp: "y"
+      tentamenles: "ja"
+- anker: "dg-cursus-verlopen"
+  vak: "Cursus verlopen"
+  opleiding: "Proef"
+  soort: "hertentamen"
+  tentamen: "2099-09-16"
+  aanmelden_tot: "2099-08-30 23:59"
+  doorgaan_bekend: "2000-01-04"
+  laat_aangemeld: "meteen"
+  prijs: "169"
+  minimum: "7"
+  aanmelden: "https://example.org/dg-cursus-verlopen"
+  lessen:
+    - datum: "2099-09-01"
+      begin: "19:00"
+      eind: "22:00"
+      onderwerp: "x"
 YML
 ( cd "$P" && quarto render ) > "$M/bouw.log" 2>&1
 code=$?
@@ -519,7 +642,21 @@ blokken = re.findall(r'<script type="application/ld\+json">(.*?)</script>', s, r
 d = {b["url"].split("#")[1]: b for b in (json.loads(x) for x in blokken)}
 # winter, zomer, herfst (cursus), herfst-los, dicht, en de losse lessen van ronde 4
 # (lesdicht, laat, leskapot); niet kapot (onleesbare datum), niet de voorbije
-assert sorted(d) == ["dicht", "dichtlaat", "geentot", "herfst", "herfst-los", "laat", "lesdicht", "leskapot", "vroeg", "winter", "zomer"], sorted(d)
+assert sorted(d) == ["dg-cursus-nee", "dg-cursus-verlopen", "dg-ja", "dg-ja-zonder-dag", "dg-kapot", "dg-nee", "dg-verlopen",
+                     "dicht", "dichtlaat", "geentot", "herfst", "herfst-los", "laat", "lesdicht", "leskapot", "vroeg", "winter", "zomer"], sorted(d)
+# doorgaat (ronde 5): nee is EventCancelled, en verder verandert er niets (Google:
+# "keep all values as the same as they were before the cancelation"); ja en nog
+# niet besloten blijven EventScheduled.
+GEPLAND, AFGELAST = "https://schema.org/EventScheduled", "https://schema.org/EventCancelled"
+for a in ("dg-nee", "dg-cursus-nee"):
+    assert d[a]["eventStatus"] == AFGELAST, (a, d[a]["eventStatus"])
+for a in ("winter", "herfst", "dg-ja", "dg-verlopen", "dg-cursus-verlopen"):
+    assert d[a]["eventStatus"] == GEPLAND, (a, d[a]["eventStatus"])
+nee, ja = dict(d["dg-nee"]), dict(d["dg-ja"])
+for x in (nee, ja):
+    x.pop("eventStatus"); x["url"] = x["url"].split("#")[0]; x["offers"] = dict(x["offers"], url=""); x["location"] = {}
+assert nee == ja, "nee verschilt van ja in meer dan eventStatus, url en aanmeldadres"
+assert d["dg-nee"]["offers"]["validThrough"] == "2099-08-15T23:59:00+02:00", d["dg-nee"]["offers"]
 # aanmelden_tot bij een losse les (ronde 4): validThrough als hij leesbaar is, anders niet
 assert d["winter"]["offers"]["validThrough"] == "2099-12-12T23:59:00+01:00", d["winter"]["offers"]
 assert d["laat"]["offers"]["validThrough"] == "2099-05-14T20:00:00+02:00", d["laat"]["offers"]
@@ -615,7 +752,10 @@ in_bestand "losse les, laat_aangemeld maar het aanmelden sluit eerder: geen staa
 KDL="$(kaart dichtlaat)"
 in_bestand "losse les dicht: de zin in plaats van de knop" "$KDL" "Aanmelden voor deze les is gesloten."
 in_bestand "losse les dicht: proeftentamen zonder staart" "$KDL" "<dd>krijg je uiterlijk $(dag 1999-12-30) 30 december 1999</dd>"
-in_bestand "losse les dicht: doorgaan zonder staart" "$KDL" "<dd>hoor je uiterlijk $(dag 1999-12-30) 30 december 1999</dd>"
+# Sinds ronde 5 krijgt doorgaan hier het merk in plaats van de staart: de dag ligt
+# voorbij en doorgaat staat er niet. Dicht en nog niet besloten kan niet anders
+# (dicht = de sluitdag is voorbij, en die lag na de doorgaan-dag).
+in_bestand "losse les dicht: doorgaan zonder staart (wel het merk: de dag is voorbij)" "$KDL" "<dd>hoor je uiterlijk $(dag 1999-12-30) 30 december 1999; DOORGAAT_NOG_KIEZEN</dd>"
 niet_in_bestand "losse les dicht: nergens 'meld je je later aan'" "$KDL" "meld je je later aan"
 in_bestand "losse les zonder aanmelden_tot: de knop staat er" "$KZ" '>Aanmelden</a>'
 niet_in_bestand "losse les zonder aanmelden_tot: geen regel Aanmelden" "$KZ" "<dt>Aanmelden</dt>"
@@ -631,6 +771,160 @@ niet_in_bestand "losse les, aanmelden_tot voorbij: geen betaalzin" "$KD" "cc-les
 in_bestand "losse les, onleesbare sluitdatum: het merk" "$KK" "AANMELDEN_TOT_ONLEESBAAR_NOG_KIEZEN"
 in_bestand "losse les, onleesbare laat_aangemeld: het merk" "$KK" "LAAT_AANGEMELD_ONLEESBAAR_NOG_KIEZEN"
 in_bestand "cursus, aanmelden_tot: dezelfde regel als een losse les" "$H" "kan tot $(dag 2099-09-28) 28 september 2099, 12:00"
+
+# -- doorgaat (ronde 5, 7-12-2026). Hier met de echte dag van de bouw: de
+# doorgaan-dag 4 januari 2000 ligt dus altijd voorbij. Per kaart, zoals hierboven.
+KDV="$(kaart dg-verlopen)"; KDJ="$(kaart dg-ja)"; KDN="$(kaart dg-nee)"; KDZ="$(kaart dg-ja-zonder-dag)"
+KDK="$(kaart dg-kapot)"; KCN="$(kaart dg-cursus-nee)"; KCV="$(kaart dg-cursus-verlopen)"
+in_bestand "doorgaan voorbij, doorgaat leeg: het merk in plaats van de staart" "$KDV" \
+  "<dt>Doorgaan of niet</dt><dd>hoor je uiterlijk $(dag 2000-01-04) 4 januari 2000; DOORGAAT_NOG_KIEZEN</dd>"
+in_bestand "doorgaan voorbij: de regel Proeftentamen blijft zoals in ronde 4" "$KDV" \
+  "<dd>krijg je uiterlijk $(dag 2099-08-12) 12 augustus 2099; meld je je later aan, dan krijg je het meteen</dd>"
+in_bestand "doorgaat ja: de uitkomst" "$KDJ" "<dt>Doorgaan</dt><dd>ja, de les gaat door</dd>"
+niet_in_bestand "doorgaat ja: geen 'hoor je uiterlijk' meer" "$KDJ" "hoor je uiterlijk"
+niet_in_bestand "doorgaat ja: geen merk" "$KDJ" "_NOG_KIEZEN"
+in_bestand "doorgaat ja: de knop blijft" "$KDJ" 'href="https://example.org/dg-ja">Aanmelden</a>'
+in_bestand "doorgaat ja: de betaalzin blijft" "$KDJ" '<p class="cc-les-betalen">'
+in_bestand "doorgaat ja: aanmelden kan tot de sluitdag" "$KDJ" "<dt>Aanmelden</dt><dd>kan tot en met $(dag 2099-08-15) 15 augustus 2099</dd>"
+in_bestand "doorgaat ja: wie laat komt, houdt de zin van ronde 4 bij Proeftentamen" "$KDJ" \
+  "<dd>krijg je uiterlijk $(dag 2099-08-12) 12 augustus 2099; meld je je later aan, dan krijg je het meteen</dd>"
+in_bestand "doorgaat Nee (hoofdletter): de uitkomst en het geld terug" "$KDN" \
+  "<dt>Doorgaan</dt><dd>nee, de les gaat niet door; heb je betaald, dan krijg je je geld terug</dd>"
+niet_in_bestand "doorgaat nee: geen knop" "$KDN" 'href="https://example.org/dg-nee"'
+niet_in_bestand "doorgaat nee: geen knop (ook niet onder een ander adres)" "$KDN" ">Aanmelden</a>"
+niet_in_bestand "doorgaat nee: geen betaalzin" "$KDN" "cc-les-betalen"
+niet_in_bestand "doorgaat nee: geen regel Aanmelden" "$KDN" "<dt>Aanmelden</dt>"
+niet_in_bestand "doorgaat nee: geen 'is gesloten'" "$KDN" "is gesloten"
+niet_in_bestand "doorgaat nee: geen regel Proeftentamen" "$KDN" "<dt>Proeftentamen</dt>"
+niet_in_bestand "doorgaat nee: geen merk" "$KDN" "_NOG_KIEZEN"
+in_bestand "doorgaat nee: datum en tijd van de les blijven" "$KDN" "$(dag 2099-08-16) 16 augustus 2099, <span class=\"cc-les-tijd\">14:00–18:00</span>"
+in_bestand "doorgaat ja zonder doorgaan_bekend: toch de uitkomst" "$KDZ" "<dt>Doorgaan</dt><dd>ja, de les gaat door</dd>"
+in_bestand "doorgaat true (geen ja of nee): het merk" "$KDK" "<dt>Doorgaan</dt><dd>DOORGAAT_ONLEESBAAR_NOG_KIEZEN</dd>"
+in_bestand "cursus, doorgaat nee: de uitkomst" "$KCN" \
+  "<dt>Doorgaan</dt><dd>nee, de cursus gaat niet door; heb je betaald, dan krijg je je geld terug</dd>"
+niet_in_bestand "cursus, doorgaat nee: geen knop" "$KCN" "Aanmelden voor de cursus"
+niet_in_bestand "cursus, doorgaat nee: geen regel Aanmelden" "$KCN" "<dt>Aanmelden</dt>"
+niet_in_bestand "cursus, doorgaat nee: geen betaalzin" "$KCN" "cc-les-betalen"
+in_bestand "cursus, doorgaat nee: het rooster blijft" "$KCN" '<ol class="cc-rooster">'
+in_bestand "cursus, doorgaan voorbij en doorgaat leeg: het merk" "$KCV" \
+  "<dd>hoor je uiterlijk $(dag 2000-01-04) 4 januari 2000; DOORGAAT_NOG_KIEZEN</dd>"
+niet_in_bestand "zonder AGENDA_BOUWDAG: geen bouwdag-merk" "$H" "BOUWDAG_"
+
+# ============================================================
+echo "== G. de dag van de bouw nagebootst (AGENDA_BOUWDAG), de TS-les van 13-12-2026"
+# De les zoals hij op 7-12-2026 in lessen.yml staat, drie keer: nog niet besloten,
+# ja en nee. Hier met de echte datums, en dan gebouwd alsof het woensdag 9,
+# donderdag 10 en vrijdag 11 december is: vóór, óp en na de doorgaan-dag.
+G="$M/dag"
+mkdir -p "$G/agenda"
+cp "$SJABLOON" "$G/agenda/agenda.ejs"
+cp "$P/_quarto.yml" "$P/index.qmd" "$G/"
+cp "$P/agenda/index.qmd" "$G/agenda/index.qmd"
+ts_blok() {  # $1 = anker, $2 = extra regel(s) of leeg
+  cat <<YML
+- anker: "$1"
+  vak: "Toetsende Statistiek"
+  opleiding: "Psychologie, Universiteit Leiden"
+  soort: "tentamen"
+  tentamen: "2026-12-16"
+  lesdatum: "2026-12-13"
+  begin: "14:00"
+  eind: "18:00"
+  prijs: "35"
+  minimum: "7"
+  aanmelden: "https://example.org/$1"
+  proeftentamen: "2026-12-10"
+  doorgaan_bekend: "2026-12-10"
+$2  laat_aangemeld: "meteen"
+  aanmelden_tot: "2026-12-12 23:59"
+YML
+}
+{ ts_blok ts-open ""; ts_blok ts-ja $'  doorgaat: ja\n'; ts_blok ts-nee $'  doorgaat: nee\n'; } > "$G/agenda/lessen.yml"
+bouw_op() {  # $1 = AGENDA_BOUWDAG, $2 = uitvoermap (naast de projectmap)
+  ( cd "$G" && AGENDA_BOUWDAG="$1" quarto render --output-dir "$2" ) > "$M/bouw_$1.log" 2>&1
+}
+for d in 2026-12-09 2026-12-10 2026-12-11; do
+  getoetst=$((getoetst + 1))
+  if bouw_op "$d" "_site_$d" && [ -f "$G/_site_$d/agenda/index.html" ]; then echo "  ok    gebouwd alsof het $d is"
+  else echo "  ZAKT  bouw op $d"; tail -8 "$M/bouw_$d.log" | sed 's/^/          /'; gezakt=$((gezakt + 1)); fi
+done
+kaart_op() {  # $1 = bouwdag, $2 = anker
+  python3 - "$G/_site_$1/agenda/index.html" "$2" > "$M/k_$1_$2" <<'PY'
+import re, sys
+s = open(sys.argv[1], encoding="utf-8").read() if __import__("os").path.exists(sys.argv[1]) else ""
+m = re.search(r'id="%s">(.*?)</article>' % re.escape(sys.argv[2]), s, re.S)
+print(m.group(1).replace("\n", "") if m else "")
+PY
+  echo "$M/k_$1_$2"
+}
+WAAR="hoor je uiterlijk donderdag 10 december 2026; meld je je later aan, dan hoor je het meteen"
+for d in 2026-12-09 2026-12-10; do
+  in_bestand "$d, nog niet besloten: de zin van ronde 4" "$(kaart_op $d ts-open)" "<dt>Doorgaan of niet</dt><dd>$WAAR</dd>"
+  niet_in_bestand "$d: nergens DOORGAAT_NOG_KIEZEN (de wachter bijt niet vóór of óp de dag)" "$G/_site_$d/agenda/index.html" "DOORGAAT_NOG_KIEZEN"
+done
+in_bestand "2026-12-09: bovenaan staat voor welke dag er gebouwd is" "$G/_site_2026-12-09/agenda/index.html" \
+  "BOUWDAG_NAGEBOOTST_NOG_KIEZEN: deze bladzij is gebouwd alsof het woensdag 9 december 2026 is (AGENDA_BOUWDAG)."
+KO="$(kaart_op 2026-12-11 ts-open)"; KJ="$(kaart_op 2026-12-11 ts-ja)"; KN="$(kaart_op 2026-12-11 ts-nee)"
+in_bestand "2026-12-11, nog niet besloten: het merk" "$KO" \
+  "<dt>Doorgaan of niet</dt><dd>hoor je uiterlijk donderdag 10 december 2026; DOORGAAT_NOG_KIEZEN</dd>"
+in_bestand "2026-12-11, ja: de uitkomst" "$KJ" "<dt>Doorgaan</dt><dd>ja, de les gaat door</dd>"
+in_bestand "2026-12-11, ja: aanmelden kan nog, tot en met zaterdag" "$KJ" "<dt>Aanmelden</dt><dd>kan tot en met zaterdag 12 december 2026</dd>"
+in_bestand "2026-12-11, ja: de knop" "$KJ" 'href="https://example.org/ts-ja">Aanmelden</a>'
+in_bestand "2026-12-11, nee: de uitkomst" "$KN" "<dt>Doorgaan</dt><dd>nee, de les gaat niet door; heb je betaald, dan krijg je je geld terug</dd>"
+niet_in_bestand "2026-12-11, nee: geen knop" "$KN" 'href="https://example.org/ts-nee"'
+# De wachter zelf, op elke nagebootste bouw. Op de echte site komt zo'n bouw nooit:
+# het bouwdag-merk houdt hem tegen. Wat telt is welk merk hij noemt.
+for d in 2026-12-09 2026-12-10 2026-12-11; do
+  zaak "$d: --echt zakt (het bouwdag-merk)" 1 wacht --echt --site "$G/_site_$d"
+  in_uitvoer "$d: en noemt BOUWDAG_NAGEBOOTST_NOG_KIEZEN" "BOUWDAG_NAGEBOOTST_NOG_KIEZEN"
+  getoetst=$((getoetst + 1))
+  if [ "$d" = 2026-12-11 ]; then
+    if command grep -qF "DOORGAAT_NOG_KIEZEN" "$M/uit"; then echo "  ok    $d: de wachter noemt DOORGAAT_NOG_KIEZEN"
+    else echo "  ZAKT  $d: DOORGAAT_NOG_KIEZEN ontbreekt in de uitvoer van de wachter"; gezakt=$((gezakt + 1)); fi
+  else
+    if command grep -qF "DOORGAAT_NOG_KIEZEN" "$M/uit"; then echo "  ZAKT  $d: de wachter noemt DOORGAAT_NOG_KIEZEN al"; gezakt=$((gezakt + 1))
+    else echo "  ok    $d: de wachter noemt DOORGAAT_NOG_KIEZEN niet"; fi
+  fi
+done
+zaak "2026-12-11 als proefdruk: afloop 0" 0 wacht --spook --site "$G/_site_2026-12-11"
+in_uitvoer "en hij zegt wat er met DOORGAAT_NOG_KIEZEN moet" "doorgaat: ja of doorgaat: nee"
+getoetst=$((getoetst + 1))
+if python3 - "$G/_site_2026-12-11/agenda/index.html" > "$M/uit" 2>&1 <<'PY'
+import json, re, sys
+s = open(sys.argv[1], encoding="utf-8").read()
+d = {b["url"].split("#")[1]: b for b in (json.loads(x) for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', s, re.S))}
+assert d["ts-nee"]["eventStatus"] == "https://schema.org/EventCancelled", d["ts-nee"]["eventStatus"]
+assert d["ts-ja"]["eventStatus"] == d["ts-open"]["eventStatus"] == "https://schema.org/EventScheduled"
+assert d["ts-nee"]["startDate"] == "2026-12-13T14:00:00+01:00", d["ts-nee"]["startDate"]
+print("ts-nee EventCancelled, startDate 2026-12-13T14:00:00+01:00; ts-ja en ts-open EventScheduled")
+PY
+then echo "  ok    2026-12-11: de JSON-LD ($(cat "$M/uit"))"
+else echo "  ZAKT  2026-12-11: de JSON-LD"; sed 's/^/          /' "$M/uit"; gezakt=$((gezakt + 1)); fi
+getoetst=$((getoetst + 1))
+if bouw_op "zaterdag" "_site_onzin" && command grep -qF "BOUWDAG_ONLEESBAAR_NOG_KIEZEN: AGENDA_BOUWDAG is geen datum (zaterdag); gebouwd met de echte dag." "$G/_site_onzin/agenda/index.html"; then
+  echo "  ok    AGENDA_BOUWDAG=zaterdag (geen datum): het merk BOUWDAG_ONLEESBAAR_NOG_KIEZEN, en dat de echte dag telde"
+else echo "  ZAKT  AGENDA_BOUWDAG=zaterdag geeft geen merk"; gezakt=$((gezakt + 1)); fi
+
+# ============================================================
+echo "== H. de echte bouw, zonder nabootsen: zakt alleen op een verlopen doorgaan-dag"
+# Vier kleine sites met elk één les en verder niets open; de doorgaan-dag ligt in
+# 2099 (nog niet voorbij) of in 2000 (voorbij).
+echt_site() {  # $1 = naam, $2 = doorgaan_bekend, $3 = extra regel of leeg
+  local d="$M/echt_$1"
+  mkdir -p "$d/agenda"
+  cp "$SJABLOON" "$d/agenda/agenda.ejs"
+  cp "$P/_quarto.yml" "$P/index.qmd" "$d/"
+  cp "$P/agenda/index.qmd" "$d/agenda/index.qmd"
+  printf -- '- anker: "les"\n  vak: "Echt"\n  opleiding: "Proef"\n  soort: "tentamen"\n  tentamen: "2099-12-16"\n  lesdatum: "2099-12-13"\n  begin: "14:00"\n  eind: "18:00"\n  prijs: "35"\n  minimum: "7"\n  aanmelden: "https://example.org/echt"\n  doorgaan_bekend: "%s"\n%s' "$2" "$3" > "$d/agenda/lessen.yml"
+  ( cd "$d" && env -u AGENDA_BOUWDAG quarto render ) > "$M/bouw_echt_$1.log" 2>&1
+  echo "$d/_site"
+}
+zaak "doorgaan-dag nog niet voorbij, doorgaat leeg: --echt 0" 0 wacht --echt --site "$(echt_site voor 2099-12-10 '')"
+zaak "doorgaan-dag voorbij, doorgaat leeg: --echt 1" 1 wacht --echt --site "$(echt_site na 2000-01-04 '')"
+in_uitvoer "en het enige merk is DOORGAAT_NOG_KIEZEN" "1 waarde(n) nog te kiezen"
+in_uitvoer "(dat merk)" "DOORGAAT_NOG_KIEZEN"
+zaak "doorgaan-dag voorbij, doorgaat: ja: --echt 0" 0 wacht --echt --site "$(echt_site ja 2000-01-04 $'  doorgaat: ja\n')"
+zaak "doorgaan-dag voorbij, doorgaat: nee: --echt 0" 0 wacht --echt --site "$(echt_site nee 2000-01-04 $'  doorgaat: nee\n')"
 
 echo "== F. de bedrading"
 getoetst=$((getoetst + 1))
