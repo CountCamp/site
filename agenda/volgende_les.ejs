@@ -15,7 +15,8 @@
      - een losse les met een echte lesdatum, vandaag of later;
      - een losse tentamenles van een cursus (tentamenles_van), met de datum van
        de les met tentamenles: ja van die cursus;
-     - een cursus (lessen), op de dag van zijn eerste les, vandaag of later;
+     - een cursus (lessen), op de dag van zijn eerste les, vandaag of later
+       ("Online cursus <vak>, vanaf <dag>");
      - en NIET als aanmelden_tot ("JJJJ-MM-DD UU:MM") voorbij is: dan wijst de
        regel niet meer naar een kaart waar je niets meer kunt. Zoals op de
        kaarten telt de dag, niet het uur (agenda.ejs: vandaag > de sluitdag).
@@ -97,11 +98,14 @@ function kandidaat(les) {
   if (anker === "" || isJa(les.in_voorbereiding)) return null;
   const tot = sluitdag(les);
   if (tot !== "" && vandaag > tot) return null;
-  let dag = "", wat = "", bron = les;
+  let dag = "", wat = "", bron = les, vanaf = false;
   const lessen = lessenVan(les);
   if (lessen) {
+    // "vanaf": zonder dat woord leest de eerste les als een cursus van één dag
+    // (neerlandicus, 7-12-2026).
     dag = tekst(lessen[0].datum);
     wat = "Online cursus";
+    vanaf = true;
   } else if (tekst(les.tentamenles_van) !== "") {
     const cursus = items.find((x) => tekst(x.anker) === tekst(les.tentamenles_van));
     const t = cursus ? (lessenVan(cursus) || []).filter((s) => isJa(s.tentamenles)) : [];
@@ -114,7 +118,7 @@ function kandidaat(les) {
     wat = "Online tentamenles";
   }
   if (!isDatum(dag) || dag < vandaag) return null;
-  return { dag: dag, wat: wat, vak: tekst(les.vak), anker: anker,
+  return { dag: dag, wat: wat, vanaf: vanaf, vak: tekst(les.vak), anker: anker,
     merk: bevestigdVan(bron) || bevestigdVan(les) };
 }
 const kandidaten = items.map(kandidaat).filter((k) => k !== null && k.vak !== "");
@@ -122,5 +126,5 @@ const kandidaten = items.map(kandidaat).filter((k) => k !== null && k.vak !== ""
 const volgende = kandidaten.sort((a, b) => (a.dag < b.dag ? -1 : (a.dag > b.dag ? 1 : 0)))[0];
 %>
 <% if (volgende) { %>
-<p class="cc-volgende-les"><%= html(volgende.wat) %> <a href="agenda/index.html#<%= volgende.anker %>"><strong><%= html(volgende.vak) %></strong>, <%= datumKort(volgende.dag).replace(/ /g, "&nbsp;") %><%= volgende.merk !== "" ? " (" + html(volgende.merk) + ")" : "" %>&nbsp;›</a></p>
+<p class="cc-volgende-les"><%= html(volgende.wat) %> <a href="agenda/index.html#<%= volgende.anker %>"><strong><%= html(volgende.vak) %></strong>, <%= volgende.vanaf ? "vanaf&nbsp;" : "" %><%= datumKort(volgende.dag).replace(/ /g, "&nbsp;") %><%= volgende.merk !== "" ? " (" + html(volgende.merk) + ")" : "" %>&nbsp;›</a></p>
 <% } %>

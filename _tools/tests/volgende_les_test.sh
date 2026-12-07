@@ -287,7 +287,7 @@ niet_in_bestand "een blok in voorbereiding telt niet" "$S/volgorde.html" '#klaar
 in_bestand "aanmelden_tot voorbij: de volgende les" "$S/dicht.html" 'href="agenda/index.html#open"'
 niet_in_bestand "aanmelden_tot voorbij: niet de dichte" "$S/dicht.html" '#dicht"'
 in_bestand "een onleesbare aanmelden_tot telt als open" "$S/onleesbaar.html" 'href="agenda/index.html#onleesbaar"'
-in_bestand "een cursus telt op zijn eerste les" "$S/cursus.html" "Online cursus <a href=\"agenda/index.html#herfst\"><strong>Herfst</strong>, $(dag 2099-10-04 nbsp) (DATUMS_PROEF_NOG_KIEZEN)&nbsp;›</a>"
+in_bestand "een cursus telt op zijn eerste les, met vanaf" "$S/cursus.html" "Online cursus <a href=\"agenda/index.html#herfst\"><strong>Herfst</strong>, vanaf&nbsp;$(dag 2099-10-04 nbsp) (DATUMS_PROEF_NOG_KIEZEN)&nbsp;›</a>"
 in_bestand "cursus dicht: de losse tentamenles, met datum en merk van de cursus" "$S/cursus_dicht.html" "Online tentamenles <a href=\"agenda/index.html#herfst-los\"><strong>Herfst los</strong>, $(dag 2099-10-11 nbsp) (DATUMS_PROEF_NOG_KIEZEN)&nbsp;›</a>"
 niet_in_bestand "geen les: geen regel" "$S/leeg.html" 'cc-volgende-les'
 
