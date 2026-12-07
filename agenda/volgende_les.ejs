@@ -37,8 +37,20 @@
    regel. Zo ziet een proefdruk het ook op de voorpagina, en houdt
    _tools/invulwacht.py een echte bouw tegen.
 
+   DE LINK is het vak met de datum, en hij gaat naar de kaart van die les
+   (agenda/index.html#<anker>), niet naar de bovenkant van de bladzij. Eerst
+   stond er "Online tentamenles <vet vak>, <datum> — naar de tentamenlessen ›",
+   met alleen dat laatste als link. Een testlezer (telefoon, 7-12-2026) zag de
+   les binnen vijf seconden, maar tikte eerst op het vette vak ("dat is mijn
+   woord en het ziet eruit alsof je erop kan"), en las "naar de tentamenlessen"
+   als een lijst: "de link zegt waar ik heen ga, niet wat ik daar krijg". Wat ze
+   verwachtte was "dié les: hoe laat, wat kost het, hoe meld ik me aan", en dat
+   is de kaart.
+
    Uitvoertags: zie de val in de kop van agenda.ejs (het is-teken is hier de
-   kale vorm). Alles wat tekst is, gaat door html().
+   kale vorm). Alles wat tekst is, gaat door html(). Een kale & bewijst dat niet:
+   Quarto zet deze uitvoer via een DOM in de bladzij en maakt er zelf &amp; van;
+   een < zou wel opmaak worden (gemeten, zie de mutatieproef).
    ============================================================ */
 const MAANDEN = ["januari", "februari", "maart", "april", "mei", "juni", "juli",
   "augustus", "september", "oktober", "november", "december"];
@@ -106,5 +118,5 @@ const kandidaten = items.map(kandidaat).filter((k) => k !== null && k.vak !== ""
 const volgende = kandidaten.sort((a, b) => (a.dag < b.dag ? -1 : (a.dag > b.dag ? 1 : 0)))[0];
 %>
 <% if (volgende) { %>
-<p class="cc-volgende-les"><%= html(volgende.wat) %> <strong><%= html(volgende.vak) %></strong>, <%= datumKort(volgende.dag) %><%= volgende.merk !== "" ? " (" + html(volgende.merk) + ")" : "" %> — <a href="agenda/index.html#<%= volgende.anker %>">naar de tentamenlessen&nbsp;›</a></p>
+<p class="cc-volgende-les"><%= html(volgende.wat) %> <a href="agenda/index.html#<%= volgende.anker %>"><strong><%= html(volgende.vak) %></strong>, <%= datumKort(volgende.dag).replace(/ (?=\S+$)/, "&nbsp;") %><%= volgende.merk !== "" ? " (" + html(volgende.merk) + ")" : "" %>&nbsp;›</a></p>
 <% } %>
