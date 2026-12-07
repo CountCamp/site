@@ -33,7 +33,8 @@
 #  19. 23:59 wordt niet "tot en met <dag>" maar "tot <dag>, 23:59";
 #  20. "Doorgaan of niet" op een losse les krijgt de staart voor wie laat komt niet
 #      (de testlezer van ronde 4 haakte daar af);
-#  21. de staart komt er ook als het aanmelden vóór die dag al sluit.
+#  21. de staart komt er ook als het aanmelden vóór die dag al sluit;
+#  22. de staart blijft staan als het aanmelden dicht is (boven "is gesloten").
 # Afloop: 0 elke mutatie gevangen, 1 minstens één bleef groen.
 # ============================================================
 set -uo pipefail
@@ -96,6 +97,7 @@ proef "18 losse les dicht, knop blijft" SJABLOON="$(kreupel_sjabloon m18 '<% if 
 proef "19 23:59 met uur" SJABLOON="$(kreupel_sjabloon m19 'uur === "23:59" ?' 'false ?')"
 proef "20 doorgaan zonder staart" SJABLOON="$(kreupel_sjabloon m20 $'<%= laatStaart(les, doorgaan, sluit, "hoor je het") %></dd>\n<% } %>\n<% if (sluit) { %>' $'</dd>\n<% } %>\n<% if (sluit) { %>')"
 proef "21 staart ook als het eerder sluit" SJABLOON="$(kreupel_sjabloon m21 'return later ? "; meld je je later aan, dan " + wat + " meteen" : "";' 'return "; meld je je later aan, dan " + wat + " meteen";')"
+proef "22 staart op een dichte kaart" SJABLOON="$(kreupel_sjabloon m22 'if (!isDatum(dag) || (sluit && sluit.dicht)) return "";' 'if (!isDatum(dag)) return "";')"
 
 echo
 [ "$ontsnapt" = 0 ] && echo "alle $gedaan mutaties gevangen" || echo "$ontsnapt van de $gedaan mutatie(s) ontsnapt"

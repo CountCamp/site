@@ -263,9 +263,11 @@ function sluiting(les, verplicht) {
 // Wat hij dan krijgt, zegt laat_aangemeld ("meteen", Ben 7-12-2026); `wat` is
 // "krijg je het" of "hoor je het". Ligt de sluitdag na <dag> en ontbreekt
 // laat_aangemeld, dan het merk. Zonder sluitdag (aanmelden_tot leeg) geen merk:
-// dan blijft de kaart zoals vóór ronde 4.
+// dan blijft de kaart zoals vóór ronde 4. Is het aanmelden dicht, dan geen staart: een
+// kaart die "meld je je later aan" zegt boven "is gesloten" spreekt zichzelf tegen
+// (neerlandicus, ronde 4).
 function laatStaart(les, dag, sluit, wat) {
-  if (!isDatum(dag)) return "";
+  if (!isDatum(dag) || (sluit && sluit.dicht)) return "";
   const s = tekst(les.laat_aangemeld);
   const later = !sluit || sluit.dag === "" || sluit.dag > dag;
   if (s === "") return sluit && sluit.dag > dag ? "; LAAT_AANGEMELD_NOG_KIEZEN" : "";

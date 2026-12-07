@@ -371,6 +371,35 @@ cat > "$P/agenda/lessen.yml" <<'YML'
   proeftentamen: "2099-05-20"
   laat_aangemeld: "direct"
   aanmelden_tot: "zaterdag"
+- anker: "dichtlaat"
+  vak: "Dichtlaat"
+  opleiding: "Proef"
+  soort: "tentamen"
+  tentamen: "2099-06-09"
+  lesdatum: "2099-06-07"
+  begin: "14:00"
+  eind: "18:00"
+  prijs: "35"
+  minimum: "7"
+  aanmelden: "https://example.org/dichtlaat"
+  proeftentamen: "1999-12-30"
+  doorgaan_bekend: "1999-12-30"
+  laat_aangemeld: "meteen"
+  aanmelden_tot: "2000-01-01 23:59"
+- anker: "vroeg"
+  vak: "Vroeg"
+  opleiding: "Proef"
+  soort: "tentamen"
+  tentamen: "2099-06-23"
+  lesdatum: "2099-06-21"
+  begin: "14:00"
+  eind: "18:00"
+  prijs: "35"
+  minimum: "7"
+  aanmelden: "https://example.org/vroeg"
+  proeftentamen: "2099-06-18"
+  laat_aangemeld: "meteen"
+  aanmelden_tot: "2099-06-16 12:00"
 - anker: "geentot"
   vak: "Geentot"
   opleiding: "Proef"
@@ -490,7 +519,7 @@ blokken = re.findall(r'<script type="application/ld\+json">(.*?)</script>', s, r
 d = {b["url"].split("#")[1]: b for b in (json.loads(x) for x in blokken)}
 # winter, zomer, herfst (cursus), herfst-los, dicht, en de losse lessen van ronde 4
 # (lesdicht, laat, leskapot); niet kapot (onleesbare datum), niet de voorbije
-assert sorted(d) == ["dicht", "geentot", "herfst", "herfst-los", "laat", "lesdicht", "leskapot", "winter", "zomer"], sorted(d)
+assert sorted(d) == ["dicht", "dichtlaat", "geentot", "herfst", "herfst-los", "laat", "lesdicht", "leskapot", "vroeg", "winter", "zomer"], sorted(d)
 # aanmelden_tot bij een losse les (ronde 4): validThrough als hij leesbaar is, anders niet
 assert d["winter"]["offers"]["validThrough"] == "2099-12-12T23:59:00+01:00", d["winter"]["offers"]
 assert d["laat"]["offers"]["validThrough"] == "2099-05-14T20:00:00+02:00", d["laat"]["offers"]
@@ -575,8 +604,19 @@ in_bestand "losse les, sluitdag na proeftentamen zonder laat_aangemeld: het merk
 in_bestand "losse les, sluitdag na doorgaan_bekend zonder laat_aangemeld: het merk" "$KL" \
   "<dd>hoor je uiterlijk $(dag 2099-05-12) 12 mei 2099; LAAT_AANGEMELD_NOG_KIEZEN</dd>"
 niet_in_bestand "losse les, met laat_aangemeld: geen merk" "$KW" "_NOG_KIEZEN"
-in_bestand "losse les, laat_aangemeld maar het aanmelden sluit eerder: geen staart" "$KD" \
-  "<dd>krijg je uiterlijk $(dag 2099-05-08) 8 mei 2099</dd>"
+# Op een kaart die nog OPEN is: is ze dicht, dan valt de staart toch al weg, en dan
+# toetst dit niets (gemerkt aan mutatie 21, die er zo doorheen glipte).
+KV="$(kaart vroeg)"
+in_bestand "losse les, laat_aangemeld maar het aanmelden sluit eerder: knop staat er" "$KV" '>Aanmelden</a>'
+in_bestand "losse les, laat_aangemeld maar het aanmelden sluit eerder: geen staart" "$KV" \
+  "<dd>krijg je uiterlijk $(dag 2099-06-18) 18 juni 2099</dd>"
+# Dicht, terwijl de sluitdag wél na proeftentamen en doorgaan lag: geen uitnodiging
+# om je later aan te melden boven "is gesloten" (neerlandicus, ronde 4).
+KDL="$(kaart dichtlaat)"
+in_bestand "losse les dicht: de zin in plaats van de knop" "$KDL" "Aanmelden voor deze les is gesloten."
+in_bestand "losse les dicht: proeftentamen zonder staart" "$KDL" "<dd>krijg je uiterlijk $(dag 1999-12-30) 30 december 1999</dd>"
+in_bestand "losse les dicht: doorgaan zonder staart" "$KDL" "<dd>hoor je uiterlijk $(dag 1999-12-30) 30 december 1999</dd>"
+niet_in_bestand "losse les dicht: nergens 'meld je je later aan'" "$KDL" "meld je je later aan"
 in_bestand "losse les zonder aanmelden_tot: de knop staat er" "$KZ" '>Aanmelden</a>'
 niet_in_bestand "losse les zonder aanmelden_tot: geen regel Aanmelden" "$KZ" "<dt>Aanmelden</dt>"
 in_bestand "losse les met proeftentamen, zonder aanmelden_tot: de regel zoals vóór ronde 4" "$KG" \
