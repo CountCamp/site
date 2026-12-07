@@ -54,8 +54,8 @@ niet_in_bestand() {  # $1 = naam, $2 = bestand, $3 = tekst die er NIET in mag st
 }
 
 # "woensdag 8 juli": de dag van de week uit Python, los van het sjabloon. Met een
-# tweede argument "nbsp" zoals op de regel: "woensdag 8&nbsp;juli" (dag en maand
-# breken niet uit elkaar).
+# tweede argument "nbsp" zoals op de regel: "woensdag&nbsp;8&nbsp;juli" (de datum
+# breekt niet).
 dag() {
   python3 - "$1" "${2:-}" <<'PY'
 import datetime, sys
@@ -64,7 +64,7 @@ dagen = ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "
 maanden = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus",
            "september", "oktober", "november", "december"]
 tussen = "&nbsp;" if sys.argv[2] == "nbsp" else " "
-print(f"{dagen[d.weekday()]} {d.day}{tussen}{maanden[d.month - 1]}")
+print(f"{dagen[d.weekday()]}{tussen}{d.day}{tussen}{maanden[d.month - 1]}")
 PY
 }
 
