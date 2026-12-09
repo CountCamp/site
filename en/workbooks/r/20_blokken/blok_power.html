@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<link rel="canonical" href="https://countcamp.org/en/workbooks/r/20_blokken/blok_power.html">
+<!-- teller:begin — bezoekersteller (GoatCounter). Bron: _tools/teller.html; de bouw zet hem erin, nooit met de hand plakken. -->
+<script>
+(function () {
+  // Alleen de echte site telt. Op een proefdruk (broodje:8788, countcamp.org/pr-preview/),
+  // op localhost of in een los geopend bestand wordt count.js niet eens opgehaald.
+  var h = location.hostname, p = location.pathname;
+  if (h !== 'countcamp.org' && h !== 'www.countcamp.org') return;
+  if (p.indexOf('/pr-preview/') === 0) return;
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://gc.zgo.at/count.js';
+  s.setAttribute('data-goatcounter', 'https://countcamp.goatcounter.com/count');
+  document.head.appendChild(s);
+})();
+</script>
+<!-- teller:eind -->
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Exercise 6.2 · Power, Type I and II – The R Practice Book</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../libs/quarto-nav/quarto-nav.js"></script>
+<script src="../libs/quarto-nav/headroom.min.js"></script>
+<script src="../libs/clipboard/clipboard.min.js"></script>
+<script src="../libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../libs/quarto-search/fuse.min.js"></script>
+<script src="../libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../90_basishandelingen.html" rel="next">
+<link href="../20_blokken/blok_p_waarde.html" rel="prev">
+<script src="../libs/quarto-html/quarto.js" type="module"></script>
+<script src="../libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../libs/quarto-html/popper.min.js"></script>
+<script src="../libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../libs/quarto-html/anchor.min.js"></script>
+<link href="../libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../libs/bootstrap/bootstrap.min.js"></script>
+<link href="../libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../libs/bootstrap/bootstrap-48057d16311d9d91ed8b4f19d25c6006.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../werkboek.css">
+<link rel="stylesheet" href="../werkboek_en.css">
+<link rel="alternate" hreflang="nl" href="https://countcamp.org/oefenboeken/broertjes/r/20_blokken/blok_power.html">
+<link rel="alternate" hreflang="en" href="https://countcamp.org/en/workbooks/r/20_blokken/blok_power.html">
+<link rel="alternate" hreflang="x-default" href="https://countcamp.org/oefenboeken/broertjes/r/20_blokken/blok_power.html">
+<style>
+/* taalknopje NL · EN op een losse bladzij die Quarto niet bouwt (_tools/taalwissel/stijl_knop_los.html) */
+.taalwissel-los{float:right;margin-left:1rem;font-size:.92rem;letter-spacing:.05em;line-height:1.6;color:inherit;}
+.taalwissel-los a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+.taalwissel-los [aria-current]{font-weight:600;}
+.taalwissel-los .taalwissel-sep{margin:0 .45em;}
+</style>
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+<nav class="taalwissel taalwissel-los" aria-label="language"><a href="../../../../oefenboeken/broertjes/r/20_blokken/blok_power.html" hreflang="nl" lang="nl" title="Deze bladzij in het Nederlands">NL</a><span class="taalwissel-sep" aria-hidden="true">·</span><span aria-current="page">EN</span></nav>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Third movement · Difference put to the test</li><li class="breadcrumb-item"><a href="../20_blokken/blok_p_waarde.html">Chapter 6 · How Do You Decide?</a></li><li class="breadcrumb-item"><a href="../20_blokken/blok_power.html">Exercise 6.2 · Power, Type I and II</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">The R Practice Book</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/en/book/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">← Back to the book</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The R Practice Book</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">First movement · Difference under the microscope</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 0 · In the Beginning</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../installatie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 0.0 · Installing &amp; setting up</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_voor_je_begint.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 0.1 · Looking at the data</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 1 · The Average Gulp</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_gemiddelde_spreiding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 1.1 · The mean and the standard deviation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 2 · The Shape of the Heap</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_mediaan_scheefheid.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 2.1 · Median, quartiles and skewness</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">Second movement · Coupling differences</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 3 · The Little Rectangle</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_correlatie_scatterplot.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.1 · Correlation and the scatterplot</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_enkelvoudige_regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.2 · Simple regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_residuen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.3 · Looking at the residuals</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true">
+ <span class="menu-text">Third movement · Difference put to the test</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 4 · The Lucky-Dip Barrel, Shaken</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_steekproevenverdeling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 4.1 · Sampling distribution and standard error</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 5 · Is It Really There?</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_betrouwbaarheidsinterval.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 5.1 · The confidence interval</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 6 · How Do You Decide?</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth2 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_p_waarde.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 6.1 · The p-value</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_power.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Exercise 6.2 · Power, Type I and II</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false">
+ <span class="menu-text">Reference</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-11" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../90_basishandelingen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Basic moves in R</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../91_datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The datasets</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="false">
+ <span class="menu-text">Shuffle toys</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-12" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/manuscript/h3_grabbel.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">The lucky-dip barrel (sample, in Dutch)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/en/toys/shuffle-correlation.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Shuffle the correlation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/oefenboeken/broertjes/r/speeltjes/w6_trek_interval.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Draw again (interval, in Dutch)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/oefenboeken/broertjes/r/speeltjes/w6_p_planten.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">The p counted (in Dutch)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<main class="content" id="quarto-document-content">
+<p class="beweging">Third movement · Difference put to the test</p>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Third movement · Difference put to the test</li><li class="breadcrumb-item"><a href="../20_blokken/blok_p_waarde.html">Chapter 6 · How Do You Decide?</a></li><li class="breadcrumb-item"><a href="../20_blokken/blok_power.html">Exercise 6.2 · Power, Type I and II</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Exercise 6.2 · Power, Type I and II</h1>
+<p class="subtitle lead">Power, Type I and II</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+<nav id="TOC" role="doc-toc">
+    <h2 id="toc-title">In this exercise</h2>
+   
+  <ul>
+  <li><a href="#the-study-that-misses-more-often-than-it-hits" id="toc-the-study-that-misses-more-often-than-it-hits">The study that misses more often than it hits</a></li>
+  <li><a href="#ask-r-for-the-power" id="toc-ask-r-for-the-power">Ask R for the power</a></li>
+  <li><a href="#a-thousand-worlds-in-which-the-effect-really-exists" id="toc-a-thousand-worlds-in-which-the-effect-really-exists">A thousand worlds in which the effect really exists</a></li>
+  <li><a href="#the-false-alarm-and-the-missed-catch" id="toc-the-false-alarm-and-the-missed-catch">The false alarm and the missed catch</a></li>
+  <li><a href="#how-small-could-the-difference-be" id="toc-how-small-could-the-difference-be">How small could the difference be?</a></li>
+  <li><a href="#with-power-glasses-back-to-the-plants" id="toc-with-power-glasses-back-to-the-plants">With power glasses, back to the plants</a></li>
+  <li><a href="#write-it-up-like-a-researcher" id="toc-write-it-up-like-a-researcher">Write it up like a researcher</a></li>
+  <li><a href="#exam-style-questions" id="toc-exam-style-questions">Exam-style questions</a></li>
+  </ul>
+</nav>
+<div class="datastrook">
+<p><strong>Data for this exercise</strong> — <a href="../10_data/plantgrowth.csv" download="plantgrowth.csv">plantgrowth.csv</a> plant growth under three conditions · <a href="../10_data/stones.csv" download="stones.csv">stones.csv</a> the twelve stones from the book · <a href="../91_datasets.html">what each column means</a></p>
+</div>
+<div class="kicker">
+<p>hook</p>
+</div>
+<section id="the-study-that-misses-more-often-than-it-hits" class="level2">
+<h2 class="anchored" data-anchor-id="the-study-that-misses-more-often-than-it-hits">The study that misses more often than it hits</h2>
+<p><span class="begrippen">power · not significant despite a real effect</span></p>
+<p>A researcher has come up with something she believes in. A new approach, carefully set up, thirty people taking part. At the end there is a difference, in the right direction — but the test says <em>p</em> = .21. Not significant. And somewhere in a report the sentence appears: <em>“the intervention proved ineffective.”</em></p>
+<p>Hold on.</p>
+<p>Here is the number that itches.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> Suppose the approach <em>really</em> works — a neat, medium-sized effect, nothing special. With a study of this size, the chance that the test actually <strong>finds</strong> that real effect is… about <strong>26%</strong> — roughly one chance in four. The study misses more often than it hits. Tossing a coin would have given a fairer chance.</p>
+<p>That chance has a name: <strong>power</strong> — the chance that you actually find a real effect. In this exercise we first ask for it, then we are going to <em>see</em> it, and then we’ll understand why “not significant” so often means something other than “doesn’t work”.</p>
+<div class="kicker">
+<p>play with it</p>
+</div>
+</section>
+<section id="ask-r-for-the-power" class="level2">
+<h2 class="anchored" data-anchor-id="ask-r-for-the-power">Ask R for the power</h2>
+<p><span class="begrippen">number per group · Cohen’s <em>d</em> · the norm power = .80</span></p>
+<p>Thirty people, that is two groups of fifteen. Ask R how strong a study like that actually is. <code>power.t.test()</code> wants three ingredients: how many people per group (<code>n</code>), how big the real effect is (<code>delta</code>), and how much spread (<code>sd</code>). Set <code>sd = 1</code>, and <code>delta</code> is straight away Cohen’s <em>d</em> — so <code>delta = 0.5</code> is the classic medium-sized effect.</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · give it a tug">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · give it a tug
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># how big is the chance that 15 per group find a medium-sized effect?</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># power: power.t.test() → 0.26</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">power.t.test</span>(<span class="at">n =</span> <span class="dv">15</span>, <span class="at">delta =</span> <span class="fl">0.5</span>, <span class="at">sd =</span> <span class="dv">1</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># and how many do you need for the usual norm, power = .80?</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># n per group: power.t.test() → 64</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">power.t.test</span>(<span class="at">delta =</span> <span class="fl">0.5</span>, <span class="at">sd =</span> <span class="dv">1</span>, <span class="at">power =</span> .<span class="dv">80</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p>There are the two numbers of this exercise. With <strong>15 per group</strong> the power is only <strong>.26</strong>: a good seven times out of ten a study like that comes back with “not significant” — about an effect that <em>is</em> there. If you want to reach the usual norm of <strong>power = .80</strong>, you need <strong>64 per group</strong>. Not 15. Sixty-four. And do keep tugging at those knobs a little longer: make <code>delta</code> smaller and watch what happens to <code>n</code>. It isn’t pretty.</p>
+<div class="kicker">
+<p>feel it</p>
+</div>
+</section>
+<section id="a-thousand-worlds-in-which-the-effect-really-exists" class="level2">
+<h2 class="anchored" data-anchor-id="a-thousand-worlds-in-which-the-effect-really-exists">A thousand worlds in which the effect really exists</h2>
+<p><span class="begrippen">power as a counted share · mirror image of the <em>p</em>-value</span></p>
+<p>Power is a chance, and chances can be counted. So we build a thousand worlds in which the effect <strong>really exists</strong> — baked in by our own hand. In each world we draw two groups of 15: one around 0.5, the other around 0, spread 1. That is a real effect of <em>d</em> = 0.5, guaranteed, because we put it in ourselves. Then in each world we run the <em>t</em>-test, and count how often it picks up the effect.</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · count how often the study succeeds">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · count how often the study succeeds
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># var.equal = FALSE is the default: every world gets a Welch test</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># mean() → 0.245</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">replicate</span>(<span class="dv">1000</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">t.test</span>(<span class="fu">rnorm</span>(<span class="dv">15</span>, <span class="fl">0.5</span>), <span class="fu">rnorm</span>(<span class="dv">15</span>, <span class="dv">0</span>), <span class="at">var.equal =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>p.value <span class="sc">&lt;</span> .<span class="dv">05</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p>Not .26? Right, and it is not a matter of rounding. That .26 that <code>power.t.test()</code> worked out above is the chance <em>itself</em> that a study like that picks up the effect; this .245 is what a thousand worlds showed of that chance. Counting creeps towards a value without ever settling exactly on it.</p>
+<p>Two hundred and forty-five of the thousand studies, then, find the effect that — on our word — really is in there. The other 755 come back with “not significant”, about something that <em>exists</em>.</p>
+<p>Now change the two 15s into 64 and count again: about 80% succeed. <strong>That share <em>is</em> the power</strong> — not from a formula, but from how often the study succeeds when there really is something to find.</p>
+<p>And do you see the mirror image? In the shuffle exercises we built a thousand worlds in which there was <strong>nothing</strong>, and counted how often chance showed something <em>anyway</em> — that share became the <em>p</em>. Here we build a thousand worlds in which there <strong>is</strong> something, and count how often we see it. Two sides of the same count. And so, in a moment: two errors.</p>
+<div class="kicker">
+<p>get it</p>
+</div>
+</section>
+<section id="the-false-alarm-and-the-missed-catch" class="level2">
+<h2 class="anchored" data-anchor-id="the-false-alarm-and-the-missed-catch">The false alarm and the missed catch</h2>
+<p><span class="begrippen">Type I and Type II error · α = .05 · 1 − power</span></p>
+<p>Every test can go wrong in two ways. They have dull names and very different reputations.</p>
+<ul>
+<li><strong>Type I — the false alarm.</strong> There is nothing, and yet your test says <em>p</em> &lt; .05: you see an effect that isn’t there. You chose the chance of that yourself: α = .05. You know it already from the shuffle exercises — it is those ~50 out of 1000 chance worlds that happen to get far enough <em>anyway</em>.</li>
+<li><strong>Type II — the missed catch.</strong> There <em>is</em> something, and your test doesn’t see it. The chance of that is 1 − power. For our study of 15 per group: 1 − .26 = <strong>.74</strong>.</li>
+</ul>
+<p>Take a good look at those two numbers side by side. The false alarm we guard strictly and collectively — .05, an agreement, everyone sticks to it. And meanwhile we cheerfully let the missed catches run up to .74, without anyone saying a word. We are terrified of seeing a ghost, and shrug our shoulders at not seeing what <em>is</em> there.</p>
+<p><strong>Hence the core of this exercise:</strong> “not significant” in a small study often means not <em>“no effect”</em> but <em>“too little power to see it”</em>. And this is no edge case: groups of 15–25 are, in a lot of research — nursing, psychology — the rule rather than the exception. A good share of the “no effect found” conclusions are therefore about studies that mostly <em>could</em> not even have seen a real effect. Absence of evidence is not evidence of absence — and with little power, absence of evidence is above all absence of eyesight.</p>
+<p><strong>It gets worse with small effects.</strong> That 64 per group held for a medium-sized effect. If the real effect is small (<em>d</em> = 0.2) — and many real effects <em>are</em> small — then for power .80 you need about <strong>394 per group</strong>. Whoever looks for a small effect with thirty people is looking for an undercurrent with a teaspoon.</p>
+<p><strong>So how do you decide?</strong> Two moments:</p>
+<ul>
+<li><em>Beforehand</em>, if it is your study: choose the smallest effect you still think worth the trouble, and work out how many people you need for power .80. (And realise: even then you still accept a one-in-five chance of missing it — .80 is a norm, not a guarantee.)</li>
+<li><em>Afterwards</em>, when you read someone else’s “not significant”: look at the <em>n</em> <em>first</em>. Small? Then the honest reading is not “doesn’t work” but “this study couldn’t see it”. That is no detail — it is the difference between writing off an approach and keeping a question open.</li>
+</ul>
+<div class="kicker">
+<p>your turn</p>
+</div>
+</section>
+<section id="how-small-could-the-difference-be" class="level2">
+<h2 class="anchored" data-anchor-id="how-small-could-the-difference-be">How small could the difference be?</h2>
+<p><span class="begrippen">the third knob · smallest difference still visible · effect in grams</span></p>
+<p>Familiar plants, and the knob that hasn’t been turned yet. A power calculation has three, and you have used two. The third setting: fill in the number and the power, and ask which <strong>effect</strong> still goes with them. That is the question <em>how small could a difference be for this design still to see it?</em> — a question about the design itself, not about the <em>p</em> that came out of it. You put it to the study you have already tested: water — the control plants — against feed 2, ten plants per group.</p>
+<p>The last question is called <strong>Z)</strong>: the assumptions always come last, and that letter is deliberately not the next one in line. And under <em>Exam-style questions</em>, at the end of this exercise, the same topics come once more, in the form an exam would ask them in.</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · set up the plants">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · set up the plants
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pg <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"plantgrowth.csv"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>ct <span class="ot">&lt;-</span> pg<span class="sc">$</span>weight[pg<span class="sc">$</span>group <span class="sc">==</span> <span class="st">"water"</span>]</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>f2 <span class="ot">&lt;-</span> pg<span class="sc">$</span>weight[pg<span class="sc">$</span>group <span class="sc">==</span> <span class="st">"feed2"</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><span class="even-checken"><code>length(ct)</code> and <code>length(f2)</code> should both give <strong>10</strong>.</span></p>
+</div>
+</div>
+<p>Here you get the shared spread of the two groups as a gift: <strong>0.5176 grams</strong>. Where that number comes from — and why you may merge two groups into one spread like that — you work out yourself in the exercise on Cohen’s <em>d</em>; here it is simply a given.</p>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Your turn">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Your turn
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> Which two settings of <code>power.t.test()</code> has this exercise already run? Name them with their outcome. (two settings, each with its number)</p>
+<p><strong>b)</strong> Now run the third: leave <code>delta</code> out, because what you don’t fill in, R works out. (report <em>d</em>)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ten per group, power .80 — which effect still goes with that?</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>d80 <span class="ot">&lt;-</span> <span class="fu">power.t.test</span>(<span class="at">n =</span> <span class="dv">10</span>, <span class="at">sd =</span> <span class="dv">1</span>, <span class="at">power =</span> .<span class="dv">80</span>)<span class="sc">$</span>delta</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>d80</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>c)</strong> How does that <em>d</em> compare with the medium-sized effect of 0.5 that this whole exercise worked with? (calculator out, it is one division)</p>
+<p><strong>d)</strong> You only trust a knob once it turns both ways. Fill in 64 per group at power .80 and see whether the medium-sized effect rolls out. (report the number, and say why your screen shows 0.499 and not a round 0.5)</p>
+<p><strong>e)</strong> That <em>d</em> speaks in standard deviations, and plants weigh grams. Translate it with the given spread of 0.5176. (report the difference in grams)</p>
+<p><strong>f)</strong> Try recomputing that 0.5176 with <code>sd()</code> over all twenty plants in one heap. Something else comes out. Why is that a <em>different</em> spread? (the number, and one sentence about what <em>is</em> in it)</p>
+<p><strong>g)</strong> Work out the difference that was really there, between water and feed 2. (report the difference in grams)</p>
+<p><strong>h)</strong> How strong was this design for a difference of <em>that</em> size? Mind: if <code>delta</code> is in grams, <code>sd</code> has to be too. (report the power)</p>
+<p><strong>i)</strong> The difference found is <strong>smaller</strong> than the smallest difference from e) for which this design was strong — and <em>yet</em> it came out significant, <em>t</em>(16.79) = 2.13, <em>p</em> = .048. How can both be true? (one sentence, in which the word “chance” appears)</p>
+<p><strong>j)</strong> Imagine a hundred such designs, each with exactly this real effect in it. About half come back with “significant”. Look only at the differences <em>that</em> half reports: do they come out on average bigger or smaller than the real effect? (bigger or smaller, why, and what it says about <em>our</em> one study)</p>
+<p><strong>Z)</strong> Can you believe everything above? Two things to check. First look at the shape and the spread of the twenty plants (<code>boxplot(weight ~ group, data = pg[pg$group != "feed1", ])</code>). And then take another good look at what you did at h): you worked out a power with an effect that came from your own data. What do you know afterwards that you didn’t know yet at b) up to and including e)?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Answer — open after your own attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Answer — open after your own attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> From the <strong>number to the power</strong>: 15 per group gave .26. And from the <strong>desired effect to the number</strong>: for <em>d</em> = 0.5 at power .80 you need 64 per group.</p>
+<p><strong>b)</strong> <em>d</em> = <strong>1.32</strong>. That is the smallest effect a design with ten plants per group still gets to see with power .80.</p>
+<p><strong>c)</strong> 1.325 / 0.5 = <strong>2.65</strong>, so a good two and a half times as big as the medium-sized effect. This design only sees elephants. (Take one decimal more here than the 1.32 from b): with 1.32 you get 2.64.)</p>
+<p><strong>d)</strong> Out comes <strong>0.50</strong> — the medium-sized effect this exercise started with, so the knob really does turn both ways. Your screen shows 0.499 and not a round 0.5, because that 64 was itself already rounded up: the calculation gave 63.77 per group, and a study with 63.77 plants doesn’t exist.</p>
+<p><strong>e)</strong> 1.325 × 0.5176 = <strong>0.69 grams</strong>. Only from a difference of 0.69 grams in dry weight upwards was this design strong; for anything below that, the chance of seeing it sinks below .80.</p>
+<p><strong>f)</strong> Then you get <strong>0.56</strong> instead of 0.5176. That <code>sd()</code> throws the twenty plants on one heap and so counts the difference <em>between</em> the two groups as spread too. And that difference is exactly what you want to measure — it doesn’t belong in the ruler you measure it with.</p>
+<p><strong>g)</strong> 5.526 − 5.032 = <strong>0.49 grams</strong>.</p>
+<p><strong>h)</strong> <code>power.t.test(n = 10, delta = 0.49, sd = 0.5176)$power</code> gives <strong>.52</strong>. That is the coin from the start of this exercise, but for real now: a design like that finds a difference of this size about as often as it doesn’t. And notice what you did <em>not</em> do — calculate a Cohen’s <em>d</em> from the data. Everything stayed in grams; the knob did the work.</p>
+<p><strong>i)</strong> Because power is about the long run and this study was one throw: at .52 about half of such studies find the difference, and this one landed in that half by <strong>chance</strong>. A design that mostly misses something doesn’t always miss it.</p>
+<p><strong>j)</strong> <strong>Bigger.</strong> To make the cut with little power, chance has to lend a hand, so precisely the studies in which the difference happened to come out big get through; those in which it came out small stay in the drawer. Averaged over the whole pile, the successful studies therefore report too big an effect.</p>
+<p>And then the trickiest bit of this whole exercise, so read it slowly. That holds for the <strong>pile</strong>. About <strong>this one</strong> study it says nothing: which of the hundred you have in your hands, you can’t tell from it. You know something about the pile and nothing about the single draw, and that is why you may <em>not</em> write down here that our 0.49 grams will probably be fake. What you <em>do</em> write down contains two things that are both true and that seem to pull against each other: <em>that</em> a difference was found, and that its <strong>size</strong> is shaky with this design. A sentence that names only one of those two is half of it.</p>
+<p><strong>Z)</strong> The first part you may believe, the second not the way it looks.</p>
+<p>The assumptions of the test are in good shape: the twenty weights are reasonably symmetrical, and the two spreads are not far apart — 0.58 against 0.44, a ratio of 1.32, and the rule of thumb in this book is under 2. Every plant was weighed once.</p>
+<p>But at <strong>h)</strong> something else is going on, and it is worth mentioning because half the research world falls into it. At b) up to and including e) you put in an effect that you <strong>chose yourself</strong> — power .80, <em>d</em> = 0.5, <em>d</em> = 1.32 — and then the outcome is a property of your <strong>design</strong>. At h) you put in an effect that came from your <strong>own data</strong>. A post-hoc power like that tells you nothing new: with a fixed number of plants and a fixed spread it moves one-to-one with the <em>p</em> you already had. A small <em>p</em> always gives a high observed power, a large <em>p</em> always a low one. So you have written down the same result a second time, in different units.</p>
+<p>The way back:</p>
+<ul>
+<li><strong>Stands:</strong> everything at b) up to and including g). Those are questions about the design — how many plants, which power, which effect — and they stand apart from what happened to come out of this one experiment.</li>
+<li><strong>You redo:</strong> the reading of the .52 at h). Read it as <em>“for a difference of 0.49 grams, a size I think worth the trouble, this design is weak”</em> and not as <em>“this study had power .52”</em>. The first is a statement about the design and is useful; the second is the <em>p</em> dressed up as something else.</li>
+</ul>
+<p><em>That</em> is why a power calculation belongs <strong>before</strong> the study and not after it. And <em>that</em> is why the Final task below works out the power for feed 1 with <em>d</em> = 0.5, an effect we choose ourselves — and not with the difference that happened to be there.</p>
+</div>
+</div>
+</div>
+<div class="kicker">
+<p>final task</p>
+</div>
+</section>
+<section id="with-power-glasses-back-to-the-plants" class="level2">
+<h2 class="anchored" data-anchor-id="with-power-glasses-back-to-the-plants">With power glasses, back to the plants</h2>
+<p><span class="begrippen"><em>t</em>-test · recounting power · honest conclusion</span></p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="First as in the book — the twelve stones">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>First as in the book — the twelve stones
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"stones.csv"</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># how many stones do we actually have</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># nrow() → 12</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(d)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co"># and so how little that p rests on</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>model.carat <span class="ot">&lt;-</span> <span class="fu">lm</span>(shine <span class="sc">~</span> carat, <span class="at">data =</span> d)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co"># summary() → .049</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.carat)<span class="sc">$</span>coefficients[<span class="dv">2</span>, <span class="dv">4</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p>That <em>p</em> = .049 from just now hangs by a silken thread: with <em>n</em> = 12, one different stone could easily have pushed the result back over the line. That thread is called power.</p>
+<p><strong>Now you</strong> — still the little plants, and then the question you can’t see from one dataset: how often would this study have <em>found</em> the effect at all?</p>
+<p>This is the closer of the whole chapter: the <em>p</em>-value and power come together in one task. Remember the plants from the <em>p</em>-value exercise: thirty plants, three jars of feed. Feed 2 only just made the cut there (<em>p</em> = .048) — but feed 1 came back with <em>p</em> = .25, “nowhere near significant”. Time to reread that judgement with power glasses on.</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · set up the other pair">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · set up the other pair
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pg <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"plantgrowth.csv"</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>other <span class="ot">&lt;-</span> pg[pg<span class="sc">$</span>group <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"water"</span>, <span class="st">"feed1"</span>), ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><span class="even-checken"><code>table(other$group)</code> should give <strong>ten and ten</strong>, and feed 2 should no longer be among them.</span></p>
+</div>
+</div>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Final task">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Final task
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> Run the test: <code>t.test(weight ~ group, data = other)</code>. (report <em>t</em>, <em>df</em> and <em>p</em>)</p>
+<p><strong>b)</strong> Look at the two means. Which way did the difference go, and what is odd about that? (both <em>M</em>s, and one sentence)</p>
+<p><strong>c)</strong> How strong <em>was</em> this study really, with ten plants per group? Work out the power for a medium-sized effect, <em>d</em> = 0.5. (report the power)</p>
+<p><strong>d)</strong> Feel it: build a thousand worlds in which that medium-sized effect really exists, with ten per group, and count how often the test picks it up. Set <code>set.seed(42)</code> first. (report the counted share, and compare it with c)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co"># var.equal = FALSE is the default: every world gets a Welch test</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">replicate</span>(<span class="dv">1000</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">t.test</span>(<span class="fu">rnorm</span>(<span class="dv">10</span>, <span class="fl">0.5</span>), <span class="fu">rnorm</span>(<span class="dv">10</span>, <span class="dv">0</span>), <span class="at">var.equal =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>p.value <span class="sc">&lt;</span> .<span class="dv">05</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>e)</strong> How big is the chance that this study <strong>misses</strong> a real medium-sized effect? (one number, and how you get it from c))</p>
+<p><strong>f)</strong> How many plants per group would the researchers have needed for the norm of .80? You already know the answer from this exercise — work it out again to be sure. (report <em>n</em> per group)</p>
+<p><strong>g)</strong> What <em>may</em> you say on the basis of <em>p</em> = .25? (one sentence, about the plants and not about the test)</p>
+<p><strong>h)</strong> And what may you <em>not</em> conclude from it? (one sentence)</p>
+<p><strong>i)</strong> There is also a trap on the <em>other</em> side. Low power means “this study couldn’t see it” — why does it <em>not</em> mean “so the effect secretly does exist”? (one sentence)</p>
+<p><strong>j)</strong> Write the honest conclusion about feed 1, in two or three sentences. (the result, the power, and what stays open; more than one answer is right — which sentences you choose is up to you, <em>what</em> belongs in them is not)</p>
+<p><strong>Z)</strong> Can you believe everything above? Look at the spread of the two groups (<code>tapply(other$weight, other$group, sd)</code>) and at the shape of the twenty weights. And at c) up to and including f), mind <em>where</em> the effect of 0.5 comes from: from the data, or from you?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Answer — open after your own attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Answer — open after your own attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> <em>t</em>(16.52) = −1.19, <em>p</em> = .25. Not significant, and not on the edge — this is well wide of it.</p>
+<p><strong>b)</strong> Feed 1 gave 4.66 grams on average, the control plants 5.03. So the difference even went the “wrong” way: the treated plants weighed <em>less</em> than the untreated ones. With a non-significant result that is no counter-evidence — it is exactly what you expect when there is nothing and chance picks a side.</p>
+<p><strong>c)</strong> <code>power.t.test(n = 10, delta = 0.5, sd = 1)</code> gives power ≈ <strong>.18</strong>.</p>
+<p><strong>d)</strong> About <strong>.18</strong> — with <code>set.seed(42)</code> it says .181. That is the same outcome as at c), but counted now instead of calculated: a good eight out of ten such studies miss an effect that is guaranteed to be in there. With a different starting number, .15 or .19 comes out; a thousand worlds is itself only one run.</p>
+<p><strong>e)</strong> 1 − .18 = <strong>.82</strong>. That is the chance of a Type II error: there <em>is</em> something, and this study doesn’t see it. Four times out of five.</p>
+<p><strong>f)</strong> <strong>64 per group</strong>, the same number as earlier in this exercise. The researchers had ten.</p>
+<p><strong>g)</strong> That chance alone makes a difference like that effortlessly — in a quarter of the worlds — so these plants give no sign that feed 1 does anything.</p>
+<p><strong>h)</strong> <em>Not</em> that feed 1 doesn’t work. “Not significant” means <em>not shown</em>, not <em>shown that there is nothing</em>. Absence of evidence is not evidence of absence.</p>
+<p><strong>i)</strong> Because low power is a statement about what this study <em>could</em> see, and not about what there is. It knocks the conclusion “doesn’t work” down, but doesn’t put a conclusion “does work” in its place. What remains is an open question — and an open question is an answer too.</p>
+<p><strong>j)</strong> More than one answer is right; there is no prescribed wording. For example:</p>
+<blockquote class="blockquote">
+<p>Feed 1 gave no demonstrable difference in dry weight compared with the control, <em>t</em>(16.52) = −1.19, <em>p</em> = .25. With ten plants per group, however, this design had only a .18 chance of finding a medium-sized effect, so a real effect could easily have been missed here. On the basis of these data, the question of whether feed 1 works has not been answered but has stayed open.</p>
+</blockquote>
+<p>What belongs in it: the result, the power, and that it stays an open question. What doesn’t belong in it: “the treatment doesn’t work” — and not “it probably does work” either.</p>
+<p><strong>Z)</strong> Yes, here you may — and note the difference with <em>Your turn</em> above.</p>
+<p>The assumptions are in reasonable shape. The spreads are <em>SD</em> = 0.79 for feed 1 and 0.58 for the control, a ratio of 1.36, and the rule of thumb in this book is under 2. The weights are reasonably symmetrical and every plant was weighed once.</p>
+<p>More important is where that effect of 0.5 comes from: <strong>from you</strong>, not from the data. You did not ask “how strong was this study for the difference that happened to be there”, because then you would have written down the <em>p</em> from a) a second time. You asked: <em>“suppose there were a medium-sized effect — would this design have seen it?”</em> That is a question about the design, and it <em>can</em> be answered without going round in circles. Exactly the trap that <em>Your turn</em> let you walk into at h).</p>
+<p>The way back:</p>
+<ul>
+<li><strong>Stands:</strong> the means at b), and the power at c) up to and including f). The first are adding and dividing; the second are about the design and not about this result.</li>
+<li><strong>You redo:</strong> the <em>p</em> at a), and with it the judgement at g). That leans on the shape of the weights and on the shared spread.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="kicker">
+<p>reporting</p>
+</div>
+</section>
+<section id="write-it-up-like-a-researcher" class="level2">
+<h2 class="anchored" data-anchor-id="write-it-up-like-a-researcher">Write it up like a researcher</h2>
+<p><span class="begrippen">reporting non-significance honestly · mentioning power</span></p>
+<div class="apa callout callout-style-default callout-note callout-titled" title="Reporting">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Reporting
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>How do you report “found nothing” without lying? Not with <em>“the treatment doesn’t work”</em> — the test never said that. And not by tucking the result out of sight either. Like this:</p>
+<blockquote class="blockquote">
+<p>To find out whether feed 1 affected the dry weight of plants, we compared ten treated plants with ten untreated ones. The treated plants weighed on average 4.66 g (<em>SD</em> = 0.79), the untreated ones 5.03 g (<em>SD</em> = 0.58); that difference was not significant, <em>t</em>(16.52) = −1.19, <em>p</em> = .25. With ten plants per group, however, the study had little power (.18 for a medium-sized effect, <em>d</em> = 0.50), so a real effect could easily have been missed here.</p>
+</blockquote>
+<p>Look at what that last sentence does: it doesn’t say “the treatment does nothing” and not “it secretly <em>does</em> do something” either — it tells exactly how far the eyesight of this study reached, and leaves the question neatly open. That is no feeble compromise; that is the truth. Otherwise everything as you know it: <em>only</em> the symbols (<em>SD</em>, <em>t</em>, <em>p</em>, <em>d</em>) in italics, the ordinary words upright; past tense, because you are telling what was <em>found</em>; and the sentences stand on their own feet — whoever lifts them out of this exercise still understands them.</p>
+<p>Your turn: back to the researcher from the start of this exercise. Her report said <em>“the intervention proved ineffective”</em> — rewrite that sentence into an honest report. You have to work with: <em>p</em> = .21, and the power of about .26 that we worked out. Two to three sentences; you may borrow the shape of the model sentence above.</p>
+</div>
+</div>
+<div class="kicker">
+<p>exam practice</p>
+</div>
+</section>
+<section id="exam-style-questions" class="level2">
+<h2 class="anchored" data-anchor-id="exam-style-questions">Exam-style questions</h2>
+<p><span class="begrippen">what “not significant” does say · Type I and II · post-hoc power · counting versus calculating</span></p>
+<p>These six have the form in which an exam would ask about this topic: four options, and exactly one is the best — the other three may well <em>sound</em> true and still not be the best answer. There is no heavy arithmetic in them: question 2 is a subtraction and question 3 a ratio you may estimate.</p>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Exam-style questions">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exam-style questions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>1.</strong> A researcher compares two groups of fifteen people and finds <em>p</em> = .21. Her report says: <em>“the intervention proved ineffective.”</em> For a medium-sized effect (<em>d</em> = 0.5), her design had a power of .26. Which reading is the best?</p>
+<ol type="a">
+<li>The intervention doesn’t work, and with fifteen per group that has been shown well enough.</li>
+<li>This design had a .74 chance of <em>missing</em> a medium-sized effect, so the question has stayed open.</li>
+<li>Because the power was so low and there was a difference in the right direction <em>anyway</em>, the effect of the intervention probably does exist after all.</li>
+<li>With fifteen per group the study was too small for this question, so this result should never have been reported at all.</li>
+</ol>
+<p><strong>2.</strong> With ten participants per group, the power for a medium-sized effect is .18, and you test with α = .05. How big is the chance of a Type I error, and how big that of a Type II error?</p>
+<ol type="a">
+<li>Type I .05 · Type II .18</li>
+<li>Type I .05 · Type II .82</li>
+<li>Type I .18 · Type II .82</li>
+<li>Type I .82 · Type II .05</li>
+</ol>
+<p><strong>3.</strong> For a medium-sized effect (<em>d</em> = 0.5) you need 64 participants per group to reach power .80. The real effect turns out to be not medium-sized but small: <em>d</em> = 0.2. How many participants per group do you need then?</p>
+<ol type="a">
+<li>96</li>
+<li>160</li>
+<li>394</li>
+<li>Just as many, 64: the number hangs on the norm of .80, and that doesn’t change.</li>
+</ol>
+<p><strong>4.</strong> Ten plants per group, and as <code>delta</code> you fill in not an effect you choose yourself but the difference you <em>measured</em>: 0.49 grams, with a shared spread of 0.5176 grams. <code>power.t.test()</code> then gives a power of .52. What does that number say?</p>
+<ol type="a">
+<li>That this study had a 52% chance of finding the effect of the feed on the dry weight, and so misses more often than a good design would.</li>
+<li>That you should have stopped: below the norm of .80 you may not report a result, however convincing the difference looks.</li>
+<li>That the difference found was probably chance, because .52 is hardly better than a coin, and you don’t build a conclusion on a design that misses it as often as it finds it.</li>
+<li>Nothing new about this result: with a fixed number of plants and a fixed spread, a post-hoc power like that moves one-to-one with the <em>p</em> you already had, so you write down the same result a second time in different units.</li>
+</ol>
+<p><strong>5.</strong> Imagine a hundred such designs, each with exactly the same real effect in it and each with power .52. You look only at the roughly half that reach “significant”. How big does the reported difference come out on average in <em>that</em> half?</p>
+<ol type="a">
+<li>On average as big as the real effect, because chance works both ways.</li>
+<li>On average smaller than the real effect, because the very biggest differences are left out as outliers.</li>
+<li>On average bigger than the real effect, because to make the cut chance has to lend a hand.</li>
+<li>Nothing can be said about that: every study draws its own sample.</li>
+</ol>
+<p><strong>6.</strong> <code>power.t.test(n = 15, delta = 0.5, sd = 1)</code> gives .26. If you use <code>set.seed(42)</code> to build a thousand worlds in which that effect really is present, and count how often the <em>t</em>-test gives <em>p</em> &lt; .05, it comes to 245 out of 1000. What is going on here?</p>
+<ol type="a">
+<li>The simulation is wrong: with <code>set.seed(42)</code> the outcome is fixed, so it should simply come out at .26 and not something else.</li>
+<li>The .26 is the chance itself, and .245 is what a thousand draws from that chance showed.</li>
+<li>The .245 still needs rounding, and .25 is close enough to .26 to count as the same number.</li>
+<li>The simulation runs Welch while <code>power.t.test()</code> calculates with the pooled test, and <em>that</em> is where the whole difference of fifteen thousandths sits.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Answer — open after your own attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Answer — open after your own attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>1 b · 2 b · 3 c · 4 d · 5 c · 6 b</strong></p>
+<p>Below, for each question, is <em>why</em> — and why the other three options are tempting. If you got one right, you can skip it.</p>
+<p><strong>1. b.</strong> Not shown is not the same as shown that there is nothing, and with a power of .26 that is no hair-splitting but the whole story. <strong>a</strong> is the sentence from her report, neatly written down — and that is exactly why it stands so easily. <strong>c</strong> turns the error round instead of repairing it: low power says what this study <em>could</em> see, not what there <em>is</em>. It knocks the conclusion <em>“doesn’t work”</em> down and doesn’t put a conclusion <em>“does work”</em> in its place. <strong>d</strong> is the overcorrection. A small study may simply be reported; it just has to say how far its eyesight reached.</p>
+<p><strong>2. b.</strong> The Type I error is the false alarm, and you chose that chance yourself: α = .05. The Type II error is the missed catch, and that is 1 − power = 1 − .18 = .82. <strong>a</strong> mixes up power and Type II error: .18 is the chance that you <em>do</em> see the effect. <strong>c</strong> replaces the α with the power, and that is the error that confuses the two kinds of world — the Type I error is about worlds in which there is nothing, the Type II error about worlds in which there <em>is</em> something. <strong>d</strong> swaps the two numbers, and that is absurd at once: then raising a false alarm four times out of five would be an accepted agreement.</p>
+<p><strong>3. c.</strong> The number does not follow the shrinking of the effect but its <strong>square</strong>. A <em>d</em> of 0.2 is 2.5 times smaller than 0.5, and 2.5² = 6.25, so you expect a good six times as many participants. Recomputed, it is 394 against 64, and that is 6.16 times. So the 6.25 is a rule of thumb and not an exact law: 6.25 × 64 would give 400. And it is not down to rounding to whole participants — unrounded they are 63.77 and 393.41, and that ratio is 6.17, still not 6.25. For choosing your answer that is enough: from “a good six times” follows 394 and none of the other three. <strong>b</strong> is the arithmetic error lying right next to it: 64 × 2.5 = 160, as if the number grew in direct proportion to the effect. <strong>a</strong> is 64 × 1.5 = 96 and is even further off. <strong>d</strong> holds the norm of .80 fixed and lets go of the effect, while it is precisely the effect that changes here — the whole exercise is about those two hanging together.</p>
+<p><strong>4. d.</strong> A post-hoc power works with an effect that comes from your own data, and then, with a fixed number and a fixed spread, it moves one-to-one with the <em>p</em>: a small <em>p</em> always gives a high observed power, a large <em>p</em> always a low one. You have written down the same result a second time, in different units. <strong>a</strong> is the reading half the research world gives it, and it is the circle itself: you act as if that 0.49 grams is the <em>real</em> effect, while it is the estimate you just drew from this one sample. <strong>b</strong> invents a ban that doesn’t exist. <strong>c</strong> sounds modest and says something this number <em>cannot</em> say at all: a power is about how often you would <em>find</em> something across many studies, never about whether <em>your</em> difference was chance. That question is asked by a test, and a test doesn’t answer it with yes or no either.</p>
+<p>Note that there <em>is</em> an honest reading of .52, and it is at <strong>Z)</strong> above: <em>“for a difference of 0.49 grams, a size I think worth the trouble, this design is weak.”</em> The difference with <strong>a</strong> is in one word. In <strong>a</strong>, 0.49 is <em>the effect that is there</em>; in the honest reading, 0.49 is <em>a size I am calling worth the trouble in advance</em>. The first you take from your data, and then you go round in circles; the second you choose yourself, and then it is about your <strong>design</strong>.</p>
+<p><strong>5. c.</strong> To make the cut with little power, chance has to cooperate, so precisely the studies in which the difference happened to come out big get through. Over the whole pile, the successful studies therefore report too big an effect. <strong>a</strong> sounds fair and forgets the sieve: chance does indeed work both ways, but only one of those two ways makes it into print. <strong>b</strong> invents a clean-up that happens nowhere here. <strong>d</strong> is true about one study and not about the pile — and that distinction is exactly what this question tests. About the pile you know this; about <em>your</em> one study you don’t, and that is why you may <em>not</em> conclude from this answer that your difference found will probably be fake.</p>
+<p><strong>6. b.</strong> The .26 is the chance, the .245 is a count from a thousand draws of that chance. (That .26 is also a rounded number, by the way — in full the chance is .2619 — but it comes from a formula and not from a run, and <em>that</em> is the difference this question is about.) <strong>a</strong> confuses a starting number with a guarantee: <code>set.seed(42)</code> makes the count repeatable, not exact. <strong>c</strong> wants to polish the gap away with rounding, but rounding doesn’t change the measurement: .25 is still a different value from .26, and what you see here is real wobble and not a way of writing. <strong>d</strong> names a <strong>real</strong> difference, just not the difference you are looking for: run those same thousand worlds with <code>var.equal = TRUE</code>, and the same starting number counts .246 instead of .245 — the code block below works that out for you. One thousandth, then, and the gap to .26 is fifteen.</p>
+<p>If you want to see for yourself where the numbers from question 3 and question 6 come from — none of them was typed in:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># question 3 — the number goes with the SQUARE of the shrinking → 6.25</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>(<span class="fl">0.5</span> <span class="sc">/</span> <span class="fl">0.2</span>)<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co"># question 3 — and how many times 64 really goes into 394 → 6.16</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="dv">394</span> <span class="sc">/</span> <span class="dv">64</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co"># question 3 — that is why the rule of thumb is a rule of thumb: 6.25 x 64 → 400</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="fl">6.25</span> <span class="sc">*</span> <span class="dv">64</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>n05 <span class="ot">&lt;-</span> <span class="fu">power.t.test</span>(<span class="at">delta =</span> <span class="fl">0.5</span>, <span class="at">sd =</span> <span class="dv">1</span>, <span class="at">power =</span> .<span class="dv">80</span>)<span class="sc">$</span>n</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>n02 <span class="ot">&lt;-</span> <span class="fu">power.t.test</span>(<span class="at">delta =</span> <span class="fl">0.2</span>, <span class="at">sd =</span> <span class="dv">1</span>, <span class="at">power =</span> .<span class="dv">80</span>)<span class="sc">$</span>n</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="co"># question 3 — and unrounded there are this many, with their ratio → 63.77  393.41  6.17</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(n05, n02, n02 <span class="sc">/</span> n05)</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="co"># questions 3a and 3b — where those two distractors come from → 96  160</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="dv">64</span> <span class="sc">*</span> <span class="fl">1.5</span>, <span class="dv">64</span> <span class="sc">*</span> <span class="fl">2.5</span>)</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="co"># question 6 — the count the question turns on, with Welch → 0.245</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">replicate</span>(<span class="dv">1000</span>,</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">t.test</span>(<span class="fu">rnorm</span>(<span class="dv">15</span>, <span class="fl">0.5</span>), <span class="fu">rnorm</span>(<span class="dv">15</span>, <span class="dv">0</span>), <span class="at">var.equal =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>p.value <span class="sc">&lt;</span> .<span class="dv">05</span>))</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a><span class="co"># question 6d — and the same thousand worlds with the pooled test → 0.246</span></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">replicate</span>(<span class="dv">1000</span>,</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">t.test</span>(<span class="fu">rnorm</span>(<span class="dv">15</span>, <span class="fl">0.5</span>), <span class="fu">rnorm</span>(<span class="dv">15</span>, <span class="dv">0</span>), <span class="at">var.equal =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>p.value <span class="sc">&lt;</span> .<span class="dv">05</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<div class="boekvorm" data-w="W7">
+<p>◠ <strong>Same shape in the book</strong></p>
+<p>Here: a thousand worlds in which the effect really exists, and counting how often your study sees it — that share is the power.</p>
+<p>In the book: <strong><a href="https://countcamp.org/en/book/h6.html">Chapter 6 — How Do You Decide?</a></strong></p>
+<p><em>There deciding becomes a trade-off between two errors: seeing the ghost that isn’t there, and missing what is there — and why we guard the first strictly and let the second quietly happen.</em></p>
+</div>
+
+
+</section>
+
+
+<div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>Every number in this exercise has been recomputed with <code>power.t.test()</code> in R and with the simulation in <em>Feel it</em> — computed, not typed in. Medium-sized effect = Cohen’s <em>d</em> = 0.5 (Cohen, 1988).<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section></div></main> 
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../20_blokken/blok_p_waarde.html" class="pagination-link" aria-label="Exercise 6.1 · The p-value">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Exercise 6.1 · The p-value</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../90_basishandelingen.html" class="pagination-link" aria-label="Basic moves in R">
+        <span class="nav-page-text">Basic moves in R</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> 
+<button id="toc-toggle" onclick="document.documentElement.classList.toggle('toc-weg'); this.textContent=document.documentElement.classList.contains('toc-weg')?'☰ contents':'⌫ hide contents';">⌫ hide contents</button>
+
+
+
+
+</body></html>
+<!-- countcamp-oefenboek r lab-commit=142bc0a4b9be473c8c57f791d54e7b38b81fe6d0 geleverd=2026-12-09T21:37:03 -->
