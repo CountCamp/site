@@ -64,6 +64,18 @@ REPO = os.path.dirname(HIER)
 MERK = re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_NOG_KIEZEN\b")
 SOORTEN = (".html", ".json", ".xml")
 TOON = 12
+# Merken waarbij "kies de waarde" niet zegt wat er moet (ronde 5, 7-12-2026). Het
+# sjabloon agenda/agenda.ejs zet ze; zie de kop daarvan.
+UITLEG = {
+    "DOORGAAT_NOG_KIEZEN": "de dag van doorgaan_bekend is voorbij, en de les of cursus zegt nog "
+                           "niet of hij doorgaat. Zet in agenda/lessen.yml bij dat blok "
+                           "doorgaat: ja of doorgaat: nee.",
+    "BOUWDAG_NAGEBOOTST_NOG_KIEZEN": "deze bouw rekende met AGENDA_BOUWDAG in plaats van de echte "
+                                     "dag (een proefdruk \"alsof het ... is\"). Bouw opnieuw zonder "
+                                     "die variabele.",
+    "BOUWDAG_ONLEESBAAR_NOG_KIEZEN": "AGENDA_BOUWDAG staat in de omgeving, maar is geen JJJJ-MM-DD. "
+                                     "Haal hem weg.",
+}
 
 
 def profiel_uit_omgeving() -> str | None:
@@ -127,6 +139,9 @@ def main() -> int:
         print("    " + rel + ": " + ", ".join(f"{m} ({n}x)" if n > 1 else m for m, n in sorted(v.items())))
     if len(vondsten) > TOON:
         print(f"    ... en nog {len(vondsten) - TOON} bestand(en)")
+    for m in merken:
+        if m in UITLEG:
+            print(f"  {m}: {UITLEG[m]}")
     if not streng:
         print("  Een proefdruk mag dit laten zien; een echte bouw zakt hierop.")
         return 0

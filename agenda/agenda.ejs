@@ -87,6 +87,34 @@
    kaart, want "krijg je uiterlijk donderdag" is voor wie op vrijdag betaalt een
    belofte die al voorbij is. Bij "Doorgaan of niet" ook, sinds de testlezer van
    ronde 4 ("op vrijdag leest het als een beslissing die ik gemist heb").
+
+   DOORGAAT (7-12-2026, ronde 5; Ben, gevraagd of er een veld moest komen dat C op
+   donderdag 10-12 zet en publiceert: "Bouwen"). Dezelfde testlezer las de kaart op
+   vrijdag: "hoor je uiterlijk donderdag", een dag in het verleden, zonder uitkomst.
+   Het veld doorgaat zegt de uitkomst: leeg = nog niet besloten (de kaart zoals in
+   ronde 4), "ja" of "nee". Bij ja wordt de regel "Doorgaan: ja, de les gaat
+   door". Bij nee staat vet bovenaan de kaart, boven de datum, "Deze les gaat niet
+   door. Heb je betaald, dan krijg je je geld terug." (Bens zin van 5-12: "gaat de
+   les niet door, dan krijg je je geld terug"), en verdwijnen de knop, de
+   betaalzin en de regels Aanmelden, Proeftentamen (die belooft dan iets wat niet
+   komt) en Prijs. Na een besluit verdwijnt ook de regel Groep. Waarom bovenaan en
+   waarom zonder Groep: de testlezers van ronde 5, bij doorgaanFeit en bij de kaart.
+   De JSON-LD wordt bij nee EventCancelled, en blijft verder zoals hij was: Google vraagt
+   bij een afgelast evenement alleen eventStatus te veranderen ("keep all values
+   as the same as they were before the cancelation", nagelezen 7-12-2026).
+   De wachter: is de dag van doorgaan_bekend bij de bouw voorbij en doorgaat nog
+   leeg, dan komt er DOORGAAT_NOG_KIEZEN op de kaart, en zakt de echte bouw
+   (_tools/invulwacht.py). Op de dag zelf nog niet: dan klopt "uiterlijk
+   donderdag" nog. Geldt voor een losse les en een cursus (doorgaanFeit).
+
+   DE DAG VAN DE BOUW (ronde 5). Alles hierboven dat "voorbij" of "dicht" zegt,
+   rekent met de dag waarop de site gebouwd wordt (in UTC). Een statische site
+   verandert pas bij de volgende bouw: publish.yml bouwt bij een push naar main en
+   met de hand, niet op een vaste tijd. Voor een proefdruk "alsof het vrijdag is"
+   kan die dag worden nagebootst: AGENDA_BOUWDAG=JJJJ-MM-DD in de omgeving van
+   quarto (gemeten op 1.9.38: het sjabloon leest de omgeving via Deno.env). Dan
+   staat er bovenaan een merk, zodat zo'n bouw nooit de echte site wordt; een
+   waarde die geen datum is, wordt ook een merk, in plaats van stil de echte dag.
    ============================================================ */
 const MAANDEN = ["januari", "februari", "maart", "april", "mei", "juni", "juli",
   "augustus", "september", "oktober", "november", "december"];
@@ -197,7 +225,12 @@ const mailAdres = (() => {
 const mailRegel = mailAdres !== ""
   ? "De knop opent een mail aan " + html(mailAdres) + ", met het vak al ingevuld. Versturen is genoeg."
   : "";
-const vandaag = new Date().toISOString().slice(0, 10);
+// De dag van de bouw, of de nagebootste (AGENDA_BOUWDAG; zie de kop).
+const bouwdag = (() => {
+  try { return typeof Deno !== "undefined" ? tekst(Deno.env.get("AGENDA_BOUWDAG")) : ""; } catch (e) { return ""; }
+})();
+const vandaag = isDatum(bouwdag) ? bouwdag : new Date().toISOString().slice(0, 10);
+const bouwdagMerk = bouwdag === "" ? "" : (isDatum(bouwdag) ? "BOUWDAG_NAGEBOOTST_NOG_KIEZEN" : "BOUWDAG_ONLEESBAAR_NOG_KIEZEN");
 const ankerVan = (les) => (/^[a-z0-9-]+$/.test(tekst(les.anker)) ? tekst(les.anker) : "les");
 // De lessen van een cursus, elk veld nagekeken zoals bij een losse les; null als
 // het blok geen cursus is.
@@ -275,10 +308,53 @@ function laatStaart(les, dag, sluit, wat) {
   if (v !== "meteen") return "; " + html(v);
   return later ? "; meld je je later aan, dan " + wat + " meteen" : "";
 }
+// doorgaat (ronde 5): "" nog niet besloten, "ja", "nee", of een merk. Een open merk
+// blijft zoals het is; elke andere waarde (ook true of false) wordt
+// DOORGAAT_ONLEESBAAR_NOG_KIEZEN: drie toestanden laten zich niet raden.
+function doorgaatVan(les) {
+  const s = tekst(les.doorgaat);
+  if (s === "" || /^(ja|nee)$/i.test(s)) return s.toLowerCase();
+  return OPEN.test(s) ? s : "DOORGAAT_ONLEESBAAR_NOG_KIEZEN";
+}
+// De regel over doorgaan, voor een losse les en een cursus (soort: "les" of
+// "cursus"): { dt, dd }, of null als er geen regel komt. Besloten: de uitkomst, ook
+// als doorgaan_bekend ontbreekt. Nog niet besloten: "hoor je uiterlijk <dag>" zoals
+// in ronde 4, met de staart voor wie laat komt; is die dag bij de bouw voorbij, dan
+// in plaats van de staart het merk DOORGAAT_NOG_KIEZEN (de wachter, zie de kop).
+// Bij nee geen regel: dat staat dan vet bovenaan de kaart (afgelastZin). Eerst stond
+// het hier, als zevende regel, en de testlezer van ronde 5 die al betaald had, was
+// bij de datum bovenaan al gerustgesteld ("als ik iets gehaaster was geweest, had ik
+// zondag gewoon gaan zitten").
+function doorgaanFeit(les, doorgaan, sluit, soort) {
+  const d = doorgaatVan(les);
+  if (d === "ja") return { dt: "Doorgaan", dd: "ja, de " + soort + " gaat door" };
+  if (d === "nee") return null;
+  if (d !== "") return { dt: "Doorgaan", dd: html(d) };
+  if (doorgaan === "") return null;
+  const verlopen = isDatum(doorgaan) && vandaag > doorgaan;
+  return { dt: "Doorgaan of niet", dd: "hoor je uiterlijk " + datum(doorgaan)
+    + (verlopen ? "; DOORGAAT_NOG_KIEZEN" : laatStaart(les, doorgaan, sluit, "hoor je het")) };
+}
+// Bovenaan een afgelaste kaart (doorgaat: nee), naar Bens zin van 5-12: "gaat de les
+// niet door, dan krijg je je geld terug".
+const afgelastZin = (soort) => "Deze " + soort + " gaat niet door. Heb je betaald, dan krijg je je geld terug.";
+// De betaalzin boven de knop op een kaart met doorgaat: ja. Daar zegt de kaart al dat
+// hij doorgaat, en "gaat de les niet door, dan krijg je je geld terug" twee regels
+// onder "ja, de les gaat door" trok bij de testlezer de zekerheid terug; de
+// neerlandicus (ronde 5): niet onwaar, wel een tegenstrijdig signaal. Dan alleen de
+// eerste helft, Bens eigen woorden. Alleen precies die staart valt weg; staat de zin
+// anders in index.qmd, dan blijft hij heel. In "Hoe het werkt" staat hij altijd heel.
+const zonderGeldTerug = (zin) => {
+  const m = /^([^;]+); gaat de (les|cursus) niet door, dan krijg je je geld terug\.$/.exec(zin);
+  return m ? m[1] + "." : zin;
+};
 const komend = items.filter((les) => { const d = laatsteDag(les); return !isDatum(d) || d >= vandaag; });
 const prijsKlopt = (s) => /^\d{1,4}$/.test(s);
 const PERSOON = { "@type": "Person", "name": "Benjamin Telkamp", "url": "https://countcamp.org/" };
 %>
+<% if (bouwdagMerk !== "") { %>
+<p class="cc-les-open"><%= bouwdagMerk %>: <%= isDatum(bouwdag) ? "deze bladzij is gebouwd alsof het " + datum(bouwdag) + " is (AGENDA_BOUWDAG)." : "AGENDA_BOUWDAG is geen datum (" + html(bouwdag) + "); gebouwd met de echte dag." %> Een echte bouw zakt hierop.</p>
+<% } %>
 <% if (komend.length === 0) { %>
 <p class="cc-les-geen">Er staat nu geen les gepland.</p>
 <% } %>
@@ -311,6 +387,12 @@ for (const les of komend) {
   // Niet verplicht: de dag waarop je uiterlijk hoort of hij doorgaat (testlezer, ronde 2:
   // "ik betaal en weet niet wanneer ik hoor of hij doorgaat").
   const doorgaan = tekst(les.doorgaan_bekend) === "" ? "" : veld(les, "doorgaan_bekend", isDatum);
+  // doorgaat (ronde 5). nee: de uitkomst bovenaan, geen knop, geen regels Aanmelden,
+  // Prijs of Groep, EventCancelled. Besloten (ja of nee): geen regel Groep meer; "gaat
+  // door vanaf 7 deelnemers" boven de uitkomst las de testlezer als nog open, en bij
+  // nee "€ 35" als "kan ik nog kopen".
+  const afgelast = doorgaatVan(les) === "nee";
+  const besloten = afgelast || doorgaatVan(les) === "ja";
   const voorbereiding = !lessen && !van && isJa(les.in_voorbereiding);
 %>
 <article class="cc-les<%= lessen ? " cc-cursus" : (voorbereiding ? " cc-les-voorbereiding" : "") %>" id="<%= anker %>">
@@ -318,6 +400,9 @@ for (const les of komend) {
 <p class="cc-les-wie"><%= html(les.opleiding) %><%= voor !== "" ? ", " + html(voor) : "" %> · <%= html(les.soort) %> <%= datum(tentamen) %></p>
 <% if (bevestigd !== "") { %>
 <p class="cc-les-open"><%= html(bevestigd) %>: de datums en tijden op deze kaart zijn nog een voorstel.</p>
+<% } %>
+<% if (afgelast && !voorbereiding) { %>
+<p class="cc-les-wat cc-les-dicht"><%= afgelastZin(lessen ? "cursus" : "les") %></p>
 <% } %>
 <% if (voorbereiding) {
   // ---------------------------------------------------------------- in voorbereiding
@@ -342,6 +427,7 @@ for (const les of komend) {
     + (metTentamenles ? ", en als laatste de tentamenles met het proeftentamen" : "") + "."
     + (totaal !== null ? " In totaal " + uren(totaal) + " uur." : "");
   const sluit = sluiting(les, true);
+  const feit = doorgaanFeit(les, doorgaan, sluit, "cursus");
   // De losse tentamenles die naar deze cursus wijst, als die er staat.
   const losIndex = komend.findIndex((x) => tekst(x.tentamenles_van) === tekst(les.anker));
   const los = losIndex >= 0 ? komend[losIndex] : null;
@@ -363,23 +449,34 @@ for (const les of komend) {
 <dt>Dagen</dt><dd><%= opsomming(dagen) %></dd>
 <% } %>
 <dt>Waar</dt><dd>live online</dd>
+<% if (!afgelast) { %>
 <dt>Prijs</dt><dd>€&nbsp;<%= html(prijs) %> voor de hele cursus</dd>
-<dt>Groep</dt><dd>gaat door vanaf <%= html(minimum) %> deelnemers</dd>
-<% if (doorgaan !== "") { %>
-<dt>Doorgaan of niet</dt><dd>hoor je uiterlijk <%= datum(doorgaan) %><%= laatStaart(les, doorgaan, sluit, "hoor je het") %></dd>
 <% } %>
+<% if (!besloten) { %>
+<dt>Groep</dt><dd>gaat door vanaf <%= html(minimum) %> deelnemers</dd>
+<% } %>
+<% if (feit) { %>
+<dt><%= feit.dt %></dt><dd><%= feit.dd %></dd>
+<% } %>
+<% if (!afgelast) { %>
 <dt>Aanmelden</dt><dd><%= sluit.regel %></dd>
+<% } %>
 </dl>
 <% /* De knop direct onder de feiten, het rooster eronder: een testlezer (ronde 2)
     scrolde op de telefoon door zeven lessen heen naar de knop, en de sluitdatum
-    stond dan een scherm hoger. */ %>
-<% if (sluit.dicht) { %>
+    stond dan een scherm hoger. Afgelast: geen knop; dat de cursus niet doorgaat,
+    staat dan vet bovenaan de kaart (afgelastZin). */ %>
+<% if (afgelast) { %>
+<% } else if (sluit.dicht) { %>
 <p class="cc-les-knop cc-les-dicht">Aanmelden voor deze cursus is gesloten.</p>
 <% } else { %>
-<p class="cc-les-betalen"><%= html(betalenCursus) %></p>
+<p class="cc-les-betalen"><%= html(besloten ? zonderGeldTerug(betalenCursus) : betalenCursus) %></p>
 <p class="cc-les-knop"><a class="cc-knop" href="<%= html(aanmelden) %>">Aanmelden voor de cursus</a></p>
 <% } %>
-<% if (los) { %>
+<% /* Niet op een afgelaste cursus: dan bood hij zijn laatste les los te koop aan
+    (neerlandicus, ronde 5). Of die les los doorgaat, beslist Ben; de losse kaart
+    zegt het zelf, met haar eigen doorgaat. */ %>
+<% if (los && !afgelast) { %>
 <p class="cc-les-verder">Alleen de tentamenles? Die kun je ook <a href="#<%= ankerVan(los) %>">los boeken</a>, voor €&nbsp;<%= html(losPrijs) %>.</p>
 <% } %>
 <h4 class="cc-rooster-kop">Rooster</h4>
@@ -405,7 +502,7 @@ for (const les of komend) {
       + " Voor het " + tekst(les.soort) + " van " + datum(tentamen) + ".",
     "startDate": eerste + "T" + lessen[0].begin + ":00" + zone(eerste, lessen[0].begin),
     "endDate": laatste + "T" + lessen[lessen.length - 1].eind + ":00" + zone(laatste, lessen[lessen.length - 1].eind),
-    "eventStatus": "https://schema.org/EventScheduled",
+    "eventStatus": afgelast ? "https://schema.org/EventCancelled" : "https://schema.org/EventScheduled",
     "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
     "location": { "@type": "VirtualLocation", "url": ADRES + "#" + anker },
     "inLanguage": "nl",
@@ -437,10 +534,13 @@ for (const les of komend) {
   const duur = minuten(begin, eind);
   // Niet verplicht (ronde 4): tot wanneer je je aanmeldt; leeg is geen regel.
   const sluit = sluiting(les, false);
+  const feit = doorgaanFeit(les, doorgaan, sluit, "les");
 %>
-<% if (van) { %>
+<% if (van && !afgelast) { %>
 <% /* Bovenaan, niet onderaan: een testlezer zag twee kaarten met dezelfde vaknaam
-      onder elkaar en dacht even "staat dit er dubbel?" (ronde 2). */ %>
+      onder elkaar en dacht even "staat dit er dubbel?" (ronde 2). Niet als hij
+      afgelast is: dan stond "los te boeken" onder "Deze les gaat niet door"
+      (neerlandicus, ronde 5). */ %>
 <p class="cc-les-wat">Alleen de laatste les van de <a href="#<%= ankerVan(van.cursus) %>">cursus <%= html(van.cursus.vak) %></a>: de tentamenles met het proeftentamen, los te boeken.</p>
 <% } %>
 <% if (volgt) { %>
@@ -459,22 +559,27 @@ for (const les of komend) {
 <dl class="cc-les-feiten">
 <dt>Les</dt><dd><%= datum(lesdatum) %>, <span class="<%= tijdKlasse(begin, eind) %>"><%= html(begin) %>–<%= html(eind) %></span></dd>
 <dt>Waar</dt><dd>live online</dd>
-<% if (proef !== "") { %>
+<% if (proef !== "" && !afgelast) { %>
 <dt>Proeftentamen</dt><dd>krijg je uiterlijk <%= datum(proef) %><%= laatStaart(les, proef, sluit, "krijg je het") %></dd>
 <% } %>
+<% if (!afgelast) { %>
 <dt>Prijs</dt><dd>€&nbsp;<%= html(prijs) %></dd>
-<dt>Groep</dt><dd>gaat door vanaf <%= html(minimum) %> deelnemers</dd>
-<% if (doorgaan !== "") { %>
-<dt>Doorgaan of niet</dt><dd>hoor je uiterlijk <%= datum(doorgaan) %><%= laatStaart(les, doorgaan, sluit, "hoor je het") %></dd>
 <% } %>
-<% if (sluit) { %>
+<% if (!besloten) { %>
+<dt>Groep</dt><dd>gaat door vanaf <%= html(minimum) %> deelnemers</dd>
+<% } %>
+<% if (feit) { %>
+<dt><%= feit.dt %></dt><dd><%= feit.dd %></dd>
+<% } %>
+<% if (sluit && !afgelast) { %>
 <dt>Aanmelden</dt><dd><%= sluit.regel %></dd>
 <% } %>
 </dl>
-<% if (sluit && sluit.dicht) { %>
+<% if (afgelast) { %>
+<% } else if (sluit && sluit.dicht) { %>
 <p class="cc-les-knop cc-les-dicht">Aanmelden voor deze les is gesloten.</p>
 <% } else { %>
-<p class="cc-les-betalen"><%= html(betalen) %></p>
+<p class="cc-les-betalen"><%= html(besloten ? zonderGeldTerug(betalen) : betalen) %></p>
 <p class="cc-les-knop"><a class="cc-knop" href="<%= html(aanmelden) %>">Aanmelden</a></p>
 <% } %>
 <% if (isDatum(lesdatum) && duur !== null) {
@@ -487,7 +592,7 @@ for (const les of komend) {
       + tekst(les.soort) + " van " + datum(tentamen) + ".",
     "startDate": lesdatum + "T" + begin + ":00" + zone(lesdatum, begin),
     "endDate": lesdatum + "T" + eind + ":00" + zone(lesdatum, eind),
-    "eventStatus": "https://schema.org/EventScheduled",
+    "eventStatus": afgelast ? "https://schema.org/EventCancelled" : "https://schema.org/EventScheduled",
     "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
     "location": { "@type": "VirtualLocation", "url": ADRES + "#" + anker },
     "inLanguage": "nl",

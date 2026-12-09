@@ -50,7 +50,8 @@
 #   laat_aangemeld  wat iemand krijgt die zich NA de dag van proeftentamen of
 #              doorgaan_bekend nog aanmeldt. Nu één waarde: "meteen". Dan staat
 #              achter die regels "; meld je je later aan, dan krijg je het meteen"
-#              (Proeftentamen) en "...dan hoor je het meteen" (Doorgaan of niet).
+#              (Proeftentamen) en "...dan hoor je het meteen" (Doorgaan of niet;
+#              staat doorgaat er, dan niet meer: dan staat de uitkomst er zelf).
 #              Verplicht zodra aanmelden_tot na een van die dagen ligt: anders
 #              komt er LAAT_AANGEMELD_NOG_KIEZEN op de kaart en zakt de bouw.
 #              Reden: wie op vrijdag betaalt, heeft "uiterlijk donderdag" al
@@ -63,6 +64,25 @@
 #              de testlezer twee keer). Een testlezer
 #              (ronde 2, 6-12-2026): "ik betaal 169 euro en weet niet of ik dat op
 #              de 28e hoor of pas op 2 januari". Ben kiest of en welke dag.
+#              Is die dag bij de bouw voorbij en staat doorgaat er nog niet, dan
+#              komt er DOORGAAT_NOG_KIEZEN op de kaart en zakt de echte bouw (sinds
+#              ronde 5). Op de dag zelf nog niet.
+#   doorgaat   NIET VERPLICHT (sinds ronde 5, 7-12-2026): gaat de les of cursus
+#              door? Leeg of weg: nog niet besloten, en de kaart zegt "Doorgaan of
+#              niet: hoor je uiterlijk <dag>" zoals hierboven. Anders precies één
+#              van twee waarden:
+#                ja   "Doorgaan: ja, de les gaat door", en de regel Groep valt weg.
+#                     Aanmelden blijft open tot aanmelden_tot, met dezelfde regels
+#                     als daarvoor.
+#                nee  vet bovenaan de kaart "Deze les gaat niet door. Heb je
+#                     betaald, dan krijg je je geld terug." Geen knop, geen regels
+#                     Aanmelden, Proeftentamen, Prijs of Groep; voor zoekmachines
+#                     EventCancelled. De kaart blijft staan tot de dag van de les.
+#              Een andere waarde (ook true of false) wordt
+#              DOORGAAT_ONLEESBAAR_NOG_KIEZEN. Ben, 7-12-2026, gevraagd of er een
+#              veld moest komen dat C op de doorgaan-dag zet en publiceert:
+#              "Bouwen". Aanleiding: de testlezer van ronde 4 las op vrijdag
+#              "hoor je uiterlijk donderdag" als een beslissing die ze gemist had.
 #   voor       NIET VERPLICHT: voor wie, als dat meer zegt dan de opleiding
 #              ("tweedejaars en premaster"). Komt achter de opleiding op de kaart.
 #   bevestigd  NIET VERPLICHT: staan de datums en tijden er als VOORSTEL (nog niet
@@ -135,6 +155,13 @@
 # 23.59 zijn zeg maar"): aanmelden kan tot en met zaterdag 12 december, en wie zich
 # na donderdag aanmeldt, krijgt het proeftentamen meteen. Of de les doorgaat, blijft
 # donderdag 10 december bekend.
+# DONDERDAG 10 DECEMBER: zet onder doorgaan_bekend de regel  doorgaat: "ja"  of
+# doorgaat: "nee"  en publiceer. Een echte bouw na donderdag zonder die regel zakt
+# (DOORGAAT_NOG_KIEZEN). Bij "nee" is deze bladzij daarmee klaar, maar drie andere
+# plekken niet (spoor stoom_agenda5, 7-12): de Stripe-betaallink zelf (uitzetten,
+# anders kan wie de link heeft nog betalen), de melding van deze les op het
+# oefenboek TS (voorpagina en proeftentamen, uit het lab; verdwijnt pas na za 12-12)
+# en de regel op de voorpagina (agenda/volgende_les.ejs leest doorgaat niet).
 - anker: "ts-2026-12"
   vak: "Toetsende Statistiek"
   opleiding: "Psychologie, Universiteit Leiden"
@@ -148,6 +175,10 @@
   aanmelden: "https://book.stripe.com/aFaeVf0iweY42cG8qN0oM01"
   proeftentamen: "2026-12-10"
   doorgaan_bekend: "2026-12-10"
+  doorgaat: "ja"
+  # Ben, wo 9-12-2026 ±16:30: "Ja laat sowieso maar op doorgaan staan! Ook als
+  # niemand zich meldt. Als er staat dat het doorgaat, is beter. Ook al maar een
+  # misschien. Ik moet ergens beginnen."
   laat_aangemeld: "meteen"
   aanmelden_tot: "2026-12-12 23:59"
 
