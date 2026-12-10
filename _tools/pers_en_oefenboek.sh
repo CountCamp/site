@@ -155,6 +155,9 @@
 #      de zijbalk van het Engelse boek (en/_quarto.yml, section "Chapter <n> · …"), en
 #      wordt bij elke publicatie opnieuw uitgerekend. Zonder dit stond na de landing van
 #      H4 op de plank nog "0 to 3". Lopen de hoofdstukken niet aaneen vanaf 0: een gat.
+#      Gelezen met _tools/zijbalkregel.py (", ' of zonder aanhalingstekens), en gelegd naast
+#      de zijbalk die Quarto bouwde (de voorpagina uit stap 3): verschillen ze, een gat. Tot
+#      10-12-2026 alleen "…", en dan was 'Chapter 7 · Ten Times "Not at All"' onzichtbaar.
 #      Staat die letterlijke zin niet (meer) op de Engelse kaart, dan is dat ook een gat:
 #      dan kan de pers het getal niet bijwerken, en "niets bijgewerkt" met groen liet het
 #      stil verouderen. Pas je de woorden aan, pas dan het patroon hier mee aan.
@@ -437,19 +440,32 @@ zet_plank() {
   python3 - "$SITE" "$BOEK" "$BOEKMAP" "$(date '+%-d-%-m-%Y')" <<'PY'
 import os, re, sys
 site, boek, boekmap, vandaag = sys.argv[1:5]
+sys.path.insert(0, os.path.join(site, "_tools"))
+import zijbalkregel as Z
 PLANK = "en/workbooks/index.qmd"
 pad = os.path.join(site, PLANK)
 oud = open(pad, encoding="utf-8").read()
 fout, gedaan = [], []
 
-def hoofdstukken(yml, rx):
-    regels = [r for r in open(yml, encoding="utf-8").read().splitlines() if not r.lstrip().startswith("#")]
-    return sorted({int(m) for r in regels for m in re.findall(rx, r)})
-
-en_h = hoofdstukken(os.path.join(boekmap, "_quarto.yml"), r'section:\s*"Chapter (\d+) ·')
-nl_h = hoofdstukken(os.path.join(os.path.dirname(boekmap), "_quarto.yml"), r'section:\s*"H(\d+) ·')
+# Uit de YAML, met ", ' of zonder aanhalingstekens (zijbalkregel.py). Tot 10-12-2026 alleen
+# "…": 'Chapter 7 · Ten Times "Not at All"' was onzichtbaar, en en_jasp_h7 zette groen
+# "0 to 6" op de plank terwijl H7 online stond (spoor plank_quotes).
+en_h = Z.hoofdstukken_yml(os.path.join(boekmap, "_quarto.yml"), "Chapter ")
+nl_h = Z.hoofdstukken_yml(os.path.join(os.path.dirname(boekmap), "_quarto.yml"), "H")
 print(f"  hoofdstukken in de zijbalk: Engels {len(en_h)} ({', '.join(map(str, en_h)) or 'geen'}), "
       f"Nederlands {len(nl_h)} (0–{max(nl_h) if nl_h else '?'})")
+# En naast wat Quarto van dezelfde YAML bouwde: de voorpagina die stap 3 net neerzette. Quarto
+# ontleedt de YAML echt; zijn ze het oneens, dan leest de pers de zijbalk verkeerd, en dan
+# zou het getal op de plank stil verkeerd zijn -- zoals bij en_jasp_h7. Alleen Engels: het
+# Nederlandse boek op de site is niet uit deze render, en mag achter het lab lopen.
+gebouwd = Z.hoofdstukken_gebouwd(site, boek, "en")
+if gebouwd is None:
+    print(f"    - {Z.voorpagina(boek, 'en')} staat er niet — kon de zijbalk niet naast Quarto's leggen"); sys.exit(3)
+if gebouwd != en_h:
+    print(f"    - de zijbalk in _quarto.yml geeft Engels {en_h}, de gebouwde zijbalk van {Z.voorpagina(boek, 'en')} "
+          f"{gebouwd}: de pers leest de YAML anders dan Quarto (zie WAT DIT NIET DEKT in _tools/zijbalkregel.py) — "
+          f"het getal op de plank zou dan niet kloppen"); sys.exit(1)
+print(f"  gebouwde zijbalk ({Z.voorpagina(boek, 'en')}): dezelfde {len(gebouwd)} hoofdstukken")
 if not en_h or en_h != list(range(max(en_h) + 1)):
     print(f"    - de Engelse hoofdstukken lopen niet aaneen vanaf 0 ({en_h}) — 'so far for chapters 0 to n' "
           f"klopt dan niet; zet de kaartzin met de hand"); sys.exit(1)
