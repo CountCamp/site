@@ -38,7 +38,8 @@
 #   3. elke Engelse bladzij met een Nederlandse tweeling heeft haar rij in taalparen.tsv,
 #      en elke rij van het boek haar Engelse bladzij.
 #   4. de plank linkt het boek met hreflang="en", en de kaartzin noemt het hoogste
-#      Engelse hoofdstuk (uitgerekend uit de zijbalk in het lab). Na "The English edition of
+#      Engelse hoofdstuk -- zoals het lab het uitrekende ("covers chapters 0 to n" op de
+#      Engelse voorpagina, _hoofdstuk_tot.lua), niet met de lezing van de pers. Na "The English edition of
 #      the book below" zegt de kaart nergens nog "the book": dat zou een ander boek zijn.
 #   5. een tweede ronde spook verandert taalparen.tsv en de plank niet meer.
 #   6. DE RIJ, met de echte functies van wachtrij.py (als die er is): paden_toets op wat
@@ -216,15 +217,22 @@ fout += [f"{e}: staat in taalparen.tsv maar niet in de site" for e in wees]
 # 4. de plank
 plank = re.sub(r"<!--.*?-->", "", open(os.path.join(site, "en/workbooks/index.qmd"), encoding="utf-8").read(), flags=re.S)
 kaart = re.search(r"^### \[[^\]]*\]\(" + re.escape(boek) + r"/index\.html\)\{hreflang=\"en\"\}.*\n(.*)$", plank, re.M)
-yml = [r for r in open(os.path.join(lab, f"boek/oefenboeken/broertjes/{boek}/en/_quarto.yml"), encoding="utf-8")
-       .read().splitlines() if not r.lstrip().startswith("#")]
-hoogste = max(int(m) for r in yml for m in re.findall(r'section:\s*"Chapter (\d+) ·', r))
+# Het hoogste hoofdstuk NIET met de lezing van de pers (zijbalkregel.py), maar met die van het
+# lab: het getal dat broertjes/_hoofdstuk_tot.lua op de Engelse voorpagina zette ("covers
+# chapters 0 to n"), uit Pandocs eigen ontleding van de YAML. Tot 10-12-2026 rekende deze toets
+# met dezelfde regex als de pers, en was het met de pers eens toen die H7 niet zag ("0 to 6").
+voor = open(os.path.join(site, f"en/workbooks/{boek}/index.html"), encoding="utf-8").read()
+tot = re.search(r'<span class="hoofdstuk-tot">(\d+)</span>', voor)
+if not tot:
+    fout.append(f"en/workbooks/{boek}/index.html: geen <span class=\"hoofdstuk-tot\">n</span> van het lab — "
+                f"kan het hoogste hoofdstuk niet buiten de pers om nagaan")
+hoogste = int(tot.group(1)) if tot else -1
 if not kaart:
     fout.append(f"en/workbooks/index.qmd: geen kaart met een link naar {boek}/index.html en hreflang=\"en\"")
 else:
     zin = re.search(r"so far for chapters 0 to (\d+)", kaart.group(1))
     print(f"  plank: kaart met link naar {boek}/index.html; kaartzin noemt hoofdstuk {zin.group(1) if zin else '-'}, "
-          f"de zijbalk in het lab {hoogste}")
+          f"de voorpagina van het lab (hoofdstuk-tot) {hoogste}")
     if not zin or int(zin.group(1)) != hoogste:
         fout.append(f"en/workbooks/index.qmd: de kaartzin noemt niet hoofdstuk {hoogste}: {kaart.group(1)[:100]}")
     # "the book below" is de Nederlandse kaart eronder; noemt de rest van de kaart nog eens "the
