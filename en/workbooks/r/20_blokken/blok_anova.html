@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Exercise 9.4 · One-way ANOVA and η² – The R Practice Book</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../libs/quarto-nav/quarto-nav.js"></script>
+<script src="../libs/quarto-nav/headroom.min.js"></script>
+<script src="../libs/clipboard/clipboard.min.js"></script>
+<script src="../libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../libs/quarto-search/fuse.min.js"></script>
+<script src="../libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../20_blokken/blok_ancova.html" rel="next">
+<link href="../20_blokken/blok_effectgrootte_d.html" rel="prev">
+<script src="../libs/quarto-html/quarto.js" type="module"></script>
+<script src="../libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../libs/quarto-html/popper.min.js"></script>
+<script src="../libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../libs/quarto-html/anchor.min.js"></script>
+<link href="../libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../libs/bootstrap/bootstrap.min.js"></script>
+<link href="../libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../libs/bootstrap/bootstrap-48057d16311d9d91ed8b4f19d25c6006.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../werkboek.css">
+<link rel="stylesheet" href="../werkboek_en.css">
+<link rel="alternate" hreflang="nl" href="https://countcamp.org/oefenboeken/broertjes/r/20_blokken/blok_anova.html">
+<link rel="alternate" hreflang="en" href="https://countcamp.org/en/workbooks/r/20_blokken/blok_anova.html">
+<link rel="alternate" hreflang="x-default" href="https://countcamp.org/oefenboeken/broertjes/r/20_blokken/blok_anova.html">
+<style>
+/* taalknopje NL · EN op een losse bladzij die Quarto niet bouwt (_tools/taalwissel/stijl_knop_los.html) */
+.taalwissel-los{float:right;margin-left:1rem;font-size:.92rem;letter-spacing:.05em;line-height:1.6;color:inherit;}
+.taalwissel-los a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+.taalwissel-los [aria-current]{font-weight:600;}
+.taalwissel-los .taalwissel-sep{margin:0 .45em;}
+</style>
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+<nav class="taalwissel taalwissel-los" aria-label="language"><a href="../../../../oefenboeken/broertjes/r/20_blokken/blok_anova.html" hreflang="nl" lang="nl" title="Deze bladzij in het Nederlands">NL</a><span class="taalwissel-sep" aria-hidden="true">·</span><span aria-current="page">EN</span></nav>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Fourth movement · Difference untied</li><li class="breadcrumb-item"><a href="../20_blokken/blok_dummy_regressie.html">Chapter 9 · Groups Are Numbers Too</a></li><li class="breadcrumb-item"><a href="../20_blokken/blok_anova.html">Exercise 9.4 · One-way ANOVA and η²</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">The R Practice Book</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/en/book/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">← Back to the book</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The R Practice Book</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">First movement · Difference under the microscope</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 0 · In the Beginning</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../installatie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 0.0 · Installing &amp; setting up</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_voor_je_begint.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 0.1 · Looking at the data</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 1 · The Average Gulp</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_gemiddelde_spreiding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 1.1 · The mean and the standard deviation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 2 · The Shape of the Heap</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_mediaan_scheefheid.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 2.1 · Median, quartiles and skewness</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">Second movement · Coupling differences</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 3 · The Little Rectangle</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_correlatie_scatterplot.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.1 · Correlation and the scatterplot</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_enkelvoudige_regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.2 · Simple regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_residuen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.3 · Looking at the residuals</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false">
+ <span class="menu-text">Third movement · Difference put to the test</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 4 · The Lucky-Dip Barrel, Shaken</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_steekproevenverdeling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 4.1 · Sampling distribution and standard error</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 5 · Is It Really There?</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_betrouwbaarheidsinterval.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 5.1 · The confidence interval</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 6 · How Do You Decide?</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_p_waarde.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 6.1 · The p-value</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_power.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 6.2 · Power, Type I and II</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 7 · Ten Times “Not at All”</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-11" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_cronbach_alpha.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 7.1 · Reliability and Cronbach’s α</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="true">
+ <span class="menu-text">Fourth movement · Difference untied</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-12" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 8 · More Than One Difference</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-13" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_meervoudige_regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 8.1 · Multiple regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_confounding_partiele_correlatie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 8.2 · Confounding and partial correlation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 9 · Groups Are Numbers Too</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-14" class="collapse list-unstyled sidebar-section depth2 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_dummy_regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.1 · Dummy coding</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_t_toets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.2 · The t-test</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_effectgrootte_d.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.3 · Effect size: Cohen’s d</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_anova.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Exercise 9.4 · One-way ANOVA and η²</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_ancova.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.5 · ANCOVA: a group <em>and</em> a number</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" role="navigation" aria-expanded="false">
+ <span class="menu-text">Reference</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-15" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../90_basishandelingen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Basic moves in R</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../91_datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The datasets</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-16" role="navigation" aria-expanded="false">
+ <span class="menu-text">Shuffle toys</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-16" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-16" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/manuscript/h3_grabbel.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">The lucky-dip barrel (sample, in Dutch)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/en/toys/shuffle-correlation.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Shuffle the correlation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/oefenboeken/broertjes/r/speeltjes/w6_trek_interval.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Draw again (interval, in Dutch)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/oefenboeken/broertjes/r/speeltjes/w6_p_planten.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">The p counted (in Dutch)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/oefenboeken/broertjes/r/speeltjes/w6_schud_verschil.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Shuffling the difference (t, in Dutch)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-17" role="navigation" aria-expanded="false">
+ <span class="menu-text">Choosing</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-17" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-17" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/oefenboeken/broertjes/r/speeltjes/dummy_speeltje.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Choose your starting point (in Dutch)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+<p class="beweging">Fourth movement · Difference untied</p>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Fourth movement · Difference untied</li><li class="breadcrumb-item"><a href="../20_blokken/blok_dummy_regressie.html">Chapter 9 · Groups Are Numbers Too</a></li><li class="breadcrumb-item"><a href="../20_blokken/blok_anova.html">Exercise 9.4 · One-way ANOVA and η²</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Exercise 9.4 · One-way ANOVA and η²</h1>
+<p class="subtitle lead">One-way analysis of variance and η²</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+<nav id="TOC" role="doc-toc">
+    <h2 id="toc-title">In this exercise</h2>
+   
+  <ul>
+  <li><a href="#three-species-on-one-set-of-scales" id="toc-three-species-on-one-set-of-scales">Three species on one set of scales</a></li>
+  <li><a href="#test-all-three-species-in-one-go" id="toc-test-all-three-species-in-one-go">Test all three species in one go</a></li>
+  <li><a href="#a-thousand-worlds-in-which-the-species-says-nothing" id="toc-a-thousand-worlds-in-which-the-species-says-nothing">A thousand worlds in which the species says nothing</a></li>
+  <li><a href="#what-an-f-of-343.63-does-and-doesnt-tell-you" id="toc-what-an-f-of-343.63-does-and-doesnt-tell-you">What an F of 343.63 does and doesn’t tell you</a></li>
+  <li><a href="#from-species-to-sex" id="toc-from-species-to-sex">From species to sex</a></li>
+  <li><a href="#write-it-up-like-a-researcher" id="toc-write-it-up-like-a-researcher">Write it up like a researcher</a></li>
+  <li><a href="#exam-style-questions" id="toc-exam-style-questions">Exam-style questions</a></li>
+  </ul>
+</nav>
+<div class="datastrook">
+<p><strong>Data for this exercise</strong> — <a href="../10_data/penguins.csv" download="penguins.csv">penguins.csv</a> 342 penguins · <a href="../10_data/stones.csv" download="stones.csv">stones.csv</a> the twelve stones from the book · <a href="../91_datasets.html">what each column means</a></p>
+</div>
+<div class="kicker">
+<p>hook</p>
+</div>
+<section id="three-species-on-one-set-of-scales" class="level2">
+<h2 class="anchored" data-anchor-id="three-species-on-one-set-of-scales">Three species on one set of scales</h2>
+<p><span class="begrippen">several groups · means · separate <em>t</em>-tests</span></p>
+<p>Back to the rock off Antarctica, but now with three species of penguin side by side on the scales.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> In <em>this</em> lot, the Adélies weigh 3701 grams on average, the Chinstraps 3733 grams, and the Gentoos 5076 grams. Two species that weigh almost the same, and one that towers a good kilo above them.</p>
+<p>Last time we kept putting <strong>two</strong> groups side by side with a <em>t</em>-test. But here there are three. You could do three separate <em>t</em>-tests — Adélie against Chinstrap, Adélie against Gentoo, Chinstrap against Gentoo — but that already feels long-winded, and with five or ten species it becomes a swamp. Can’t it be done in one go? And the question underneath: is there really a difference somewhere in <em>these</em> three stacks, or can chance simply mimic differences like that between groups?</p>
+<p>Come along for a moment. There’s one test that looks at <em>all</em> the groups at once.</p>
+<div class="kicker">
+<p>play with it</p>
+</div>
+</section>
+<section id="test-all-three-species-in-one-go" class="level2">
+<h2 class="anchored" data-anchor-id="test-all-three-species-in-one-go">Test all three species in one go</h2>
+<p><span class="begrippen">one-way analysis of variance · <em>F</em> · post hoc test (Tukey)</span></p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="First as in the book — the twelve stones">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>First as in the book — the twelve stones
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"stones.csv"</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># the same comparison, now as an analysis of variance</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>model.brand <span class="ot">&lt;-</span> <span class="fu">aov</span>(shine <span class="sc">~</span> brand, <span class="at">data =</span> d)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># summary() → F = 3.00  p = .114</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.brand)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># and this is no coincidence: F is t squared. Take the t with all its</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># decimals, not the rounded -1.73 from your screen.</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>tw <span class="ot">&lt;-</span> <span class="fu">t.test</span>(shine <span class="sc">~</span> brand, <span class="at">data =</span> d, <span class="at">var.equal =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>statistic</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># tw^2 → 3</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="fu">unname</span>(tw<span class="sc">^</span><span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p><em><code>lm()</code>, <code>t.test()</code> and <code>aov()</code> are exactly the same function in base R and in dplyr — there is nothing to translate there. The difference between the two is in getting the data ready, not in the model.</em></p>
+<p>The same comparison once more, now as a one-way analysis of variance: <em>F</em> = 3.00, and that’s the <em>t</em> from just now, squared. Not roughly but exactly — though you do have to take that <em>t</em> with all its decimals. Square the rounded −1.73 and it says 2.99, and it looks as if it only just goes wrong. With two groups, the <em>t</em>-test and the one-way ANOVA are the same test in a different coat. Only with three or more groups does it come into its own.</p>
+<p>But where does that 3.00 come from? In the book the answer is a table, in the second coat — the one-way analysis of variance: the twelve stones, stack by stack. For each stone, first the mean of its stack, and then two distances. <strong>Between</strong>: how far is its stack from the mean of all twelve? That number is the same for all the stones of one stack. <strong>Within</strong>: how far is the stone from the mean of its own stack? Both squared — the square — and under each stack a subtotal. Build that table yourself here.</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="The table from the book, built yourself">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>The table from the book, built yourself
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Base R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">dplyr</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"stones.csv"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># the stacks together: first the ripples, then the stars</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># (the row numbers on the left stay those of the csv; that's how it should be)</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> d[<span class="fu">order</span>(d<span class="sc">$</span>brand), ]</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># ave() puts at each stone the mean of its own stack</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>stack_mean <span class="ot">&lt;-</span> <span class="fu">ave</span>(d<span class="sc">$</span>shine, d<span class="sc">$</span>brand)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co"># between: how far is that stack from the mean of all twelve?</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>between_stacks <span class="ot">&lt;-</span> d<span class="sc">$</span>stack_mean <span class="sc">-</span> <span class="fu">mean</span>(d<span class="sc">$</span>shine)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="co"># and that squared</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>between_square <span class="ot">&lt;-</span> d<span class="sc">$</span>between_stacks<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="co"># inside: how far is the stone from its own stack?</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>inside <span class="ot">&lt;-</span> d<span class="sc">$</span>shine <span class="sc">-</span> d<span class="sc">$</span>stack_mean</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="co"># and that squared</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>inside_square <span class="ot">&lt;-</span> d<span class="sc">$</span>inside<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="co"># the table</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>d[, <span class="fu">c</span>(<span class="st">"name"</span>, <span class="st">"brand"</span>, <span class="st">"shine"</span>, <span class="st">"stack_mean"</span>,</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>      <span class="st">"between_stacks"</span>, <span class="st">"between_square"</span>, <span class="st">"inside"</span>, <span class="st">"inside_square"</span>)]</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="co"># the subtotals, per stack: ripple, star</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="co"># tapply() → 600  600</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(d<span class="sc">$</span>between_square, d<span class="sc">$</span>brand, sum)</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="co"># tapply() → 1200  2800</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(d<span class="sc">$</span>inside_square, d<span class="sc">$</span>brand, sum)</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="co"># the bottom row. Another 1200, now at between: coincidence, more on that below this box</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a><span class="co"># sum() → 1200</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(d<span class="sc">$</span>between_square)</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a><span class="co"># sum() → 4000</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(d<span class="sc">$</span>inside_square)</span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a><span class="co"># between per degree of freedom: two stacks minus one</span></span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>between_per_df <span class="ot">&lt;-</span> <span class="fu">sum</span>(d<span class="sc">$</span>between_square) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a><span class="co"># inside per degree of freedom: twelve stones minus two stacks</span></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>inside_per_df <span class="ot">&lt;-</span> <span class="fu">sum</span>(d<span class="sc">$</span>inside_square) <span class="sc">/</span> (<span class="fu">nrow</span>(d) <span class="sc">-</span> <span class="dv">2</span>)</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a><span class="co"># c() → 1200  400</span></span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(between_per_df, inside_per_df)</span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a><span class="co"># F: the one divided by the other</span></span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a><span class="co"># print() → 3</span></span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(between_per_df <span class="sc">/</span> inside_per_df)</span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a><span class="co"># and aov() calculates with exactly these numbers: Sum Sq, and Mean Sq beside it</span></span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a><span class="co"># summary() → 1200  4000  400  3</span></span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">aov</span>(shine <span class="sc">~</span> brand, <span class="at">data =</span> d))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"stones.csv"</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># each stack its own mean; then all twelve together again</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> d <span class="sc">|&gt;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(brand) <span class="sc">|&gt;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(brand) <span class="sc">|&gt;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">stack_mean =</span> <span class="fu">mean</span>(shine)) <span class="sc">|&gt;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">between_stacks =</span> stack_mean <span class="sc">-</span> <span class="fu">mean</span>(shine),</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>         <span class="at">between_square =</span> between_stacks<span class="sc">^</span><span class="dv">2</span>,</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>         <span class="at">inside         =</span> shine <span class="sc">-</span> stack_mean,</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>         <span class="at">inside_square  =</span> inside<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="co"># the table</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>d <span class="sc">|&gt;</span> <span class="fu">select</span>(name, brand, shine, stack_mean,</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>            between_stacks, between_square, inside, inside_square)</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="co"># the subtotals, per stack</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>d <span class="sc">|&gt;</span> <span class="fu">group_by</span>(brand) <span class="sc">|&gt;</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">between_stacks =</span> <span class="fu">sum</span>(between_square), <span class="at">inside =</span> <span class="fu">sum</span>(inside_square))</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="co"># the bottom row, each piece per degree of freedom, and the F</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>d <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">sum_between    =</span> <span class="fu">sum</span>(between_square),</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>               <span class="at">sum_inside     =</span> <span class="fu">sum</span>(inside_square),</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>               <span class="at">between_per_df =</span> sum_between <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">-</span> <span class="dv">1</span>),</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>               <span class="at">inside_per_df  =</span> sum_inside <span class="sc">/</span> (<span class="fu">n</span>() <span class="sc">-</span> <span class="dv">2</span>),</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>               <span class="at">F              =</span> between_per_df <span class="sc">/</span> inside_per_df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>Lay your table beside the one in the book. Between: each stack lies 10 shine points from the mean of all twelve, the ripples below it and the stars above it. That square, 10 × 10 = 100, counts for each of its six stones: 600 per stack, 1200 together. Within the ripples the squares add up to 1200, within the stars to 2800: 4000 together. And 1200 + 4000 = 5200, the sum of squares of the shine that you built yourself in <a href="../20_blokken/blok_gemiddelde_spreiding.html">Exercise 1.1</a>. That always adds up, and you can check it yourself as you go.</p>
+<p>Your screen now shows 1200 twice: between the stacks, and within the ripples. That’s coincidence; that’s just how it falls out with these twelve stones. Do keep an eye on it, though, because they’re two different pieces of difference. The between 1200 says how far the two stack means lie from the mean of all twelve. The within 1200 says how the six ripples wobble around their stack mean of 40, and that one is only part of the within 4000.</p>
+<p>And then the <em>F</em>. It sets the two pieces against each other, each divided by its degrees of freedom. Between has one (two stacks minus one), within ten (twelve stones minus the two stacks). Between then becomes 1200 / 1 = 1200, within 4000 / 10 = 400, and the <em>F</em> is 1200 / 400 = 3.00: the <em>F</em> from above. Your program calculated with exactly these numbers.</p>
+<p><strong>Now you</strong> — and here are the penguins again, but now with all three species on the scales at once.</p>
+<p>One test, three groups. It’s called <strong>one-way analysis of variance</strong> — <strong>one-way ANOVA</strong> for short. <em>One-way</em>, because you group on one thing: the species. You never leave out that first half of the name; <em>why</em> not is in <a href="../20_blokken/blok_dummy_regressie.html">Exercise 9.1</a>. The name sounds like something other than the <em>t</em>-test, but the question is from the same family: <em>do the means of the groups differ more than you’d expect from chance?</em> Only, it looks at all the groups in one movement.</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · give the three species a tug">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · give the three species a tug
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>peng <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"penguins.csv"</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Adelie, Chinstrap, Gentoo</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># tapply() → 3701  3733  5076</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(peng<span class="sc">$</span>body_mass_g, peng<span class="sc">$</span>species, mean)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>model.species <span class="ot">&lt;-</span> <span class="fu">aov</span>(body_mass_g <span class="sc">~</span> species, <span class="at">data =</span> peng)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Df, Sum Sq, F value and p of species, Df of Residuals: summary() → 2  146864214  343.6  &lt;2e-16  339</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.species)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p>There it is: <strong><em>F</em>(2, 339) = 343.6, <em>p</em> &lt; .001</strong>. That <em>F</em> is one number for “how much bigger is the difference <em>between</em> the groups than the clutter <em>within</em> the groups?”. If F is around 1, the difference between the groups is no bigger than the spread you already have within each group anyway — nothing special. The higher F, the further the groups lie apart compared with their own noise. And 343.63 isn’t a high F, it’s an absurd F. There’s very obviously a difference here somewhere.</p>
+<p>You now see two forms of the same number on one page, and that’s how it should be. <code>summary()</code> shortens the <em>F</em> to 343.6; in full it’s 343.6263, and you fetch that with <code>summary(model.species)[[1]][["F value"]][1]</code>. In a reporting sentence it goes to two decimals: 343.63. And η² will soon lose its zero before the point too — like <em>r</em>, that measure can’t go past 1, and that’s exactly what came up in 3.1. <strong>You read it off your screen; you report it by APA.</strong></p>
+<p>But notice what that one test does <em>not</em> tell you: only <em>that</em> there’s a difference somewhere, not <em>which</em> species differ from each other. For that there’s a <strong>post hoc</strong> test (literally “after this”) that goes through all the pairs:</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · which species differ? (post hoc, Tukey)">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · which species differ? (post hoc, Tukey)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># diff and p adj of Chinstrap-Adelie, no difference: TukeyHSD() → 32.42598  0.8806666</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># diff and p adj of Gentoo-Adelie, large: TukeyHSD() → 1375.35401  0.0000000</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># diff and p adj of Gentoo-Chinstrap, large: TukeyHSD() → 1342.92802  0.0000000</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">TukeyHSD</span>(model.species)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p>And look, now it gets interesting. Adélie and Chinstrap do <strong>not</strong> differ (32 grams, <em>p</em> = .88 — that’s chance). It’s the Gentoo that throws the whole party: a good 1300 grams heavier than the other two. The one-way ANOVA shouted “there’s a difference somewhere!”, the post hoc points out <em>where</em>.</p>
+<div class="kicker">
+<p>shuffle it</p>
+</div>
+</section>
+<section id="a-thousand-worlds-in-which-the-species-says-nothing" class="level2">
+<h2 class="anchored" data-anchor-id="a-thousand-worlds-in-which-the-species-says-nothing">A thousand worlds in which the species says nothing</h2>
+<p><span class="begrippen">shuffling labels · zero-worlds · shuffled Fs</span></p>
+<p>First the question that counts: is that F of 343.63 real, or can chance simply mimic differences like that between three groups? We rebuild chance. The trick is the same as always, and it’s a lovely one: we make <strong>a thousand worlds in which the truth is zero</strong> — in which the species has nothing to do with the weight — and look at how high the F still climbs there out of pure luck.</p>
+<p>You do that by <strong>shuffling the species labels</strong>. You keep all the weights exactly as they are, but stick “Adélie”, “Chinstrap” or “Gentoo” on them at random. And this is the heart of it: by shuffling <strong>you uncouple the species from the weight</strong>. With your own hands, you remove the fact that a particular weight belongs to a particular species. In an uncoupled world like that there <em>can’t</em> be any real difference between species any more — so every F you still measure in it is, by definition, pure chance.</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · shuffle the species labels (1000 zero-worlds)">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · shuffle the species labels (1000 zero-worlds)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>zero <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">1000</span>,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summary</span>(<span class="fu">aov</span>(body_mass_g <span class="sc">~</span> <span class="fu">sample</span>(species, <span class="at">replace =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>              <span class="at">data =</span> peng))[[<span class="dv">1</span>]][<span class="dv">1</span>, <span class="st">"F value"</span>]</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="co"># don't type it in, fetch it</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co"># summary() → 343.6263</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>real <span class="ot">&lt;-</span> <span class="fu">summary</span>(model.species)[[<span class="dv">1</span>]][[<span class="st">"F value"</span>]][<span class="dv">1</span>]</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="co"># first the hill, close up</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(zero)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="co"># and now zoomed out, to beyond the real F</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(zero, <span class="at">xlim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">360</span>))</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="co"># there it is, in this second picture</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> real, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a><span class="co"># roughly: range() → 0  7.6</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a><span class="fu">range</span>(zero)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p>Two pictures of the same hill, and the zooming out <em>is</em> the lesson: close up it’s a neat distribution with a tail to the right, and as soon as the axis runs to 360 that same hill shrivels to a stroke up against zero. <strong>A thousand worlds dancing around zero</strong> — although Fs can’t go negative, so they creep low: most of them bob around 1, and even the very biggest chance outlier doesn’t get above 8. That makes sense: in an uncoupled world the difference between the groups is no bigger than the noise within the groups, so F stays small. And then that red line at 343.63 — miles, light years to the right of the whole hill. <strong>Not a single one</strong> of the thousand zero-worlds comes anywhere near it. <em>That</em> is “not chance”: not a <em>p</em>-value you have to believe, but a <strong>distance you can <em>see</em></strong>.</p>
+<div class="kicker">
+<p>get it</p>
+</div>
+</section>
+<section id="what-an-f-of-343.63-does-and-doesnt-tell-you" class="level2">
+<h2 class="anchored" data-anchor-id="what-an-f-of-343.63-does-and-doesnt-tell-you">What an F of 343.63 does and doesn’t tell you</h2>
+<p><span class="begrippen">effect size η² · share explained · significant versus large</span></p>
+<p>So the one-way ANOVA is crystal clear: somewhere between the species there’s a real difference. But just as with the <em>t</em>-test in the previous exercise, “real” is not the same as “large” — and that astronomical F of 343.63 can wrong-foot you.</p>
+<p>A dizzying F like that doesn’t mean this is the most important difference on earth. It’s that high for two boring reasons: the difference <em>is</em> brutal (the Gentoo towers a good kilo above the others) <em>and</em> we have a lot of animals (342 of them). With a large, clear difference and a generous N, significance is <strong>trivial</strong> — the test only confirms what you’d already seen with the naked eye. The p isn’t the news, then. The size is the news.</p>
+<p>For that size, a one-way ANOVA has the effect size η² (<em>eta squared</em>). It tells you what <strong>share of all the difference in weight</strong> is explained by the species:</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · how big is big? (η²)">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · how big is big? (η²)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">summary</span>(model.species)[[<span class="dv">1</span>]]</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co"># η² → 0.67</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>s[<span class="dv">1</span>, <span class="st">"Sum Sq"</span>] <span class="sc">/</span> <span class="fu">sum</span>(s[, <span class="st">"Sum Sq"</span>])</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co"># or ready-made, and then you get a second column with it: the partial η².</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co"># What that is, is below this box. aov() works out its sums of squares</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="co"># sequentially (type I), lsr::etaSquared() by default with type II; with one</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co"># grouping that gives the same number, see also below this box.</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="co"># lsr is a separate package; if you don't have it yet: install.packages("lsr"), once.</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="co"># eta.sq and eta.sq.part of species: lsr::etaSquared() → 0.669672  0.669672</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>lsr<span class="sc">::</span><span class="fu">etaSquared</span>(model.species)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p><strong>η² = .67.</strong> Of all the difference in weight between these 342 penguins, <strong>67% is explained by which species it is</strong>. That’s huge — know the species, and you almost know the weight already. <em>That’s</em> where the story is, not in the F. And η² fits seamlessly with the <em>r</em>² from the correlation exercise and with Cohen’s <em>d</em> from the <em>d</em> exercise: all of them ways of saying <em>how big</em> something is, apart from <em>whether</em> it’s there.</p>
+<p>And then the link that brings this chapter full circle. That <em>F</em> of 343.63 you already saw in the first exercise of this chapter, three times in a row: under the regression with your home-made dummies, under the regression in which the program made them itself, and under the one-way ANOVA. And η² is no cousin of the <em>R</em>² from that regression — it’s the same number, .6697, to the last decimal. That’s no coincidence and no approximation: the one-way ANOVA and the dummy regression <em>are</em> one model. The test asks “is there a difference somewhere?” and the regression asks “how much, and between whom?”, but they’re working on exactly the same sum.</p>
+<p>In your program you’ll also come across a second η²: the <strong>partial η²</strong>. The difference is underneath. The ordinary η² divides the species’ piece by <em>all</em> the spread in weight. The partial one divides it by the species’ piece plus what <em>nobody</em> explains — the spread <em>within</em> the species. Here that’s exactly the same number, and it can’t be otherwise: with one grouping in the model, between plus within <em>is</em> all the spread, just as 1200 + 4000 = 5200 with the stones. So .67 twice. Only once a second grouping joins in do the two part ways; you’ll see that in <a href="https://countcamp.org/oefenboeken/broertjes/r/20_blokken/blok_interactie.html" hreflang="nl">Exercise 10.1</a> (in Dutch).</p>
+<p>The same goes for the <em>type</em> of sum of squares you come across in software — type I, type III (which has nothing to do with the type I error of testing). With one grouping there’s nothing to share out, so every type gives the same numbers here. With two groupings not any more, and then you have to choose; that comes in 10.1 too.</p>
+<p>The lesson of this exercise, in three sentences:</p>
+<ul>
+<li><strong>Three or more groups on one grouping → one-way ANOVA.</strong> One test instead of a pile of separate <em>t</em>-tests. It asks: is there a difference <em>somewhere</em> between the groups? If you group on two things at once, it’s called a two-way ANOVA, and that’s the next exercise on interaction.</li>
+<li><strong>It says “somewhere”, the post hoc says “where”.</strong> Here: not Adélie against Chinstrap (they weigh the same), but the Gentoo that stands out above them.</li>
+<li><strong>Significant says “probably not zero”, not “large”.</strong> With an F of 343 the p is no news; η² is. Report the effect size next to the test.</li>
+</ul>
+<p>If you were to write it down in one honest sentence, then not “the species differ significantly in weight (<em>p</em> &lt; .001)”, but: “the three species differ strongly in weight (η² = .67); that difference sits almost entirely in the Gentoo, which is a good 1300 grams heavier than the other two, which don’t differ from each other.” The number with a measure around it, and straight away <em>which</em> group does it.</p>
+<div class="kicker">
+<p>your turn</p>
+</div>
+</section>
+<section id="from-species-to-sex" class="level2">
+<h2 class="anchored" data-anchor-id="from-species-to-sex">From species to sex</h2>
+<p><span class="begrippen">a second grouping · missing values · <em>F</em> = <em>t</em>²</span></p>
+<p>Your turn — familiar beasts, a new cut. The whole chapter has sliced the penguins by <code>species</code>, but the file has a second group column: <code>sex</code>. Only two groups — and that’s exactly why you can close something here that this exercise has so far shown only on the twelve stones: with two groups, <em>F</em> is exactly <em>t</em> squared.</p>
+<p>First run the four lines below, and then answer the questions. The last one is called <strong>Z)</strong> on purpose, and not l): the assumptions always come last, and that odd letter says <em>“and also, every time, this one”</em>. And under <em>Exam-style questions</em>, at the end of this exercise, the same topics come round once more, in the form an exam would ask them in.</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · set it up">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · set it up
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>peng <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"penguins.csv"</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>model.sex <span class="ot">&lt;-</span> <span class="fu">aov</span>(body_mass_g <span class="sc">~</span> sex, <span class="at">data =</span> peng)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.sex)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(peng<span class="sc">$</span>body_mass_g, peng<span class="sc">$</span>sex, mean)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Your turn">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Your turn
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> How many penguins have a recorded sex, and how many are there in the file? Count it before you test, with <code>sum(is.na(peng$sex))</code> and <code>table(peng$sex)</code>. (three numbers: per sex, together, and how many are empty)</p>
+<p><strong>b)</strong> Write out in full the null hypothesis for the model as a whole, in words <em>and</em> in symbols. (one sentence, and that one in symbols as well)</p>
+<p><strong>c)</strong> Test the model as a whole. (report <em>F</em>(<em>df</em><sub>1</sub>, <em>df</em><sub>2</sub>) and <em>p</em>)</p>
+<p><strong>d)</strong> Look at the second <em>df</em>. It’s 331, and not 340. Where did the nine go, and where on your screen did it say so?</p>
+<p><strong>e)</strong> How much do the two sexes weigh on average, and how much is the difference? (report <em>M</em> per sex and the difference, in grams)</p>
+<p><strong>f)</strong> What percentage of all the difference in weight does sex explain? Work out η² with <code>s &lt;- summary(model.sex)[[1]]</code> and <code>s[1,"Sum Sq"] / sum(s[,"Sum Sq"])</code>. (report η²)</p>
+<p><strong>g)</strong> Now run the same comparison as a <em>t</em>-test, with the spreads pooled: <code>t.test(body_mass_g ~ sex, data = peng, var.equal = TRUE)</code>. (report <em>t</em>(<em>df</em>) and <em>p</em>)</p>
+<p><strong>h)</strong> Square that <em>t</em> — with all the decimals on your screen, not the rounded −8.54 — and set it beside your <em>F</em> from c). (two numbers that ought to be equal)</p>
+<p><strong>i)</strong> Now leave <code>var.equal = TRUE</code> out for once. You get a different <em>t</em>, a different <em>df</em> and a square that doesn’t quite hit the <em>F</em>. Which three numbers, and why is that <em>not</em> a hole in the promise of h)? (three numbers and one sentence)</p>
+<p><strong>j)</strong> Set the η² of sex beside that of species from this exercise. How many times more does species explain? (two η² values and one ratio)</p>
+<p><strong>k)</strong> Someone puts one penguin behind a curtain, and you may ask one question before you guess its weight: <em>which species?</em> or <em>which sex?</em> Which do you choose, which number from this exercise told you so — and why couldn’t the <em>p</em> tell you that?</p>
+<p><strong>Z) Can you believe everything above?</strong> Go through the assumptions of a one-way ANOVA: is the spread in weight roughly equal in the two sexes (<code>tapply(peng$body_mass_g, peng$sex, sd)</code>), do the residuals lie roughly symmetrically, and does each penguin count only once? (three statements, each with the number you base it on)</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Answer — open after your own attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Answer — open after your own attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> 165 females and 168 males, together <strong>333</strong> — not 342. For <strong>9</strong> penguins the sex was never determined in the field; the page on the datasets already says so. Remember those nine: they’re about to turn up where you don’t expect them.</p>
+<p><strong>b)</strong> The null hypothesis: sex explains <em>nothing</em> of the differences in weight. In symbols: <span class="math inline">\(H_0:\ \rho^2 = 0\)</span> against <span class="math inline">\(H_1:\ \rho^2 &gt; 0\)</span> — Greek, because it’s about the population and not about these 333. You may also put it in terms of the two population means, <span class="math inline">\(H_0: \mu_{\text{female}} = \mu_{\text{male}}\)</span>; one of the two is enough.</p>
+<p><strong>c)</strong> <em>F</em>(1, 331) = 72.96, <em>p</em> &lt; .001. So the null hypothesis can be shown the door.</p>
+<p><strong>d)</strong> <code>aov()</code> silently threw out the nine rows without a sex — no message, no warning. 331 is 333 − 2, not 342 − 2. The <em>df</em> is the place where that becomes visible, and you saw it coming, because you had counted at a).</p>
+<p><strong>e)</strong> Females <em>M</em> = 3862.27 g, males <em>M</em> = 4545.68 g. The males weigh on average <strong>683.41 grams</strong> more.</p>
+<p><strong>f)</strong> η² = <strong>.18</strong>. Sex explains 18% of all the difference in weight between these animals. You didn’t need to work out the partial one here, but it’s .18 too: one grouping, so the same number twice.</p>
+<p><strong>g)</strong> <em>t</em>(331) = −8.54, <em>p</em> &lt; .001. The same number of degrees of freedom as the second <em>df</em> at c), and that’s no coincidence.</p>
+<p><strong>h)</strong> (−8.5417)² = <strong>72.96</strong>, exactly the <em>F</em> from c). Square the rounded −8.54 and you get 72.93, and it’s just off — the same trap as with the stones, one digit further along.</p>
+<p><strong>i)</strong> Without <code>var.equal = TRUE</code>, R runs its own default: a <em>t</em>-test that grants each group its own spread, the Welch test. That gives <em>t</em>(323.90) = −8.55, and (−8.5545)² = <strong>73.18</strong> — not quite the 72.96. No hole in the promise: <code>aov()</code> pools the spreads of the two groups into one, and only the <em>t</em>-test that does the same makes the sum come out. If you don’t know that, you work it out, see 73.18 standing there and think the promise doesn’t hold.</p>
+<p><strong>j)</strong> Species η² = .67, sex η² = .18 — species explains <strong>3.7 times</strong> as much. And both of them are crystal-clear significant.</p>
+<p><strong>k)</strong> Ask <em>which species?</em> η² told you that: .67 against .18. The <em>p</em> couldn’t say it, because it answers a different question — <em>is there a difference?</em> — and with 333 animals the answer to that is an equally convincing “yes” for both. How big that difference is is only in the effect size.</p>
+<p><strong>Z)</strong> Yes, with the usual hedge. The spread in weight is 666.17 g in the females and 787.63 g in the males — the largest is 1.18 times the smallest, well under 2, so equal spread is no problem here. The residuals lie almost symmetrically (skewness 0.40). And each penguin was weighed once, so the observations are independent.</p>
+<p>And the way back, for if one of those three <em>had</em> failed:</p>
+<ul>
+<li><strong>Stands:</strong> the two means at e) and the difference of 683.41 grams. Those are descriptions of these 333 animals, and no assumption changes anything about them.</li>
+<li><strong>You redo:</strong> the <em>F</em> and the <em>p</em> at c), the <em>t</em> at g), and with them your conclusion. All three rest on one shared spread, and then there isn’t one.</li>
+</ul>
+<p>η² sits between those two: it’s a ratio of sums of squares and so simply stands as a description, but you may no longer read it as an estimate for the population.</p>
+</div>
+</div>
+</div>
+<div class="kicker">
+<p>reporting</p>
+</div>
+</section>
+<section id="write-it-up-like-a-researcher" class="level2">
+<h2 class="anchored" data-anchor-id="write-it-up-like-a-researcher">Write it up like a researcher</h2>
+<p><span class="begrippen">APA reporting · symbols in italics, η² upright · two decimals</span></p>
+<div class="apa callout callout-style-default callout-note callout-titled" title="Reporting">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Reporting
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The example below is about a column you haven’t run in this exercise: the <strong>flipper length</strong> of the same 342 penguins. The three species go into a single one-way ANOVA, and the Adélies and the Chinstraps then once more, separately, into a <em>t</em>-test with Cohen’s <em>d</em>. You write a piece like that yourself in the Final task of this chapter, at the end of <a href="../20_blokken/blok_ancova.html">Exercise 9.5</a>.</p>
+<p>Three species, one test, and a difference you write down with a measure around it — it sounds like a lot, but it’s still just a shopping list in sentence form: what did you study, what came out, and how big was it. Only, in an article that list lies in <strong>two pieces</strong>, and you keep them apart. Like this:</p>
+<blockquote class="blockquote">
+<p><strong>Method and data analysis</strong></p>
+<p>To investigate whether the three penguin species differ in flipper length, we compared the flipper length of 342 penguins with a one-way analysis of variance. Flipper length was known for all 342 animals. The spread in flipper length differed little between the species (the standard deviations lay between 6.48 and 7.13 mm), each penguin was measured once, and the residuals were almost symmetrical. We additionally compared Adélies and Chinstraps with Welch’s <em>t</em>-test for independent samples, with Cohen’s <em>d</em> as the effect size.</p>
+</blockquote>
+<blockquote class="blockquote">
+<p><strong>Results</strong></p>
+<p>The species differed strongly in flipper length, <em>F</em>(2, 339) = 594.80, <em>p</em> &lt; .001, η² = .78: which species a penguin was explained some 78% of all the difference in flipper length. Adélies (<em>M</em> = 189.95, <em>SD</em> = 6.54, <em>n</em> = 151) and Chinstraps (<em>M</em> = 195.82, <em>SD</em> = 7.13, <em>n</em> = 68) — two species that could not be told apart in weight — did differ clearly in flipper length, with a large effect, <em>t</em>(119.7) = −5.78, <em>p</em> &lt; .001, <em>d</em> = 0.87.</p>
+</blockquote>
+<p><strong>Why those two pieces stand apart.</strong> This belongs to the lesson and not to the sentence: if you copy the sentences, leave this here. The first piece contains not a single result <em>of your research question</em>, and that’s deliberate — what it <em>does</em> contain are the checks you were <em>allowed</em> to do before you started. Your reader has to be able to judge <em>whether</em> they may believe your numbers <em>before</em> they see them — had those three spreads been far apart, they’d have read it here and looked at your <em>F</em> with that knowledge. Put that news at the end, and they already have your conclusion and read the assumptions as a postscript.</p>
+<p>Now look at what’s there, and what isn’t. <em>Only</em> the symbols are in italics (<em>F</em>, <em>M</em>, <em>SD</em>, <em>t</em>, <em>p</em>, <em>d</em>) — the Greek η² stays upright, as APA wants it — and the ordinary words simply stand upright. The numbers get <strong>two decimals</strong> (594.80, 0.87), neatly APA-precise, while in running explanation you’re welcome to round (“almost 80%”) for the intuition. Everything is in the past tense, because you’re reporting what was <em>found</em>, and the sentences stand on their own feet: whoever lifts them out of this exercise still knows who was measured, what was measured, and how big the difference was.</p>
+<p>Your turn: write the report for the <strong>weight</strong> from this exercise yourself — the one-way ANOVA over the three species (<em>F</em>(2, 339) = 343.63, <em>p</em> &lt; .001, η² = .67), perhaps with the Gentoo as the only one standing out above the rest. Do it in the same two pieces, so with a method piece that contains your assumption check: the spreads in weight were 458.57, 384.34 and 504.12 grams, and you already checked them in <a href="../20_blokken/blok_dummy_regressie.html">Exercise 9.1</a> at <strong>Z)</strong>. You may borrow the sentences above; reading them aloud is allowed too.</p>
+<p>And then one more, because this chapter began with two dummies. Write the same result up <em>once more</em>, but now as a regression: with the Adélies as the reference category, and with the two regression coefficients instead of the <em>F</em>. Then set your two sentences side by side. They’re about the same 342 penguins, they rest on the same model, and they tell a slightly different story — the ANOVA sentence says <em>that</em> the species differ, the regression sentence says <em>who</em> from <em>whom</em> and <em>how much</em>. Only that second sentence has to say whom it’s counting from; the first doesn’t need to.</p>
+</div>
+</div>
+<div class="kicker">
+<p>exam practice</p>
+</div>
+</section>
+<section id="exam-style-questions" class="level2">
+<h2 class="anchored" data-anchor-id="exam-style-questions">Exam-style questions</h2>
+<p><span class="begrippen">what <em>F</em> does say · post hoc · reading η² · <em>F</em> = <em>t</em>² · where the <em>df</em> comes from</span></p>
+<p>These five have the form in which an exam would ask about this topic: four options, and exactly one is the best — the other three may well <em>sound</em> true and still not be the best answer. No calculating is needed anywhere — but reading off and setting side by side is.</p>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Exam-style questions">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exam-style questions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>1.</strong> The one-way ANOVA over the three species gives <em>F</em>(2, 339) = 343.63, <em>p</em> &lt; .001. What may you conclude from that?</p>
+<ol type="a">
+<li>All three species differ in weight from each other, because the test looks at all three at once and comes out well above the cut-off.</li>
+<li>Somewhere between the three species there’s a difference in weight; <em>which</em>, this test doesn’t say.</li>
+<li>The difference in weight between the species is large, because 343.63 is an enormous number and the <em>p</em> doesn’t even make it onto the screen any more.</li>
+<li>The species differ on average by 343.63 grams in weight, and that’s more than a pound.</li>
+</ol>
+<p><strong>2.</strong> The post hoc test gives: Chinstrap − Adélie 32.43 grams with <em>p</em> = .88, Gentoo − Adélie 1375.35 grams with <em>p</em> &lt; .001, and Gentoo − Chinstrap 1342.93 grams with <em>p</em> &lt; .001. Which summary is the best?</p>
+<ol type="a">
+<li>The Gentoo differs only from the Adélie; from the Chinstrap it doesn’t differ demonstrably in weight.</li>
+<li>The post hoc contradicts the one-way ANOVA, because that said there was a difference in weight and here one of the three pairs doesn’t reach the cut-off; so one of the two results must be wrong.</li>
+<li>The one-way ANOVA said there’s a difference in weight <em>somewhere</em>; the post hoc points out where: at the Gentoo, and not between Adélie and Chinstrap.</li>
+<li>All three pairs differ in weight, because the one-way ANOVA over these three species was significant.</li>
+</ol>
+<p><strong>3.</strong> For that same one-way ANOVA, η² = .67. What does that number mean?</p>
+<ol type="a">
+<li>The weight of a Gentoo lies 67% above that of an Adélie, and that’s the difference the test found.</li>
+<li>Of all the difference in weight between these 342 penguins, 67% is explained by which species it is.</li>
+<li>Of the 342 penguins, 67% weigh roughly what you’d expect from their species, and the rest deviate.</li>
+<li>The chance that the one-way ANOVA finds this weight difference is .67, and that’s well above chance.</li>
+</ol>
+<p><strong>4.</strong> On sex, <code>aov()</code> gives an <em>F</em> of 72.96, and the <em>t</em>-test <strong>with</strong> <code>var.equal = TRUE</code> gives <em>t</em> = −8.5417: its square is 72.96, exactly. Leave that switch out and R gives <em>t</em> = −8.5545, and that square is 73.18. Why is that 73.18 <em>not</em> a hole in the promise <em>F</em> = <em>t</em>²?</p>
+<ol type="a">
+<li>It’s only three tenths of a percent off, so it’s a rounding matter.</li>
+<li>The promise only holds with groups of exactly equal size, and these aren’t: 165 females against 168 males, so three too many.</li>
+<li><code>aov()</code> pools the two spreads into one; only the <em>t</em>-test that does the same makes the sum come out.</li>
+<li>Without that switch R calculates with different degrees of freedom, and that difference is in the square.</li>
+</ol>
+<p><strong>5.</strong> In that one-way ANOVA on sex, the second <em>df</em> is 331, while the file contains 342 penguins. Where does 331 come from?</p>
+<ol type="a">
+<li>For nine penguins the sex was never determined; <code>aov()</code> leaves those rows out without a message, and from the 333 that remain two more degrees of freedom go: 333 − 2 = 331.</li>
+<li>Nine penguins weighed so differently from the rest of their species that <code>aov()</code> left them out of the model as outliers.</li>
+<li>A one-way ANOVA always loses eleven degrees of freedom to the model, so 342 − 11 = 331.</li>
+<li>Something must have gone wrong: R always warns when it leaves rows out, and that warning didn’t come — with all 342 animals in, it should simply have said 342 − 2 = 340.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Answer — open after your own attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Answer — open after your own attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>1 b · 2 c · 3 b · 4 c · 5 a</strong></p>
+<p>Below, for each question, is <em>why</em> — and why the other three options are tempting. If you got one right, you can skip it.</p>
+<p><strong>1. b.</strong> The one-way ANOVA looks at all the groups in one movement and gives one answer: <em>somewhere</em> there’s a difference. <strong>a</strong> is the answer most people give first, and the post hoc shows that it claims too much: between Adélie and Chinstrap there’s a difference of 32 grams at <em>p</em> = .88, and so that pair has not been shown to differ. One significant <em>F</em> doesn’t mean that <em>every</em> pair differs. (Watch the wording — <em>not shown</em> is not the same as <em>shown that they’re equal</em>; that’s what question 2 is about.) <strong>c</strong> confuses <em>real</em> with <em>large</em>. The <em>F</em> is that high for two boring reasons — the difference <em>is</em> brutal and there are 342 animals — and how large it is, η² says, not <em>F</em>. <strong>d</strong> sticks grams onto a number that has none: <em>F</em> is a ratio, and the mean difference in grams is in the post hoc output (32, 1343 and 1375 grams).</p>
+<p><strong>2. c.</strong> Exactly the division of roles: the test says <em>that</em>, the post hoc says <em>where</em>. <strong>a</strong> reads the table halfway: the pair Gentoo − Chinstrap is right there with 1342.93 grams and <em>p</em> &lt; .001, so the Gentoo differs from both of the other species. <strong>b</strong> sees a contradiction that isn’t there — the one-way ANOVA doesn’t promise that <em>all</em> pairs differ, only that there’s a difference <em>somewhere</em>, and that holds here with plenty to spare. <strong>d</strong> is the same mistake in thinking as <strong>1a</strong>, now with the post hoc table printed right there beside it.</p>
+<p>One more thing about that Adélie–Chinstrap pair, because the text above says briefly <em>“they weigh the same”</em>, and that’s loose talk. What it really says is this: 32 grams on a shared spread of 437 grams is an effect of <em>d</em> = 0.07, and the chance that a set-up of this size picks up something like that is <strong>.08</strong>. To see a difference of that size with power .80, you’d have needed some 2852 per species. So you haven’t shown that they’re equal — you’ve looked with an instrument that can almost never see this difference. In an exam, precisely that distinction is often the question.</p>
+<p><strong>3. b.</strong> η² is a share: the part of all the difference in weight that species accounts for. <strong>a</strong> turns it into a difference between two species, and that’s a different number — a Gentoo weighs on average 1.37 times as much as an Adélie, so 37% more, not 67%. <strong>c</strong> counts penguins instead of difference; η² is about the spread in the column, not about how many animals “fit”. <strong>d</strong> confuses the effect size with the chance of <em>finding</em> an effect — that’s called power, and that’s what the exercise on power is about.</p>
+<p><strong>4. c.</strong> <code>aov()</code> calculates with one shared spread, and the promise <em>F</em> = <em>t</em>² holds between two sums that do the same. Without the switch, R grants each sex its own spread and so works out something different; that a different number comes out is not a mistake but the difference itself. <strong>a</strong> has the <em>arithmetic</em> right and the conclusion wrong: 73.18 − 72.96 = 0.22, and that is indeed three tenths of a percent of 72.96. Only: a rounding difference <em>shrinks</em> as soon as you take more decimals, and this difference doesn’t — it’s in the test and not in the display. <strong>b</strong> names a condition that isn’t there, and you can see that here: the two groups <em>are</em> unequal (165 against 168) and <em>still</em> the promise holds to the last decimal. One shared spread is the condition, equal group size isn’t. <strong>d</strong> points at the only visible number that’s different — the degrees of freedom — and that’s a sensible reflex, but degrees of freedom don’t go into a square. They only decide which distribution you look the <em>t</em> up in, so they can’t make the difference between 72.96 and 73.18.</p>
+<p><strong>5. a.</strong> You could have seen it coming at <strong>a)</strong> of <em>Your turn</em>: 165 plus 168 is 333 and not 342. <strong>b</strong> invents a clean-up that never happened — <code>aov()</code> never removes an observation on its own because it lies far from the rest. <strong>c</strong> turns eleven into a fixed deduction. That number happens to be eleven here: nine animals drop out, and of the 333 that remain, one degree of freedom goes to the overall mean and one to sex. With a complete file the deduction would have been two, and it would have said 340. <strong>d</strong> is the most dangerous of the four, because the habit behind it is actually a good one: trusting your program to tell you something. Only, R does <em>not</em> do that here — no message, no warning, just a <em>df</em> that’s suddenly nine lower. <em>That’s</em> why the good reader counts before testing.</p>
+<p>If you want to see for yourself where the numbers from the discussion come from — none of them was typed in:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>peng <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"penguins.csv"</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>m    <span class="ot">&lt;-</span> <span class="fu">tapply</span>(peng<span class="sc">$</span>body_mass_g, peng<span class="sc">$</span>species, mean)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co"># question 3a — how many times heavier a Gentoo is than an Adelie → 1.37</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="fu">unname</span>(m[[<span class="st">"Gentoo"</span>]] <span class="sc">/</span> m[[<span class="st">"Adelie"</span>]])</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>model.sex <span class="ot">&lt;-</span> <span class="fu">aov</span>(body_mass_g <span class="sc">~</span> sex, <span class="at">data =</span> peng)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>F.sex <span class="ot">&lt;-</span> <span class="fu">summary</span>(model.sex)[[<span class="dv">1</span>]][[<span class="st">"F value"</span>]][<span class="dv">1</span>]</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>t.welch <span class="ot">&lt;-</span> <span class="fu">t.test</span>(body_mass_g <span class="sc">~</span> sex, <span class="at">data =</span> peng, <span class="at">var.equal =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>statistic</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="co"># question 4a — what percentage of 72.96 the difference from 73.18 is → 0.3</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="dv">100</span> <span class="sc">*</span> (<span class="fu">unname</span>(t.welch<span class="sc">^</span><span class="dv">2</span>) <span class="sc">-</span> F.sex) <span class="sc">/</span> F.sex</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>ad    <span class="ot">&lt;-</span> peng<span class="sc">$</span>body_mass_g[peng<span class="sc">$</span>species <span class="sc">==</span> <span class="st">"Adelie"</span>]</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>ch    <span class="ot">&lt;-</span> peng<span class="sc">$</span>body_mass_g[peng<span class="sc">$</span>species <span class="sc">==</span> <span class="st">"Chinstrap"</span>]</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>sp.ac <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(((<span class="fu">length</span>(ad)<span class="sc">-</span><span class="dv">1</span>)<span class="sc">*</span><span class="fu">var</span>(ad) <span class="sc">+</span> (<span class="fu">length</span>(ch)<span class="sc">-</span><span class="dv">1</span>)<span class="sc">*</span><span class="fu">var</span>(ch)) <span class="sc">/</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>              (<span class="fu">length</span>(ad)<span class="sc">+</span><span class="fu">length</span>(ch)<span class="sc">-</span><span class="dv">2</span>))</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a><span class="co"># question 2 — Adelie against Chinstrap: their shared spread → 437</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(sp.ac)</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a><span class="co"># question 2 — and that makes their difference an effect of → 0.07</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>(<span class="fu">mean</span>(ch) <span class="sc">-</span> <span class="fu">mean</span>(ad)) <span class="sc">/</span> sp.ac</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a><span class="co"># question 2 — the chance that a set-up like this picks up that effect. power.t.test() wants ONE n,</span></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a><span class="co"># so 151 and 68 go in as their harmonic mean -- the usual</span></span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a><span class="co"># way to capture two unequal groups in one number (here 93.77). And</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a><span class="co"># strict = TRUE counts both tails, just like your two-sided test;</span></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a><span class="co"># without that switch R counts only the tail on the side of the effect → 0.08</span></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a><span class="fu">power.t.test</span>(<span class="at">n =</span> <span class="dv">2</span><span class="sc">*</span><span class="fu">length</span>(ad)<span class="sc">*</span><span class="fu">length</span>(ch)<span class="sc">/</span>(<span class="fu">length</span>(ad)<span class="sc">+</span><span class="fu">length</span>(ch)),</span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>             <span class="at">delta =</span> <span class="fu">mean</span>(ch) <span class="sc">-</span> <span class="fu">mean</span>(ad), <span class="at">sd =</span> sp.ac, <span class="at">strict =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>power</span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a><span class="co"># question 2 — and how many per species you'd have needed for power .80 → 2852</span></span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a><span class="fu">power.t.test</span>(<span class="at">delta =</span> <span class="fu">mean</span>(ch) <span class="sc">-</span> <span class="fu">mean</span>(ad), <span class="at">sd =</span> sp.ac, <span class="at">power =</span> .<span class="dv">80</span>, <span class="at">strict =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>n</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<div class="boekvorm" data-w="W9">
+<p>◠ <strong>Same shape in the book</strong></p>
+<p>Here: three or more groups, one test that asks whether there’s a difference <em>somewhere</em>, and the effect size that says how big that difference is.</p>
+<p>In the book: <strong><a href="https://countcamp.org/en/book/h9.html">Chapter 9 — Groups Are Numbers Too</a></strong></p>
+</div>
+
+
+</section>
+
+
+<div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>Palmer Penguins — Gorman, Williams &amp; Fraser (2014), Palmer Station Antarctica LTER; via the R package <code>palmerpenguins</code> (CC0). <code>penguins.csv</code>, 342 penguins. Every number recomputed on that real data.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../20_blokken/blok_effectgrootte_d.html" class="pagination-link" aria-label="Exercise 9.3 · Effect size: Cohen's d">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Exercise 9.3 · Effect size: Cohen’s d</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../20_blokken/blok_ancova.html" class="pagination-link" aria-label="Exercise 9.5 · ANCOVA: a group *and* a number">
+        <span class="nav-page-text">Exercise 9.5 · ANCOVA: a group <em>and</em> a number</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<script data-goatcounter="https://countcamp.goatcounter.com/count" async="" src="//gc.zgo.at/count.js"></script>
+<button id="toc-toggle" onclick="document.documentElement.classList.toggle('toc-weg'); this.textContent=document.documentElement.classList.contains('toc-weg')?'☰ contents':'⌫ hide contents';">⌫ hide contents</button>
+
+
+
+
+</body></html>
+<!-- countcamp-oefenboek r lab-commit=568b29b637d940adb7bdcd1394c7b7c9792c8cde geleverd=2026-12-10T13:28:11 -->
