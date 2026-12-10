@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Exercise 9.2 · The t-test – The JASP Practice Book</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../libs/quarto-nav/quarto-nav.js"></script>
+<script src="../libs/quarto-nav/headroom.min.js"></script>
+<script src="../libs/clipboard/clipboard.min.js"></script>
+<script src="../libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../libs/quarto-search/fuse.min.js"></script>
+<script src="../libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../20_blokken/blok_effectgrootte_d.html" rel="next">
+<link href="../20_blokken/blok_dummy_regressie.html" rel="prev">
+<script src="../libs/quarto-html/quarto.js" type="module"></script>
+<script src="../libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../libs/quarto-html/popper.min.js"></script>
+<script src="../libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../libs/quarto-html/anchor.min.js"></script>
+<link href="../libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../libs/bootstrap/bootstrap.min.js"></script>
+<link href="../libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../libs/bootstrap/bootstrap-48057d16311d9d91ed8b4f19d25c6006.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../werkboek.css">
+<link rel="stylesheet" href="../werkboek_en.css">
+<link rel="alternate" hreflang="nl" href="https://countcamp.org/oefenboeken/broertjes/jasp/20_blokken/blok_t_toets.html">
+<link rel="alternate" hreflang="en" href="https://countcamp.org/en/workbooks/jasp/20_blokken/blok_t_toets.html">
+<link rel="alternate" hreflang="x-default" href="https://countcamp.org/oefenboeken/broertjes/jasp/20_blokken/blok_t_toets.html">
+<style>
+/* taalknopje NL · EN op een losse bladzij die Quarto niet bouwt (_tools/taalwissel/stijl_knop_los.html) */
+.taalwissel-los{float:right;margin-left:1rem;font-size:.92rem;letter-spacing:.05em;line-height:1.6;color:inherit;}
+.taalwissel-los a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+.taalwissel-los [aria-current]{font-weight:600;}
+.taalwissel-los .taalwissel-sep{margin:0 .45em;}
+</style>
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+<nav class="taalwissel taalwissel-los" aria-label="language"><a href="../../../../oefenboeken/broertjes/jasp/20_blokken/blok_t_toets.html" hreflang="nl" lang="nl" title="Deze bladzij in het Nederlands">NL</a><span class="taalwissel-sep" aria-hidden="true">·</span><span aria-current="page">EN</span></nav>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Fourth movement · Difference untied</li><li class="breadcrumb-item"><a href="../20_blokken/blok_dummy_regressie.html">Chapter 9 · Groups Are Numbers Too</a></li><li class="breadcrumb-item"><a href="../20_blokken/blok_t_toets.html">Exercise 9.2 · The t-test</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">The JASP Practice Book</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/en/book/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">← Back to the book</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The JASP Practice Book</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">First movement · Difference under the microscope</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 0 · In the Beginning</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../installatie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 0.0 · Installing &amp; setting up</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_voor_je_begint.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 0.1 · Looking at the data</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 1 · The Average Gulp</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_gemiddelde_spreiding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 1.1 · The mean and the standard deviation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 2 · The Shape of the Heap</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_mediaan_scheefheid.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 2.1 · Median, quartiles and skewness</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">Second movement · Coupling differences</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 3 · The Little Rectangle</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_correlatie_scatterplot.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.1 · Correlation and the scatterplot</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_enkelvoudige_regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.2 · Simple regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_residuen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.3 · Looking at the residuals</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false">
+ <span class="menu-text">Third movement · Difference put to the test</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 4 · The Lucky-Dip Barrel, Shaken</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_steekproevenverdeling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 4.1 · Sampling distribution and standard error</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 5 · Is It Really There?</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_betrouwbaarheidsinterval.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 5.1 · The confidence interval</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 6 · How Do You Decide?</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_p_waarde.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 6.1 · The p-value</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_power.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 6.2 · Power, Type I and II</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 7 · Ten Times “Not at All”</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-11" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_cronbach_alpha.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 7.1 · Reliability and Cronbach’s α</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="true">
+ <span class="menu-text">Fourth movement · Difference untied</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-12" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 8 · More Than One Difference</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-13" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_meervoudige_regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 8.1 · Multiple regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_confounding_partiele_correlatie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 8.2 · Confounding and partial correlation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 9 · Groups Are Numbers Too</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-14" class="collapse list-unstyled sidebar-section depth2 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_dummy_regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.1 · Dummy coding</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_t_toets.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Exercise 9.2 · The t-test</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_effectgrootte_d.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.3 · Effect size: Cohen’s d</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_anova.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.4 · One-way ANOVA and η²</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_ancova.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.5 · ANCOVA: a group <em>and</em> a number</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" role="navigation" aria-expanded="false">
+ <span class="menu-text">Reference</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-15" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../90_basishandelingen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Basic moves in JASP</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../91_datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The datasets</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-16" role="navigation" aria-expanded="false">
+ <span class="menu-text">Shuffle toys</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-16" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-16" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/en/toys/shuffle-correlation.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Shuffle the correlation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+<p class="beweging">Fourth movement · Difference untied</p>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Fourth movement · Difference untied</li><li class="breadcrumb-item"><a href="../20_blokken/blok_dummy_regressie.html">Chapter 9 · Groups Are Numbers Too</a></li><li class="breadcrumb-item"><a href="../20_blokken/blok_t_toets.html">Exercise 9.2 · The t-test</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Exercise 9.2 · The t-test</h1>
+<p class="subtitle lead">Comparing two means, paired or independent</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+<nav id="TOC" role="doc-toc">
+    <h2 id="toc-title">In this exercise</h2>
+   
+  <ul>
+  <li><a href="#two-riddles-about-one-word-difference" id="toc-two-riddles-about-one-word-difference">Two riddles about one word: difference</a></li>
+  <li><a href="#run-both-t-tests" id="toc-run-both-t-tests">Run both <em>t</em>-tests</a></li>
+  <li><a href="#a-thousand-worlds-in-which-the-truth-is-zero" id="toc-a-thousand-worlds-in-which-the-truth-is-zero">A thousand worlds in which the truth is zero</a></li>
+  <li><a href="#real-is-not-the-same-as-important" id="toc-real-is-not-the-same-as-important">Real is not the same as important</a></li>
+  <li><a href="#the-same-ten-sleepers-seen-from-two-sides" id="toc-the-same-ten-sleepers-seen-from-two-sides">The same ten sleepers, seen from two sides</a></li>
+  <li><a href="#exam-style-questions" id="toc-exam-style-questions">Exam-style questions</a></li>
+  </ul>
+</nav>
+<div class="datastrook">
+<p><strong>Data for this exercise</strong> — <a href="../10_data/penguins.csv" download="penguins.csv">penguins.csv</a> 342 penguins · <a href="../10_data/sleep_drugs.csv" download="sleep_drugs.csv">sleep_drugs.csv</a> sleeping drugs, 1905 · <a href="../10_data/stones.csv" download="stones.csv">stones.csv</a> the twelve stones from the book · <a href="../91_datasets.html">what each column means</a></p>
+</div>
+<div class="kicker">
+<p>hook</p>
+</div>
+<section id="two-riddles-about-one-word-difference" class="level2">
+<h2 class="anchored" data-anchor-id="two-riddles-about-one-word-difference">Two riddles about one word: difference</h2>
+<p><span class="begrippen">difference between two means · real or chance</span></p>
+<p>Two small riddles, both about the same word: <em>difference</em>.</p>
+<p>The first is more than a hundred years old.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> Ten people take a sleeping drug on two nights, a different one each night, and someone measures how many hours of extra sleep it gives them. Drug A gives 0.75 hours on average, drug B 2.33 hours. So drug B wins by 1.58 hours. But there are only ten of them, and people simply sleep differently from one night to the next. Is that 1.58 hours a real difference between the drugs — or did we just have a few good nights for B?</p>
+<p>The second riddle stands on a rock off Antarctica.<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a> Gentoo penguins weigh 5076 grams on average, Adélies 3701 grams. That’s a difference of 1375 grams — one and a half kilos, a hefty animal lighter. But we didn’t weigh <em>all</em> the penguins, only the ones we happened to pick up. Is that 1375 grams the <em>real</em> difference between the species, or were we unlucky (or lucky) with whoever ended up in our arms?</p>
+<p>The same question, twice: <strong>is the difference really there, or is it dancing to chance?</strong> And watch for something lovely in a moment — with the penguins the answer becomes <em>so</em> overwhelming that the interesting question shifts. Come along for a moment.</p>
+<div class="kicker">
+<p>play with it</p>
+</div>
+</section>
+<section id="run-both-t-tests" class="level2">
+<h2 class="anchored" data-anchor-id="run-both-t-tests">Run both <em>t</em>-tests</h2>
+<p><span class="begrippen">paired versus independent · t · p · 95% CI</span></p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="First as in the book — the twelve stones · JASP 0.99.0">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>First as in the book — the twelve stones · JASP 0.99.0
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Open <code>stones.csv</code> and choose <strong>T-Tests → Independent Samples T-Test</strong>.</li>
+<li><code>shine</code> to <strong>Dependent Variables</strong>, <code>brand</code> to <strong>Grouping Variable</strong>.</li>
+<li>Under <strong>Tests</strong>, tick <strong>Student</strong> and untick <strong>Welch</strong>, so that only <strong>Student</strong> is left. JASP itself starts on <strong>Welch</strong>; here, just this once, we choose <strong>Student</strong> on purpose, because in a moment we’ll lay it next to a regression.</li>
+</ol>
+</div>
+</div>
+<p>Ripple against star: <em>t</em>(10) = −1.73, <em>p</em> = .11. You can see the difference with the naked eye, but the test says: with twelve stones, this could also be chance. Remember that −1.73 — it comes back in the next two exercises. It was already there in the <em>previous</em> exercise, by the way, with a plus in front: there the ripple was the starting point, so the dummy worked out star <em>minus</em> ripple. Same test, other direction.</p>
+<p>Stay with that choice of <strong>Student</strong> for a moment, because there’s more underneath it than a setting. Ask the same question twice — once as a test, once as a regression:</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · the same sum, written down twice · JASP 0.99.0">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In JASP · the same sum, written down twice · JASP 0.99.0
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Leave the <em>t</em>-test from above where it is.</li>
+<li>Next to it, choose <strong>Regression → Linear Regression</strong>, with <code>shine</code> as <strong>Dependent Variable</strong> and <code>brand</code> in <strong>Factors</strong>.</li>
+<li>In the <strong>Coefficients</strong> table, look at the row for the star.</li>
+</ol>
+<p><span class="even-checken">That row should say <em>t</em> = 1.73, with the same <em>p</em> as in the <em>t</em>-test. If it says a very different <em>t</em>, check that <code>brand</code> really is in <strong>Factors</strong> and not in <strong>Covariates</strong>.</span></p>
+</div>
+</div>
+<p>Not roughly the same — <strong>the same <em>t</em>, the same ten degrees of freedom, the same <em>p</em>.</strong> Only the sign flips: the <em>t</em>-test here works out ripple <em>minus</em> star, and the dummy works out star <em>minus</em> ripple. That’s the same mirroring as in <a href="../20_blokken/blok_dummy_regressie.html">Exercise 9.1</a>, and nothing else changes.</p>
+<p>So a <em>t</em>-test on two groups doesn’t just look like a regression: it <em>is</em> one. You predict the shine from one predictor, the brand, and then you’re left with <em>n</em> − 2 = 10 degrees of freedom — exactly where the Student test itself ends up too, because <em>n</em><sub>1</sub> + <em>n</em><sub>2</sub> − 2 = 6 + 6 − 2 = 10. Two routes, the same sum.</p>
+<p>Now put Welch next to it, and ask for the two spreads while you’re at it:</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · and then with Welch next to it · JASP 0.99.0">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In JASP · and then with Welch next to it · JASP 0.99.0
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>In the same <strong>Independent Samples T-Test</strong>, under <strong>Tests</strong>, tick <strong>Welch</strong> again. A second row appears.</li>
+<li>Under <strong>Additional Statistics</strong>, tick <strong>Descriptives</strong> as well.</li>
+</ol>
+</div>
+</div>
+<p>In the column <strong>Test</strong>, JASP itself says which test each row is: <strong>Student</strong> and <strong>Welch</strong>. The <em>t</em> stays put, but the degrees of freedom drop from 10 to 8.62 and the <em>p</em> shifts from .11 to .12. That’s because Welch doesn’t assume that the two brands spread equally — and look in the Descriptives: they don’t. 23.66 against 15.49, a good one and a half times as wide. You pay for that caution in degrees of freedom, and that fractional 8.62 shows you that you’ve paid.</p>
+<p>Everywhere in these practice books we read Welch, because it’s more cautious and you don’t have to choose anything for it. Not with these twelve stones, and that’s on purpose: Welch has no ordinary regression version, and this is the place where we want to see those two coincide. So with the penguins below, Welch is simply on again. JASP itself starts on <strong>Welch</strong> too; <strong>Student</strong> is the row that <em>does</em> assume equal spread. Your own field may ask you to read Levene’s test first and <em>then</em> choose a row — we don’t need you to, because we always read Welch.</p>
+<p><strong>Now you</strong> — twice, because there are two kinds of <em>t</em>-test. You know the penguins; the sleeping drugs of 1905 are new, and they’re there precisely to let you feel the difference between the two tests.</p>
+<p>Two riddles, two tests — and the difference lies in the <em>design</em>. With the sleeping drugs we measure <strong>the same ten people twice</strong>; the two columns belong together, row by row. That calls for a <strong>paired <em>t</em>-test</strong>. With the penguins we have <strong>two separate groups</strong> of animals, no pairs — that calls for an <strong>independent <em>t</em>-test</strong>. Do both.</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · the sleeping drugs (paired) · JASP 0.99.0">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In JASP · the sleeping drugs (paired) · JASP 0.99.0
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Open <code>sleep_drugs.csv</code> in JASP (menu top left → Open).</li>
+<li>Click <strong>T-Tests</strong> at the top and choose <strong>Paired Samples T-Test</strong>.</li>
+<li>Drag the pair <code>sleep_drugA</code> and <code>sleep_drugB</code> together into the <strong>Variable Pairs</strong> box (JASP links them as one row).</li>
+<li>Under <strong>Additional Statistics</strong>, tick <strong>Location parameter</strong>, with <strong>Confidence interval</strong> below it, and <strong>Effect size</strong> as well. Without the first two, JASP doesn’t show the difference and the interval.</li>
+</ol>
+</div>
+</div>
+<p>On the right you read off: the difference A − B = −1.58 hours, <em>t</em>(9) = −4.06, <em>p</em> = 0.003, and a 95% interval of [−2.46, −0.70]. The minus sign only says that A gives <em>less</em> than B; the size is 1.58 hours. The <em>p</em> of 0.003 says: if the two drugs were in reality equally good, you would rarely come across a difference like that in ten people by accident. And that interval is more honest than the <em>p</em>: the best you dare say about the real difference is “somewhere between 0.70 and 2.46 hours in B’s favour”. A small study, a wide interval — the interval is its own hedge, right there.</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · the penguins (independent)">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In JASP · the penguins (independent)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Open <code>penguins.csv</code>. First click the <a href="../90_basishandelingen.html#filteren">funnel</a> above the data and in the <strong>R</strong> box type <code>species != "Chinstrap"</code>, so that only the Adélies and the Gentoos take part.</li>
+<li>Click <strong>T-Tests</strong> and choose <strong>Independent Samples T-Test</strong>.</li>
+<li>Drag <code>body_mass_g</code> to <strong>Dependent Variables</strong> and <code>species</code> to <strong>Grouping Variable</strong>.</li>
+<li>Under <strong>Tests</strong>, leave <strong>Welch</strong> ticked, the house brand of these practice books. Tick <strong>Student</strong> as well; you’ll need that row later for Cohen’s <em>d</em>.</li>
+<li>Under <strong>Additional Statistics</strong>, tick: <strong>Location parameter</strong> with its <strong>Confidence interval</strong>, and <strong>Effect size</strong>.</li>
+</ol>
+</div>
+</div>
+<p>In the row <strong>Welch</strong>, look at that <em>t</em> of −23.39, and at the interval that lies entirely below zero. The row <strong>Student</strong> above it gives a slightly different <em>t</em>. With the twelve stones those two coincided, because there it was six against six; here it’s 151 Adélies against 123 Gentoos, which on top of that spread differently, and then Student and Welch part ways a little. Just leave that row where it is: in “Get it” you’ll read the <em>d</em> in it. JASP puts the groups in alphabetical order and works out the first minus the second, so here Adélie minus Gentoo, and negative simply means: the Adélies are lighter. With the sleeping drugs the <em>t</em> was −4.06 and we already found that convincing; here it’s almost six times as big. The <em>p</em> is <em>so</em> small that JASP only shows it as “&lt; .001”. Remember that figure for a moment — in “Get it” it turns out less impressive than it looks.</p>
+<div class="kicker">
+<p>shuffle it</p>
+</div>
+</section>
+<section id="a-thousand-worlds-in-which-the-truth-is-zero" class="level2">
+<h2 class="anchored" data-anchor-id="a-thousand-worlds-in-which-the-truth-is-zero">A thousand worlds in which the truth is zero</h2>
+<p><span class="begrippen">shuffling labels · flipping the sign · the chance hill around zero</span></p>
+<p>Now the question that counts: is the difference <em>really</em> there? You’d want to rebuild chance. The trick is the same every time, and it’s a lovely one: <strong>you build a thousand worlds in which the truth is zero</strong> — in which, by definition, there is <em>no</em> difference — and look at how far pure luck <em>still</em> pulls the measured difference away from zero. In not a single one of those worlds do you measure exactly zero; chance makes the difference <strong>dance</strong> around zero. That dance is a hill. If your real difference lies <em>inside</em> the hill, chance can explain it. If it lies outside, it’s real.</p>
+<p>With the penguins you build those zero-worlds by <strong>shuffling the species labels</strong>: you keep all the weights exactly as they are, but stick “Gentoo” or “Adélie” on them at random. <em>That’s</em> the heart of it, and it’s important enough to pause on: by shuffling <strong>you cut the species loose from the weight</strong>. With your own hands you remove the fact that a particular animal belongs to a particular species, so that the species no longer says anything about the weight — and the real difference between the species is, by definition, zero. With the sleeping drugs — a different design — you toss a coin for each person, and the coin decides whether their difference counts as plus or minus; that too cuts the difference loose from the question of which drug was called A. Two ways of shuffling, one idea.</p>
+<p><strong>And here I have to be honest: that shuffling is not a button in JASP.</strong> JASP works out one tidy result; building a thousand zero-worlds and looking where chance lands is <em>toy</em> or <em>code</em> work. That is no failing of yours or of JASP’s — the book does it this way on purpose: the experience of shuffling comes through a <strong>shuffle toy</strong> in your browser (or through the R practice book, where it’s a few lines).</p>
+<p><a href="https://countcamp.org/oefenboeken/broertjes/jasp/speeltjes/w6_schud_verschil.html" target="_blank">▶ Play the shuffle toy</a></p>
+<p>The toy still speaks Dutch for now: <em>Schud</em> on its buttons is ‘shuffle’, and <em>leeg</em> is ‘clear’.</p>
+<p>What you see in that toy, for the penguins: a thousand worlds in which species doesn’t matter, and chance gets no further than some 386 grams from zero — a little rocking back and forth. And then the real 1375 grams, miles to the right of the whole hill. <strong>Not a single</strong> zero-world reaches your difference, or even comes close. For the sleeping drugs, the same picture: chance dances around zero and the real −1.58 hours lies at the very edge. <em>That</em> is “not chance”: not a <em>p</em>-value you have to believe, but a <strong>distance you can <em>see</em></strong>. In short: <strong>a thousand worlds in which the truth is zero, but the measured difference never exactly zero.</strong></p>
+<p>So: both differences are real. Case closed? No — and <em>this</em> you can simply do in JASP again.</p>
+<div class="kicker">
+<p>get it</p>
+</div>
+</section>
+<section id="real-is-not-the-same-as-important" class="level2">
+<h2 class="anchored" data-anchor-id="real-is-not-the-same-as-important">Real is not the same as important</h2>
+<p><span class="begrippen">effect size · Cohen’s <em>d</em> · significance and sample size</span></p>
+<p>So both differences are real, not chance. But “real” is not the same as “important”, and it’s the penguins of all things that show that sharply.</p>
+<p>Remember that <em>t</em> of −23.39 and the <em>p</em> that appeared as “&lt; .001”? Those dizzying numbers do <strong>not</strong> mean that the penguin difference is more important than the sleep difference. They’re that big for two dull reasons: the difference is brute (one and a half kilos) <em>and</em> we have a lot of animals (274 of them). A <em>t</em>-test punishes small samples and rewards big ones; throw in enough observations and even a paltry difference becomes “highly significant”. <strong>With a big, clear difference and a generous <em>N</em>, significance is trivial</strong> — the test only confirms what you already saw with the naked eye. The interesting question is then not <em>whether</em> there’s a difference, but <em>how big</em>.</p>
+<p>That’s what the <strong>effect size</strong> is for — a difference cut loose from the sample size. For two groups, that’s <strong>Cohen’s <em>d</em></strong>: the difference expressed in standard deviations. You already ticked it under “Play with it”.</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · how big is big? (Cohen's *d*)">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In JASP · how big is big? (Cohen’s <em>d</em>)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In the output of the <strong>Independent Samples T-Test</strong>, look at the column <strong>Cohen’s d</strong>, in the row <strong>Student</strong>. If that row isn’t there, then under <strong>Tests</strong> tick <strong>Student</strong> as well; if the column isn’t there, tick <strong>Effect size</strong> under <strong>Additional Statistics</strong>.</p>
+</div>
+</div>
+<p><em>d</em> = 2.87 — JASP puts a minus sign in front, and that’s once again only the order, Adélie minus Gentoo. In the row <strong>Welch</strong> it says −2.85. There JASP simply averages the two spreads, as if both species had the same number of animals; in the row <strong>Student</strong> each species counts according to its number, 151 Adélies and 123 Gentoos. That’s how Exercise 9.3 works out the <em>d</em> too, and that’s why we read it here in the row Student. In short: <strong>you read the test in the row Welch, the <em>d</em> in the row Student.</strong> A <em>d</em> like that is enormous: the two species lie almost three standard deviations apart; point at a random Gentoo and a random Adélie and the Gentoo is nearly always heavier. <em>That’s</em> where the real story is, not in the <em>t</em>.</p>
+<p>And the sleeping drugs, with their modest <em>N</em> of 10? The effect size for a paired difference is called <em>d<sub>z</sub></em> (JASP shows it as <strong>Cohen’s d</strong> in the Paired Samples T-Test), and here it is <strong>−1.28</strong> — hefty too. The difference between A and B is more than one standard deviation in size. A small study, but not a small effect. Exactly the reverse picture from the penguins: there the <em>t</em> was spectacular and the news was the size; here the <em>t</em> is modest and the size is still the news.</p>
+<p>And one more thing, to tie the exercises together. You already saw those 1375 grams between Gentoos and Adélies in <a href="../20_blokken/blok_dummy_regressie.html">Exercise 9.1</a>, and not as a mean but as a <strong>regression coefficient</strong>: there it was the number at the Gentoo dummy. The same comparison, once as a test and once as a line. What the <em>t</em>-test adds is not the difference itself but the question around it — how far can chance mimic this difference?</p>
+<p>The lesson of this exercise, in three sentences:</p>
+<ul>
+<li><strong>The design chooses the test.</strong> The same people measured twice → paired. Two separate groups → independent. That’s not a matter of taste but a fact about your data.</li>
+<li><strong>Significant says “probably not zero”, not “big”.</strong> With a lot of data, significance comes cheap; don’t let a <em>t</em> of 23 impress you.</li>
+<li><strong>Size is the question that’s left.</strong> Always report an effect size next to the test — <em>d</em>, an interval, or simply the difference in ordinary units (hours, grams). <em>That’s</em> what a person wants to know.</li>
+</ul>
+<p>If you were to write it in one honest sentence: not “the difference is significant (<em>p</em> &lt; .001)”, but: Gentoos are on average 1375 grams heavier than Adélies (95% CI [1260, 1491]), a very large effect (<em>d</em> = 2.87). The number with a measure around it, not an asterisk. This sentence works it out the other way round, Gentoo minus Adélie, and then everything flips: JASP’s interval from −1491.18 to −1259.53 becomes 1259.53 to 1491.18 here (to the nearest gram [1260, 1491]), and the <em>d</em> loses its minus sign.</p>
+<div class="kicker">
+<p>your turn</p>
+</div>
+</section>
+<section id="the-same-ten-sleepers-seen-from-two-sides" class="level2">
+<h2 class="anchored" data-anchor-id="the-same-ten-sleepers-seen-from-two-sides">The same ten sleepers, seen from two sides</h2>
+<p><span class="begrippen">paired versus independent · per-person differences · association between two measurements</span></p>
+<p>Your turn — familiar data, and a test you approach from a different side. The lesson above was: the design chooses the test. Now you’ll see what that choice is worth: you run the same twenty measurements twice, once the way it should be done and once the way it <em>shouldn’t</em>, and you look at what that costs.</p>
+<p>Set up first, then answer the questions. The last one is called <strong>Z)</strong> on purpose, and not l): the assumptions always come last, and the odd letter says <em>“and also, every time, this one”</em>. And under <em>Exam-style questions</em>, at the end of this exercise, the same topics come round once more, in the form an exam would ask them in.</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · set it up · JASP 0.99.0">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In JASP · set it up · JASP 0.99.0
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Open <code>sleep_drugs.csv</code> in JASP.</li>
+<li>With the <strong><code>+</code></strong> to the right of the data, compute a new column: name <code>difference</code>, icon <strong>R</strong>, <strong>Create Column</strong>, and then in the R box <code>sleep_drugA - sleep_drugB</code> and <strong>Compute column</strong>.</li>
+</ol>
+<p><span class="even-checken">Next to the two drugs there should now be a third column with ten differences, and the top one should be <strong>−1.2</strong> — A <em>minus</em> B, per person.</span></p>
+</div>
+</div>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Your turn">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Your turn
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> How many people take part, and how many measurements does each of them have? Where in the table can you see that the two measurements belong to the same person? (two numbers and one sentence about the shape of the table)</p>
+<p><strong>b)</strong> How many hours of extra sleep did the two drugs give on average, and how much is the difference? (report <em>M</em> per drug and the difference, in hours)</p>
+<p><strong>c)</strong> Write out the null hypothesis for the paired test in full, in words <em>and</em> in symbols. (one sentence, and that one in symbols too)</p>
+<p><strong>d)</strong> Run the paired test once more, as under “Play with it”: <strong>T-Tests → Paired Samples T-Test</strong>, with the pair <code>sleep_drugA</code> and <code>sleep_drugB</code> together in <strong>Variable Pairs</strong>, and under <strong>Additional Statistics</strong> <strong>Location parameter</strong> with <strong>Confidence interval</strong> ticked. (report <em>t</em>(<em>df</em>), <em>p</em> and the 95% interval)</p>
+<p><strong>e)</strong> Now run the same twenty measurements as two <em>separate</em> groups. And here I have to be honest: in JASP you can’t just do that — the table is <strong>wide</strong>, one row per person, and an independent test wants one row per <em>measurement</em>; JASP has no button for that tilting. The R practice book runs it in one line, and what comes out there is: <em>t</em> = −1.86, <em>df</em> = 17.78, <em>p</em> = .079, 95% CI [−3.37, 0.21]. (write down all four numbers)</p>
+<p><strong>f)</strong> Compare d) and e). One number is exactly the same in both tests. Which one, and what <em>has</em> changed, then? (one number, and what the two intervals do differently)</p>
+<p><strong>g)</strong> Ask for three spreads through <strong>Descriptives</strong>: that of drug A, that of drug B, and that of <code>difference</code> — the ten per-person differences. (three numbers)</p>
+<p><strong>h)</strong> Work out the association between the two measurements with <strong>Regression → Correlation</strong> on <code>sleep_drugA</code> and <code>sleep_drugB</code>. (report <em>r</em>)</p>
+<p><strong>i)</strong> Put g) and h) side by side and explain why the paired <em>t</em> is a good two times as big. (one fraction in words: what’s above the line and what’s below it)</p>
+<p><strong>j)</strong> Look at the ten differences themselves. How many people slept better on B, how many better on A, and how many exactly as long? (three numbers)</p>
+<p><strong>k)</strong> Which of the two tests is lying here? And suppose that association were <em>not</em> .80 but roughly zero — what would happen then to the spread of the ten differences, and so to the difference between the two <em>p</em>s? (one choice and two consequences)</p>
+<p><strong>Z) Can you believe everything above?</strong> The paired <em>t</em>-test leans on one assumption, and it isn’t about the two columns but about the ten differences. Which one is it, and does it hold here? Look at the ten numbers themselves. (one assumption, and the number in the row that makes you doubt)</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Answer — open after your own attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Answer — open after your own attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> <strong>10</strong> people, each measured <strong>2</strong> times. You can see it from the shape of the table: there’s one row per person with two columns next to it. Those two numbers on one row belong to the same human being — <em>that’s</em> what “paired” means.</p>
+<p><strong>b)</strong> Drug A gave <em>M</em> = 0.75 hours of extra sleep, drug B <em>M</em> = 2.33 hours. B wins by <strong>1.58 hours</strong>.</p>
+<p><strong>c)</strong> The null hypothesis: the two drugs give the same amount of extra sleep on average, so the mean difference in the population is zero. In symbols: <span class="math inline">\(H_0:\ \mu_d = 0\)</span> against <span class="math inline">\(H_1:\ \mu_d \neq 0\)</span>, where <span class="math inline">\(d\)</span> is the difference per person. You may also write it as <span class="math inline">\(H_0:\ \mu_A = \mu_B\)</span>; one of the two is enough. Greek, because it’s about the population and not about these ten.</p>
+<p><strong>d)</strong> <em>t</em>(9) = −4.06, <em>p</em> = .003, 95% CI [−2.46, −0.70]. The minus sign only says that A gives <em>less</em> than B.</p>
+<p><strong>e)</strong> <em>t</em> = −1.86, <em>df</em> = 17.78, <em>p</em> = .079, 95% CI [−3.37, 0.21] — the numbers from the R practice book.</p>
+<p><strong>f)</strong> The difference itself: <strong>−1.58 hours</strong>, exactly equal in both tests. What <em>does</em> change is the uncertainty around it. The paired interval runs from −2.46 to −0.70 and stays on one side of zero; the independent one runs from −3.37 to 0.21 and takes zero <em>in</em>. Same data, same difference, different verdict.</p>
+<p><strong>g)</strong> <em>SD</em>(A) = 1.79, <em>SD</em>(B) = 2.00, <em>SD</em>(difference) = <strong>1.23</strong>. So the ten differences spread <em>less</em> than the two columns they come from.</p>
+<p><strong>h)</strong> <em>r</em> = <strong>.80</strong>. Whoever sleeps easily slept a lot on <em>both</em> drugs; whoever lies tossing and turning, little on both.</p>
+<p><strong>i)</strong> A <em>t</em> is a difference divided by a spread. Above the line, both tests have the same −1.58. Below the line they don’t: the paired test works with the spread of the ten differences (1.23) and arrives at a standard error of 0.39; the independent one works with the two separate spreads (1.79 and 2.00) and arrives at 0.85. Divide the same number by something smaller and a bigger <em>t</em> comes out — hence −4.06 against −1.86. What the independent test throws away is precisely that <em>r</em> of .80.</p>
+<p><strong>j)</strong> <strong>Nine</strong> of the ten slept better on B, <strong>nobody</strong> better on A, and <strong>one</strong> exactly as long. That’s the most concrete evidence that there’s something to pair: nine out of ten point the same way, however differently those people sleep from one another.</p>
+<p><strong>k)</strong> The <strong>independent</strong> one is lying. It pretends that the twenty measurements come from twenty different people, and they don’t. If the association lay around zero, then the spread of the differences would be not 1.23 but roughly 2.69 — the two separate spreads, which would then take nothing off each other — and then the two tests would run almost level. So the gain of the paired design is not in the test but in the association: the more strongly the two measurements hang together, the more you get out of it.</p>
+<p><strong>Z)</strong> Were we entitled to just run a paired <em>t</em>-test? What’s the assumption? That the <strong>difference scores</strong> are normally distributed — not the two columns. Are <em>these</em> difference scores normally distributed? No — no sample is ever exactly normally distributed. But that isn’t the assumption either: the assumption is that the difference scores are normally distributed in the population they come from.</p>
+<p>And here is the honest answer: <strong>it wavers.</strong> Look at the row — −1.2 −2.4 −1.3 −1.3 0.0 −1.0 −1.8 −0.8 <strong>−4.6</strong> −1.4. Nine numbers lie between 0 and −2.4, and then there’s one of −4.6. That one pulls the row lopsided, and with ten observations it weighs heavily.</p>
+<p>What that costs, and what it doesn’t: take that person out, and the result gets <strong>stronger</strong>, not weaker — <em>t</em> = −5.66 with <em>p</em> &lt; .001 instead of <em>t</em> = −4.06 with <em>p</em> = .003. So the conclusion doesn’t flip. But you couldn’t have known that without looking, and that’s the whole point of this question: you really ought to test it.</p>
+</div>
+</div>
+</div>
+<div class="kicker">
+<p>exam practice</p>
+</div>
+</section>
+<section id="exam-style-questions" class="level2">
+<h2 class="anchored" data-anchor-id="exam-style-questions">Exam-style questions</h2>
+<p><span class="begrippen">the design chooses the test · the fraction under the <em>t</em> · Welch · real versus big</span></p>
+<p>These six have the form in which an exam would ask about this topic: four options, and exactly one is the best — the other three may well <em>sound</em> true and still not be the best answer. Calculating is only needed at question 2, and estimating is fine there too: 1.23 divided by a good three is roughly 0.4, and with that you’ve already got it.</p>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Exam-style questions">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exam-style questions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>1.</strong> The same twenty measurements of the ten sleepers, analysed twice. Paired: <em>t</em>(9) = −4.06, <em>p</em> = .003. As two separate groups: <em>t</em>(17.78) = −1.86, <em>p</em> = .079. Which statement is the best?</p>
+<ol type="a">
+<li>The independent test is the more cautious of the two — it doesn’t even get below .05 — so that’s the result you report.</li>
+<li>The two tests contradict each other about the same ten people — one gets below .05 and the other doesn’t — so you need a third test to see which of the two is right.</li>
+<li>You may choose for yourself: the measured difference is 1.58 hours in both, so only the <em>p</em> depends on your choice.</li>
+<li>The paired test belongs here, because the same ten people were measured twice; the independent one pretends they’re twenty different people and throws away the association between those two measurements.</li>
+</ol>
+<p><strong>2.</strong> The ten per-person differences (A minus B) have <em>M</em> = −1.58 hours and <em>SD</em> = 1.23 hours. A <em>t</em> is a difference divided by a standard error, and that standard error is the spread divided by the square root of the <em>n</em>: <em>SE</em> = <em>SD</em> / √<em>n</em>. Which standard error and which <em>t</em> belong to the paired test? (The standard errors are given to four decimals, so that each pair can be checked on its own.)</p>
+<ol type="a">
+<li><em>SE</em> = 0.1230 hours and <em>t</em> = −12.85</li>
+<li><em>SE</em> = 0.3890 hours and <em>t</em> = −4.06</li>
+<li><em>SE</em> = 0.8491 hours and <em>t</em> = −1.86</li>
+<li><em>SE</em> = 1.2300 hours and <em>t</em> = −1.28</li>
+</ol>
+<p><strong>3.</strong> With the twelve stones, your screen says <em>df</em> = 10 in the row <strong>Student</strong>, and <em>df</em> = 8.62 in the row <strong>Welch</strong>. Where does that fractional number come from?</p>
+<ol type="a">
+<li>Welch leaves out the stones that lie too far from their own group mean.</li>
+<li>Degrees of freedom are <em>n</em> − 2, so 12 − 2 = 10; that 8.62 is a rounding error by JASP.</li>
+<li>Welch doesn’t assume that the two brands spread equally in shine, and that caution you pay for in degrees of freedom.</li>
+<li>8.62 is the number of stones that count after JASP has merged the two brands into one heap and counted the borderline cases as half.</li>
+</ol>
+<p><strong>4.</strong> The penguin test gives <em>t</em> = −23.39 with a <em>p</em> that JASP only shows as “&lt; .001”; the sleep test gives <em>t</em> = −4.06 with <em>p</em> = .003. Which statement is the best?</p>
+<ol type="a">
+<li>The difference in weight between the species is more important than the difference in sleep between the drugs, because the <em>t</em> there is almost six times as big.</li>
+<li>The <em>t</em> is negative, so the Gentoos are lighter than the Adélies.</li>
+<li>That <em>t</em> is high for two dull reasons — a brute difference and 274 animals — and how big the difference is, <em>d</em> = 2.87 tells you.</li>
+<li>With a <em>p</em> that the program no longer even writes out in full on the screen, it’s certain that the two species differ from each other in weight.</li>
+</ol>
+<p><strong>5.</strong> For those same ten sleepers, the paired test gives 95% CI [−2.46, −0.70] hours and the independent one 95% CI [−3.37, 0.21] hours. What is the sharpest difference between those two intervals?</p>
+<ol type="a">
+<li>The paired interval is narrower, so the real difference between the two drugs is bigger there than the independent test shows.</li>
+<li>The two intervals lie around a different measured difference, and that’s where the different width comes from; the same difference would give the same interval.</li>
+<li>The independent interval contains zero, so there it has been shown that the two drugs give the same amount of extra sleep and the difference is therefore zero.</li>
+<li>The paired interval stays on one side of zero; the independent one takes zero in.</li>
+</ol>
+<p><strong>6.</strong> The paired <em>t</em>-test leans on one normality assumption. What is it about?</p>
+<ol type="a">
+<li>About the ten measurements of drug A and the ten of drug B, each separately.</li>
+<li>About the twenty measurements together in one heap.</li>
+<li>About the ten difference scores, in the population they come from — so about the row you get by subtracting A from B for each person, and not about the two columns that row arises from.</li>
+<li>About nothing: with ten people normality can’t be tested anyway, and an assumption you can’t check you can’t violate either, so here it lapses.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Answer — open after your own attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Answer — open after your own attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>1 d · 2 b · 3 c · 4 c · 5 d · 6 c</strong></p>
+<p>Below, for each question, is <em>why</em> — and why the other three options are tempting. If you got one right, you can skip it.</p>
+<p><strong>1. d.</strong> The design chooses the test, and that’s not a matter of taste but a fact about your data: two numbers on one row belong to the same human being. <strong>a</strong> is the most tempting of the three, because this exercise itself calls Welch more cautious a few paragraphs earlier, and cautious sounds safe. But being cautious only helps against an assumption you don’t dare make; here you know for sure <em>that</em> the measurements are paired, and then the independent test isn’t cautious but wrong. <strong>b</strong> sees two outcomes and thinks of a third measurement. There’s nothing contradictory: the measured difference is exactly −1.58 hours in both, and only the uncertainty around it differs. <strong>c</strong> has seen that correctly and draws the wrong conclusion from it — that two tests find the same difference doesn’t make them both valid.</p>
+<p><strong>2. b.</strong> The paired test works with the spread of the ten differences: 1.23 / √10 = 0.3890, and −1.58 / 0.3890 = −4.06.</p>
+<p>Watch those four decimals, because there’s a trap in them. You report 0.39, but if you round <em>to</em> 0.39 and <em>then</em> divide, it says −4.05 and not −4.06. That’s the same trap that <a href="../20_blokken/blok_effectgrootte_d.html">Exercise 9.3</a> explains at <strong>f)</strong>: round at the end, never on the way. That’s why the standard errors in the question are given to four decimals — that way each of the four pairs comes out on its own.</p>
+<p><strong>a</strong> divides by 10 instead of by the square root of 10: 1.23 / 10 = 0.1230, and −1.58 / 0.1230 = −12.85. That’s the most common mistake in this sum, and it stands out because the result becomes absurdly big — a <em>t</em> of almost thirteen with ten people doesn’t exist. <strong>c</strong> gives the two numbers of the <em>independent</em> test, which you saw next to the paired one at question 1: 1.58 / 0.8491 does indeed give 1.86. Good numbers, wrong test — that 0.8491 comes from the two <em>separate</em> spreads (1.79 and 2.00) and not from the spread of the ten differences. <strong>d</strong> divides the difference by the spread itself instead of by the standard error, and so forgets the square root altogether. That gives not a <em>t</em> but an effect size: precisely the <em>d</em><sub>z</sub> of −1.28 that stands a few paragraphs higher up. That’s why that number feels so familiar.</p>
+<p><strong>3. c.</strong> Welch grants each brand its own spread, and pays for that caution in degrees of freedom — that’s how the fractional 8.62 shows you there’s been a payment. <strong>a</strong> invents a clean-up: neither test ever throws an observation away. <strong>b</strong> does the right sum for the <em>wrong</em> test. In the row Student, <em>n</em> − 2 = 10 is indeed the answer, and that 10 is there too; what it doesn’t explain is why the number next to it is fractional, and a program that rounds degrees of freedom doesn’t exist. <strong>d</strong> reads 8.62 as a number of stones. There are twelve, and 8.62 stones don’t exist — that’s exactly the clue that degrees of freedom don’t count things.</p>
+<p><strong>4. c.</strong> A <em>t</em> punishes small samples and rewards big ones; throw in enough observations and even a paltry difference becomes highly significant. The size is in <em>d</em>, not in <em>t</em>. <strong>a</strong> reads the <em>t</em> as a measure of importance, and that is precisely the trap this section of the exercise exists to guard against. <strong>b</strong> has the sign right but not the order: JASP puts the species in alphabetical order and works out the first minus the second, so Adélie minus Gentoo — the Adélies are the light ones. <strong>d</strong> turns a small <em>p</em> into certainty. However small it gets, a <em>p</em> says how strange your difference would be if there were nothing; it never becomes a guarantee.</p>
+<p><strong>5. d.</strong> Same data, same difference, different verdict — and you can see that verdict in one thing: whether zero falls inside the interval. <strong>a</strong> reads width as size. The measured difference is −1.58 hours in both; only the uncertainty around it differs. <strong>b</strong> invents a second difference that isn’t there, and you can check that: the middle of [−2.46, −0.70] is −1.58, and the middle of [−3.37, 0.21] is <em>also</em> −1.58. <strong>c</strong> jumps from <em>“zero is in it”</em> to <em>“found equal”</em>. That interval allows differences of almost three and a half hours in B’s favour just as much as zero; it says you don’t know, not that there’s nothing.</p>
+<p><strong>6. c.</strong> The assumption sits on the ten difference scores, because <em>that’s</em> the row the test works on. <strong>a</strong> is the assumption of the <em>independent</em> test, and that’s exactly the one we’re not running here. <strong>b</strong> throws the twenty measurements into one heap and so loses the pairing per person — the same mistake the independent test made at question 1. <strong>d</strong> starts off true with <em>“can’t be tested”</em> and then goes wrong twice. An assumption you can’t check you can very well violate — it’s about the population, and the population couldn’t care less about your power to test — and so it doesn’t lapse either. Precisely <em>because</em> a test says little with ten numbers, you <em>look</em> at the row. Do that here, and among nine numbers from 0 to −2.4 you see one of −4.6 — the assumption doesn’t lapse, it wavers.</p>
+<p>If you want to see the numbers from question 2 come about yourself, get your calculator. The mean difference (−1.58) and the spread of <code>difference</code> (1.23) are in <strong>Descriptives</strong> on the column <code>difference</code> that you made when setting up:</p>
+<ul>
+<li>question 2b: the standard error that goes with it, and the <em>t</em> that comes out: 1.23 / √10 = 0.3890 and −1.58 / 0.3890 = −4.06</li>
+<li>question 2b: and this is the trap, rounding first and only then dividing: −1.58 / 0.39 = −4.05</li>
+<li>question 2a: dividing by 10 instead of by the square root of 10: 1.23 / 10 = 0.1230 and −1.58 / 0.1230 = −12.85</li>
+<li>question 2d: dividing by the spread itself gives not a <em>t</em> but <em>d</em><sub>z</sub>: −1.58 / 1.23 = −1.28</li>
+<li>question 2c: the standard error of the <em>independent</em> test is 0.8491. It isn’t on your screen: the R practice book works it out, at the bottom of its own exam answers. You can also work it back from e): 1.58 / 1.86 ≈ 0.85. And then the <em>t</em>: −1.58 / 0.8491 = −1.86</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="boekvorm" data-w="W6">
+<p>◠ <strong>Same shape in the book</strong></p>
+<p>Here: two groups (or two measurements), one difference, and the question of whether that difference survives chance — plus how big it actually is.</p>
+<p>In the book: <strong><a href="https://countcamp.org/en/book/h9.html">Chapter 9 — Groups Are Numbers Too</a></strong></p>
+<p><em>There the test comes only after the interval and after the simulation: first feel how far chance reaches, and only then the question “suppose there’s nothing there”.</em></p>
+</div>
+
+
+</section>
+
+
+<div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>Cushny &amp; Peebles (1905), the classic sleeping-drug experiment — the same data on which Student demonstrated his <em>t</em>-distribution in 1908. <code>sleep_drugs.csv</code>, 10 people. Every number recomputed.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>Palmer Penguins — Gorman, Williams &amp; Fraser (2014), Palmer Station Antarctica LTER; via the R package <code>palmerpenguins</code> (CC0). <code>penguins.csv</code>. Every number recomputed on that real data.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../20_blokken/blok_dummy_regressie.html" class="pagination-link" aria-label="Exercise 9.1 · Dummy coding">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Exercise 9.1 · Dummy coding</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../20_blokken/blok_effectgrootte_d.html" class="pagination-link" aria-label="Exercise 9.3 · Effect size: Cohen's d">
+        <span class="nav-page-text">Exercise 9.3 · Effect size: Cohen’s d</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<script data-goatcounter="https://countcamp.goatcounter.com/count" async="" src="//gc.zgo.at/count.js"></script>
+<button id="toc-toggle" onclick="document.documentElement.classList.toggle('toc-weg'); this.textContent=document.documentElement.classList.contains('toc-weg')?'☰ contents':'⌫ hide contents';">⌫ hide contents</button>
+
+
+
+
+</body></html>
+<!-- countcamp-oefenboek jasp lab-commit=b154ddda0caed76df30a1a0ee8c130dd4ec00823 geleverd=2026-12-10T04:50:34 -->

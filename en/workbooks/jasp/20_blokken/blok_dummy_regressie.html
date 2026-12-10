@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Exercise 9.1 · Dummy coding – The JASP Practice Book</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../libs/quarto-nav/quarto-nav.js"></script>
+<script src="../libs/quarto-nav/headroom.min.js"></script>
+<script src="../libs/clipboard/clipboard.min.js"></script>
+<script src="../libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../libs/quarto-search/fuse.min.js"></script>
+<script src="../libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../20_blokken/blok_t_toets.html" rel="next">
+<link href="../20_blokken/blok_confounding_partiele_correlatie.html" rel="prev">
+<script src="../libs/quarto-html/quarto.js" type="module"></script>
+<script src="../libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../libs/quarto-html/popper.min.js"></script>
+<script src="../libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../libs/quarto-html/anchor.min.js"></script>
+<link href="../libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../libs/bootstrap/bootstrap.min.js"></script>
+<link href="../libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../libs/bootstrap/bootstrap-48057d16311d9d91ed8b4f19d25c6006.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../werkboek.css">
+<link rel="stylesheet" href="../werkboek_en.css">
+<link rel="alternate" hreflang="nl" href="https://countcamp.org/oefenboeken/broertjes/jasp/20_blokken/blok_dummy_regressie.html">
+<link rel="alternate" hreflang="en" href="https://countcamp.org/en/workbooks/jasp/20_blokken/blok_dummy_regressie.html">
+<link rel="alternate" hreflang="x-default" href="https://countcamp.org/oefenboeken/broertjes/jasp/20_blokken/blok_dummy_regressie.html">
+<style>
+/* taalknopje NL · EN op een losse bladzij die Quarto niet bouwt (_tools/taalwissel/stijl_knop_los.html) */
+.taalwissel-los{float:right;margin-left:1rem;font-size:.92rem;letter-spacing:.05em;line-height:1.6;color:inherit;}
+.taalwissel-los a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+.taalwissel-los [aria-current]{font-weight:600;}
+.taalwissel-los .taalwissel-sep{margin:0 .45em;}
+</style>
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+<nav class="taalwissel taalwissel-los" aria-label="language"><a href="../../../../oefenboeken/broertjes/jasp/20_blokken/blok_dummy_regressie.html" hreflang="nl" lang="nl" title="Deze bladzij in het Nederlands">NL</a><span class="taalwissel-sep" aria-hidden="true">·</span><span aria-current="page">EN</span></nav>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Fourth movement · Difference untied</li><li class="breadcrumb-item"><a href="../20_blokken/blok_dummy_regressie.html">Chapter 9 · Groups Are Numbers Too</a></li><li class="breadcrumb-item"><a href="../20_blokken/blok_dummy_regressie.html">Exercise 9.1 · Dummy coding</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">The JASP Practice Book</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/en/book/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">← Back to the book</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The JASP Practice Book</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">First movement · Difference under the microscope</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 0 · In the Beginning</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../installatie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 0.0 · Installing &amp; setting up</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_voor_je_begint.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 0.1 · Looking at the data</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 1 · The Average Gulp</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_gemiddelde_spreiding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 1.1 · The mean and the standard deviation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 2 · The Shape of the Heap</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_mediaan_scheefheid.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 2.1 · Median, quartiles and skewness</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">Second movement · Coupling differences</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 3 · The Little Rectangle</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_correlatie_scatterplot.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.1 · Correlation and the scatterplot</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_enkelvoudige_regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.2 · Simple regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_residuen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.3 · Looking at the residuals</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false">
+ <span class="menu-text">Third movement · Difference put to the test</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 4 · The Lucky-Dip Barrel, Shaken</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_steekproevenverdeling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 4.1 · Sampling distribution and standard error</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 5 · Is It Really There?</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_betrouwbaarheidsinterval.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 5.1 · The confidence interval</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 6 · How Do You Decide?</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_p_waarde.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 6.1 · The p-value</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_power.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 6.2 · Power, Type I and II</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 7 · Ten Times “Not at All”</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-11" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_cronbach_alpha.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 7.1 · Reliability and Cronbach’s α</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="true">
+ <span class="menu-text">Fourth movement · Difference untied</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-12" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 8 · More Than One Difference</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-13" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_meervoudige_regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 8.1 · Multiple regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_confounding_partiele_correlatie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 8.2 · Confounding and partial correlation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 9 · Groups Are Numbers Too</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-14" class="collapse list-unstyled sidebar-section depth2 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_dummy_regressie.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Exercise 9.1 · Dummy coding</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_t_toets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.2 · The t-test</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_effectgrootte_d.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.3 · Effect size: Cohen’s d</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_anova.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.4 · One-way ANOVA and η²</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_ancova.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.5 · ANCOVA: a group <em>and</em> a number</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" role="navigation" aria-expanded="false">
+ <span class="menu-text">Reference</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-15" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../90_basishandelingen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Basic moves in JASP</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../91_datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The datasets</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-16" role="navigation" aria-expanded="false">
+ <span class="menu-text">Shuffle toys</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-16" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-16" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/en/toys/shuffle-correlation.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Shuffle the correlation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+<p class="beweging">Fourth movement · Difference untied</p>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Fourth movement · Difference untied</li><li class="breadcrumb-item"><a href="../20_blokken/blok_dummy_regressie.html">Chapter 9 · Groups Are Numbers Too</a></li><li class="breadcrumb-item"><a href="../20_blokken/blok_dummy_regressie.html">Exercise 9.1 · Dummy coding</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Exercise 9.1 · Dummy coding</h1>
+<p class="subtitle lead">A group as 0 and 1</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+<nav id="TOC" role="doc-toc">
+    <h2 id="toc-title">In this exercise</h2>
+   
+  <ul>
+  <li><a href="#a-predictor-with-words-in-it" id="toc-a-predictor-with-words-in-it">A predictor with words in it</a></li>
+  <li><a href="#make-the-dummies-yourself-and-then-let-jasp-do-it-all-over-again" id="toc-make-the-dummies-yourself-and-then-let-jasp-do-it-all-over-again">Make the dummies yourself, and then let JASP do it all over again</a></li>
+  <li><a href="#whoever-you-leave-out-decides-what-all-the-other-numbers-mean" id="toc-whoever-you-leave-out-decides-what-all-the-other-numbers-mean">Whoever you leave out decides what all the other numbers mean</a></li>
+  <li><a href="#from-weight-to-bill-depth" id="toc-from-weight-to-bill-depth">From weight to bill depth</a></li>
+  <li><a href="#exam-style-questions" id="toc-exam-style-questions">Exam-style questions</a></li>
+  </ul>
+</nav>
+<div class="datastrook">
+<p><strong>Data for this exercise</strong> — <a href="../10_data/penguins.csv" download="penguins.csv">penguins.csv</a> 342 penguins · <a href="../10_data/stones.csv" download="stones.csv">stones.csv</a> the twelve stones from the book · <a href="../91_datasets.html">what each column means</a></p>
+</div>
+<p>A word first, because this chapter is a ladder of five rungs, and each rung stands on the one before. <a href="../20_blokken/blok_dummy_regressie.html">Exercise 9.1</a> turns a group into a number, <a href="../20_blokken/blok_t_toets.html">9.2</a> tests two groups, <a href="../20_blokken/blok_effectgrootte_d.html">9.3</a> says how big that difference is, <a href="../20_blokken/blok_anova.html">9.4</a> takes three groups at once, and <a href="../20_blokken/blok_ancova.html">9.5</a> puts a number next to them. The first three are short rungs. <strong>9.4 and 9.5 are the heavy ones</strong>: allow more time for those. The final task for the whole chapter is at the end of 9.5.</p>
+<div class="kicker">
+<p>hook</p>
+</div>
+<section id="a-predictor-with-words-in-it" class="level2">
+<h2 class="anchored" data-anchor-id="a-predictor-with-words-in-it">A predictor with words in it</h2>
+<p><span class="begrippen">group label · predictor · regression line</span></p>
+<p>A regression line is a calculation, and nothing more. You put a number in and a number comes out. With the twelve stones you put carat in and got shine back, and the slope told you what one carat more was worth in shine.</p>
+<p>Now take a look at the column <code>species</code> in the penguin file.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> There are no numbers in it. It says <em>Adelie</em>, <em>Chinstrap</em>, <em>Gentoo</em> — three words. You can’t multiply with them, you can’t make a slope out of them, and “one species more” means nothing.</p>
+<p>And yet. Put species into a model and out rolls a table of numbers, just like that. No error message, no grumbling. Numbers that aren’t in the file have come from somewhere.</p>
+<p>Where do they come from? Come along for a moment.</p>
+<div class="kicker">
+<p>play with it</p>
+</div>
+</section>
+<section id="make-the-dummies-yourself-and-then-let-jasp-do-it-all-over-again" class="level2">
+<h2 class="anchored" data-anchor-id="make-the-dummies-yourself-and-then-let-jasp-do-it-all-over-again">Make the dummies yourself, and then let JASP do it all over again</h2>
+<p><span class="begrippen">dummy · <em>k</em> − 1 · linear regression</span></p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="First as in the book — the twelve stones · JASP 0.99.0">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>First as in the book — the twelve stones · JASP 0.99.0
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Open <code>stones.csv</code>. The column <code>D</code> is already there: <strong>1</strong> for a star, <strong>0</strong> for a ripple.</li>
+<li>First check that the column says what you think it says: <strong>Frequencies → Contingency Tables</strong>, <code>D</code> in <strong>Rows</strong> and <code>brand</code> in <strong>Columns</strong>. You should see the six ripples on 0 and the six stars on 1.</li>
+<li><strong>Regression → Linear Regression</strong>, <code>shine</code> to <strong>Dependent Variable</strong> and <code>D</code> to <strong>Covariates</strong>.</li>
+</ol>
+<p>In the table <em>Coefficients</em>: <strong>(Intercept) 40</strong> and <strong>D 20</strong>.</p>
+</div>
+</div>
+<p>Two groups, one column of zeros and ones: that’s a <strong>dummy</strong>. And now look at what the two numbers say. The intercept is 40, and that’s exactly the mean shine of the ripples. The slope is 20, and that’s exactly what the stars have on top: 40 + 20 = 60, their mean. Check it with <strong>Descriptives</strong>, <code>shine</code> in <strong>Variables</strong> and <code>brand</code> at <strong>Split</strong>.</p>
+<p>But why is that slope exactly that difference? Nothing new happens: the slope is worked out as with carat, as the sum of the rectangles divided by the sum of the squares. In the book that sum is set out as a table: the rectangles on a column of zeros and ones. For each stone, four columns: how far <code>D</code> lies from its mean, that deviation squared (the square), how far the shine lies from the mean shine, and the two deviations multiplied together (the rectangle). At the bottom, the sum of each column. In JASP you don’t have to build that table: the slope that comes out of it is already in <em>Coefficients</em>. If you still want to watch it come about stone by stone, that’s in the box below.</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="The table from the book, built yourself · JASP 0.99.0">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>The table from the book, built yourself · JASP 0.99.0
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>You may skip this box: the <strong>20</strong> is already at <code>D</code> in the table <em>Coefficients</em>. If you want to see where it comes from, make four computed columns.</p>
+<p>First set <code>shine</code> to <strong>Scale</strong> (click the small icon with bars above the column and choose the ruler, as in <a href="../20_blokken/blok_gemiddelde_spreiding.html">Exercise 1.1</a>); otherwise the <strong>R</strong> box can’t calculate with it. Then each time, in the data view, click the <strong>+</strong> to the right of the last column, give it the name that stands on the left below, choose the <strong>R</strong> mode and click <strong>Create Column</strong>; then type in the <strong>R</strong> box what stands on the right, and click <strong>Compute column</strong>. Each line below becomes one new column. What that looks like is shown by the click images of <a href="../20_blokken/blok_correlatie_scatterplot.html">Exercise 3.1</a>, in the box <em>Build the rectangles yourself</em>.</p>
+<pre><code>deviation_D       -&gt;   D - mean(D)
+square_D      -&gt;   deviation_D^2
+deviation_shine   -&gt;   shine - mean(shine)
+rectangle       -&gt;   deviation_D * deviation_shine</code></pre>
+<p>Your columns now stand at the end of the data view, after <code>beautiful</code>: that’s your table. Then the bottom row: <strong>Descriptives</strong>, drag <code>rectangle</code> and <code>square_D</code> to <strong>Variables</strong>, and under <strong>Statistics</strong> tick <strong>Sum</strong>.</p>
+<p>At <strong>Sum</strong> you read 60 for <code>rectangle</code> and 3 for <code>square_D</code> (JASP adds zeros after the point; the number is the same). The last step you do with your calculator: 60 / 3 = 20. That’s the <strong>20</strong> at <code>D</code> in the table <em>Coefficients</em> from a moment ago.</p>
+</div>
+</div>
+</div>
+<p>Look at the table in the book. Anna is a ripple: her deviation on <code>D</code> is −0.5, on shine −30, and her rectangle is 15. Kees is a star, but a dull one: 0.5, −20 and −10. The same numbers. (The book puts a plus in front of the positive numbers, your program doesn’t; the number is the same.)</p>
+<p>At the bottom are the two sums. The rectangles add up to 60. The squares of <code>D</code> are twelve times 0.25, together 3: each stone lies exactly half a step from the mean of <code>D</code>, and half a step squared is 0.25. Divide the one sum by the other, 60 / 3 = 20, and there’s the slope: the difference between the two means, 60 − 40. (60 turns up twice, and that’s a coincidence: one is the sum of the rectangles, the other the mean shine of the stars.)</p>
+<p>That the slope is the difference doesn’t hang on that half step. It holds for every dummy that stands alone in the model, even when the two groups aren’t the same size; the half step only makes the numbers round here.</p>
+<p>You don’t have to be handed that column <code>D</code> as a gift, by the way. With a computed column (<code>ifelse(brand == "star", 1, 0)</code> in the <strong>R</strong> box) you make it again in one line. And you don’t even have to <em>make</em> it at all, because JASP does it itself if you give it the word column:</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · give JASP the words, it makes the zeros and ones">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In JASP · give JASP the words, it makes the zeros and ones
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Run the same <strong>Linear Regression</strong> again, but this time drag <code>brand</code> into the <strong>Factors</strong> box instead of <code>D</code> into <strong>Covariates</strong>. JASP makes dummies of it itself.</p>
+<p>The same two numbers: <strong>40</strong> and <strong>20</strong>.</p>
+</div>
+</div>
+<p>JASP has quietly built exactly the same zero-or-one column, and it puts its own name on it — you can see from the row name <em>which</em> of the two groups switches the dummy on.</p>
+<p>One thing to see right now, because you’ll come across it in the next exercise. Ask for that same comparison as a <em>t</em>-test — <strong>T-Tests → Independent Samples T-Test</strong>, <code>shine</code> as the variable, <code>brand</code> as the grouping and under <strong>Tests</strong> <strong>Student</strong> instead of <strong>Welch</strong> — and it says <em>t</em>(10) = −1.73. Ask for it as a dummy regression and it says <em>t</em>(10) = 1.73, without the minus. Same data, same test, mirrored sign. The <em>t</em>-test calculates ripple <em>minus</em> star; the dummy calculates star <em>minus</em> ripple. Which way it goes depends on whom you take as the starting point — and <em>that</em> is what this whole exercise is about.</p>
+<p>And the question you now want to ask: <em>which</em> of the two do you write down, then? Either is fine, as long as you say which way round you calculated. A minus sign without that sentence is not wrong but unreadable; with that sentence, the answer is complete.</p>
+<p><strong>Now you</strong> — the same penguins you know, but with a question you haven’t asked them yet. With the stones there were two groups, and one dummy was enough. With the penguins there are three. Build them by hand first, because then you’ll see literally what’s about to appear in the table.</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · build two dummies for three species · JASP 0.99.0">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In JASP · build two dummies for three species · JASP 0.99.0
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Open <code>penguins.csv</code> in JASP (menu top left → Open).</li>
+<li>Make the first computed column: click the <strong><code>+</code></strong> at the far right of the last column, name <code>adelie</code>, type <strong>Scale</strong>, icon <strong>R</strong>, <strong>Create Column</strong>. In the R box type <code>ifelse(species == "Adelie", 1, 0)</code> and click <strong>Compute column</strong>.</li>
+<li>Do the same for <code>chinstrap</code>, with <code>ifelse(species == "Chinstrap", 1, 0)</code>. The Gentoos you leave out — three species, two dummies.</li>
+<li>Check that they say what you think they say: <strong>Frequencies → Contingency Tables</strong>, <code>adelie</code> in <strong>Rows</strong> and <code>species</code> in <strong>Columns</strong>. There should be 151 Adelies on 1 and all the others on 0.</li>
+<li><strong>Regression → Linear Regression</strong>: <code>body_mass_g</code> to <strong>Dependent Variable</strong>, <code>adelie</code> <em>and</em> <code>chinstrap</code> to <strong>Covariates</strong>.</li>
+</ol>
+<p>The table <em>Coefficients</em> now holds these three, rounded here to two decimals (your screen gives more):</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>Unstandardized</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>(Intercept)</td>
+<td>5076.02</td>
+</tr>
+<tr class="even">
+<td>adelie</td>
+<td>−1375.35</td>
+</tr>
+<tr class="odd">
+<td>chinstrap</td>
+<td>−1342.93</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p><span class="naslag">That crosstab is no decoration. A dummy that’s accidentally 0 everywhere gives no error message — it gives a model that calmly carries on calculating and is no longer about anything. So always put the crosstab next to it. More on computed columns and on the order of your categories is at <a href="../90_basishandelingen.html#hercoderen">making new variables and recoding</a>.</span></p>
+<p>Now the questions. They stand separately, one under the other, so you can find them again later; try them yourself first, and then open the answer. In brackets, each time, is what belongs in a complete answer — so you can check your own answer without opening ours. The last one is called <strong>Z)</strong> on purpose, and not l): it isn’t a next step but the question you ask again for <em>every</em> model, and that’s why it comes last. Z is the last letter of the alphabet, so you see at a glance that nothing comes after it — and it <em>stays</em> Z, whether the list before it stops at d) or at k).</p>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Questions on model 1 · your own dummies">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Questions on model 1 · your own dummies
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> How many dummies do you need for three species, which species did you leave out, and what is that group called? (the number, the species, and the term)</p>
+<p><strong>b)</strong> What are the null hypothesis and the alternative hypothesis for the model as a whole, in words <em>and</em> in symbols — and is your statement about these 342 penguins, or about all the penguins they are a sample from? (two whole sentences with <em>population</em> or <em>sample</em> in them, and those two in symbols too)</p>
+<p><strong>c)</strong> Can that null hypothesis be rejected? (report <em>F</em>, <em>df</em> and <em>p</em>, and say <em>what</em> you reject)</p>
+<p><strong>d)</strong> What percentage of the difference in weight between these penguins does species explain? (report <em>R</em>², and say what the rest is)</p>
+<p><strong>e)</strong> What are the null hypothesis and the alternative hypothesis for the two separate regression coefficients, again in words <em>and</em> in symbols — and how do they differ from b)? (two differences, and the hypotheses in symbols)</p>
+<p><strong>f)</strong> Are the two regression coefficients, −1375.35 and −1342.93, significant? (report <em>b</em>, <em>t</em>, <em>df</em> and <em>p</em> for each coefficient)</p>
+<p><strong>g)</strong> Write down the estimated regression equation. (with the names of your own dummies in it)</p>
+<p><strong>h)</strong> Which number in the table is the mean weight of the Gentoos — and which estimator do you use for it? (the number, and what that estimator is called)</p>
+<p><strong>i)</strong> Work out the other two group means from the equation. (calculator at hand; it’s two sums)</p>
+<p><strong>j)</strong> Three species make three pairs to compare, but your model gives you only two. Which pair are you missing, how do you get at that difference, and why is there no test with it yet? (a number in grams, and one sentence about that test)</p>
+<p><strong>k)</strong> Give a substantive conclusion in no more than five sentences. (about penguins — a number is allowed, as long as its unit is there; more than one answer is right)</p>
+<p><strong>Z) Can you believe everything above?</strong> Go through the assumptions:</p>
+<ul>
+<li>how far apart do the spreads per species lie?</li>
+<li>does each penguin count only once?</li>
+<li>do the residuals lie roughly symmetrically?</li>
+</ul>
+<p>And then the question that always belongs at the end: if something goes wrong, which answers above do you redo, and which may stand?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Answer — open after your own attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Answer — open after your own attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> Two: always one fewer than the number of groups, <em>k</em> − 1. You left out the Gentoos, so Gentoo is the reference category.</p>
+<p><strong>b)</strong> About the <strong>population</strong>, not about these 342. Those you weighed; their means you can simply read off, so there’s nothing there to test.</p>
+<p>The null hypothesis: in the population of penguins that these 342 are a sample from, species is not associated with weight — both regression coefficients are zero there.</p>
+<p>The alternative hypothesis: at least one of those two is not zero, so <em>somewhere</em> species <em>is</em> associated with weight.</p>
+<p>Those same two sentences in symbols:</p>
+<p><span class="math display">\[H_0:\ \beta_1 = \beta_2 = 0 \qquad H_1:\ \text{at least one } \beta_j \neq 0\]</span></p>
+<p>Greek (β), because it’s about the population; the <em>b</em>s in your output are the estimates of those from <em>these</em> 342. You may also write it in terms of the explained variance — <span class="math inline">\(H_0:\ \rho^2 = 0\)</span> against <span class="math inline">\(H_1:\ \rho^2 &gt; 0\)</span> — because that says the same thing. One of the two is enough.</p>
+<p><strong>c)</strong> Yes: <em>F</em>(2, 339) = 343.63, <em>p</em> &lt; .001. You’ll find it in the <em>ANOVA</em> table under your regression. What you reject is the null hypothesis that species has nothing to do with weight in the population. What you <em>don’t</em> know from it is <em>which</em> species differ from each other — for that you have to look at the separate coefficients, at f) and j).</p>
+<p><strong>d)</strong> <em>R</em>² = .67, so 67%. The other 33% is difference in weight that species does <em>not</em> explain; it sits <em>within</em> the species, between penguins of the same species. You read it off in the table <em>Model Summary</em>, where JASP prints <strong>0.670</strong>.</p>
+<p><strong>e)</strong> At b) it was about the two coefficients together; here it’s about each coefficient separately. The null hypothesis for the Adélie dummy: in the population, the difference in weight between Adélies and Gentoos is zero; the alternative: that difference is not zero. And the same again for the Chinstrap dummy. So two differences from b): b) tests them in one go and says only <em>whether there’s something somewhere</em>; these two each test one difference and also say <em>which</em>.</p>
+<p>In symbols, now for each coefficient separately:</p>
+<p><span class="math display">\[H_0:\ \beta_j = 0 \qquad H_1:\ \beta_j \neq 0\]</span></p>
+<p>And a third difference comes as a gift, because you can see it in the notation: this one points both ways. A single difference can also fall the other way, whereas the <em>F</em> of b) can only come out greater than zero.</p>
+<p><strong>f)</strong> Yes, both. Adélies against Gentoos: <em>b</em> = −1375.35 g, <em>t</em>(339) = −24.50, <em>p</em> &lt; .001. Chinstraps against Gentoos: <em>b</em> = −1342.93 g, <em>t</em>(339) = −19.22, <em>p</em> &lt; .001. They’re in the table <em>Coefficients</em>: the coefficients in the column <strong>Unstandardized</strong>, <em>t</em> and <em>p</em> in <strong>t</strong> and <strong>p</strong>. The 339 degrees of freedom are in the <em>ANOVA</em> table, at <strong>Residual</strong> under <strong>df</strong>.</p>
+<p><strong>g)</strong> <strong>weight = 5076.02 − 1375.35 × adelie − 1342.93 × chinstrap.</strong> The two minuses sit in the coefficients themselves, so you may also write them as a plus with a negative number after it — as long as the outcome is the same.</p>
+<p><strong>h)</strong> 5076.02, and the estimator you use for it is the <strong>intercept</strong>. Fill in a 0 for both <code>adelie</code> and <code>chinstrap</code> in the equation and nothing is left but that intercept — and a penguin that scores zero on both dummies <em>is</em> a Gentoo.</p>
+<p><strong>i)</strong> Adélie = 5076.02 − 1375.35 = 3700.67; Chinstrap = 5076.02 − 1342.93 = 3733.09. Check them:</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · the three means">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In JASP · the three means
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Descriptives</strong>, <code>body_mass_g</code> in <strong>Variables</strong> and <code>species</code> at <strong>Split</strong>: Adelie 3700.66, Chinstrap 3733.09, Gentoo 5076.02.</p>
+</div>
+</div>
+<p>So your Adélie sum lands one hundredth too high. That’s no calculating error of yours: the exact values are 5076.016 and 1375.354, and JASP carries <em>all</em> the decimals through. Round at the end, never along the way.</p>
+<p><strong>j)</strong> You’re missing <strong>Chinstrap against Adélie</strong>. Your model measures <em>everything</em> against the Gentoos, so those two never meet.</p>
+<p>You get the difference by subtracting the coefficients from each other: −1342.93 − (−1375.35) = 32.42 grams, the Chinstraps just a little heavier.</p>
+<p>But a difference is not yet a test. For that you need the standard error of <em>this</em> difference, and it’s nowhere in this table — you only get it once you make the Adélies the reference. If you want all three pairs at once, there’s a tool of its own for that: the post-hoc test, in the exercise on one-way ANOVA.</p>
+<p><strong>k)</strong> For example: a penguin’s species is strongly associated with what it weighs — species explains 67% of the difference in weight between these 342 penguins, <em>F</em>(2, 339) = 343.63, <em>p</em> &lt; .001. That difference sits almost entirely in the Gentoos: on average they weigh a good 1300 grams more than the Adélies and a good 1300 grams more than the Chinstraps. Adélies and Chinstraps are only 32 grams apart. So weighing a penguin tells you a lot about which species it is, as long as you only have to tell the Gentoo apart from the other two.</p>
+<p><strong>Z)</strong> Yes, you may believe them. Ask <strong>Descriptives</strong>, with <code>species</code> at <strong>Split</strong>, for the <strong>Std. deviation</strong> too. The three species have spreads of 458.57, 384.34 and 504.12 grams — biggest divided by smallest is 1.31, well under the 2, so equal spread is no problem here. Each penguin was weighed once, so the observations are independent, and the residuals are almost symmetrical (skewness 0.18; that idea came up in the exercise on the median and skewness).</p>
+<p>Rule of thumb for those spreads: only when the biggest is more than twice the smallest does equal spread really start to pinch.</p>
+<p><strong>And if the answer had been no?</strong> Then not everything above goes overboard — and <em>that</em> is why this question is <em>allowed</em> to come last.</p>
+<ul>
+<li><strong>Stands:</strong> the coefficients at f), g) and i). They’re simply the differences between the group means, and no assumption changes anything about them.</li>
+<li><strong>You redo:</strong> the test at c), the <em>p</em>s at f), and your conclusion at k). All three rest on one shared spread.</li>
+</ul>
+<p>Note that f) is in both lists: the <em>b</em> of −1375.35 stays, the <em>p</em> next to it doesn’t. One case to see it by — if the Gentoos spread twice as wildly as the Chinstraps, that shared spread would be too big for the Chinstraps and too small for the Gentoos, and at f) there’d be a <em>t</em> that’s wrong, while that 1375.35 grams still simply stands there.</p>
+</div>
+</div>
+</div>
+<p>Now let JASP do it all over again, with the word column:</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · and now JASP itself">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In JASP · and now JASP itself
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Take <code>adelie</code> and <code>chinstrap</code> out of <strong>Covariates</strong> again, and drag <code>species</code> into the <strong>Factors</strong> box.</p>
+<p>Look closely at the table that comes out: there are only <strong>two</strong> species in it, not three. The species that’s missing is the reference category JASP chose itself: the first in its list, and that’s the Adélie. That’s why it now says, rounded here to two decimals, <strong>32.43</strong> at the Chinstrap and <strong>1375.35</strong> at the Gentoo, with <strong>3700.66</strong> as the intercept.</p>
+<p>(If a different species is missing on your screen, your JASP put them in a different order. Then build the starting point yourself, as further on in <em>say for yourself who the reference is</em>.)</p>
+</div>
+</div>
+<p>Different numbers — and not just any different numbers. Five new questions, now on this model:</p>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Questions on model 2 · JASP's dummies">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Questions on model 2 · JASP’s dummies
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> Which species is the reference category now, and how can you tell? (two clues)</p>
+<p><strong>b)</strong> Work out the three means again from this equation — do you arrive at the same three? (calculator at hand, two sums again)</p>
+<p><strong>c)</strong> What percentage of the difference in weight between these penguins does species explain now? (report <em>R</em>²)</p>
+<p><strong>d)</strong> One number is in both models and one has disappeared — which number is that, and where has it gone?</p>
+<p><strong>e)</strong> And the difference you worked out by hand at j): is it here, and does it come with a test <em>now</em>? (report <em>b</em>, <em>t</em>, <em>df</em> and <em>p</em>)</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Answer — open after your own attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Answer — open after your own attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> Adélie. The intercept is 3700.66, and that’s exactly the Adélie mean; what’s more, Adélie appears in no row of the table.</p>
+<p><strong>b)</strong> Adélie = 3700.66; Chinstrap = 3700.66 + 32.43 = 3733.09; Gentoo = 3700.66 + 1375.35 = 5076.01 — while the real Gentoo mean is 5076.02. The same three means as in model 1, the same rounding crumb, a different row.</p>
+<p><strong>c)</strong> <em>R</em>² = .67 — exactly the same. In <em>Model Summary</em> it says <strong>0.670</strong> both times.</p>
+<p><strong>d)</strong> The 1375.35 is in both, there with a minus in front and here without. The −1342.93 has gone and 32.43 stands in its place, because that difference is now measured against the Adélies instead of against the Gentoos: 3733.09 − 3700.66 = 32.43.</p>
+<p><strong>e)</strong> Yes, and this is the pair model 1 didn’t give you: <em>b</em> = 32.43 g, <em>t</em>(339) = 0.48, <em>p</em> = .63. Not significant — with these data you can’t tell Chinstraps and Adélies apart by weight. Notice that your subtraction at j) came out at 32.42 and here it says 32.43: that’s the same rounding crumb as at b), because you subtracted two numbers that were already rounded.</p>
+<p><strong>And Z)?</strong> Not needed here. This is the same model as above, only from a different starting point, so it carries exactly the same assumptions — and you’ve already gone through those there.</p>
+</div>
+</div>
+</div>
+<p>Two models, the same three means. So they aren’t two — it’s the same model, with a different starting point.</p>
+<p>And you can see it in the tables too: <em>R</em>² under <em>Model Summary</em> stands at <strong>0.670</strong> in both models, and in the <em>ANOVA</em> table under it, it says <em>F</em> = 343.626 both times. In that table, look at the row <strong>Residual</strong>, column <strong>Sum of Squares</strong>, too: that’s the <strong>residual sum</strong> — every miss of the model first squared and then added up, because simply adding them up gives zero. That too is the same in both models.</p>
+<p>And then the third guise. Run the same question as a one-way ANOVA:</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · and once more, now as a one-way ANOVA">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In JASP · and once more, now as a one-way ANOVA
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>ANOVA → ANOVA</strong>, <code>body_mass_g</code> to <strong>Dependent Variable</strong> and <code>species</code> to <strong>Fixed Factors</strong>. Under <strong>Display</strong>, tick <strong>Estimates of effect size</strong>, and below that put the tick at <strong>η²</strong>: by itself JASP ticks only <strong>ω²</strong> there, a different measure.</p>
+<p>Again <strong><em>F</em>(2, 339) = 343.626</strong> — and <strong>η² = 0.670</strong>, the same number as the <em>R</em>² from above.</p>
+</div>
+</div>
+<p>Three times the same number: on the screen 343.626, and neatly to two decimals <em>F</em>(2, 339) = 343.63. What that <em>F</em> actually <em>measures</em> is what the ANOVA exercise is about, later; for now, just notice that you meet it three times while you seemed to be doing three different things.</p>
+<p>And notice what it says in the heading of that box: <strong>one-way</strong> ANOVA, and not just “ANOVA”. The effect of species on weight you don’t test with ANOVA, but with one-way ANOVA. I always say: everything is regression, and everything is also <em>analysis of variance</em> — it’s all we ever do.</p>
+<p>And that’s not nitpicking. If <em>everything</em> is analysis of variance, the word “ANOVA” no longer says anything about <em>what</em> you did; the number of factors is then the only thing your reader still learns from it. Here you have one — <code>species</code> — and so it’s a one-way ANOVA. With two factors it becomes a two-way ANOVA, and that’s another conversation.</p>
+<p>That JASP itself simply puts <strong>ANOVA → ANOVA</strong> on its button changes nothing about that. The button is the button; what you write down is your analysis.</p>
+<div class="kicker">
+<p>get it</p>
+</div>
+</section>
+<section id="whoever-you-leave-out-decides-what-all-the-other-numbers-mean" class="level2">
+<h2 class="anchored" data-anchor-id="whoever-you-leave-out-decides-what-all-the-other-numbers-mean">Whoever you leave out decides what all the other numbers mean</h2>
+<p><span class="begrippen">reference category · <em>k</em> − 1 dummies · intercept</span></p>
+<p>First the counting. How many dummies do you need for a grouping variable? <strong>One fewer than the number of groups.</strong> Men and women are two groups and so one dummy; three penguin species are two dummies. Statisticians write <em>k</em> − 1, with <em>k</em> for the number of groups.</p>
+<p>Why not simply three? Because the third tells you nothing new. Whoever has a 0 on <code>adelie</code> and on <code>chinstrap</code> too is a Gentoo — you know that already, without looking. The group you left out is the <strong>reference category</strong>, and you recognise it by this: it scores zero on <em>all</em> the dummies.</p>
+<p>And then it really earns that word, because everything in the table is measured from it:</p>
+<ul>
+<li><strong>The intercept is the mean of the reference group.</strong> Fill in a 0 for all the dummies in the equation and nothing is left but <em>b</em><sub>0</sub>.</li>
+<li><strong>Each regression coefficient is the difference from the reference group</strong>, in the unit of the outcome. Here, then, in grams.</li>
+</ul>
+<p>With that, the difference between your two tables becomes perfectly ordinary:</p>
+<table class="caption-top table">
+<caption>The number in bold is in each case the intercept — the mean of the group you left out. The rest are regression coefficients, and each of them is a difference from that intercept.</caption>
+<thead>
+<tr class="header">
+<th>species</th>
+<th style="text-align: right;">mean weight</th>
+<th style="text-align: right;">Gentoo left out</th>
+<th style="text-align: right;">Adélie left out</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Adélie</td>
+<td style="text-align: right;">3700.66 g</td>
+<td style="text-align: right;">−1375.35</td>
+<td style="text-align: right;"><strong>3700.66</strong></td>
+</tr>
+<tr class="even">
+<td>Chinstrap</td>
+<td style="text-align: right;">3733.09 g</td>
+<td style="text-align: right;">−1342.93</td>
+<td style="text-align: right;">32.43</td>
+</tr>
+<tr class="odd">
+<td>Gentoo</td>
+<td style="text-align: right;">5076.02 g</td>
+<td style="text-align: right;"><strong>5076.02</strong></td>
+<td style="text-align: right;">1375.35</td>
+</tr>
+</tbody>
+</table>
+<p>Read the two right-hand columns from top to bottom. The intercept jumps from the bottom row to the top one, and all the other numbers tip over with it. Not a single fact about penguins has changed; the three means are still simply there. What changed is from <em>which</em> mean you measure the rest.</p>
+<p><strong>So choose that starting point on purpose, instead of letting it happen.</strong> Drag <code>species</code> into <strong>Factors</strong> and JASP chooses itself: the first species in its list — and you only see that from the table, from the species that’s missing. If you want to decide it yourself, the handmade route is not only more transparent but also the shortest way:</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · say for yourself who the reference is">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In JASP · say for yourself who the reference is
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>You say it by choosing <em>which</em> dummies you <em>make</em>. Whoever gets no column of their own is the reference.</p>
+<ul>
+<li>Gentoo as the starting point? Make <code>adelie</code> and <code>chinstrap</code> — you did that above.</li>
+<li>Adélie as the starting point? You already have <code>chinstrap</code>. Add a column <code>gentoo</code> with the <strong>R</strong> box, with <code>ifelse(species == "Gentoo", 1, 0)</code>, and put <code>chinstrap</code> and <code>gentoo</code> in <strong>Covariates</strong> — not <code>adelie</code>.</li>
+</ul>
+</div>
+</div>
+<p>What you do by hand is the same move as what JASP does behind the scenes: someone has to be the starting point, and now you say who.</p>
+<p>That handwork, by the way, is no outdated detour. In SPSS you <strong>have to</strong> build the dummies yourself before you can put them into a regression; there this is simply the way. In JASP you don’t have to, but it’s still the most honest way to see what’s happening. Both are fine — as long as you know who you left out.</p>
+<p>Which group should it be? Three rules of thumb, in this order:</p>
+<ul>
+<li><strong>If there’s a control group, that’s the one.</strong> With a control group and two treatments you read the two coefficients straight away as “what the treatment yields compared with doing nothing”.</li>
+<li><strong>Otherwise the biggest group</strong>, so that the intercept rests on the most observations.</li>
+<li><strong>Never the most unusual group</strong>, because then you measure everything against the exception.</li>
+</ul>
+<p>With these penguins there’s no control group. The Gentoo is the odd one out and the Adélie the ordinary size, and what’s more there are more Adélies than any other: 151 of the 342. That’s why in the rest of this chapter we keep the Adélies as the reference.</p>
+<p><a href="https://countcamp.org/oefenboeken/broertjes/jasp/speeltjes/dummy_speeltje.html" target="_blank">▶ Play the starting-point toy</a></p>
+<p>The toy still speaks Dutch for now: its title <em>Kies je vertrekpunt</em> is ‘choose your starting point’, <em>Vertrekpunt</em> is ‘starting point’, <em>wachtlijst</em> is the waiting list, and on the buttons for the model <em>met interactie</em> is ‘with interaction’ and <em>alleen hoofdeffecten</em> ‘main effects only’.</p>
+<p>In that toy it’s walkers instead of penguins, and there you <em>do</em> have a control group: a waiting list, next to two treatment programmes. With the season added (summer and winter) that makes six groups. First set the model to <strong>met interactie</strong>: then each group gets its own prediction, just as here, and the intercept is exactly the mean of your starting point. Then choose a different starting point. What jumps, and what stays put?</p>
+<p>And then the connection, because that’s what this chapter set out for. Look back at what you’ve done: you compared three groups, and no new test came into it. You used the regression you already knew, with zeros and ones instead of carat.</p>
+<p>That’s no handy trick that happens to work as well. Linear regression, one-way ANOVA and, in a moment, the <em>t</em>-test are one model with three doors, and two of your numbers are about to come back:</p>
+<ul>
+<li><strong>1375.35 grams</strong> between Gentoos and Adélies — that’s the difference the <em>t</em>-test examines in the next exercise.</li>
+<li><strong><em>F</em>(2, 339) = 343.63</strong> — you’ll meet that again in the ANOVA exercise.</li>
+</ul>
+<p>Same numbers, different coat.</p>
+<p>The lesson of this exercise, in three sentences:</p>
+<ul>
+<li><strong>A group becomes a number by chopping it into zeros and ones.</strong> For <em>k</em> groups you need <em>k</em> − 1 dummies; the group you leave out is the reference category.</li>
+<li><strong>The intercept is the mean of the reference group; each coefficient is a difference from it.</strong> Swap the reference and all the numbers tip over with it without a single fact changing.</li>
+<li><strong>Comparing groups is regression.</strong> The <em>t</em>-test and one-way ANOVA are not separate machines; it’s the same sum, written down differently.</li>
+</ul>
+<p>If you were to write this model up in one honest sentence, the reference category <em>belongs</em> in it — leave it out, and your reader doesn’t know where the numbers were counted from. The standard errors (<em>SE</em>) are in the table <em>Coefficients</em> of model 2, in the column <strong>Standard Error</strong>, next to the <em>t</em>s you already looked up at question e) of model 2. You get the interval as well with <strong>Statistics → Confidence intervals</strong>:</p>
+<blockquote class="blockquote">
+<p>To examine how the weight of penguins is associated with their species, we predicted their weight from two dummy variables (<em>N</em> = 342), with the Adélies as the reference category. Together the two dummies explained 67% of the difference in weight between these penguins, <em>R</em>² = .67, <em>F</em>(2, 339) = 343.63, <em>p</em> &lt; .001. Gentoos weighed more on average than Adélies (<em>b</em> = 1375.35 g, 95% CI [1264.91, 1485.80], <em>SE</em> = 56.15, <em>t</em>(339) = 24.50, <em>p</em> &lt; .001). Between Chinstraps and Adélies we found no evidence of a difference (<em>b</em> = 32.43 g, 95% CI [−100.37, 165.22], <em>SE</em> = 67.51, <em>t</em>(339) = 0.48, <em>p</em> = .63).</p>
+</blockquote>
+<p>The sentence is this strict on purpose. Only the symbols are in italics (<em>N</em>, <em>b</em>, <em>SE</em>, <em>t</em>, <em>p</em>, <em>R</em>², <em>F</em>), the ordinary words stand upright, and the numbers are to two decimals. Everything is in the past tense, because you’re telling what you <em>found</em>. And the sentence stands on its own feet: whoever lifts it out of this exercise still knows who was weighed, how many there were, and from whom the counting started. Every number a reader needs to check your work is in it — that’s the bar.</p>
+<p><strong>Why it says what it says.</strong> This part belongs to the lesson and not to the sentence: whoever copies the sentence leaves this here. But you have to have seen it once, because otherwise you’ll copy that sentence without knowing why it’s so long.</p>
+<ul>
+<li><strong>The reference category is in it</strong> because otherwise your reader doesn’t know from where the 1375.35 was counted. With a different species as the starting point, exactly the same number would have been −1375.35.</li>
+<li><strong><em>N</em> = 342 is in it</strong> because <em>p</em> &lt; .001 without a sample size says nothing about how much evidence there is.</li>
+<li><strong>The <em>F</em> is in it next to the <em>R</em>²</strong> because those two are a pair: <em>R</em>² says <em>how much</em> species explains, the <em>F</em> says whether that’s more than chance would produce. A percentage without a test is a number without a yardstick.</li>
+<li><strong><em>R</em>² stands next to the significance</strong> because significant means “fairly sure”, and not “big” or “important”. The <em>p</em> says how sure you are <em>that</em> species is associated with weight; <em>R</em>² says how much of the difference in weight it explains.</li>
+<li><strong>And the Chinstrap stays in, precisely because it isn’t significant.</strong> Leave it out, and you report only what turned out well — and your reader doesn’t see that species predicts weight well for the one and hardly at all for the other.</li>
+</ul>
+<p>And notice what it does <em>not</em> say. It doesn’t say that Chinstraps and Adélies <em>hardly differ</em>, because we don’t know that. Look at the interval: 95% CI [−100.37, 165.22]. A difference of 165 grams fits in it, and that’s almost 4% of what a penguin weighs on average. Not significant means here “we couldn’t show a difference”, not “there isn’t one”. The difference between those two sentences is the interval, and that’s why it’s there.</p>
+<div class="kicker">
+<p>your turn</p>
+</div>
+</section>
+<section id="from-weight-to-bill-depth" class="level2">
+<h2 class="anchored" data-anchor-id="from-weight-to-bill-depth">From weight to bill depth</h2>
+<p><span class="begrippen">spotting the reference category · dummies by hand · the sign of a coefficient</span></p>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Your turn">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Your turn
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Your turn — the same three species, familiar data, a different measure: <code>bill_depth_mm</code>. You know that column from the scatterplot exercise, where species turned out to be the third player behind the minus sign. Now it gets to be the predictor itself.</p>
+<ol type="1">
+<li><p><strong>Let JASP do it, and see who’s missing.</strong> Go to <strong>Regression → Linear Regression</strong>, put <code>bill_depth_mm</code> at <strong>Dependent Variable</strong> and <code>species</code> at <strong>Factors</strong>. Then count the species in the table: there are <strong>two</strong>. The species that’s missing is the reference category JASP chose itself — the Adélie, just as with model 2. Write down <em>which</em>, because without that nobody knows where the counting started from.</p>
+<p>To check, rounded to two decimals: intercept 18.35, Chinstrap 0.07 and Gentoo −3.36, with <em>p</em> &lt; .001 for the Gentoo and <em>p</em> = .65 for the Chinstrap.</p>
+<p>Then ask for the three means with <strong>Descriptives</strong> (<code>bill_depth_mm</code> in <strong>Variables</strong>, <code>species</code> at <strong>Split</strong>) and point to where 18.42 is hidden in the coefficients. (18.35 + 0.07, and there it is.)</p></li>
+<li><p><strong>Leave out the Gentoos, by hand.</strong> Your dummies <code>adelie</code> and <code>chinstrap</code> are still there. Take <code>species</code> out of <strong>Factors</strong>, put them both at <strong>Covariates</strong> and run it again with <code>bill_depth_mm</code> as <strong>Dependent Variable</strong>. To check: intercept 14.98, and on top of that 3.36 and 3.44. All three means come back again, only from a different starting point.</p>
+<p>Add the first two and you get 14.98 + 3.36 = 18.34, while the Adélies have a bill depth of 18.35 millimetres. That’s no mistake of yours: JASP calculates with all the decimals and only rounds at the end. The same hundredth as with the Adélie sum of question i) above, which landed on 3700.67 while the real mean is 3700.66.</p></li>
+<li><p><strong>The thinking question: is “unusual” a property of the species?</strong> Twice now it was the Gentoo that stood out — on weight 1375 grams <em>above</em> the rest, on bill depth 3.36 millimetres below. Only the direction differs. But run it one more time: take <code>adelie</code> and <code>chinstrap</code> out of <strong>Covariates</strong> again, put <code>species</code> back at <strong>Factors</strong>, and take <strong><code>bill_length_mm</code></strong> as <strong>Dependent Variable</strong>. To check, with the Adélies left out: Chinstrap 10.04 and Gentoo 8.71 — both hefty, and so here it isn’t the Gentoo that stands apart but the <strong>Adélie</strong>.</p>
+<p>The rule of thumb above says: never the most unusual group. Who is that here, then? And notice who <em>we</em> chose as the starting point in this chapter.</p></li>
+</ol>
+</div>
+</div>
+<div class="kicker">
+<p>exam practice</p>
+</div>
+</section>
+<section id="exam-style-questions" class="level2">
+<h2 class="anchored" data-anchor-id="exam-style-questions">Exam-style questions</h2>
+<p><span class="begrippen"><em>k</em> − 1 · reference category · one model, three doors</span></p>
+<p>These five have the form in which an exam would ask about this topic: four options, and exactly one is the best — the other three may well be true and still not be the best answer. You only need to calculate at question 3.</p>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Exam-style questions">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exam-style questions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>1.</strong> A researcher puts a grouping variable with four groups into a regression. How many dummies should they make?</p>
+<ol type="a">
+<li>Four, one per group, so that each group gets its own number.</li>
+<li>Three: <em>k</em> − 1, because whoever has a 0 on all three is by definition in the fourth group.</li>
+<li>Three, because you always leave out the most unusual group.</li>
+<li>One column with the codes 1 to 4 in it; then you don’t need dummies.</li>
+</ol>
+<p><strong>2.</strong> The same model is written down twice. With the Gentoos left out: intercept 5076.02, and the two regression coefficients −1375.35 and −1342.93. With the Adélies left out: intercept 3700.66, and the coefficients 32.43 and 1375.35. What has changed between the two?</p>
+<ol type="a">
+<li>The <em>R</em>² has dropped, because from a different reference group the model explains less of the difference in weight.</li>
+<li>The two regression coefficients have switched sign.</li>
+<li>The model is now a one-way ANOVA instead of a regression.</li>
+<li>Nothing about penguins: only from <em>which</em> mean the rest of the numbers are measured.</li>
+</ol>
+<p><strong>3.</strong> A regression of <code>bill_depth_mm</code> on species, with the Adélies as the reference category, gives an intercept of 18.35 and, for the Chinstrap, a regression coefficient of 0.07. How deep is the bill of an average Chinstrap?</p>
+<ol type="a">
+<li>0.07 mm</li>
+<li>18.28 mm</li>
+<li>18.42 mm</li>
+<li>18.35 mm</li>
+</ol>
+<p><strong>4.</strong> A researcher compares three conditions on their outcome: a control group, a light treatment and a heavy treatment. Which group do they take as the reference category?</p>
+<ol type="a">
+<li>The control group, because then each regression coefficient reads as what that treatment yields on the outcome compared with doing nothing.</li>
+<li>The heavy treatment, because that’s what the study is about.</li>
+<li>The biggest of the three, because then the intercept rests on the most observations.</li>
+<li>The group that comes first in the alphabet, because that’s what the software does by itself.</li>
+</ol>
+<p><strong>5.</strong> The same question — do the three species differ in weight? — gives <em>F</em>(2, 339) = 343.63 in three ways: with two dummies you built yourself, with <code>species</code> in the <strong>Factors</strong> box, and with a one-way ANOVA. What does that mean?</p>
+<ol type="a">
+<li>The three tests approximate each other in large samples, and with 342 penguins they practically coincide.</li>
+<li>It’s one model, written down three times: the same prediction for each penguin, the same residual sum, the same <em>F</em>.</li>
+<li>It’s a coincidence of these 342 penguins; with other data the three drift apart.</li>
+<li>The <em>F</em> belongs to ANOVA; that a regression prints it too is a bonus from the software.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Answer — open after your own attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Answer — open after your own attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>1 b · 2 d · 3 c · 4 a · 5 b</strong></p>
+<p>Below, for each question, is <em>why</em> — and why the other three options are tempting. If you got one right, you can skip it.</p>
+<p><strong>1. b.</strong> One fewer than the number of groups, always. <strong>a</strong> is the first impulse and it’s one too many: whoever has a 0 on all three dummies is in the fourth group, so that fourth column tells you nothing the other three don’t already say. <strong>c</strong> has the right number with the wrong reason attached — <em>k</em> − 1 is a sum, not a choice, and <em>which</em> group you leave out is the <em>choice</em>. <strong>d</strong> turns four groups into one numerical column, and so says that group 4 has twice as much of something as group 2. That’s the trap this whole exercise is about: there’s no distance in a group label.</p>
+<p><strong>2. d.</strong> The same three means, the same model, one different starting point.</p>
+<p><strong>b</strong> is the most tempting of the three. Only the 1375.35 switches sign; the −1342.93 does <em>not</em> become +1342.93. It becomes <strong>32.43</strong>, because that difference is now set against a different group: 3733.09 − 3700.66 = 32.43.</p>
+<p><strong>a</strong> can’t be — the <em>R</em>² is equal to six decimals in both versions. <strong>c</strong> confuses the name with the machine; it was already a one-way ANOVA, in both versions.</p>
+<p><strong>3. c.</strong> 18.35 + 0.07 = 18.42 millimetres. Each regression coefficient is a <strong>difference</strong> from the reference group, so you add it to the intercept. <strong>a</strong> reads the difference as the mean itself — then a Chinstrap would have a bill seven hundredths of a millimetre deep. <strong>b</strong> is the right two numbers and the wrong operation: subtracting instead of adding. <strong>d</strong> is the intercept, and that’s the mean of the Adélies. These four lie close together, and that’s on purpose: you can’t guess here by order of magnitude; you have to do the sum.</p>
+<p><strong>4. a.</strong> If there’s a control group, that’s the one — then you read the two regression coefficients straight away as what each treatment yields compared with doing nothing. <strong>c</strong> is a <em>real</em> rule from this exercise, only it stands one rung lower: you choose the biggest group <em>when there’s no substantive reason</em>, and here there is one. That distinction between <em>wrong</em> and <em>in second place</em> is what an exam means by “give the best answer”. <strong>b</strong> chooses the group the study is about and so measures everything against the exception, instead of measuring the exception. <strong>d</strong> leaves the choice to the alphabet; that’s allowed, but then it’s no longer a choice, and with a control group it’s simply the wrong one.</p>
+<p><strong>5. b.</strong> Three doors, one room: each penguin gets the same predicted weight in all three, the same amount is left unexplained, and so the same <em>F</em> comes out. <strong>a</strong> and <strong>c</strong> both say that the equality is approximate or a coincidence, and it isn’t — it’s algebra, and it holds for every dataset. <strong>d</strong> gives the <em>F</em> a home behind one of the three doors. That’s exactly the wrong way round: the <em>F</em> belongs to the model, and ANOVA and regression are two names for that one model.</p>
+<p>None of the numbers in these five questions is new. The regression coefficients of question 2 you had on your own screen at model 1 and model 2, the 18.35 and the 0.07 of question 3 in <em>Your turn</em>, and the <em>F</em> of question 5 three times. The options of question 3 are sums with those same two numbers: 18.42 is 18.35 + 0.07, and 18.28 is 18.35 − 0.07.</p>
+<p>The <em>residual sum</em> in option 5b is the number in the row <strong>Residual</strong>, column <strong>Sum of Squares</strong>, of the <em>ANOVA</em> table under your regression — at model 2 you saw it come out the same twice.</p>
+<p>One thing you don’t read off your screen: that the <em>R</em>² at question 2 is equal to six decimals. JASP prints three, 0.670 both times. That the two stay equal beyond that is not rounding but algebra — it’s one model.</p>
+</div>
+</div>
+</div>
+<div class="boekvorm" data-w="W9">
+<p>◠ <strong>Same shape in the book</strong></p>
+<p>Here: a group label that becomes a number, so that the regression you already know calculates with it without a murmur — and the choice of who the starting point is.</p>
+<p>In the book: <strong><a href="https://countcamp.org/en/book/h9.html">Chapter 9 — Groups Are Numbers Too</a></strong></p>
+</div>
+
+
+</section>
+
+
+<div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>Palmer Penguins — Gorman, Williams &amp; Fraser (2014), Palmer Station Antarctica LTER; via the R package <code>palmerpenguins</code> (CC0). <code>penguins.csv</code>, 342 penguins. Every number recomputed on that real data.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../20_blokken/blok_confounding_partiele_correlatie.html" class="pagination-link" aria-label="Exercise 8.2 · Confounding and partial correlation">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Exercise 8.2 · Confounding and partial correlation</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../20_blokken/blok_t_toets.html" class="pagination-link" aria-label="Exercise 9.2 · The t-test">
+        <span class="nav-page-text">Exercise 9.2 · The t-test</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<script data-goatcounter="https://countcamp.goatcounter.com/count" async="" src="//gc.zgo.at/count.js"></script>
+<button id="toc-toggle" onclick="document.documentElement.classList.toggle('toc-weg'); this.textContent=document.documentElement.classList.contains('toc-weg')?'☰ contents':'⌫ hide contents';">⌫ hide contents</button>
+
+
+
+
+</body></html>
+<!-- countcamp-oefenboek jasp lab-commit=b154ddda0caed76df30a1a0ee8c130dd4ec00823 geleverd=2026-12-10T04:50:34 -->
