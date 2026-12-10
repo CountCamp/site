@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<link rel="canonical" href="https://countcamp.org/en/workbooks/r/20_blokken/blok_meervoudige_regressie.html">
+<!-- teller:begin — bezoekersteller (GoatCounter). Bron: _tools/teller.html; de bouw zet hem erin, nooit met de hand plakken. -->
+<script>
+(function () {
+  // Alleen de echte site telt. Op een proefdruk (broodje:8788, countcamp.org/pr-preview/),
+  // op localhost of in een los geopend bestand wordt count.js niet eens opgehaald.
+  var h = location.hostname, p = location.pathname;
+  if (h !== 'countcamp.org' && h !== 'www.countcamp.org') return;
+  if (p.indexOf('/pr-preview/') === 0) return;
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://gc.zgo.at/count.js';
+  s.setAttribute('data-goatcounter', 'https://countcamp.goatcounter.com/count');
+  document.head.appendChild(s);
+})();
+</script>
+<!-- teller:eind -->
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Exercise 8.1 · Multiple regression – The R Practice Book</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../libs/quarto-nav/quarto-nav.js"></script>
+<script src="../libs/quarto-nav/headroom.min.js"></script>
+<script src="../libs/clipboard/clipboard.min.js"></script>
+<script src="../libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../libs/quarto-search/fuse.min.js"></script>
+<script src="../libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../20_blokken/blok_confounding_partiele_correlatie.html" rel="next">
+<link href="../20_blokken/blok_cronbach_alpha.html" rel="prev">
+<script src="../libs/quarto-html/quarto.js" type="module"></script>
+<script src="../libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../libs/quarto-html/popper.min.js"></script>
+<script src="../libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../libs/quarto-html/anchor.min.js"></script>
+<link href="../libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../libs/bootstrap/bootstrap.min.js"></script>
+<link href="../libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../libs/bootstrap/bootstrap-48057d16311d9d91ed8b4f19d25c6006.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../werkboek.css">
+<link rel="stylesheet" href="../werkboek_en.css">
+<link rel="alternate" hreflang="nl" href="https://countcamp.org/oefenboeken/broertjes/r/20_blokken/blok_meervoudige_regressie.html">
+<link rel="alternate" hreflang="en" href="https://countcamp.org/en/workbooks/r/20_blokken/blok_meervoudige_regressie.html">
+<link rel="alternate" hreflang="x-default" href="https://countcamp.org/oefenboeken/broertjes/r/20_blokken/blok_meervoudige_regressie.html">
+<style>
+/* taalknopje NL · EN op een losse bladzij die Quarto niet bouwt (_tools/taalwissel/stijl_knop_los.html) */
+.taalwissel-los{float:right;margin-left:1rem;font-size:.92rem;letter-spacing:.05em;line-height:1.6;color:inherit;}
+.taalwissel-los a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+.taalwissel-los [aria-current]{font-weight:600;}
+.taalwissel-los .taalwissel-sep{margin:0 .45em;}
+</style>
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+<nav class="taalwissel taalwissel-los" aria-label="language"><a href="../../../../oefenboeken/broertjes/r/20_blokken/blok_meervoudige_regressie.html" hreflang="nl" lang="nl" title="Deze bladzij in het Nederlands">NL</a><span class="taalwissel-sep" aria-hidden="true">·</span><span aria-current="page">EN</span></nav>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Fourth movement · Difference untied</li><li class="breadcrumb-item"><a href="../20_blokken/blok_meervoudige_regressie.html">Chapter 8 · More Than One Difference</a></li><li class="breadcrumb-item"><a href="../20_blokken/blok_meervoudige_regressie.html">Exercise 8.1 · Multiple regression</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">The R Practice Book</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/en/book/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">← Back to the book</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The R Practice Book</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">First movement · Difference under the microscope</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 0 · In the Beginning</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../installatie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 0.0 · Installing &amp; setting up</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_voor_je_begint.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 0.1 · Looking at the data</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 1 · The Average Gulp</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_gemiddelde_spreiding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 1.1 · The mean and the standard deviation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 2 · The Shape of the Heap</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_mediaan_scheefheid.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 2.1 · Median, quartiles and skewness</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">Second movement · Coupling differences</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 3 · The Little Rectangle</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_correlatie_scatterplot.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.1 · Correlation and the scatterplot</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_enkelvoudige_regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.2 · Simple regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_residuen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.3 · Looking at the residuals</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false">
+ <span class="menu-text">Third movement · Difference put to the test</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 4 · The Lucky-Dip Barrel, Shaken</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_steekproevenverdeling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 4.1 · Sampling distribution and standard error</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 5 · Is It Really There?</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_betrouwbaarheidsinterval.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 5.1 · The confidence interval</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 6 · How Do You Decide?</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_p_waarde.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 6.1 · The p-value</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_power.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 6.2 · Power, Type I and II</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 7 · Ten Times “Not at All”</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-11" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_cronbach_alpha.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 7.1 · Reliability and Cronbach’s α</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="true">
+ <span class="menu-text">Fourth movement · Difference untied</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-12" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 8 · More Than One Difference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-13" class="collapse list-unstyled sidebar-section depth2 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_meervoudige_regressie.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Exercise 8.1 · Multiple regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_confounding_partiele_correlatie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 8.2 · Confounding and partial correlation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="false">
+ <span class="menu-text">Reference</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-14" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../90_basishandelingen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Basic moves in R</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../91_datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The datasets</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" role="navigation" aria-expanded="false">
+ <span class="menu-text">Shuffle toys</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-15" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/manuscript/h3_grabbel.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">The lucky-dip barrel (sample, in Dutch)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/en/toys/shuffle-correlation.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Shuffle the correlation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/oefenboeken/broertjes/r/speeltjes/w6_trek_interval.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Draw again (interval, in Dutch)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/oefenboeken/broertjes/r/speeltjes/w6_p_planten.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">The p counted (in Dutch)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<main class="content" id="quarto-document-content">
+<p class="beweging">Fourth movement · Difference untied</p>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Fourth movement · Difference untied</li><li class="breadcrumb-item"><a href="../20_blokken/blok_meervoudige_regressie.html">Chapter 8 · More Than One Difference</a></li><li class="breadcrumb-item"><a href="../20_blokken/blok_meervoudige_regressie.html">Exercise 8.1 · Multiple regression</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Exercise 8.1 · Multiple regression</h1>
+<p class="subtitle lead">Two continuous predictors in one model, and what each adds uniquely</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+<nav id="TOC" role="doc-toc">
+    <h2 id="toc-title">In this exercise</h2>
+   
+  <ul>
+  <li><a href="#eighty-seven-grams-per-millimetre-of-bill" id="toc-eighty-seven-grams-per-millimetre-of-bill">Eighty-seven grams per millimetre of bill</a></li>
+  <li><a href="#draw-the-regression-line-in-r-first-without-the-flipper-then-with-it" id="toc-draw-the-regression-line-in-r-first-without-the-flipper-then-with-it">Draw the regression line in R — first without the flipper, then with it</a></li>
+  <li><a href="#read-the-output-from-the-bottom-up" id="toc-read-the-output-from-the-bottom-up">Read the output from the bottom up</a></li>
+  <li><a href="#shuffle-the-flipper-length-loose-from-the-weight" id="toc-shuffle-the-flipper-length-loose-from-the-weight">Shuffle the flipper length loose from the weight</a></li>
+  <li><a href="#what-does-each-of-the-two-still-add" id="toc-what-does-each-of-the-two-still-add">What does each of the two still add?</a></li>
+  <li><a href="#do-the-whole-round-on-the-twelve-stones" id="toc-do-the-whole-round-on-the-twelve-stones">Do the whole round on the twelve stones</a></li>
+  <li><a href="#write-it-up-like-a-researcher" id="toc-write-it-up-like-a-researcher">Write it up like a researcher</a></li>
+  <li><a href="#exam-style-questions" id="toc-exam-style-questions">Exam-style questions</a></li>
+  </ul>
+</nav>
+<div class="datastrook">
+<p><strong>Data for this exercise</strong> — <a href="../10_data/penguins.csv" download="penguins.csv">penguins.csv</a> 342 penguins · <a href="../10_data/stones.csv" download="stones.csv">stones.csv</a> the twelve stones from the book · <a href="../91_datasets.html">what each column means</a></p>
+</div>
+<div class="kicker">
+<p>hook</p>
+</div>
+<section id="eighty-seven-grams-per-millimetre-of-bill" class="level2">
+<h2 class="anchored" data-anchor-id="eighty-seven-grams-per-millimetre-of-bill">Eighty-seven grams per millimetre of bill</h2>
+<p><span class="begrippen">regression line · slope · <em>R</em>²</span></p>
+<p>On a rock off Antarctica, someone is measuring bills.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> Millimetre by millimetre, penguin by penguin, three hundred and forty-two heads that would rather have gone fishing.</p>
+<p>And the measuring pays off, it seems. In these penguins, bill length predicts weight quite respectably: every millimetre of bill goes together with some 87 grams more penguin (<em>b</em> = 87.42), and that one measure explains a good third of all the difference in weight (<em>R</em>² = .354). Know the bill, and you already have a fair idea of what the scales are going to say.</p>
+<p>But more was measured on that rock — the flipper, for instance. And then the question suddenly gets sharper. Not: does the bill predict weight? It does; see the numbers above. But: does the bill tell us something we didn’t know yet? Something of its <em>own</em>? Come along for a moment — we’ll put the flipper next to it, and then the bill can show what it still has to say for itself.</p>
+<div class="kicker">
+<p>play with it</p>
+</div>
+</section>
+<section id="draw-the-regression-line-in-r-first-without-the-flipper-then-with-it" class="level2">
+<h2 class="anchored" data-anchor-id="draw-the-regression-line-in-r-first-without-the-flipper-then-with-it">Draw the regression line in R — first without the flipper, then with it</h2>
+<p><span class="begrippen">a second predictor · a slope that drops · <em>R</em>²</span></p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="First as in the book — the twelve stones">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>First as in the book — the twelve stones
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"stones.csv"</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># first carat on its own</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># lm() → b = 32.14</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">lm</span>(shine <span class="sc">~</span> carat, <span class="at">data =</span> d)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># and now with smoothness added — watch what happens to carat</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># lm() → b = 0.98</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">lm</span>(shine <span class="sc">~</span> carat <span class="sc">+</span> smoothness, <span class="at">data =</span> d)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p><em><code>lm()</code>, <code>t.test()</code> and <code>aov()</code> are exactly the same function in base R and in dplyr — there is nothing to translate there. The difference between the two is in getting the data ready, not in the model.</em></p>
+<p><span class="naslag">And that getting ready is where the real work is. All the moves that come before it — filtering, making columns, summarising groups, joining — are gathered in the <a href="../90_basishandelingen.html">toolbox at the back</a>. For this exercise in particular: <a href="../90_basishandelingen.html#centreren">centring</a>, because as soon as you put two predictors side by side, the intercept starts to mean something you want to be able to read out.</span></p>
+<p>On its own, carat predicts shine with <em>b</em> = 32.14, but put smoothness next to it and <em>b</em> = 0.98 is left — while <em>R</em>² jumps from .33 to .82. It wasn’t the weight that made the stones beautiful; the cutter did that, and carat came along for the ride.</p>
+<p><strong>Now you</strong> — with the penguins, whom you know well by now. Bill length predicts weight neatly — until you put flipper length next to it.</p>
+<p>Bring the penguins in and first draw that one simple line: weight predicted from bill length, nothing more. Then see what happens when you add flipper length.</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · give it a tug">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · give it a tug
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>peng <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"penguins.csv"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># first: weight from bill length alone</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>model.bl <span class="ot">&lt;-</span> <span class="fu">lm</span>(body_mass_g <span class="sc">~</span> bill_length_mm, <span class="at">data =</span> peng)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.bl)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># a good 87 grams per millimetre of bill</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># coef() → 87.42</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(model.bl)[[<span class="st">"bill_length_mm"</span>]]</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co"># summary() → .354</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.bl)<span class="sc">$</span>r.squared</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="co"># now: throw in the flipper length</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>model.bl.fl <span class="ot">&lt;-</span> <span class="fu">lm</span>(body_mass_g <span class="sc">~</span> bill_length_mm <span class="sc">+</span> flipper_length_mm, <span class="at">data =</span> peng)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.bl.fl)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="co"># the slope falls through the floor</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="co"># coef() → 6.05</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(model.bl.fl)[[<span class="st">"bill_length_mm"</span>]]</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="co"># summary() → .760</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.bl.fl)<span class="sc">$</span>r.squared</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p>Look at that one number for <code>bill_length_mm</code>. In the first model it says <strong>87.42</strong>: a good 87 grams per millimetre, and a third of all the difference in weight explained. Put flipper length next to it, and that same slope drops to <strong>6.05</strong> — not even a fourteenth of what it was. And the <em>R</em>² does exactly the opposite of the slope: it jumps from .35 to .76.</p>
+<p>That’s the same movement as with the stones, only sharper. There carat fell from 32.14 to 0.98 as soon as smoothness came in; here the bill falls from 87.42 to 6.05 as soon as the flipper comes in. So the question is the same: <em>what actually belonged with the bill?</em></p>
+</section>
+<section id="read-the-output-from-the-bottom-up" class="level2">
+<h2 class="anchored" data-anchor-id="read-the-output-from-the-bottom-up">Read the output from the bottom up</h2>
+<p><span class="begrippen"><em>F</em>-test · adjusted <em>R</em>² · standard error</span></p>
+<p>We’ll hold on to that question for a moment, because you’ve just worked out more than you’ve read. <code>summary()</code> printed a whole wall of output, and so far you’ve fished two numbers out of it: the slope and the <em>R</em>². That same wall <em>also</em> holds everything an article about this model would report — you only need to know in which order to read it. And that order is not top to bottom.</p>
+<p>What you really want first is to test the model <strong>as a whole</strong>: is there something going on, or nothing at all? The null hypothesis here is pleasingly grand: this model — bill length and flipper length together — explains <em>nothing</em> of the differences in weight. The alternative says it <em>does</em> explain some of them. And <em>that</em> we test with the <strong><em>F</em>-test</strong>: one number that weighs how much of the difference in weight the model explains against how much is left over as noise.</p>
+<p>In symbols, that same null hypothesis looks like this:</p>
+<p><span class="math display">\[H_0:\ \rho^2 = 0 \qquad H_1:\ \rho^2 &gt; 0\]</span></p>
+<p>or, which says the same thing but through the two slopes:</p>
+<p><span class="math display">\[H_0:\ \beta_1 = \beta_2 = 0 \qquad H_1:\ \text{at least one } \beta_j \neq 0\]</span></p>
+<p>You can see that the two say the same thing: if <em>both</em> slopes are zero, the model predicts the same number everywhere and so explains nothing — and then the explained variance in the population (ρ²) is zero too. The same the other way round. That <span class="math inline">\(j\)</span> is no more than a counting number: here it stands for 1 or 2, and in a model with five predictors for 1 up to and including 5.</p>
+<p><strong>One of the two is enough</strong>, and that is the question you are asking yourself now. They are not two hypotheses that you have to know both of, but one hypothesis in two notations. Which one you write down depends on where your sentence goes next: if you’re talking about <em>how much</em> of the weight the model explains, take the ρ² form; if you then go on predictor by predictor, take the β form, because that one fits the rows of the table you’re about to read.</p>
+<p><strong>Watch the letters.</strong> They’re Greek, because the hypothesis is about the population: that ρ², and the slopes <em>there</em> (β). Your output gives <em>R</em>² and <em>b</em> — Latin letters, the estimates from <em>these</em> 342 penguins. A null hypothesis about <em>R</em>² would be nonsense: you already have it, you can simply read it off.</p>
+<p>And <span class="math inline">\(H_1\)</span> looks only one way here — greater than zero, not unequal to zero — because a model can’t explain less than nothing.</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · first the model as a whole">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · first the model as a whole
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># R puts this at the bottom of its output, and that's exactly where you start</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># summary() → 536.63  2  339</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.bl.fl)<span class="sc">$</span>fstatistic</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># summary() → .7600</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.bl.fl)<span class="sc">$</span>r.squared</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co"># summary() → .7585</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.bl.fl)<span class="sc">$</span>adj.r.squared</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="co"># and the p that goes with that F</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">summary</span>(model.bl.fl)<span class="sc">$</span>fstatistic</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="co"># well below .001</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="fu">pf</span>(f[<span class="dv">1</span>], f[<span class="dv">2</span>], f[<span class="dv">3</span>], <span class="at">lower.tail =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p>R puts that <em>F</em> on the very <em>last</em> line of the output, but that’s where you start: <em>F</em>(2, 339) = 536.63, <em>p</em> &lt; .001. The 2 counts the slopes in the model — one for the bill, one for the flipper — and the 339 is the rest: 342 penguins minus the three numbers the model estimates, those two slopes plus the intercept. That <em>p</em> you know from <a href="../20_blokken/blok_p_waarde.html">Exercise 6.1</a>, on the <em>p</em>-value: in worlds where the model really explains nothing, chance almost never produces an <em>F</em> like that. So the null hypothesis that this model explains nothing of the differences in weight can be shown the door. And only once <em>that</em> is settled does the rest of the table make sense — if there’s nothing, there’s nothing to share out either.</p>
+<p>Notice what that <em>F</em> does and doesn’t say, because that’s about to matter. It tests the model <strong>as a whole</strong>. So it says: <em>there’s something in here.</em> It doesn’t say that both predictors supply that something.</p>
+<p>Just above the <em>F</em> is a line we didn’t have yet: <em>Adjusted R-squared</em>. The ordinary <em>R</em>² is worked out on <em>these</em> 342 penguins, and it flatters itself: every predictor you add can only push it up, never down — even a column of pure chance still nudges it up a fraction. The adjusted <em>R</em>² takes that flattery off: it generalises the <em>R</em>² of your sample to other possible samples — to the population, in other words. Here the two differ by almost nothing, .760 against .759, and <em>that</em> is the news: with 342 penguins and only two slopes there’s hardly anything to take off. If the two lie far apart, you’ve put too many predictors on too little data, and your <em>R</em>² is mostly boasting about your own sample.</p>
+<p>Only once the whole says there’s something do you go and find out where it comes from: the bill, the flipper, or both. That’s what the <em>Coefficients</em> block in the middle of the output is for — four columns, and you’ve seen each of them somewhere before:</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · and then predictor by predictor">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · and then predictor by predictor
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>coefs <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">summary</span>(model.bl.fl))</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># the four columns, for every predictor</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>coefs</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co"># flipper_length_mm → 48.14  2.01  23.94  0.0000</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>coefs[<span class="st">"flipper_length_mm"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># bill_length_mm → 6.05  5.18   1.17  0.2438</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>coefs[<span class="st">"bill_length_mm"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="co"># confint() → 44.19  52.10</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(model.bl.fl)[<span class="st">"flipper_length_mm"</span>, ]</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="co"># confint() → -4.14  16.24</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(model.bl.fl)[<span class="st">"bill_length_mm"</span>, ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<ul>
+<li><strong>Estimate</strong> — the slopes themselves. The 48.14 of the flipper and the 6.05 of the bill. (The top row, the intercept, predicts the weight for a flipper <em>and</em> a bill of zero millimetres — leave that one be for now; that penguin doesn’t exist.)</li>
+<li><strong>Std. Error</strong> — the <strong>standard error</strong> of each slope: how far such a slope would dance from sample to sample. The same wobble that you worked out for the mean in <a href="../20_blokken/blok_steekproevenverdeling.html">Exercise 4.1</a>, now for a slope. For the flipper 2.01, for the bill 5.18.</li>
+<li><strong>t value</strong> — the slope divided by its standard error: how many standard errors is it away from zero? For the flipper 23.94, for the bill 1.17. (Divide the printed 6.05 by the printed 5.18 and you get 1.168 — R calculates with <em>all</em> the decimals, not with the rounded ones.)</li>
+<li><strong>Pr(&gt;|t|)</strong> — the <em>p</em> that goes with it.</li>
+</ul>
+<p>So each row tests its own small null hypothesis: <em>this</em> slope is zero in the population, with the other predictor held still. And here the two rows lie far apart. The flipper lies almost twenty-four standard errors from zero, <em>p</em> &lt; .001: next to the bill, it makes a significant unique contribution to predicting weight. The bill lies not even one and a half standard errors away, <em>p</em> = .24. So for the bill you simply keep the null hypothesis standing: next to the flipper there’s no evidence that it still contributes <em>anything</em> of its own to predicting weight.</p>
+<p>Take a moment to look at that, because it’s exactly what the hook asked. The same column that on its own explained a good third of the difference in weight doesn’t even clear the bar any more next to the flipper.</p>
+<p>And <code>confint()</code> gives the last piece: the 95% confidence interval of each slope. For the flipper it runs from 44.19 to 52.10. Read it the way you read <em>any</em> interval: first where it runs — all the values for the true slope that still fit this data well, from a bare 44 to a good 52 grams per millimetre — and then whether zero is in it. Zero falls well outside.</p>
+<p>For the bill it runs from <strong>−4.14 to 16.24</strong>, and there zero simply sits <em>in between</em>. That’s the same statement as that <em>p</em> of .244, in different clothes: the interval doesn’t rule out a slope of zero. More than that, it doesn’t rule out a <em>negative</em> slope either. The interval is the estimating answer, the <em>p</em> the testing side question that’s already inside it; it’s the same fact, looked at twice. If zero falls outside the 95% interval, the <em>p</em> is smaller than .05 — and if zero falls inside it, as here, it’s larger.</p>
+<p>That interval, by the way, says something the <em>p</em> does <em>not</em>, and it’s worth pausing on. <em>p</em> = .24 does <strong>not</strong> mean “the bill does nothing”. The interval shows what still fits this data: from four grams off to sixteen grams on. What you’ve established is not that the contribution <em>is</em> zero, but that you can’t tell it apart from zero with 342 penguins.</p>
+<p>With that, you’ve read the output the way a researcher reads it: the whole first, and only then the parts. If you study psychology, you’ll climb this same staircase again in your second year, in Peter de Heus’s MVDA workbook<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a> — only in a different order: there you inspect the residuals <em>first</em> and only then go into the model; here the model came first and you did that inspection earlier, in <a href="../20_blokken/blok_residuen.html">Exercise 3.3</a>. Neither order is the right one; you have to have done both before you write down your conclusion. But two things are still open: whether you should simply take that <em>p</em> of the flipper at its word — and <em>how much</em> each of the two actually brings in by itself. The second one first, because there’s a number for that.</p>
+</section>
+<section id="shuffle-the-flipper-length-loose-from-the-weight" class="level2">
+<h2 class="anchored" data-anchor-id="shuffle-the-flipper-length-loose-from-the-weight">Shuffle the flipper length loose from the weight</h2>
+<p><span class="begrippen">shuffle test · shuffling · a slope out of pure chance</span></p>
+<p>Before we work that out, first the honesty check: is that 48.14 of the flipper <em>real</em>, or can a slope like that also arise out of nothing? We cheat. We keep the bill length neatly in its place, but we cut every flipper length loose from its own penguin and stick it onto some random other one.</p>
+<p>That uncoupling is the whole trick, and it’s worth pausing on: by shuffling the flipper lengths <strong>you remove, with your own hands, the fact that a particular flipper belongs to a particular weight</strong>. In an uncoupled world like that, the flipper <em>can’t</em> contribute anything any more — every bit of slope you <em>still</em> measure in it is, by definition, pure chance. Do it a thousand times and see where the flipper slope lands.</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · shuffle the flipper length loose">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · shuffle the flipper length loose
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># once: shuffle the flipper length, we hold the bill length still</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>shuffled <span class="ot">&lt;-</span> <span class="fu">transform</span>(peng, <span class="at">flipper_length_mm =</span> <span class="fu">sample</span>(flipper_length_mm, <span class="at">replace =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># ~ around 0</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">lm</span>(body_mass_g <span class="sc">~</span> bill_length_mm <span class="sc">+</span> flipper_length_mm, <span class="at">data =</span> shuffled))[<span class="st">"flipper_length_mm"</span>]</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co"># do it 1000 times and see where the flipper slope lands then</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>fake <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">1000</span>, {</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  shuffled <span class="ot">&lt;-</span> <span class="fu">transform</span>(peng, <span class="at">flipper_length_mm =</span> <span class="fu">sample</span>(flipper_length_mm, <span class="at">replace =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coef</span>(<span class="fu">lm</span>(body_mass_g <span class="sc">~</span> bill_length_mm <span class="sc">+</span> flipper_length_mm, <span class="at">data =</span> shuffled))[[<span class="st">"flipper_length_mm"</span>]]</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="co"># a hill around zero</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(fake, <span class="at">xlim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">10</span>, <span class="dv">50</span>))</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="co"># and that's where the real one is</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> <span class="fl">48.14</span>, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="co"># this is how wide the hill wobbles</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="co"># sd() → 2.52</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="fu">sd</span>(fake)</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="co"># range() → -7.77  7.74</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="fu">range</span>(fake)</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a><span class="co"># of the thousand: sum() → 0</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(fake <span class="sc">&gt;=</span> <span class="fl">48.14</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p>Look at that picture. <strong>A thousand worlds dancing around zero</strong> — because in every shuffled world the tie between flipper and weight has been cut, but chance never lets the slope land exactly on zero. They all wobble close around zero, from about −8 to +8 grams per millimetre, no further. And then that red line at 48.14, miles outside the whole hill. In a thousand shuffles <strong>not a single</strong> world reached it. <em>That</em> is what “not chance” means — not a <em>p</em>-value you have to believe, but a <strong>distance you can <em>see</em></strong>. The 48.14 really belongs to the flipper.</p>
+<p>One more thing, since you’ve already read the table. The shuffling and the <em>p</em> asked the same question — <em>can chance copy this?</em> — and gave the same answer: no. But they measure with a different yardstick, and you see that straight away: the shuffled hill wobbles 2.52 around zero (<code>sd(fake)</code>), while the standard error of that same slope was 2.01 — that’s the <em>SE</em> of the flipper from the coefficients table, a few sections back. That’s no sloppiness, and it’s worth knowing <em>why</em> they differ: in a world where the flipper has been cut loose, there’s nobody left who predicts the weight well — only the bill remains, and it can’t do it alone. So much more unexplained noise is left lying around, and in more noise every slope wobbles wider. So remember the answer of the shuffling, and the yardstick of the table.</p>
+<p>So the flipper really does contribute, <em>also</em> next to the bill. That leaves the other side: <em>how much</em> does each of the two actually bring with it?</p>
+<div class="kicker">
+<p>get it</p>
+</div>
+</section>
+<section id="what-does-each-of-the-two-still-add" class="level2">
+<h2 class="anchored" data-anchor-id="what-does-each-of-the-two-still-add">What does each of the two still add?</h2>
+<p><span class="begrippen">model comparison · Δ<em>R</em>² · hierarchical regression</span></p>
+<p>You now have two separate answers. The shuffling said: that 48.14 of the flipper is real. The table said: next to the flipper, the bill can’t be told apart from zero. But both those answers are yes-or-no, and the question that’s left is <em>how much</em>. If the flipper is <em>that</em> dominant, does the bill <em>really</em> explain nothing more on top? You can get that sharp by letting the two models <em>themselves</em> be tested against each other: does the big model, with bill <em>and</em> flipper, fit better than the small one with only the bill? A test like that is called a <strong>model comparison</strong>, and <code>anova()</code> does it for you. Don’t be put off by that name: it’s the same <em>F</em> weighing that you’ll later meet with group means too — explained room against leftover noise. Give it two models, first the small one and then the big one, and it weighs them against each other.</p>
+<p>What you’re doing here has a name of its own, by the way. Making the model one step bigger each time and looking, step by step, at how much more of the differences in weight gets explained: that’s called a <strong>hierarchical regression</strong>. That’s all it is; the word sounds heavier than the work.</p>
+<p>Elsewhere the same test is also called a <strong>test of Δ<em>R</em>²</strong> (how much <em>R</em>² is added per step) or <em>F</em> change. It stays the same question: does the big model fit better than the small one?</p>
+<p>And here you can turn it two ways, because there are two orders:</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · who adds what?">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · who adds what?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># what does the FLIPPER add, on top of the bill?</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co"># anova() → F = 573.09  1  339  p &lt; .001</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(model.bl, model.bl.fl)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co"># ΔR² → .406</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.bl.fl)<span class="sc">$</span>r.squared <span class="sc">-</span> <span class="fu">summary</span>(model.bl)<span class="sc">$</span>r.squared</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co"># and now the other way round: what does the BILL add, on top of the flipper?</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>model.fl <span class="ot">&lt;-</span> <span class="fu">lm</span>(body_mass_g <span class="sc">~</span> flipper_length_mm, <span class="at">data =</span> peng)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="co"># anova() → F = 1.36  1  339  p = .244</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(model.fl, model.bl.fl)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="co"># ΔR² → .001</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.bl.fl)<span class="sc">$</span>r.squared <span class="sc">-</span> <span class="fu">summary</span>(model.fl)<span class="sc">$</span>r.squared</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p>Read those two side by side, because that’s the whole exercise in four numbers.</p>
+<p>The flipper adds, on top of the bill, <em>F</em>(1, 339) = 573.09, <em>p</em> &lt; .001, and lifts the <em>R</em>² by .406. The bill adds, on top of the flipper, <em>F</em>(1, 339) = 1.36, <em>p</em> = .24: one thousandth of <em>R</em>².</p>
+<p>Those two numbers have a name: the <strong>unique contribution</strong> of each predictor to the <em>R</em>². Remember them, because in the next exercise you’ll meet them again by a completely different route — and then it turns out there’s a third number as well, one that belongs to neither. Notice too that that <em>p</em> of .244 is exactly the <em>p</em> from the coefficients table. For one added predictor, the model comparison and the <em>t</em>-test of that slope are the same thing.</p>
+<p>One more line from the output, because it’s more treacherous than it looks:</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · and what does the adjusted *R*² do?">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · and what does the adjusted <em>R</em>² do?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># only the flipper</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co"># summary() → .75828</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.fl)<span class="sc">$</span>adj.r.squared</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co"># bill added</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co"># summary() → .75854</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.bl.fl)<span class="sc">$</span>adj.r.squared</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co"># and now a column of pure noise instead of the bill</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="co"># so that you draw the same noise as we did</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">7</span>)</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>peng<span class="sc">$</span>noise <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="fu">nrow</span>(peng))</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="co"># summary() → .75762</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">lm</span>(body_mass_g <span class="sc">~</span> flipper_length_mm <span class="sc">+</span> noise, <span class="at">data =</span> peng))<span class="sc">$</span>adj.r.squared</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p>The ordinary <em>R</em>² had to go up — it can’t do anything else. The adjusted <em>R</em>² didn’t have to follow, and <em>still</em> went up a tiny bit: from .75828 to .75854, two ten-thousandths. Put in a column of pure noise instead of the bill, and it <em>does</em> usually drop: our noise column took it from .75828 to .75762.</p>
+<p><em>Usually</em> — and that word is there on purpose. Take that <code>set.seed(7)</code> out, run it again, and in about one time in three the adjusted <em>R</em>² actually <strong>rises</strong> — from a column that, as it happens, knows nothing. So it’s no lock on the door but a more cautious guess at what your model would be worth in the population, and a guess like that sometimes goes wrong. <strong>So a predictor that doesn’t make the adjusted <em>R</em>² drop has proved nothing by that</strong> — its bar lies <em>much</em> lower than that of significance. The bill cleared that bar, and still can’t be told apart from zero.</p>
+<div class="verderwil">
+<p><strong>If you want to go further — so when <em>does</em> it rise?</strong></p>
+<p>The exercise is complete without this box; feel free to skip it.</p>
+<p>That “about one in three” is no rule of thumb but follows from a sharp boundary, and you’ve already seen that boundary at work above. The adjusted <em>R</em>² goes up precisely when the <em>F</em> of the new predictor comes out <strong>above 1</strong>, and down as soon as it stays below. Just look back: the bill brought <em>F</em> = 1.36, just above 1 — and indeed the adjusted <em>R</em>² crept from .75828 to .75854. The noise column from <code>set.seed(7)</code> brought <em>F</em> = 0.07, far below, and there it dropped. With one added predictor, that comes down to the same thing as <em>t</em> below −1 or above 1.</p>
+<p>With that, the “about one in three” can be made exact too, without shuffling even once. A column of pure noise gives a <em>t</em> that swings around zero, and a <em>t</em> like that ends up beyond −1 or 1 in <strong>.318</strong> of the draws. That number comes from the <em>t</em>-distribution; you don’t have to be able to work it out yourself, only to know that it’s there.</p>
+</div>
+<p>The lesson of this exercise, in three lines:</p>
+<ul>
+<li>The <strong>shuffle test</strong> and the tests in the table said, each with its own yardstick: that 48.14 is real, the flipper contributes to the weight — <em>also</em> next to the bill.</li>
+<li>The <strong>second model</strong> said: of the “87 grams per millimetre of bill”, with the flipper next to it, 6.05 was left — and that can’t be told apart from zero.</li>
+<li>The <strong>model comparison</strong> said how big that “nothing” is: Δ<em>R</em>² = .001, or roughly what a random number would have given too.</li>
+</ul>
+<p><em>Real</em> and <em>how big</em> are two different questions, then, and you’ve answered both. But there’s a third still lying open, and it’s the most interesting: <em>where did those 87 grams go?</em> A slope that collapses doesn’t vanish into nothing — it goes somewhere. That’s the next exercise.</p>
+<div class="kicker">
+<p>your turn</p>
+</div>
+</section>
+<section id="do-the-whole-round-on-the-twelve-stones" class="level2">
+<h2 class="anchored" data-anchor-id="do-the-whole-round-on-the-twelve-stones">Do the whole round on the twelve stones</h2>
+<p><span class="begrippen">reading model output · model comparison · Δ<em>R</em>²</span></p>
+<p>At the start of this exercise the stones came by in two lines: carat predicted shine with <em>b</em> = 32.14, and with smoothness next to it <em>b</em> = 0.98 was left. You looked on. Now you walk the whole route yourself, on those same twelve stones — in the same order as above: first the model as a whole, then predictor by predictor, then what each still adds on top.</p>
+<p>Twelve stones is few, and that’s exactly why they’re here. A few screens back, this exercise promised you something about the adjusted <em>R</em>²: <em>if the two lie far apart, you’ve put too many predictors on too little data.</em> With the penguins they didn’t lie apart. Here they do.</p>
+<p>First run the three models. In brackets, each time, is what belongs in a complete answer, so you can check yourself without opening our answer. Where it says <em>more than one answer is right</em>, the wording is up to you — for the rest, the answer is fixed. The last one is called <strong>Z)</strong> on purpose, and not j): the assumptions always come last. And under <em>Exam-style questions</em>, at the end of this exercise, the same topics come round once more, in the form an exam would ask them in — the degrees of freedom and the adjusted <em>R</em>² even only there, because those are questions with one fixed answer, and that’s the form they belong in.</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · the three models">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · the three models
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"stones.csv"</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>model.ca    <span class="ot">&lt;-</span> <span class="fu">lm</span>(shine <span class="sc">~</span> carat, <span class="at">data =</span> d)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>model.sm    <span class="ot">&lt;-</span> <span class="fu">lm</span>(shine <span class="sc">~</span> smoothness, <span class="at">data =</span> d)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>model.ca.sm <span class="ot">&lt;-</span> <span class="fu">lm</span>(shine <span class="sc">~</span> carat <span class="sc">+</span> smoothness, <span class="at">data =</span> d)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Your turn">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Your turn
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> Read off <code>model.ca</code> and <code>model.sm</code> separately. (per model <em>b</em> with its unit, <em>R</em>² and <em>p</em>)</p>
+<p><strong>b)</strong> Test <code>model.ca.sm</code> as a whole. First write out the null hypothesis in full, in words <em>and</em> in symbols. (<em>R</em>², <em>F</em>(<em>df</em><sub>1</sub>, <em>df</em><sub>2</sub>) and <em>p</em>, plus <em>H</em><sub>0</sub> and <em>H</em><sub>1</sub> — one notation is enough, and you may choose which)</p>
+<p><strong>c)</strong> Read the coefficients table of <code>model.ca.sm</code>. (per predictor <em>b</em>, <em>SE</em>, <em>t</em> and <em>p</em>)</p>
+<p><strong>d)</strong> Ask for the confidence intervals with <code>confint(model.ca.sm)</code>. For which of the two predictors does zero lie in between, and what do you establish with that? (two intervals, and one sentence)</p>
+<p><strong>e)</strong> What has happened to the slope of carat now that smoothness stands next to it? Set it beside what bill length did when flipper length came next to it. (twice two slopes, and one sentence about the likeness)</p>
+<p><strong>f)</strong> How much does <strong>smoothness</strong> uniquely add to the explained shine, on top of carat? Use <code>anova(model.ca, model.ca.sm)</code>. (Δ<em>R</em>² and the <em>F</em>-test)</p>
+<p><strong>g)</strong> And the other way round: how much does <strong>carat</strong> add on top of smoothness? Compare that <em>p</em> with the one from your coefficients table at c). (Δ<em>R</em>², the <em>F</em>-test, and one sentence)</p>
+<p><strong>h)</strong> Work out the overlap between the two predictors with <code>cor(d$carat, d$smoothness)</code>, and set it beside the .656 of flipper length and bill length. (one number, and one sentence about what overlap does to what a predictor can still contribute uniquely)</p>
+<p><strong>i)</strong> Give a substantive conclusion in no more than three sentences. (about stones and cutters — a number is allowed, as long as its unit is there; more than one answer is right)</p>
+<p><strong>Z) Can you believe everything above?</strong> Go through the assumptions. You need three lines for it: <code>complete.cases()</code> from the <a href="../90_basishandelingen.html#cormatrix">toolbox</a>, <code>resid()</code> and <code>fitted()</code> from <a href="../20_blokken/blok_residuen.html">Exercise 3.3</a>, and <code>cor()</code> from <a href="../20_blokken/blok_correlatie_scatterplot.html">Exercise 3.1</a>.</p>
+<ul>
+<li>does every stone have a carat, a shine <em>and</em> a smoothness, or do rows drop out?</li>
+<li>do the residuals lie roughly symmetrically, and is their spread even across the range of the predicted shine? (cut at the median of the predicted values, and divide the spread of the high half by that of the low one)</li>
+<li>do the two predictors get in each other’s way?</li>
+</ul>
+<p>And then the question that always belongs at the end: if something goes wrong, which answers above do you redo, and which may stand?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Answer — open after your own attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Answer — open after your own attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> Carat: <em>b</em> = 32.14 shine points per carat, <em>R</em>² = .33, <em>p</em> = .049 — <em>just</em> under .05. Smoothness: <em>b</em> = 8.03 shine points per smoothness point, <em>R</em>² = .82, <em>p</em> &lt; .001.</p>
+<p>Hold on to that <em>p</em> of .049 for a moment. On its own, then, the carat of these stones is significant; at c) nothing of that is left.</p>
+<p><strong>b)</strong> <em>R</em>² = .82, <em>F</em>(2, 9) = 20.32, <em>p</em> &lt; .001. The null hypothesis you reject is that this model — carat and smoothness together — explains nothing of the differences in shine between the stones. In symbols you write it as with the penguins: <em>H</em><sub>0</sub>: ρ² = 0 against <em>H</em><sub>1</sub>: ρ² &gt; 0, with Greek letters because the hypothesis is about the population. The number of slopes is the same as there, so the β form looks the same too; only the sample underneath is a different one.</p>
+<p><strong>c)</strong> Carat: <em>b</em> = 0.98, <em>SE</em> = 10.14, <em>t</em>(9) = 0.10, <em>p</em> = .93. Smoothness: <em>b</em> = 7.93, <em>SE</em> = 1.62, <em>t</em>(9) = 4.91, <em>p</em> &lt; .001.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># carat: coef() → 0.98  10.14  0.10  0.9251</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co"># smoothness: coef() → 7.93  1.62  4.91  0.0008</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(model.ca.sm))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Look what has happened to carat. On its own it got <em>p</em> = .049; next to smoothness it stands at .93. That’s not “a bit less significant” — that’s not even within sight of the threshold any more.</p>
+<p><strong>d)</strong> Carat: 95% CI [−21.95, 23.91] — zero lies well inside, and a sizeable negative slope isn’t even ruled out. Smoothness: 95% CI [4.27, 11.59] — zero falls well outside. So for carat you have <em>not</em> established that it contributes nothing to the shine; you’ve established that with twelve stones you can’t tell it apart from zero.</p>
+<p><strong>e)</strong> Carat drops from 32.14 to 0.98; bill length dropped from 87.42 to 6.05. The same movement twice: a predictor that seems to matter on its own keeps almost nothing of its own next to a stronger neighbour.</p>
+<p><strong>f)</strong> Δ<em>R</em>² = .485, <em>F</em>(1, 9) = 24.06, <em>p</em> &lt; .001. Smoothness, on its own, brings in almost half of the explained shine.</p>
+<p><strong>g)</strong> Δ<em>R</em>² = .0002, <em>F</em>(1, 9) = 0.01, <em>p</em> = .93. That same <em>p</em> of .93 was already in your coefficients table at c), and that’s as it should be: for one added predictor, the model comparison and the <em>t</em>-test of that slope are the same thing.</p>
+<p><strong>h)</strong> <em>r</em>(carat, smoothness) = .627, against .656 for flipper length and bill length. Almost as much overlap, and the same outcome: what two predictors know together, neither of them can still claim as its own contribution.</p>
+<p><strong>i)</strong> More than one answer is right. For example: in these twelve stones, a better-cut stone goes together with more shine, and that association holds when you put the carat next to it. The carat itself adds nothing to the shine that can be told apart from zero. So whoever picks a stone by its carat is paying for the cutter without knowing it — and only sees that once the quality of the cut goes into the model too.</p>
+<p>Note that this is a statement about <em>these</em> twelve stones, and not a statement that carat doesn’t matter: at d) you saw how wide the interval still stands open.</p>
+<p><strong>Z)</strong> A bare “yes” doesn’t fit here. Two of the three checks give a hard answer; the third is precisely the one that twelve stones are too few for, and <em>that</em> is the answer.</p>
+<p>Run the three checks. You know <code>resid()</code> and <code>fitted()</code> from Exercise 3.3; the rest is adding and dividing.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># of the 12: sum() → 12</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">complete.cases</span>(d[, <span class="fu">c</span>(<span class="st">"carat"</span>, <span class="st">"shine"</span>, <span class="st">"smoothness"</span>)]))</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>e <span class="ot">&lt;-</span> <span class="fu">resid</span>(model.ca.sm)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">fitted</span>(model.ca.sm)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co"># skewness → -0.30</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>(<span class="fu">mean</span>(e) <span class="sc">-</span> <span class="fu">median</span>(e)) <span class="sc">/</span> <span class="fu">sd</span>(e)</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="co"># the half PREDICTED lowest</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>low <span class="ot">&lt;-</span> f <span class="sc">&lt;=</span> <span class="fu">median</span>(f)</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="co"># high divided by low</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="co"># sd() / sd() → 1.44</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a><span class="fu">sd</span>(e[<span class="sc">!</span>low]) <span class="sc">/</span> <span class="fu">sd</span>(e[low])</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a><span class="co"># cor() → .63</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(d<span class="sc">$</span>carat, d<span class="sc">$</span>smoothness)</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a><span class="co"># sqrt() → 1.28</span></span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a><span class="fu">sqrt</span>(<span class="dv">1</span> <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">cor</span>(d<span class="sc">$</span>carat, d<span class="sc">$</span>smoothness)<span class="sc">^</span><span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><span class="even-checken">The cut is about the <strong>prediction</strong>, not about the spread. That the half predicted high is also the <em>widest</em> here is the outcome, not the definition — with a funnel running the other way, a number below 1 comes out.</span></p>
+<ul>
+<li><strong>No row drops out:</strong> all <strong>12</strong> stones have a carat, a shine <em>and</em> a smoothness, so the three models run on the same stones. That matters extra here, because you may not subtract two models on different samples from each other. <strong>This is a count, so there’s nothing to doubt here.</strong></li>
+<li><strong>The residuals</strong> lie a little skewed — mean minus median is <strong>−0.30</strong> standard deviations, so the mean lies <em>below</em> the median — and the half predicted highest spreads <strong>1.44</strong> times as far as the lowest. Both those numbers say almost nothing with twelve stones: the ordinary wobble is so wide there that hardly anything falls outside it. And the cut itself wobbles along, because with twelve points it depends on a single stone which side of the median it falls. That doesn’t make these stones suspect; it makes your judgement about them groundless — and that’s something else.</li>
+<li><strong>The two predictors aren’t fatally in each other’s way:</strong> <em>r</em> = .63. Watch which measure you take for that, because there are two and they differ by a square root. The <strong>variance</strong> of the slopes becomes 1/(1 − <em>r</em>²) = <strong>1.65</strong> times as large, but the standard error is a standard <em>deviation</em> and so goes with the square root of that: <strong>1.28</strong> times as wide. Noticeable, not fatal. (That number is called the <em>variance inflation factor</em>, VIF; you don’t need to know it by heart, only to know that it’s about the variance and not about the error itself. And if you fill in the printed .63, you get 1.66 and 1.29 — calculate with the full <code>cor()</code> as in the code block, not with the rounded number on this page.) <strong>This too is a sum on the twelve themselves, so here too there’s nothing to doubt</strong> — unlike with the residuals above, and that difference is the whole lesson of this question.</li>
+</ul>
+<p><strong>What that means for your answers.</strong> Not “redo” — nothing has been shown that you’d have to repair. But: the list splits in two, and the second half you carry along with a hedge.</p>
+<ul>
+<li><strong>Stands, whatever happens:</strong> the slopes at a), c) and e), the ordinary <em>R</em>²s, the two Δ<em>R</em>²s at f) and g), and the overlap at h). Those are descriptions of <em>these</em> twelve stones; no assumption changes anything about them.</li>
+<li><strong>Leans on the assumption:</strong> everything that takes the step outside — the <em>F</em> and the <em>p</em> at b), c), f) and g), the standard errors and the <em>t</em>s at c), the two intervals at d), and with them the conclusion at i) too. Those come from a distribution that assumes the residuals behave neatly, and that’s exactly what you can’t check with twelve stones. The <strong>adjusted</strong> <em>R</em>² belongs in this list too, and not in the previous one: it makes a guess about the population, and a guess like that is no better than the assumptions underneath.</li>
+</ul>
+<p>See where the dividing line lies, because it’s the same as with the letters a few screens back: what’s about <em>these</em> twelve stands fixed; what’s about the population stands on an assumption. With 342 penguins you can still check that assumption. With twelve stones you have to borrow it.</p>
+</div>
+</div>
+</div>
+<div class="kicker">
+<p>reporting</p>
+</div>
+</section>
+<section id="write-it-up-like-a-researcher" class="level2">
+<h2 class="anchored" data-anchor-id="write-it-up-like-a-researcher">Write it up like a researcher</h2>
+<p><span class="begrippen">reporting sentence · <em>F</em>, <em>b</em> and <em>R</em>² · two decimals</span></p>
+<div class="apa callout callout-style-default callout-note callout-titled" title="Reporting">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Reporting
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>With a multiple regression, the shopping list is fully grown for the first time: you report the model as a whole, then what the second predictor added, and then the predictors separately. The first and the third layer you read in the output; the middle one came from the model comparison. It sounds like a lot, but they’re ordinary sentences that each carry one layer. Like this:</p>
+<blockquote class="blockquote">
+<p>To find out whether bill length contributes anything of its own to weight, we predicted the weight of 342 penguins from their bill length and their flipper length. The model as a whole explained most of the differences in weight, <em>R</em>² = .76, <em>F</em>(2, 339) = 536.63, <em>p</em> &lt; .001. At equal bill length, every millimetre of longer flipper went together with a good forty-eight grams more weight, <em>b</em> = 48.14, <em>SE</em> = 2.01, <em>t</em>(339) = 23.94, <em>p</em> &lt; .001, 95% CI [44.19, 52.10]. Bill length did not, in addition, contribute significantly to predicting weight, <em>b</em> = 6.05, <em>SE</em> = 5.18, <em>t</em>(339) = 1.17, <em>p</em> = .24, 95% CI [−4.14, 16.24]; on top of flipper length it added .001 to the explained variance, <em>F</em>(1, 339) = 1.36, <em>p</em> = .24.</p>
+</blockquote>
+<p>Look at what’s in italics and what isn’t. The symbols that carry a value themselves lean over — <em>R</em>², <em>F</em>, <em>p</em>, <em>b</em>, <em>SE</em>, <em>t</em> — and the ordinary words stand upright. The letters CI stand upright too, with a space before the bracket: they name what’s between the brackets and carry no value themselves. The numbers in the sentence itself are to two decimals. The <em>p</em> is the exception: it gets three as long as it lies <em>below</em> .10, and two as soon as it comes above — hence <em>p</em> = .24 above. In an explanation or an answer a number may well carry a third decimal if the difference would otherwise drop off (a Δ<em>R</em>² of .001 doesn’t exist to two decimals); in the reporting sentence you keep it tight. And a <em>p</em> that dives below .001 you don’t write out: not <em>p</em> = .0004, but <em>p</em> &lt; .001, with no zero before the point. Everything is in the past tense, because you’re telling what was <em>found</em>, and the sentences stand on their own feet: whoever lifts them out of this exercise still knows who was weighed, what was predicted, and with which fellow player held still.</p>
+<p><strong>And notice how that second predictor gets written up, because that’s where it often goes wrong.</strong> It says <em>p</em> = .24 — the number itself. Not “n.s.”, not “no effect”, and certainly not left out. A non-significant result is a result: it belongs there with its own numbers, <em>with</em> the interval, so that your reader can see for themselves how much still fitted. Whoever leaves the bill out of the sentence because it “did nothing” isn’t telling what was found but what turned out well.</p>
+<p>One number from the output you deliberately leave at home here: the adjusted <em>R</em>². Not because it’s worth nothing — it just showed you how low its bar really lies — but looking and reporting are two different jobs. De Heus’s MVDA workbook gives advice that we adopt: report only the <em>R</em>², and leave the adjusted one out — except when you’re really going to let the model loose on new cases as a prediction formula (<em>his</em> example: a selection formula for new pilots). As long as your model doesn’t have to predict a next batch of penguins, the adjusted <em>R</em>² is an instrument to <em>look</em> with, not a number for the sentence.</p>
+<p>Your turn: write the same three layers for the stones model from the task above. The model as a whole (<em>R</em>² = .82, <em>F</em>(2, 9) = 20.32, <em>p</em> &lt; .001), then what smoothness added on top of carat (Δ<em>R</em>² = .48, <em>F</em>(1, 9) = 24.06, <em>p</em> &lt; .001), and then the two predictors separately (smoothness <em>b</em> = 7.93, <em>SE</em> = 1.62, <em>t</em>(9) = 4.91, <em>p</em> &lt; .001, 95% CI [4.27, 11.59]; carat <em>b</em> = 0.98, <em>SE</em> = 10.14, <em>t</em>(9) = 0.10, <em>p</em> = .93, 95% CI [−21.95, 23.91]). Name the twelve stones, what you predicted and from what, so that your sentence can be lifted out of this task.</p>
+<p>Two things to watch as you write it up. First: that interval of carat runs from a good twenty-two shine points off to almost twenty-four on, and that width is the honest answer — you haven’t established that carat does nothing to the shine, you’ve established that with twelve stones you can’t rule it out. And second: that <em>R</em>² of .82 looks splendid and is almost entirely smoothness’s. A model as a whole can pass brilliantly while one of its two predictors brings in nothing of its own. Feel free to read it aloud.</p>
+</div>
+</div>
+<div class="kicker">
+<p>exam practice</p>
+</div>
+</section>
+<section id="exam-style-questions" class="level2">
+<h2 class="anchored" data-anchor-id="exam-style-questions">Exam-style questions</h2>
+<p><span class="begrippen">degrees of freedom · adjusted <em>R</em>² · what the <em>F</em> of the whole model says</span></p>
+<p>These five have the form in which an exam would ask about this topic: four options, and exactly one is the best — the other three may well be true and still not be the best answer. No calculating is needed anywhere; all the numbers are in the questions.</p>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Exam-style questions">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exam-style questions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>1.</strong> You test <code>shine ~ carat + smoothness</code> on the twelve stones and find <em>F</em>(2, 9) = 20.32. Where does that 9 come from?</p>
+<ol type="a">
+<li>Twelve stones minus the two predictors in the model.</li>
+<li>Twelve stones minus one, just as with a standard deviation.</li>
+<li>Of the twelve stones, nine have a carat as well as a shine as well as a smoothness.</li>
+<li>Twelve stones minus the three numbers the model estimates: the two slopes plus the intercept.</li>
+</ol>
+<p><strong>2.</strong> With the twelve stones it says <em>R</em>² = .819 against adjusted <em>R</em>² = .778; with the 342 penguins, .760 against .759. What explains why the two lie so much further apart with the stones?</p>
+<ol type="a">
+<li>With the stones the two predictors overlap more, and the adjusted <em>R</em>² penalises overlap.</li>
+<li>With the stones one of the two predictors is not significant, and that takes the adjusted <em>R</em>² down.</li>
+<li>A second slope eats up a noticeable part of the degrees of freedom with twelve stones, and almost nothing with 342 penguins.</li>
+<li>With the stones the model explains less of the outcome than with the penguins, and then the adjusted <em>R</em>² takes more off.</li>
+</ol>
+<p><strong>3.</strong> With the penguins, the <em>F</em>-test of the model as a whole is <em>F</em>(2, 339) = 536.63, <em>p</em> &lt; .001. What may you conclude from that?</p>
+<ol type="a">
+<li>Both predictors contribute to predicting weight, because the test is about the model as a whole.</li>
+<li>There’s something in this model; <em>which</em> of the two predictors supplies it, this test doesn’t say.</li>
+<li>The model explains 536.63 times more of the difference in weight than chance would produce.</li>
+<li>Flipper length contributes to predicting weight, because it has the biggest slope.</li>
+</ol>
+<p><strong>4.</strong> You cut the flipper length loose from its own penguin a thousand times. In those thousand worlds the slope of flipper length on weight wobbles around zero with a standard deviation of 2.52 grams per millimetre, while the standard error of that same slope in the coefficients table is 2.01 grams per millimetre. Why is the shuffled wobble wider?</p>
+<ol type="a">
+<li>In a shuffled world more unexplained noise is left lying around, and in more noise every slope wobbles wider.</li>
+<li>A thousand repetitions are too few; at ten thousand the wobble drops to 2.01.</li>
+<li>The shuffling happens without putting back, and that makes the spread come out higher.</li>
+<li>The standard error belongs to the real slope of 48.14 and the shuffled wobble to a slope of zero; two slopes, two wobbles.</li>
+</ol>
+<p><strong>5.</strong> For carat, <code>model.ca.sm</code> says: <em>b</em> = 0.98, <em>p</em> = .93, 95% CI [−21.95, 23.91]. Which conclusion about the shine of these stones is the best?</p>
+<ol type="a">
+<li>Carat does nothing to the shine.</li>
+<li>Carat does do something to the shine, but too little to report — after all, the interval also contains positive values.</li>
+<li>With twelve stones, the contribution of carat to the shine can’t be told apart from zero.</li>
+<li>The interval is useless, because it contains negative shine points and shine can’t be negative.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Answer — open after your own attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Answer — open after your own attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>1 d · 2 c · 3 b · 4 a · 5 c</strong></p>
+<p>Below, for each question, is <em>why</em> — and why the other three options are tempting. If you got one right, you can skip it.</p>
+<p><strong>1. d.</strong> The model estimates three: two slopes plus the intercept. So 12 − 3 = 9. <strong>a</strong> forgets the intercept and arrives at 10 — the most common of the three, because “minus the number of predictors” sounds logical. <strong>b</strong> borrows the rule of the standard deviation, where you do indeed estimate one number and so lose one degree of freedom; here you estimate three. <strong>c</strong> confuses degrees of freedom with complete rows. All twelve stones are complete on the three measures, so that count is 12 and has nothing to do with the 9.</p>
+<p><strong>2. c.</strong> With 342 penguins there’s room enough to estimate a second slope; with twelve stones it costs noticeably. (If you check it with the printed .819, you arrive at .779 instead of .778 — the <em>R</em>² is really .8187, and <em>that</em> is what .778 goes with. Round only at the end.) <strong>a</strong> sounds good and isn’t right: the overlap is <em>r</em>(carat, smoothness) = .627, so actually a little <strong>smaller</strong> than the <em>r</em>(flipper length, bill length) = .656 of the penguins. <strong>b</strong> can’t be true, because with the penguins bill length is <em>also</em> not significant, and there the two <em>still</em> lie at .760 and .759. <strong>d</strong> has it the wrong way round: the stones model explains <em>more</em> with .819 than the penguin model with .760, and <em>still</em> the gap is bigger. See where it comes from — not <em>how much</em> you explain, but how much data you have to estimate it on.</p>
+<p><strong>3. b.</strong> The <em>F</em> tests the model <strong>as a whole</strong>: it says there’s something in it, not who supplies that something. <strong>a</strong> is the trap, and in this exercise an expensive one: next to flipper length, bill length gets <em>p</em> = .24 and so contributes nothing to predicting weight that can be told apart from zero, while this <em>F</em> passes brilliantly. <strong>d</strong> draws the right conclusion from the wrong evidence — that flipper length contributes, you know from <em>its own</em> row in the table, not from this <em>F</em>, and “the biggest slope” says nothing as long as the two predictors are measured in different units. <strong>c</strong> turns the <em>F</em> into a ratio between the model and chance, and that’s not what it is. What gets divided are two means: explained room per estimated slope, divided by leftover noise per remaining degree of freedom. <em>How much</em> of the weight this model explains is somewhere else, and that’s the <em>R</em>² of .760 — the <em>F</em> only says that it’s more than zero.</p>
+<p><strong>4. a.</strong> Through the shuffling there’s nobody left who predicts the weight well — only bill length remains, and it can’t do it alone. So much more unexplained noise is left lying around, and in more noise every slope wobbles wider. <strong>b</strong> is the guess that the difference is noise. It isn’t: the 2.52 and the 2.01 measure two different worlds, and <em>more</em> repetitions only make the estimate of that 2.52 more precise — they don’t pull it towards the 2.01. <strong>c</strong> has the right observation — the shuffling does indeed happen <em>without</em> putting back, that’s exactly what <code>replace = FALSE</code> does — and invents a consequence that isn’t there. <strong>d</strong> sounds the nicest and is the sharpest distractor: it suggests that a wobble belongs to a slope. It doesn’t; it belongs to the <em>noise</em>, and that is different in the two worlds.</p>
+<p><strong>5. c.</strong> What you’ve established is not that the contribution <em>is</em> zero, but that you can’t tell it apart from zero with twelve stones. <strong>a</strong> turns “not shown” into “there’s nothing”, and that’s the classic flip: the interval leaves a slope of a good 23 shine points per carat simply open. <strong>b</strong> does the opposite and decides there <em>is</em> something; the interval does indeed contain positive values, and just as well negative ones. <strong>d</strong> reads the interval as if it’s about shine. It’s about the <strong>slope</strong> — shine points per carat — and that may well be negative: then a heavier stone would have a little less shine.</p>
+<p>If you want to see for yourself where the numbers from these five questions come from — none of them was typed in:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>d    <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"stones.csv"</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>peng <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"penguins.csv"</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>model.ca.sm <span class="ot">&lt;-</span> <span class="fu">lm</span>(shine <span class="sc">~</span> carat <span class="sc">+</span> smoothness, <span class="at">data =</span> d)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>model.bl.fl <span class="ot">&lt;-</span> <span class="fu">lm</span>(body_mass_g <span class="sc">~</span> bill_length_mm <span class="sc">+</span> flipper_length_mm, <span class="at">data =</span> peng)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="co"># question 1 — twelve stones minus the three numbers the model estimates → 9</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(d) <span class="sc">-</span> <span class="fu">length</span>(<span class="fu">coef</span>(model.ca.sm))</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="co"># questions 1a and 1b — the two other subtractions give something else → 10  11</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="fu">nrow</span>(d) <span class="sc">-</span> <span class="dv">2</span>, <span class="fu">nrow</span>(d) <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="co"># question 1c — all twelve are complete on the three measures → 12</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">complete.cases</span>(d[, <span class="fu">c</span>(<span class="st">"carat"</span>, <span class="st">"shine"</span>, <span class="st">"smoothness"</span>)]))</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="co"># question 2 — R² and adjusted R² of the stones → .819  .778</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="fu">summary</span>(model.ca.sm)<span class="sc">$</span>r.squared, <span class="fu">summary</span>(model.ca.sm)<span class="sc">$</span>adj.r.squared)</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a><span class="co"># question 2 — and why .778 and not .779: the R² is not exactly .819 but → .8187</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.ca.sm)<span class="sc">$</span>r.squared</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a><span class="co"># question 2 — calculate with the printed .819 and this is where you end up → .779</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">1</span> <span class="sc">-</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fl">0.819</span>) <span class="sc">*</span> <span class="dv">11</span> <span class="sc">/</span> <span class="dv">9</span>, <span class="dv">3</span>)</span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a><span class="co"># question 2 — and for the penguins, where the two differ by almost nothing → .760  .759</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="fu">summary</span>(model.bl.fl)<span class="sc">$</span>r.squared, <span class="fu">summary</span>(model.bl.fl)<span class="sc">$</span>adj.r.squared)</span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a><span class="co"># question 2a — the overlap is actually SMALLER for the stones, not larger → .627  .656</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="fu">cor</span>(d<span class="sc">$</span>carat, d<span class="sc">$</span>smoothness), <span class="fu">cor</span>(peng<span class="sc">$</span>flipper_length_mm, peng<span class="sc">$</span>bill_length_mm))</span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a><span class="co"># question 3 — the F of the whole model with its two degrees of freedom → 536.63  2  339</span></span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.bl.fl)<span class="sc">$</span>fstatistic</span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a><span class="co"># question 4 — the standard error of the flipper slope from the table → 2.01</span></span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(model.bl.fl))[<span class="st">"flipper_length_mm"</span>, <span class="dv">2</span>]</span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a><span class="co"># question 5 — the interval of carat, in shine points per carat → -21.95  23.91</span></span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a><span class="fu">as.numeric</span>(<span class="fu">confint</span>(model.ca.sm)[<span class="st">"carat"</span>, ])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<div class="boekvorm" data-w="W8">
+<p>◠ <strong>Same shape in the book</strong></p>
+<p>Here: two predictors side by side in one model, what each of the two still adds on top, and the bar you measure that against — what a random number would already have given.</p>
+<p>In the book: <strong><a href="https://countcamp.org/en/book/h8.html">Chapter 8 — More Than One Difference</a></strong></p>
+<p><em>There it’s not about more buttons, but about the same question as with that correlation cloud: what is left of an association once you hold still whoever else has a say?</em></p>
+</div>
+
+
+</section>
+
+
+<div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>Palmer Penguins — Gorman, Williams &amp; Fraser (2014), Palmer Station Antarctica LTER; via the R package <code>palmerpenguins</code> (CC0). Every number in this exercise has been recomputed on that real data.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>Peter de Heus, <em>MVDA Exercise book 2025-2026</em>, Leiden University — the practice book with which second-year psychology students there learn multivariate data analysis (MVDA). The reporting advice about the adjusted <em>R</em>² in this exercise comes from there too.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section></div></main> 
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../20_blokken/blok_cronbach_alpha.html" class="pagination-link" aria-label="Exercise 7.1 · Reliability and Cronbach's α">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Exercise 7.1 · Reliability and Cronbach’s α</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../20_blokken/blok_confounding_partiele_correlatie.html" class="pagination-link" aria-label="Exercise 8.2 · Confounding and partial correlation">
+        <span class="nav-page-text">Exercise 8.2 · Confounding and partial correlation</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> 
+<button id="toc-toggle" onclick="document.documentElement.classList.toggle('toc-weg'); this.textContent=document.documentElement.classList.contains('toc-weg')?'☰ contents':'⌫ hide contents';">⌫ hide contents</button>
+
+
+
+
+</body></html>
+<!-- countcamp-oefenboek r lab-commit=b4e4fbf5a8eff2a6fbcfa613b6b4abf46986c483 geleverd=2026-12-10T06:12:21 -->
