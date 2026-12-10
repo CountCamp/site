@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Exercise 12.1 · Logistic regression: odds and odds ratio – The R Practice Book</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../libs/quarto-nav/quarto-nav.js"></script>
+<script src="../libs/quarto-nav/headroom.min.js"></script>
+<script src="../libs/clipboard/clipboard.min.js"></script>
+<script src="../libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../libs/quarto-search/fuse.min.js"></script>
+<script src="../libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../90_basishandelingen.html" rel="next">
+<link href="../20_blokken/blok_mediatie.html" rel="prev">
+<script src="../libs/quarto-html/quarto.js" type="module"></script>
+<script src="../libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../libs/quarto-html/popper.min.js"></script>
+<script src="../libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../libs/quarto-html/anchor.min.js"></script>
+<link href="../libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../libs/bootstrap/bootstrap.min.js"></script>
+<link href="../libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../libs/bootstrap/bootstrap-48057d16311d9d91ed8b4f19d25c6006.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../werkboek.css">
+<link rel="stylesheet" href="../werkboek_en.css">
+<link rel="alternate" hreflang="nl" href="https://countcamp.org/oefenboeken/broertjes/r/20_blokken/blok_odds_ratio.html">
+<link rel="alternate" hreflang="en" href="https://countcamp.org/en/workbooks/r/20_blokken/blok_odds_ratio.html">
+<link rel="alternate" hreflang="x-default" href="https://countcamp.org/oefenboeken/broertjes/r/20_blokken/blok_odds_ratio.html">
+<style>
+/* taalknopje NL · EN op een losse bladzij die Quarto niet bouwt (_tools/taalwissel/stijl_knop_los.html) */
+.taalwissel-los{float:right;margin-left:1rem;font-size:.92rem;letter-spacing:.05em;line-height:1.6;color:inherit;}
+.taalwissel-los a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+.taalwissel-los [aria-current]{font-weight:600;}
+.taalwissel-los .taalwissel-sep{margin:0 .45em;}
+</style>
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+<nav class="taalwissel taalwissel-los" aria-label="language"><a href="../../../../oefenboeken/broertjes/r/20_blokken/blok_odds_ratio.html" hreflang="nl" lang="nl" title="Deze bladzij in het Nederlands">NL</a><span class="taalwissel-sep" aria-hidden="true">·</span><span aria-current="page">EN</span></nav>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Coda · Difference that bends</li><li class="breadcrumb-item"><a href="../20_blokken/blok_odds_ratio.html">Chapter 12 · And It Bends</a></li><li class="breadcrumb-item"><a href="../20_blokken/blok_odds_ratio.html">Exercise 12.1 · Logistic regression: odds and odds ratio</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">The R Practice Book</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/en/book/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">← Back to the book</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The R Practice Book</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">First movement · Difference under the microscope</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 0 · In the Beginning</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../installatie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 0.0 · Installing &amp; setting up</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_voor_je_begint.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 0.1 · Looking at the data</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 1 · The Average Gulp</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_gemiddelde_spreiding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 1.1 · The mean and the standard deviation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 2 · The Shape of the Heap</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_mediaan_scheefheid.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 2.1 · Median, quartiles and skewness</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">Second movement · Coupling differences</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 3 · The Little Rectangle</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_correlatie_scatterplot.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.1 · Correlation and the scatterplot</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_enkelvoudige_regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.2 · Simple regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_residuen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.3 · Looking at the residuals</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false">
+ <span class="menu-text">Third movement · Difference put to the test</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 4 · The Lucky-Dip Barrel, Shaken</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_steekproevenverdeling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 4.1 · Sampling distribution and standard error</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 5 · Is It Really There?</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_betrouwbaarheidsinterval.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 5.1 · The confidence interval</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 6 · How Do You Decide?</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_p_waarde.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 6.1 · The p-value</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_power.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 6.2 · Power, Type I and II</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 7 · Ten Times “Not at All”</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-11" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_cronbach_alpha.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 7.1 · Reliability and Cronbach’s α</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="false">
+ <span class="menu-text">Fourth movement · Difference untied</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-12" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 8 · More Than One Difference</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-13" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_meervoudige_regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 8.1 · Multiple regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_confounding_partiele_correlatie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 8.2 · Confounding and partial correlation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 9 · Groups Are Numbers Too</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-14" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_dummy_regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.1 · Dummy coding</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_t_toets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.2 · The t-test</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_effectgrootte_d.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.3 · Effect size: Cohen’s d</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_anova.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.4 · One-way ANOVA and η²</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_ancova.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.5 · ANCOVA: a group <em>and</em> a number</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 10 · Difference in Difference</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-15" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_interactie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 10.1 · When the moderator is a group</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_interactie_continu.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 10.2 · When the moderator is a number</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-16" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 11 · The Difference Passed On</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-16" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-16" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_mediatie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 11.1 · Mediation: direct and indirect</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-17" role="navigation" aria-expanded="true">
+ <span class="menu-text">Coda · Difference that bends</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-17" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-17" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-18" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 12 · And It Bends</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-18" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-18" class="collapse list-unstyled sidebar-section depth2 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_odds_ratio.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Exercise 12.1 · Logistic regression: odds and odds ratio</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-19" role="navigation" aria-expanded="false">
+ <span class="menu-text">Reference</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-19" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-19" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../90_basishandelingen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Basic moves in R</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../91_datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The datasets</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-20" role="navigation" aria-expanded="false">
+ <span class="menu-text">Shuffle toys</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-20" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-20" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/manuscript/h3_grabbel.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">The lucky-dip barrel (sample, in Dutch)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/en/toys/shuffle-correlation.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Shuffle the correlation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/oefenboeken/broertjes/r/speeltjes/w6_trek_interval.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Draw again (interval, in Dutch)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/oefenboeken/broertjes/r/speeltjes/w6_p_planten.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">The p counted (in Dutch)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/oefenboeken/broertjes/r/speeltjes/w6_schud_verschil.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Shuffling the difference (t, in Dutch)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/oefenboeken/broertjes/r/speeltjes/w12_schud_odds.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Shuffle the odds (in Dutch)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-21" role="navigation" aria-expanded="false">
+ <span class="menu-text">Choosing</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-21" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-21" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/oefenboeken/broertjes/r/speeltjes/dummy_speeltje.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Choose your starting point (in Dutch)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+<p class="beweging">Fourth movement · Difference untied</p>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Coda · Difference that bends</li><li class="breadcrumb-item"><a href="../20_blokken/blok_odds_ratio.html">Chapter 12 · And It Bends</a></li><li class="breadcrumb-item"><a href="../20_blokken/blok_odds_ratio.html">Exercise 12.1 · Logistic regression: odds and odds ratio</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Exercise 12.1 · Logistic regression: odds and odds ratio</h1>
+<p class="subtitle lead">Association between two yes/no variables</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+<nav id="TOC" role="doc-toc">
+    <h2 id="toc-title">In this exercise</h2>
+   
+  <ul>
+  <li><a href="#against-25-and-still-a-2" id="toc-against-25-and-still-a-2">41% against 25%, and still a 2</a></li>
+  <li><a href="#count-the-cross-table-and-work-out-the-odds-ratio-in-r" id="toc-count-the-cross-table-and-work-out-the-odds-ratio-in-r">Count the cross-table and work out the odds ratio in R</a></li>
+  <li><a href="#is-that-2.02-real-or-chance" id="toc-is-that-2.02-real-or-chance">Is that 2.02 real, or chance?</a></li>
+  <li><a href="#what-the-odds-ratio-does-and-doesnt-say" id="toc-what-the-odds-ratio-does-and-doesnt-say">What the odds ratio does and doesn’t say</a></li>
+  <li><a href="#turn-the-table-round" id="toc-turn-the-table-round">Turn the table round</a></li>
+  <li><a href="#write-it-up-like-a-researcher" id="toc-write-it-up-like-a-researcher">Write it up like a researcher</a></li>
+  <li><a href="#exam-style-questions" id="toc-exam-style-questions">Exam-style questions</a></li>
+  </ul>
+</nav>
+<div class="datastrook">
+<p><strong>Data for this exercise</strong> — <a href="../10_data/birthweight.csv" download="birthweight.csv">birthweight.csv</a> birth weights · <a href="../10_data/stones.csv" download="stones.csv">stones.csv</a> the twelve stones from the book · <a href="../91_datasets.html">what each column means</a></p>
+</div>
+<div class="kicker">
+<p>hook</p>
+</div>
+<section id="against-25-and-still-a-2" class="level2">
+<h2 class="anchored" data-anchor-id="against-25-and-still-a-2">41% against 25%, and still a 2</h2>
+<p><span class="begrippen">chance versus odds · smoking and birth weight</span></p>
+<p>Springfield, Massachusetts, 1986. At the Baystate Medical Center a form is filled in at every birth — a hundred and eighty-nine times, for a year, really written down.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> From that form we read two boxes today: did the mother smoke during the pregnancy, and did the baby weigh too little at birth. Each box is ticked for yes, or left unticked.</p>
+<p>Count up the boxes and you see this: of the mothers who smoked, <strong>41%</strong> had a baby with a low birth weight; of those who didn’t, <strong>25%</strong>. And in the article written about data like this, there’s then one number: <strong>2.02</strong> — <em>“the odds are twice as high.”</em></p>
+<p>Hang on a moment. 41 against 25 — that’s no doubling at all, surely? Where does that 2 come from? Is somebody exaggerating here?</p>
+<p>Yes. And the strange thing is: the number is right all the same. Come along for a moment — we’re going to find out what <em>odds</em> actually are, and why they talk bigger than the chance does.</p>
+<div class="kicker">
+<p>play with it</p>
+</div>
+</section>
+<section id="count-the-cross-table-and-work-out-the-odds-ratio-in-r" class="level2">
+<h2 class="anchored" data-anchor-id="count-the-cross-table-and-work-out-the-odds-ratio-in-r">Count the cross-table and work out the odds ratio in R</h2>
+<p><span class="begrippen">log-odds and logit · odds versus chance · ratio of two odds</span></p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="First as in the book — the twelve stones">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>First as in the book — the twelve stones
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Base R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">dplyr</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"stones.csv"</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># the outcome is already in the file: did the crow pick it up, that night?</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># of the 12: sum() → 6</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(d<span class="sc">$</span>taken)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># logistic regression: family = binomial</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>model.shine <span class="ot">&lt;-</span> <span class="fu">glm</span>(taken <span class="sc">~</span> shine, <span class="at">data =</span> d, <span class="at">family =</span> binomial)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># the coefficients are log-odds: the logarithm of the odds (in the book: the logit)</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co"># coef() → −4.04  0.0814</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(model.shine)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co"># exp() turns that logarithm back, from log-odds to odds; for the slope</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co"># that gives an odds ratio: this many times as big the odds get per shine point</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="co"># per shine point: exp() → 1.085</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">coef</span>(model.shine))[<span class="dv">2</span>]</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="co"># per ten shine points: exp() → 2.26</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">coef</span>(model.shine)[<span class="dv">2</span>] <span class="sc">*</span> <span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"stones.csv"</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># no and yes: count() → 6  6</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>d <span class="sc">|&gt;</span> <span class="fu">count</span>(taken)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>model.shine <span class="ot">&lt;-</span> <span class="fu">glm</span>(taken <span class="sc">~</span> shine, <span class="at">data =</span> d, <span class="at">family =</span> binomial)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co"># the coefficients are log-odds; exp() turns the slope into an odds ratio</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co"># per shine point: exp() → 1.085</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">coef</span>(model.shine))[<span class="dv">2</span>]</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="co"># and the chance the model pins on each stone</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Else .51, Leen .51</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>d <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">chance =</span> <span class="fu">round</span>(<span class="fu">predict</span>(model.shine, <span class="at">type =</span> <span class="st">"response"</span>), <span class="dv">2</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(name, shine, taken, chance)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p><span class="naslag"><code>taken</code> is <em>not</em> a recoding here: the crow did it, and it was written down. That saves you a choice you would otherwise have had to make yourself — and where you set that cut-off changes your whole result. If you do want to turn a number into a yes/no column (like <code>beautiful</code>, shine above 50), the ways to do it (<code>ifelse</code>, <code>cut</code>, <code>case_when</code>, and making dummies) are under <a href="../90_basishandelingen.html#hercoderen">making new variables and recoding</a>.</span></p>
+<p>The crow picked up six of the twelve. Let shine predict that outcome, and the model first gives you <strong>log-odds</strong>: the logarithm of the odds. In the book that’s called the <strong>logit</strong>. Nobody can feel log-odds, so you turn that logarithm back, and out rolls a multiplier: per shine point the odds of being picked up get <strong>1.085</strong> times as big. That sounds like nothing, until you realise that multipliers stack like powers and not like sums — ten shine points more is <span class="math inline">\(1.085^{10}\)</span>, and so odds <strong>2.26</strong> times as big. No straight line any more, but a chance that stays between 0 and 1: at shine 49.6 the model says toss a coin, and that’s where Else and Leen lie, both at 50, both at a chance of .51 — and yet the one had a different night from the other.</p>
+<p><strong>Now you</strong> — with new data: birth weights, and an outcome that is yes or no.</p>
+<p>First the counting. Bring in the 189 babies and set the two yes/no columns against each other in a cross-table.</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · give it a tug">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · give it a tug
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>bw <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"birthweight.csv"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>t <span class="ot">&lt;-</span> <span class="fu">table</span>(bw<span class="sc">$</span>smoking, bw<span class="sc">$</span>low_birthweight)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># smokers: 30 ticked for low weight, 44 unticked · non-smokers: 29 and 86</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>t</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="do">## Odds of a low weight, per group ----</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co"># odds of a low weight among the smokers → 0.68</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="dv">30</span> <span class="sc">/</span> <span class="dv">44</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="co"># odds of a low weight among the non-smokers → 0.34</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="dv">29</span> <span class="sc">/</span> <span class="dv">86</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="co"># the odds ratio → 2.02</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>(<span class="dv">30</span><span class="sc">/</span><span class="dv">44</span>) <span class="sc">/</span> (<span class="dv">29</span><span class="sc">/</span><span class="dv">86</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p>Look carefully at what we did there, because this is where almost every misunderstanding starts. A <strong>chance</strong> (a <em>probability</em>) sets the yeses against <em>all</em> the mothers: 30 of the 74 smokers, so .41. The <strong>odds</strong> set the yeses against the <em>noes</em>: 30 against 44, so 0.68. That’s the bookie’s language — “0.68 to 1”. Same counting, a different fraction: odds = chance / (1 − chance). So remember this first: <strong>odds are not a chance.</strong> At a chance of 0.5 the odds are already 1; at a chance of 0.9 the odds are 9.</p>
+<p>Divide the two odds by each other and you get the <strong>odds ratio</strong> (OR): <strong>2.02</strong>. Do divide the unrounded fractions, though, and not the rounded 0.68 and 0.34 — those give 2.0, and that difference of two hundredths then comes from your rounding and not from the mothers. The odds of a low birth weight among the mothers who smoked are just over twice those among the mothers who didn’t. <em>That’s</em> where the 2 comes from — not from the chances, but from the odds.</p>
+<div class="kicker">
+<p>shuffle it</p>
+</div>
+</section>
+<section id="is-that-2.02-real-or-chance" class="level2">
+<h2 class="anchored" data-anchor-id="is-that-2.02-real-or-chance">Is that 2.02 real, or chance?</h2>
+<p><span class="begrippen">shuffle test · chance around 1 · 95% interval</span></p>
+<p>Now the question that counts: is that 2.02 <em>real</em>, or can chance simply make a cross-table this lopsided? We cheat. We cut every smoking label loose from its own mother and hand them out again at random. Just as many smokers, just as many babies with a low weight — but <em>who</em> smoked is now pure chance. A thousand times. A thousand worlds in which smoking and birth weight are guaranteed to have <em>nothing</em> to do with each other.</p>
+<p>One thing first: for a difference, “nothing going on” is zero, but for a <em>ratio</em>, nothing-going-on is <strong>1</strong> — two equal odds divided by each other. So the hill won’t dance around 0, but around 1.</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · shuffle everything">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · shuffle everything
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>or_of <span class="ot">&lt;-</span> <span class="cf">function</span>(smoking, low) {</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  t <span class="ot">&lt;-</span> <span class="fu">table</span>(smoking, low)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  (t[<span class="st">"ticked"</span>,<span class="st">"ticked"</span>] <span class="sc">*</span> t[<span class="st">"unticked"</span>,<span class="st">"unticked"</span>]) <span class="sc">/</span> (t[<span class="st">"ticked"</span>,<span class="st">"unticked"</span>] <span class="sc">*</span> t[<span class="st">"unticked"</span>,<span class="st">"ticked"</span>])</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co"># same as just now</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="co"># or_of() → 2.02</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="fu">or_of</span>(bw<span class="sc">$</span>smoking, bw<span class="sc">$</span>low_birthweight)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>fake <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">1000</span>,</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">or_of</span>(<span class="fu">sample</span>(bw<span class="sc">$</span>smoking, <span class="at">replace =</span> <span class="cn">FALSE</span>), bw<span class="sc">$</span>low_birthweight))</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="co"># a hill around 1 (not around 0)</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(fake)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="co"># and that's where the real one stands</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> <span class="fl">2.02</span>, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p><a href="https://countcamp.org/oefenboeken/broertjes/r/speeltjes/w12_schud_odds.html" target="_blank">▶ See it dance: the shuffle toy</a></p>
+<p>The toy still speaks Dutch for now: its title <em>Schud de odds</em> is ‘shuffle the odds’, <em>Schud</em> on the buttons is ‘shuffle’, <em>leeg</em> is ‘clear’, and in the count under the picture <em>van</em> is ‘of’.</p>
+<p>Look at the picture R drew. The thousand shuffled ORs dance around 1 — the median sits at 0.99, and 95% stays between about 0.5 and 1.8. But mind: <strong>not a single shuffled world gives exactly 1</strong>, while in <em>every</em> one of those worlds the truth is exactly 1. Chance always turns “nothing” into “not quite nothing”. That’s exactly why we shuffle: to see how far “not quite nothing” can get.</p>
+<p>And then the red line at 2.02: outside the hill, but not miles away. In 23 of the 1000 shuffled worlds chance <em>also</em> got to 2.02 or beyond. Rare, not never. So the association is almost certainly real, but it doesn’t stand untouchably far from chance — the 95% interval [1.08, 3.78] says the same with its lower end, which grazes the 1. Real, yes. With a modest margin.</p>
+<div class="kicker">
+<p>get it</p>
+</div>
+</section>
+<section id="what-the-odds-ratio-does-and-doesnt-say" class="level2">
+<h2 class="anchored" data-anchor-id="what-the-odds-ratio-does-and-doesnt-say">What the odds ratio does and doesn’t say</h2>
+<p><span class="begrippen">relative risk · OR versus RR · association, not cause · risk difference and NNT</span></p>
+<p>So what does that 2.02 say, and what doesn’t it? Four things to watch.</p>
+<p><strong>One: an odds ratio is not a ratio of chances.</strong> The temptation is to write <em>“smokers have twice the chance of a baby with a low birth weight.”</em> Not true. The chance went from 25.2% to 40.5% — divide <em>those</em> two by each other and you have the <strong>relative risk</strong> (RR): <strong>1.61</strong>. The chance became 1.61 times as big; the <em>odds</em> became 2.02 times as big. Same data, two numbers — and the OR is the bigger of the two. That’s no coincidence but mathematics: the <em>more often</em> the outcome occurs, the further the OR hangs above the RR. Here almost one in three babies gets a low weight, so the gap is considerable. Only with rare outcomes do OR and RR creep towards each other. Whoever reads an OR out as “this many times more chance” is exaggerating, then — mostly without knowing it.</p>
+<p><strong>Two: so why do we make such a fuss about odds?</strong> Because the model wants it that way. As soon as you start predicting a yes/no outcome — that’s the logistic regression that comes later in the book — the odds turn out to be the language in which the maths calculates smoothly. Researchers report ORs because their model hands them over, not because ORs read more nicely. You now know what it says when they do.</p>
+<p><strong>Three: association, not cause.</strong> Nobody <em>made</em> these mothers smoke; all that was done was to write down what happened. Mothers who smoked and mothers who didn’t differ in <em>more</em> than smoking alone — age, poverty, diet — and each of those third players can dress itself up as the association, just like the species with the penguins. The shuffle test rules out <em>chance</em>, not confounding. So it doesn’t follow from this table that smoking <em>causes</em> a low birth weight; it does follow that the two went firmly together in this hospital.</p>
+<p><strong>Four: and then you still don’t know how big it is.</strong> Look again at what an odds ratio actually is: a ratio of two ratios. It answers <em>how many times</em> — and not <em>how many people</em>. Nor, by the way, does the relative risk from above; that’s a ratio too. Take two studies, both with an odds ratio of about 2:</p>
+<ul>
+<li>in one it goes from <strong>25 in 100</strong> to <strong>40 in 100</strong> — <em>OR</em> = 2.00</li>
+<li>in the other from <strong>1 in 100</strong> to <strong>2 in 100</strong> — <em>OR</em> = 2.02</li>
+</ul>
+<p>That second 2.02 is no coincidence: to two decimals it’s exactly the odds ratio that rolled out of our cross-table above. Almost the same number, two very different studies — and yet in the one the difference is <strong>15 in 100</strong> and in the other <strong>1 in 100</strong>. Fifteen times as many people. That subtraction is called the <strong>risk difference</strong>, and it’s the shortest way from a ratio back to people.</p>
+<p>If something was really <em>done</em> in such a study — someone treated — then you can turn that difference upside down. At 15 in 100 you have to treat about <strong>7</strong> to help 1 extra; at 1 in 100 that’s <strong>100</strong>. That number is called the <strong>NNT</strong> (<em>number needed to treat</em>). The book leaves it out, but in medical and nursing articles you come across it everywhere. Do mind the word <em>done</em>: with our mothers nobody was treated, all that was done was to write down what happened — so a risk difference you <em>can</em> work out there, an NNT you can’t. Beyond that, in this practice book we stick to the ratios. But if you see only an odds ratio in an article, you now know which half of the story is missing.</p>
+<p>If you had to say it in one honest sentence, then like this: “among the mothers who smoked, a low birth weight was more common than among those who didn’t (41% against 25%; <em>OR</em> = 2.02, so just over twice the odds — not twice the chance, that’s 1.61) — association in one hospital in 1986, no proof of cause.”</p>
+<div class="kicker">
+<p>your turn</p>
+</div>
+</section>
+<section id="turn-the-table-round" class="level2">
+<h2 class="anchored" data-anchor-id="turn-the-table-round">Turn the table round</h2>
+<p><span class="begrippen">symmetry of the odds ratio · the RR shifts</span></p>
+<p>Your turn — turn the table round. So far we’ve acted as if smoking were the “cause” and low birth weight the “effect”. But the data doesn’t know that difference. So: swap the roles. Now act as if a low birth weight is the way in, and look at how often the mother smoked.</p>
+<p>First set up the analysis below, then answer the questions. In brackets, each time, is what belongs in a complete answer, so you can check yourself without opening our answer. Where it says <em>more than one answer is right</em>, the wording is up to you — for the rest, the answer is fixed. The last one is called <strong>Z)</strong> again: the assumptions always come last.</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · the table the other way round">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · the table the other way round
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>tb <span class="ot">&lt;-</span> <span class="fu">table</span>(bw<span class="sc">$</span>low_birthweight, bw<span class="sc">$</span>smoking)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># low weight: 30 smoked, 29 didn't · normal weight: 44 and 86</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>tb</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co"># the odds ratio the other way round: or_of() → 2.02</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">or_of</span>(bw<span class="sc">$</span>low_birthweight, bw<span class="sc">$</span>smoking)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="do">## Odds of smoking, per weight ----</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co"># odds of smoking with a low weight → 1.03</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="dv">30</span> <span class="sc">/</span> <span class="dv">29</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="co"># odds of smoking with a normal weight → 0.51</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="dv">44</span> <span class="sc">/</span> <span class="dv">86</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="do">## Chances and relative risk ----</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="co"># chance that the mother smoked, given a low weight → 0.51</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="dv">30</span> <span class="sc">/</span> <span class="dv">59</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="co"># and given no low weight → 0.34</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="dv">44</span> <span class="sc">/</span> <span class="dv">130</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="co"># relative risk the other way round → 1.50</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>(<span class="dv">30</span><span class="sc">/</span><span class="dv">59</span>) <span class="sc">/</span> (<span class="dv">44</span><span class="sc">/</span><span class="dv">130</span>)</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a><span class="do">## Risk difference, both ways round ----</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a><span class="co"># risk difference the first way round, in chances → 0.153</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a><span class="dv">30</span><span class="sc">/</span><span class="dv">74</span> <span class="sc">-</span> <span class="dv">29</span><span class="sc">/</span><span class="dv">115</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a><span class="co"># risk difference the other way round → 0.170</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a><span class="dv">30</span><span class="sc">/</span><span class="dv">59</span> <span class="sc">-</span> <span class="dv">44</span><span class="sc">/</span><span class="dv">130</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Your turn">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Your turn
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> Work out the odds ratio the other way round. (one number to two decimals)</p>
+<p><strong>b)</strong> How much does it differ from the 2.02 of a moment ago? (one number)</p>
+<p><strong>c)</strong> Work out the two odds you just divided by each other. (two numbers)</p>
+<p><strong>d)</strong> Now do the same with the relative risk: how often did the mother smoke when the weight was low, and how often when it was normal? (two chances, and their ratio)</p>
+<p><strong>e)</strong> Set that beside the <em>RR</em> of 1.61 from this exercise. Which of the two numbers stayed put and which shifted? (two numbers, and one sentence)</p>
+<p><strong>f)</strong> Why does the <em>RR</em> shift and the odds ratio not? (one sentence, with the word <em>denominator</em> in it)</p>
+<p><strong>g)</strong> Also work out the risk difference both ways round. Does it shift too? (two numbers, and yes or no)</p>
+<p><strong>h)</strong> So which of the three measures is symmetric? (one name, and one sentence)</p>
+<p><strong>i)</strong> One and the same number describes “smoking → low weight” just as well as “low weight → smoking”. What, therefore, can such a number never tell you? (one sentence)</p>
+<p><strong>j)</strong> A pregnant woman asks you how much difference it makes. Which of the four numbers from this exercise do you give her? (one choice, and one sentence on why)</p>
+<p><strong>k)</strong> Give a substantive conclusion in no more than five sentences. (about mothers and babies — a number is allowed, as long as it says <em>what</em> it counts; more than one answer is right)</p>
+<p><strong>Z) Can you believe everything above?</strong> Check:</p>
+<ul>
+<li>is every birth in the table exactly once?</li>
+<li>was anyone treated, or was all that was done to write down what happened?</li>
+<li>is that 2.02 far enough from 1 to make anything of?</li>
+</ul>
+<p>And then the question that always belongs at the end: if something goes wrong, which answers above do you redo, and which may stand?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Answer — open after your own attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Answer — open after your own attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> <em>OR</em> = <strong>2.02</strong>. Exactly the same number as the first way round.</p>
+<p><strong>b)</strong> <strong>Zero.</strong> Not “about the same” and not “equal to two decimals” — the two are the same 2.0219 down to the last decimal. That’s no coincidence of this data: an odds ratio <em>is</em> the cross product (30 × 86) / (44 × 29), and nothing about a cross product changes when you tilt the table.</p>
+<p><strong>c)</strong> The odds of smoking with a low weight: 30 / 29 = <strong>1.03</strong>. With a normal weight: 44 / 86 = <strong>0.51</strong>. Divide those by each other and there’s 2.02 again.</p>
+<p><strong>d)</strong> 30 / 59 = <strong>.51</strong> and 44 / 130 = <strong>.34</strong>; their ratio is <em>RR</em> = <strong>1.50</strong>.</p>
+<p><strong>e)</strong> The <strong>odds ratio stayed put</strong> at 2.02; the <strong>relative risk shifted</strong> from 1.61 to 1.50.</p>
+<p><strong>f)</strong> Because the <em>RR</em> divides two chances by each other, and a chance has the group you’re dipping into in its <strong>denominator</strong> — turn the table round, and you’re dipping into a different group. The first way round you looked among the 74 mothers who smoked; the other way round you look among the 59 babies with a low weight. The numerator stays the same 30, the denominator doesn’t, so the number moves. The odds ratio doesn’t need those denominators: in each group it sets the yeses against the noes, and that’s a ratio <em>within</em> the group rather than a draw <em>from</em> the group.</p>
+<p><strong>g)</strong> The first way round <strong>.153</strong>, the other way round <strong>.170</strong> — so <strong>yes</strong>, the risk difference shifts too. That’s worth noticing, because this is the measure that counts in <em>people</em>, and so it depends just as much on which way you read the table as the <em>RR</em> does.</p>
+<p><strong>h)</strong> Only the <strong>odds ratio</strong>. Of the three measures you now know, it’s the only one that doesn’t notice you’ve tilted the table — and that’s exactly what makes it handy in a model and, at the same time, dumb about direction.</p>
+<p><strong>i)</strong> That it can say nothing about <strong>direction</strong>, and so nothing about cause. A number that stays exactly the same whether you look from smoking to birth weight or the other way round can’t possibly know which of the two came first.</p>
+<p><strong>j)</strong> The <strong>risk difference</strong>: from 25 in 100 to 41 in 100, so about <strong>15 babies per hundred</strong> more. That’s the only one of the four numbers that speaks in people instead of in ratios — 2.02 sounds as if it’s about doubling and 1.61 still does, while her question is <em>how much</em> and not <em>how many times</em>. Mention the uncertainty with it, because these 189 births carry an interval from 1.08 to 3.78, and that’s wide.</p>
+<p><strong>k)</strong> More than one answer is right. Numbers may go in — what matters is that each number says <em>what</em> it counts, because “15” is nothing and “fifteen babies per hundred” is a difference you can see. For example: among the 189 births in this hospital, mothers who smoked had a baby with a low birth weight more often than mothers who didn’t, 41% against 25%. The odds were just over twice as high, but the chance itself only one and a half times — so whoever says “twice the chance” is exaggerating. Put in people, it makes a difference of about fifteen babies per hundred. Turn the table round, and that 2.02 stays exactly put while the other measures shift: the odds ratio doesn’t know what came first. So what follows from this table is association and not cause.</p>
+<p><strong>Z)</strong> Yes, with two caveats that were both already lying ready in the text above.</p>
+<ul>
+<li><strong>Stands:</strong> a) up to and including h). Those are counts and divisions on these 189 births, and every birth is in the table exactly once — the four cells add up to 189. No distribution comes into it, so there’s nothing to topple that way either.</li>
+<li><strong>You redo:</strong> none of the sums, but you do redo the certainty of k). That 2.02 is real — the shuffle test showed that only 23 of the 1000 zero-worlds got that far — but the 95% interval runs from 1.08 to 3.78, and that lower end grazes the 1. “Just over twice the odds” is the best estimate; “somewhere between hardly anything and almost four times” is the honest range.</li>
+<li><strong>Falls away entirely:</strong> an NNT. At j) you were allowed to give the risk difference, but you may <em>not</em> turn it upside down into “how many mothers do you have to treat”. Here nobody was treated; all that was done was to write down what happened. An NNT needs an intervention, and there isn’t one.</li>
+</ul>
+<p>And the caveat that’s no assumption but weighs the most: this remains association in one hospital in 1986. Not one of these numbers gets better from a bigger interval or a sharper test, because none of them measures what would happen if a mother stopped smoking.</p>
+</div>
+</div>
+</div>
+<div class="kicker">
+<p>reporting</p>
+</div>
+</section>
+<section id="write-it-up-like-a-researcher" class="level2">
+<h2 class="anchored" data-anchor-id="write-it-up-like-a-researcher">Write it up like a researcher</h2>
+<p><span class="begrippen">reporting sentence · OR with CI · two decimals</span></p>
+<div class="apa callout callout-style-default callout-note callout-titled" title="Reporting">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Reporting
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Now the smart coat over that one honest sentence. Reporting sounds heavy, but it remains a <strong>shopping list in sentence form</strong>: what you wanted to know, how many cases, which number came out — and with a ratio an interval belongs with it, so the reader sees how firmly the number stands. Have a look:</p>
+<blockquote class="blockquote">
+<p>To investigate whether smoking during pregnancy was associated with a low birth weight, we set the two yes/no boxes side by side for 189 births. Among the mothers who smoked, a low birth weight was more common than among those who did not (41% vs.&nbsp;25%); the odds were just over twice as high (<em>OR</em> = 2.02, 95% CI [1.08, 3.78]).</p>
+</blockquote>
+<p>Mind the small print: <em>OR</em> goes in italics, because that symbol itself carries the value 2.02. CI stays upright — it only names the interval that follows it, and naming is not carrying a value. The sentence is in the past tense, because you’re telling what you <em>found</em> — and it stands on its own feet: who was studied, what was measured, and the number <em>with</em> its interval. And APA works to two decimals: 2.02, not 2.0219.</p>
+<p>Your turn: write such a self-contained sentence yourself, but now name <strong>both</strong> ratios in it — the odds ratio <em>and</em> the relative risk (<em>OR</em> = 2.02, <em>RR</em> = 1.61) — so that a reader doesn’t fall into the trap of reading that 2.02 as “twice the chance”. Reading it out loud is allowed.</p>
+</div>
+</div>
+<div class="kicker">
+<p>exam practice</p>
+</div>
+</section>
+<section id="exam-style-questions" class="level2">
+<h2 class="anchored" data-anchor-id="exam-style-questions">Exam-style questions</h2>
+<p><span class="begrippen">odds against chance · OR against RR · symmetry · what an interval says</span></p>
+<p>These six have the form an exam would ask this topic in: four options, and exactly one is the best — the other three may well be true and still not be the best answer. Question 2 needs a calculation, and at 6 one subtraction helps.</p>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Exam-style questions">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exam-style questions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>1.</strong> An article on these 189 births gives <em>OR</em> = 2.02 for smoking and a low birth weight. Which description is the best?</p>
+<ol type="a">
+<li>Mothers who smoked had twice the chance of a baby with a low birth weight.</li>
+<li>Among the mothers who smoked, the odds of a low birth weight had more than doubled.</li>
+<li>Smoking made the chance of a low birth weight more than twice as big.</li>
+<li>Of the mothers who smoked, 2.02% more had a baby with a low birth weight.</li>
+</ol>
+<p><strong>2.</strong> Of the 74 mothers who smoked, 30 had a baby with a low birth weight and 44 didn’t. How large are the odds of a low birth weight in that group?</p>
+<ol type="a">
+<li>.41</li>
+<li>0.68</li>
+<li>1.47</li>
+<li>2.02</li>
+</ol>
+<p><strong>3.</strong> On this data <em>OR</em> = 2.02 and <em>RR</em> = 1.61. Why is the odds ratio higher than the relative risk?</p>
+<ol type="a">
+<li>Because the outcome is common here: almost one in three babies has a low birth weight.</li>
+<li>Because in both groups the odds come out higher than the chances themselves.</li>
+<li>Because the odds ratio takes in all 189 births and the relative risk only the group that smoked.</li>
+<li>Because the relative risk was calculated on the rounded chances (.41 and .25) and the odds ratio on the raw counts.</li>
+</ol>
+<p><strong>4.</strong> You tilt the table: no longer “did the mother smoke → did the baby have a low weight”, but “did the baby have a low weight → did the mother smoke”. Which number then stays exactly the same?</p>
+<ol type="a">
+<li>All three, because they’re the same 189 births.</li>
+<li>The relative risk.</li>
+<li>The risk difference.</li>
+<li>The odds ratio.</li>
+</ol>
+<p><strong>5.</strong> The risk difference is about 15 babies per hundred. May you report an NNT of about 7 from that?</p>
+<ol type="a">
+<li>No, because an NNT goes with a relative risk and not with a risk difference.</li>
+<li>Yes: 100 / 15 = 6.67, rounded up to seven mothers.</li>
+<li>No, because an NNT requires that something was <em>done</em>, and nobody was treated here.</li>
+<li>No, because with 189 births the interval for it is too wide.</li>
+</ol>
+<p><strong>6.</strong> That odds ratio of 2.02 comes with a 95% interval of [1.08, 3.78]. Which statement fits it best?</p>
+<ol type="a">
+<li>The interval is wide, so the 2.02 wasn’t worked out properly.</li>
+<li>Because 1 falls outside it, the association is strong.</li>
+<li>Because 2.02 lies exactly midway between 1.08 and 3.78, it’s the most reliable estimate.</li>
+<li>Real, but with a modest margin: the lower limit grazes the 1.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Answer — open after your own attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Answer — open after your own attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>1 b · 2 b · 3 a · 4 d · 5 c · 6 d</strong></p>
+<p>Below, for each question, is first <em>why</em> the right answer is right, and under that a short note on each wrong option. If you got one right, you can skip it.</p>
+<p><strong>1. b.</strong> It’s the <strong>odds</strong> that more than doubled. The chance itself became 1.61 times as big, not 2.02.</p>
+<ul>
+<li><strong>a</strong> — the mistake you hear on the news: <em>“if you smoke you have six times the chance of cancer”</em> is almost always an odds ratio, not a ratio of chances.</li>
+<li><strong>c</strong> — the same mistake, <em>with</em> a cause thrown in. Nobody <em>made</em> these mothers smoke.</li>
+<li><strong>d</strong> — reads the 2.02 as percentage points. The difference in percentages does exist (41% against 25%, just over fifteen percentage points), but that’s the risk difference.</li>
+</ul>
+<p><strong>2. b.</strong> Odds set the yeses against the <strong>noes</strong>: 30 / 44 = <strong>0.68</strong>.</p>
+<ul>
+<li><strong>a</strong> — that’s the chance: the yeses against <em>all</em> 74 mothers, 30 / 74 = .41. Exactly the mix-up this exercise is about, and mind the zero: a chance gets none, odds do.</li>
+<li><strong>c</strong> — the odds upside down, 44 / 30: the odds of <em>no</em> low birth weight.</li>
+<li><strong>d</strong> — the odds ratio, and you only get that <em>after</em> dividing two odds.</li>
+</ul>
+<p><strong>3. a.</strong> The more common the outcome, the further the odds ratio moves away from the relative risk. Only with rare outcomes do they creep towards each other.</p>
+<ul>
+<li><strong>b</strong> — true in these two groups: the odds of 0.68 and 0.34 both lie above their chances of .41 and .25. And still not the reason. Take a rare outcome, 1 against 2 per hundred: there the odds <em>also</em> lie above the chances, but then the <em>OR</em> is 2.02 and the <em>RR</em> 2.00 — practically equal.</li>
+<li><strong>c</strong> — untrue: both measures use all four cells.</li>
+<li><strong>d</strong> — the sharpest distractor, because that sum really exists: .41 / .25 = 1.64, close to 1.61. Only the gap doesn’t come from there; on the raw counts the <em>RR</em> is 1.6076, and the gap stays just as big.</li>
+</ul>
+<p><strong>4. d.</strong> An odds ratio <em>is</em> the cross product (30 × 86) / (44 × 29), and that doesn’t notice that you tilt the table.</p>
+<ul>
+<li><strong>a</strong> — sounds like common sense: the same people, so the same numbers. But the <em>question</em> changes, and two of the three measures notice.</li>
+<li><strong>b</strong> — shifts from 1.61 to 1.50: a chance has the group you’re dipping into in its denominator, and that group changes.</li>
+<li><strong>c</strong> — shifts too, from .153 to .170. Exactly what question g) of <em>Your turn</em> had you count again.</li>
+</ul>
+<p><strong>5. c.</strong> An NNT — how many people you have to treat to help one extra — needs a treatment. There’s none here.</p>
+<ul>
+<li><strong>a</strong> — makes up a link that doesn’t exist: an NNT in fact comes <em>from</em> the risk difference.</li>
+<li><strong>b</strong> — the most tempting distractor of this exercise, because the sum is right. This exercise does it itself, but for two made-up studies, and with an <em>if</em> attached: <em>“if something was really done in such a study, then you can turn that difference upside down.”</em> Here that if isn’t met.</li>
+<li><strong>d</strong> — a different complaint: a wide interval makes an estimate uncertain, not forbidden.</li>
+</ul>
+<p><strong>6. d.</strong> Real, with a modest margin. Those two halves belong together, and most readers leave out the second.</p>
+<ul>
+<li><strong>a</strong> — confuses wide with wrong. The 2.02 is worked out precisely, just uncertain.</li>
+<li><strong>b</strong> — reads “1 falls outside it” as a statement about <strong>strength</strong>, whereas it’s one about <strong>chance</strong>. The same mistake as taking a <em>p</em> for an effect size.</li>
+<li><strong>c</strong> — checkably untrue: the midpoint between 1.08 and 3.78 is 2.43, not 2.02. <em>(Extra, not needed for the answer: an interval around a ratio lies symmetrically around the logarithm, so the <strong>geometric</strong> midpoint — the square root of 1.08 × 3.78 — does come out at 2.02. That’s why such an interval always runs further up than down.)</em></li>
+</ul>
+<p>If you want to see for yourself where the numbers from these six questions come from — none of them was typed in:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>bw <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"birthweight.csv"</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>t  <span class="ot">&lt;-</span> <span class="fu">table</span>(bw<span class="sc">$</span>smoking, bw<span class="sc">$</span>low_birthweight)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co"># question 2 — the odds among the smokers: ticked against unticked → 0.6818</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>t[<span class="st">"ticked"</span>,<span class="st">"ticked"</span>] <span class="sc">/</span> t[<span class="st">"ticked"</span>,<span class="st">"unticked"</span>]</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="co"># question 2a — the distractor: the chance, so ticked against everyone → 0.4054</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>t[<span class="st">"ticked"</span>,<span class="st">"ticked"</span>] <span class="sc">/</span> <span class="fu">sum</span>(t[<span class="st">"ticked"</span>,])</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="co"># question 2c — the distractor: the same odds upside down → 1.4667</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>t[<span class="st">"ticked"</span>,<span class="st">"unticked"</span>] <span class="sc">/</span> t[<span class="st">"ticked"</span>,<span class="st">"ticked"</span>]</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="co"># questions 1 and 3 — the odds ratio as a cross product → 2.0219</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>(t[<span class="st">"ticked"</span>,<span class="st">"ticked"</span>] <span class="sc">*</span> t[<span class="st">"unticked"</span>,<span class="st">"unticked"</span>]) <span class="sc">/</span> (t[<span class="st">"ticked"</span>,<span class="st">"unticked"</span>] <span class="sc">*</span> t[<span class="st">"unticked"</span>,<span class="st">"ticked"</span>])</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="co"># questions 1 and 3 — and the relative risk on the RAW chances → 1.6076</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>(t[<span class="st">"ticked"</span>,<span class="st">"ticked"</span>] <span class="sc">/</span> <span class="fu">sum</span>(t[<span class="st">"ticked"</span>,])) <span class="sc">/</span> (t[<span class="st">"unticked"</span>,<span class="st">"ticked"</span>] <span class="sc">/</span> <span class="fu">sum</span>(t[<span class="st">"unticked"</span>,]))</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a><span class="co"># question 3d — the distractor: the same division on the numbers as they stand ROUNDED on the page,</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a><span class="co"># so .41 and .25 instead of the raw chances → 1.64</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a><span class="fl">0.41</span> <span class="sc">/</span> <span class="fl">0.25</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a><span class="co"># question 3b — the distractor refuted: with a RARE outcome the odds also lie</span></span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a><span class="co"># above the chances, and still OR and RR then practically coincide</span></span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a><span class="co"># OR and RR at 1 against 2 per hundred → 2.0204  2.0000</span></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>((<span class="dv">2</span><span class="sc">/</span><span class="dv">98</span>) <span class="sc">/</span> (<span class="dv">1</span><span class="sc">/</span><span class="dv">99</span>), (<span class="dv">2</span><span class="sc">/</span><span class="dv">100</span>) <span class="sc">/</span> (<span class="dv">1</span><span class="sc">/</span><span class="dv">100</span>))</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>tb <span class="ot">&lt;-</span> <span class="fu">table</span>(bw<span class="sc">$</span>low_birthweight, bw<span class="sc">$</span>smoking)</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a><span class="co"># question 4 — the table tilted, and the odds ratio stays put → 2.0219</span></span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>(tb[<span class="st">"ticked"</span>,<span class="st">"ticked"</span>] <span class="sc">*</span> tb[<span class="st">"unticked"</span>,<span class="st">"unticked"</span>]) <span class="sc">/</span> (tb[<span class="st">"ticked"</span>,<span class="st">"unticked"</span>] <span class="sc">*</span> tb[<span class="st">"unticked"</span>,<span class="st">"ticked"</span>])</span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a><span class="co"># question 4b — the relative risk does shift → 1.5023</span></span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>(tb[<span class="st">"ticked"</span>,<span class="st">"ticked"</span>] <span class="sc">/</span> <span class="fu">sum</span>(tb[<span class="st">"ticked"</span>,])) <span class="sc">/</span> (tb[<span class="st">"unticked"</span>,<span class="st">"ticked"</span>] <span class="sc">/</span> <span class="fu">sum</span>(tb[<span class="st">"unticked"</span>,]))</span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a><span class="co"># question 4c — and so does the risk difference: the first way round, and the other → 0.1532  0.1700</span></span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(t[<span class="st">"ticked"</span>,<span class="st">"ticked"</span>] <span class="sc">/</span> <span class="fu">sum</span>(t[<span class="st">"ticked"</span>,]) <span class="sc">-</span> t[<span class="st">"unticked"</span>,<span class="st">"ticked"</span>] <span class="sc">/</span> <span class="fu">sum</span>(t[<span class="st">"unticked"</span>,]),</span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>  tb[<span class="st">"ticked"</span>,<span class="st">"ticked"</span>] <span class="sc">/</span> <span class="fu">sum</span>(tb[<span class="st">"ticked"</span>,]) <span class="sc">-</span> tb[<span class="st">"unticked"</span>,<span class="st">"ticked"</span>] <span class="sc">/</span> <span class="fu">sum</span>(tb[<span class="st">"unticked"</span>,]))</span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a><span class="co"># question 5 — the sum that is NOT allowed here: 100 divided by 15 per hundred → 6.6667</span></span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a><span class="dv">100</span> <span class="sc">/</span> <span class="dv">15</span></span>
+<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a>or <span class="ot">&lt;-</span> (t[<span class="st">"ticked"</span>,<span class="st">"ticked"</span>] <span class="sc">*</span> t[<span class="st">"unticked"</span>,<span class="st">"unticked"</span>]) <span class="sc">/</span> (t[<span class="st">"ticked"</span>,<span class="st">"unticked"</span>] <span class="sc">*</span> t[<span class="st">"unticked"</span>,<span class="st">"ticked"</span>])</span>
+<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a><span class="co"># question 6 — the interval around the odds ratio, via log-OR ± 1.96 x SE → 1.0806  3.7832</span></span>
+<span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a>ci <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="fu">log</span>(or) <span class="sc">+</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">1.96</span>, <span class="fl">1.96</span>) <span class="sc">*</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(<span class="dv">1</span><span class="sc">/</span>t)))</span>
+<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a>ci</span>
+<span id="cb6-48"><a href="#cb6-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-49"><a href="#cb6-49" aria-hidden="true" tabindex="-1"></a><span class="co"># question 6c — the ORDINARY midpoint of that interval, and that is not the 2.02 → 2.4319</span></span>
+<span id="cb6-50"><a href="#cb6-50" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(ci)</span>
+<span id="cb6-51"><a href="#cb6-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-52"><a href="#cb6-52" aria-hidden="true" tabindex="-1"></a><span class="co"># question 6c — but the GEOMETRIC midpoint is: exactly the odds ratio back → 2.0219</span></span>
+<span id="cb6-53"><a href="#cb6-53" aria-hidden="true" tabindex="-1"></a><span class="fu">sqrt</span>(<span class="fu">prod</span>(ci))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<div class="boekvorm" data-w="W12">
+<p>◠ <strong>Same shape in the book</strong></p>
+<p>Here: odds as a strange second language for chance, and one ratio — 2.02 — that talks bigger than the chance did.</p>
+<p>In the book: <strong><a href="https://countcamp.org/en/book/h12.html">Chapter 12 — And It Bends</a></strong></p>
+<p><em>There the straight line bends itself around a yes/no outcome, and the odds turn out to be exactly the language that bent line calculates in.</em></p>
+</div>
+<p style="text-align:center; font-size:1.2em; color:#9a948a; margin-top:3rem;">
+🌾
+</p>
+
+
+</section>
+
+
+<div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>Hosmer &amp; Lemeshow (1989), <em>Applied Logistic Regression</em>; collected at the Baystate Medical Center, Springfield MA, 1986; via the R package <code>MASS</code> (dataset <code>birthwt</code>). Every number in this exercise has been checked against that real data.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../20_blokken/blok_mediatie.html" class="pagination-link" aria-label="Exercise 11.1 · Mediation: direct and indirect">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Exercise 11.1 · Mediation: direct and indirect</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../90_basishandelingen.html" class="pagination-link" aria-label="Basic moves in R">
+        <span class="nav-page-text">Basic moves in R</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<script data-goatcounter="https://countcamp.goatcounter.com/count" async="" src="//gc.zgo.at/count.js"></script>
+<button id="toc-toggle" onclick="document.documentElement.classList.toggle('toc-weg'); this.textContent=document.documentElement.classList.contains('toc-weg')?'☰ contents':'⌫ hide contents';">⌫ hide contents</button>
+
+
+
+
+</body></html>
+<!-- countcamp-oefenboek r lab-commit=063bc335d1ce21877e0b3fc1ed56b0a940fed99e geleverd=2026-12-10T22:20:42 -->
