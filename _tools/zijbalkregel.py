@@ -15,7 +15,10 @@ Twee lezingen van dezelfde zijbalk, en wie ze gebruikt legt ze naast elkaar:
      lezing hangt dus niet aan aanhalingstekens of inspringing.
 
 Gebruikt door `pers_en_oefenboek.sh` (de plank, stap 7: het getal in "so far for
-chapters 0 to <n>") en door zijn toets.
+chapters 0 to <n>"). Zijn toets gebruikt dit bestand bewust NIET: die leest het getal
+dat het lab zelf op de Engelse voorpagina zette, zodat een blinde vlek hier niet ook
+een blinde vlek daar is. Getoetst in `tests/zijbalkregel_test.py`; dat die toets bijt,
+in `tests/zijbalkregel_mutatieproef.sh`.
 
 Waarom dit bestaat (10-12-2026, spoor plank_quotes)
 ---------------------------------------------------
