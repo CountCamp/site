@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Exercise 8.2 · Confounding and partial correlation – The JASP Practice Book</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../libs/quarto-nav/quarto-nav.js"></script>
+<script src="../libs/quarto-nav/headroom.min.js"></script>
+<script src="../libs/clipboard/clipboard.min.js"></script>
+<script src="../libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../libs/quarto-search/fuse.min.js"></script>
+<script src="../libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../90_basishandelingen.html" rel="next">
+<link href="../20_blokken/blok_meervoudige_regressie.html" rel="prev">
+<script src="../libs/quarto-html/quarto.js" type="module"></script>
+<script src="../libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../libs/quarto-html/popper.min.js"></script>
+<script src="../libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../libs/quarto-html/anchor.min.js"></script>
+<link href="../libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../libs/bootstrap/bootstrap.min.js"></script>
+<link href="../libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../libs/bootstrap/bootstrap-48057d16311d9d91ed8b4f19d25c6006.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../werkboek.css">
+<link rel="stylesheet" href="../werkboek_en.css">
+<link rel="alternate" hreflang="nl" href="https://countcamp.org/oefenboeken/broertjes/jasp/20_blokken/blok_confounding_partiele_correlatie.html">
+<link rel="alternate" hreflang="en" href="https://countcamp.org/en/workbooks/jasp/20_blokken/blok_confounding_partiele_correlatie.html">
+<link rel="alternate" hreflang="x-default" href="https://countcamp.org/oefenboeken/broertjes/jasp/20_blokken/blok_confounding_partiele_correlatie.html">
+<style>
+/* taalknopje NL · EN op een losse bladzij die Quarto niet bouwt (_tools/taalwissel/stijl_knop_los.html) */
+.taalwissel-los{float:right;margin-left:1rem;font-size:.92rem;letter-spacing:.05em;line-height:1.6;color:inherit;}
+.taalwissel-los a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+.taalwissel-los [aria-current]{font-weight:600;}
+.taalwissel-los .taalwissel-sep{margin:0 .45em;}
+</style>
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+<nav class="taalwissel taalwissel-los" aria-label="language"><a href="../../../../oefenboeken/broertjes/jasp/20_blokken/blok_confounding_partiele_correlatie.html" hreflang="nl" lang="nl" title="Deze bladzij in het Nederlands">NL</a><span class="taalwissel-sep" aria-hidden="true">·</span><span aria-current="page">EN</span></nav>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Fourth movement · Difference untied</li><li class="breadcrumb-item"><a href="../20_blokken/blok_meervoudige_regressie.html">Chapter 8 · More Than One Difference</a></li><li class="breadcrumb-item"><a href="../20_blokken/blok_confounding_partiele_correlatie.html">Exercise 8.2 · Confounding and partial correlation</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">The JASP Practice Book</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/en/book/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">← Back to the book</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The JASP Practice Book</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">First movement · Difference under the microscope</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 0 · In the Beginning</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../installatie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 0.0 · Installing &amp; setting up</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_voor_je_begint.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 0.1 · Looking at the data</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 1 · The Average Gulp</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_gemiddelde_spreiding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 1.1 · The mean and the standard deviation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 2 · The Shape of the Heap</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_mediaan_scheefheid.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 2.1 · Median, quartiles and skewness</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">Second movement · Coupling differences</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 3 · The Little Rectangle</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_correlatie_scatterplot.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.1 · Correlation and the scatterplot</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_enkelvoudige_regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.2 · Simple regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_residuen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.3 · Looking at the residuals</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false">
+ <span class="menu-text">Third movement · Difference put to the test</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 4 · The Lucky-Dip Barrel, Shaken</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_steekproevenverdeling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 4.1 · Sampling distribution and standard error</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 5 · Is It Really There?</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_betrouwbaarheidsinterval.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 5.1 · The confidence interval</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 6 · How Do You Decide?</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_p_waarde.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 6.1 · The p-value</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_power.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 6.2 · Power, Type I and II</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 7 · Ten Times “Not at All”</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-11" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_cronbach_alpha.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 7.1 · Reliability and Cronbach’s α</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="true">
+ <span class="menu-text">Fourth movement · Difference untied</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-12" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 8 · More Than One Difference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-13" class="collapse list-unstyled sidebar-section depth2 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_meervoudige_regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 8.1 · Multiple regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_confounding_partiele_correlatie.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Exercise 8.2 · Confounding and partial correlation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="false">
+ <span class="menu-text">Reference</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-14" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../90_basishandelingen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Basic moves in JASP</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../91_datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The datasets</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" role="navigation" aria-expanded="false">
+ <span class="menu-text">Shuffle toys</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-15" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/en/toys/shuffle-correlation.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Shuffle the correlation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+<p class="beweging">Fourth movement · Difference untied</p>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Fourth movement · Difference untied</li><li class="breadcrumb-item"><a href="../20_blokken/blok_meervoudige_regressie.html">Chapter 8 · More Than One Difference</a></li><li class="breadcrumb-item"><a href="../20_blokken/blok_confounding_partiele_correlatie.html">Exercise 8.2 · Confounding and partial correlation</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Exercise 8.2 · Confounding and partial correlation</h1>
+<p class="subtitle lead">Overlapping predictors, and what is left uniquely</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+<nav id="TOC" role="doc-toc">
+    <h2 id="toc-title">In this exercise</h2>
+   
+  <ul>
+  <li><a href="#eighty-seven-grams-and-where-they-went" id="toc-eighty-seven-grams-and-where-they-went">Eighty-seven grams, and where they went</a></li>
+  <li><a href="#calculate-the-flipper-away-and-see-whats-left" id="toc-calculate-the-flipper-away-and-see-whats-left">Calculate the flipper away and see what’s left</a></li>
+  <li><a href="#why-the-bill-collapses-it-said-nothing-of-its-own" id="toc-why-the-bill-collapses-it-said-nothing-of-its-own">Why the bill collapses: it said nothing of its own</a></li>
+  <li><a href="#two-measures-that-dont-get-in-each-others-way" id="toc-two-measures-that-dont-get-in-each-others-way">Two measures that don’t get in each other’s way</a></li>
+  <li><a href="#the-closer-of-the-whole-chapter" id="toc-the-closer-of-the-whole-chapter">The closer of the whole chapter</a></li>
+  <li><a href="#write-up-an-association-with-something-calculated-away" id="toc-write-up-an-association-with-something-calculated-away">Write up an association with something calculated away</a></li>
+  <li><a href="#exam-style-questions" id="toc-exam-style-questions">Exam-style questions</a></li>
+  </ul>
+</nav>
+<div class="datastrook">
+<p><strong>Data for this exercise</strong> — <a href="../10_data/penguins.csv" download="penguins.csv">penguins.csv</a> 342 penguins · <a href="../91_datasets.html">what each column means</a></p>
+</div>
+<div class="kicker">
+<p>hook</p>
+</div>
+<section id="eighty-seven-grams-and-where-they-went" class="level2">
+<h2 class="anchored" data-anchor-id="eighty-seven-grams-and-where-they-went">Eighty-seven grams, and where they went</h2>
+<p><span class="begrippen">confounder · shared variance · partial correlation</span></p>
+<p>There’s still an account to settle.</p>
+<p>In <a href="../20_blokken/blok_meervoudige_regressie.html">Exercise 8.1</a>, bill length predicted the weight of the penguins neatly: a good 87 grams per millimetre, a good third of all the difference in weight explained. Then flipper length came in, and of those 87 grams just 6.05 was left — which couldn’t even be told apart from zero. You measured <em>that</em> it happened, with three different yardsticks, and all three said the same.</p>
+<p>But nobody has told you <em>where</em> those 87 grams went.</p>
+<p>That’s no side question. A slope that collapses doesn’t vanish; it moves house. And whoever doesn’t see that happen believes the first regression that suits them — because the simple line had a beautiful <em>p</em>, and it lied. In this exercise you work out where the 87 grams went, and you get to know the number that gives it a name.</p>
+<div class="kicker">
+<p>play with it</p>
+</div>
+</section>
+<section id="calculate-the-flipper-away-and-see-whats-left" class="level2">
+<h2 class="anchored" data-anchor-id="calculate-the-flipper-away-and-see-whats-left">Calculate the flipper away and see what’s left</h2>
+<p><span class="begrippen">partial correlation · residuals · calculating away</span></p>
+<p>Exercise 8.1 gave you a <em>p</em> and a slope. But the question that’s now on the table is really a correlation question: <em>how strongly are weight and bill still associated when the flipper isn’t in between?</em> There’s a number of its own for that, and in JASP it’s a single drag — though it pays to see first what that drag actually does.</p>
+<p>First bring the penguins in again, because this exercise stands on its own feet:</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · set it up · JASP 0.99.0">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In JASP · set it up · JASP 0.99.0
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Open <code>penguins.csv</code>.</p>
+</div>
+</div>
+<p>The recipe is exactly what the words <em>calculating away</em> promise. If you want to know what’s left of the tie between weight and bill length once flipper length no longer plays a part in it, then <strong>you take out of both what the flipper had to say about them</strong>, and see whether the leftovers are still associated. And taking out “what the flipper had to say about them” — those are residuals, and you know them from <a href="../20_blokken/blok_residuen.html">Exercise 3.3</a>, on residuals: what is left of a column after a model has been drawn through it.</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · the partial correlation · JASP 0.99.0">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In JASP · the partial correlation · JASP 0.99.0
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Go to <strong>Regression</strong> and choose <strong>Correlation</strong>.</li>
+<li>Drag <code>body_mass_g</code> and <code>bill_length_mm</code> into the variables box.</li>
+<li>Drag <code>flipper_length_mm</code> into the box <strong>Partial out</strong>.</li>
+</ol>
+<p><em>Pearson’s r</em> now says 0.063. Take <code>flipper_length_mm</code> out of <strong>Partial out</strong> again and you see what it says without calculating away: 0.595.</p>
+</div>
+</div>
+<p>From <strong>.595 to .063</strong>. This number is called the <strong>partial correlation</strong>: the association between weight and bill length <em>with flipper length held equal</em>. Researchers say something posh about it — <em>“controlled for flipper length”</em> — but you now know what’s under that box: calculating away, and looking at what is left.</p>
+<p>That box <strong>Partial out</strong> is no magic box, you see. What JASP does below the surface is exactly the recipe above: take out of both columns what the flipper had to say about them — residuals — and see whether the leftovers are still associated. If you want to build that once with your own hands, so that you feel it instead of believing it: in the <strong>R practice book</strong> it’s three lines, with tools that were already on the table there.</p>
+<p>Now do it the other way round, because that’s the other half of the answer:</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · and now the flipper, with the bill calculated away · JASP 0.99.0">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In JASP · and now the flipper, with the bill calculated away · JASP 0.99.0
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Now put <code>body_mass_g</code> and <code>flipper_length_mm</code> in the variables box, and drag <code>bill_length_mm</code> to <strong>Partial out</strong>: <em>Pearson’s r</em> says 0.793. Without calculating away: 0.871.</p>
+</div>
+</div>
+<p>The flipper keeps almost everything: from .871 to <strong>.793</strong>. The bill keeps almost nothing: from .595 to <strong>.063</strong>. <em>There</em>, in two numbers side by side, is what the table was already trying to tell you with a <em>p</em> of .244.</p>
+<div class="apa callout callout-style-default callout-note callout-titled" title="Watch out — two numbers that look alike and aren't">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Watch out — two numbers that look alike and aren’t
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>There’s a second number with almost the same name, and it’s a classic place to trip. Next to the <strong>partial</strong> correlation there’s the <strong>semipartial</strong> correlation (JASP calls it <em>Part</em> in its tables). The difference lies in <em>how much</em> you calculate away:</p>
+<ul>
+<li>with the <strong>partial</strong> correlation you take the other predictor out of <strong>both</strong> the columns — that’s what the box <strong>Partial out</strong> did above;</li>
+<li>with the <strong>semipartial</strong> correlation you take it out of the <strong>predictor</strong> only, and leave the weight whole.</li>
+</ul>
+<p>So it’s the same little piece of explained room, set against something different. With the semipartial you set it against <strong>all</strong> the differences in weight; with the partial only against what’s still <em>left</em> to explain after the flipper. Same piece, different measuring stick — and because that second measuring stick is smaller, the partial correlation is always the bigger of the two.</p>
+<p>Put them both on screen and you’ll see it. In <strong>Regression → Linear Regression</strong>, run the weight on bill length and flipper length together, in one model — <code>body_mass_g</code> to <strong>Dependent Variable</strong>, both to <strong>Covariates</strong>, in one model — and under <strong>Statistics</strong> tick the box <strong>Part and partial correlations</strong>: a table of its own appears, <em>Part And Partial Correlations</em>. Under <em>Partial</em> are 0.793 and 0.063, the two partial correlations from above; under <em>Part</em> is the semipartial — <strong>0.637</strong> for the flipper, <strong>0.031</strong> for the bill.</p>
+<p>Why this matters: <strong>the semipartial correlation squared is the unique contribution to <em>R</em>².</strong> Not the partial. Check it: .637² = .406, and the <em>R</em>² of the model does indeed go from .354 (bill alone) to .760 when the flipper comes in — a jump of .406. Had you squared .793, you’d have come out at .628, and that number is nowhere in the output.</p>
+</div>
+</div>
+<p>One under the other, so that you can tell them apart:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th style="text-align: right;">ordinary <em>r</em></th>
+<th style="text-align: right;">partial</th>
+<th style="text-align: right;">semipartial</th>
+<th style="text-align: right;">unique in <em>R</em>²</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>flipper length</td>
+<td style="text-align: right;">.871</td>
+<td style="text-align: right;">.793</td>
+<td style="text-align: right;">.637</td>
+<td style="text-align: right;">.406</td>
+</tr>
+<tr class="even">
+<td>bill length</td>
+<td style="text-align: right;">.595</td>
+<td style="text-align: right;">.063</td>
+<td style="text-align: right;">.031</td>
+<td style="text-align: right;">.001</td>
+</tr>
+</tbody>
+</table>
+<p>The bottom row is the whole story of these two exercises in four numbers: a measure that on its own gets an <em>r</em> of .595, and adds one thousandth of <em>R</em>² to the model.</p>
+<p>And recognise that last column, because you’ve seen it before. The .406 and the .001 are exactly the two Δ<em>R</em>²s that came out of the model comparison in Exercise 8.1 — the test of whether the big model fits better than the small one. That’s no coincidence but the same sum, worked out by two routes: once by testing two models against each other, once by squaring a correlation.</p>
+<div class="kicker">
+<p>get it</p>
+</div>
+</section>
+<section id="why-the-bill-collapses-it-said-nothing-of-its-own" class="level2">
+<h2 class="anchored" data-anchor-id="why-the-bill-collapses-it-said-nothing-of-its-own">Why the bill collapses: it said nothing of its own</h2>
+<p><span class="begrippen">confounder · holding constant · overlap between predictors</span></p>
+<p>The simple line credited <em>all</em> 87.42 grams per millimetre to bill length. But someone was playing along who wasn’t in the model: <strong>flipper length</strong>. Penguins with a long bill usually have long flippers too — the two measures are associated with each other at <em>r</em> = .656. Throw them on one heap and draw one line on the bill alone, and a good part of “a long flipper weighs more” counts as “a long bill weighs more”. Bill length got credit that really belonged to the flipper.</p>
+<p>Take the flipper into account — hold it constant, compare penguins <em>with the same flipper length</em> — and that borrowed piece falls away, and almost nothing of the bill is left: <strong>6.05</strong>, which can’t even be told apart from zero. That’s exactly what multiple regression does. It doesn’t ask “is weight associated with bill length?”, but: <em>what does each predictor contribute when the other stays the same?</em> Every slope in the model is a slope <strong>with the rest held still</strong>.</p>
+<p>Flipper length was a <strong>confounder</strong> here: a third player that dressed itself up as a piece of the effect of bill length on weight. Exactly what smoothness did with the twelve stones from Exercise 8.1 — there carat fell from 32.14 to 0.98 as soon as the cutter joined in — and the same lesson as Simpson’s paradox, which you already met with the correlation cloud.</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · how much do the two overlap? · JASP 0.99.0">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In JASP · how much do the two overlap? · JASP 0.99.0
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Regression → Correlation</strong>, with <code>flipper_length_mm</code> and <code>bill_length_mm</code> in the variables box (and nothing in <strong>Partial out</strong>): <em>Pearson’s r</em> says 0.656.</p>
+</div>
+</div>
+<p><strong>That one number decides everything in this exercise.</strong> Two predictors that are strongly associated tell each other’s story; the weaker of the two then keeps nothing of its own. If they’re hardly associated, they can both make their own contribution — and you’ll see that happen for yourself in a moment, at <em>Your turn</em>.</p>
+<p>Play the film once more, but now the way you’d have shot it yourself. You started with bill length, and it did fine: <em>R</em>² = .354, a good third of all the difference in weight explained, from one measure. Then you saw flipper length — and that’s <em>also</em> associated with weight, more strongly even: on its own it gets <em>R</em>² = .759. So you build a super-model, both in, and the expectation writes itself: .354 + .759 = 1.113. More than everything. More than a hundred per cent of the differences in weight explained — and from that impossibility you can already see that something’s wrong with that adding up, because explaining more than there <em>is</em> difference doesn’t exist. Fine, you think, not 1.113 then. But surely well above .759?</p>
+<p>Together they get <em>R</em>² = .760. One thousandth above the flipper alone.</p>
+<p>Where did the rest go? Nowhere — it was never gone, it was only counted twice. You know why by now: the two predictors tell the same story to a good extent, <em>r</em> = .656. A good part of what the bill knew about the weight, the flipper therefore knew already. In the sum .354 + .759 you counted that shared story twice — once through the bill, once through the flipper. The model counts it once, because there’s nothing to explain more than once.</p>
+<p>Here I always think of a garden with violets and with roses. In one part of that garden there are only violets, in another part only roses — and in one part violets and roses grow mixed together. We call that the overlap, and you don’t count it twice in area: it’s one piece of garden, however much flowers on it. Here the garden is all the difference in weight — the same garden full of variation as in Exercise 3.3. The flipper has violets on it, on .759 of the ground; the bill roses, on .354. But just walk through it: almost everywhere there are roses, there are violets already too.</p>
+<p>And how big that double-counted piece is, is simply there: .354 + .759 − .760 = .353. You came out .353 too <em>high</em>, and that’s exactly the piece of difference in weight that bill and flipper know <em>together</em> — you can’t attribute it to either one alone.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../_figuren/venn_overlap_werk.png" class="img-fluid figure-img" style="width:92.0%"></p>
+<figcaption>The garden, in true proportion: what only the flipper plants (.406), what belongs to both (.353), and what lies fallow (unexplained: .240). What only the bill plants (.001) is, on this scale, a thin edge at the small grey ring.</figcaption>
+</figure>
+</div>
+<p>Now the lovely part. Add up the other side for once: not what each can do <em>alone</em>, but what each uniquely adds — the column unique in <em>R</em>² from the table above. Flipper .406, bill .001, together .407. Not .760 either: .760 − .407 = .353, so now you come out .353 short. The same number, and it has to be, because it’s the same piece: in the first sum you counted the shared piece twice, in the second zero times, and the model counts it exactly once. The shared piece belongs to both, and so to neither one alone.</p>
+<p>The lesson of this exercise, in three lines:</p>
+<ul>
+<li>The <strong>partial correlation</strong> said where the 87 grams went: calculate flipper length away and the tie between weight and bill drops from .595 to .063. The bill had nothing of its own; it borrowed.</li>
+<li>The <strong>confounder</strong> is the name for what happened: a third player that wasn’t in the model and dressed itself up as a piece of the bill effect.</li>
+<li>The <strong>overlap</strong> says how big that borrowed piece was: <em>r</em> = .656 between the two predictors, and .353 of the explained room that belongs to both and so to neither.</li>
+</ul>
+<p>That answers the question this exercise opened with. And notice what did <em>not</em> happen: not a single number changed. The same 342 penguins, the same scales, the same bills. Only the question got sharper — not <em>is this associated?</em> but <em>is this associated when I hold the rest still?</em> — and the answer went from “a good 87 grams per millimetre” to “nothing I can tell apart from zero”. That’s no trick of statistics. That’s what happens when you let in a fellow player who was always there.</p>
+<div class="kicker">
+<p>your turn</p>
+</div>
+</section>
+<section id="two-measures-that-dont-get-in-each-others-way" class="level2">
+<h2 class="anchored" data-anchor-id="two-measures-that-dont-get-in-each-others-way">Two measures that don’t get in each other’s way</h2>
+<p><span class="begrippen">unique contribution · overlap between predictors · partial correlation</span></p>
+<p>Above, bill length died next to the flipper. Now you put that same bill length next to a <em>different</em> measure — <strong>bill depth</strong> (<code>bill_depth_mm</code>, in mm) — and then it turns out quite differently. First run the three models, and then answer the questions. The last one is called <strong>Z)</strong> again: the assumptions always come last.</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · the three models · JASP 0.99.0">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In JASP · the three models · JASP 0.99.0
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Run <strong>Regression → Linear Regression</strong> three times, each time with <code>body_mass_g</code> as <strong>Dependent Variable</strong>:</p>
+<ul>
+<li><strong>the length model</strong> — only <code>bill_length_mm</code> in <strong>Covariates</strong>;</li>
+<li><strong>the depth model</strong> — only <code>bill_depth_mm</code>;</li>
+<li><strong>the model with both</strong> — both bill measures. For question h, set up the two models, with <strong>F change</strong> added under <strong>Statistics</strong> (<strong>R squared change</strong> is already ticked): <code>bill_depth_mm</code> in <strong>Model 0</strong>, <code>bill_length_mm</code> added in <strong>Model 1</strong>.</li>
+</ul>
+</div>
+</div>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Your turn">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Your turn
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> How many grams per millimetre does the length model predict, and how much of the difference in weight does it explain? (report <em>b</em> and <em>R</em>²)</p>
+<p><strong>b)</strong> Do the same for the depth model. Watch the sign — is that what you’d expect? (report <em>b</em> and <em>R</em>²)</p>
+<p><strong>c)</strong> Now test the model with both as a whole. First write out the null hypothesis in full, in words <em>and</em> in symbols. (report <em>R</em>², <em>F</em>(<em>df</em><sub>1</sub>, <em>df</em><sub>2</sub>) and <em>p</em>, and the hypotheses in symbols)</p>
+<p><strong>d)</strong> What happens to the slope of bill length when bill depth comes to stand next to it — and how does that compare with what happened in this exercise to that same bill length next to flipper length?</p>
+<p><strong>e)</strong> Do they both stay significant in the model with both? (report per predictor <em>b</em>, <em>SE</em>, <em>t</em>, <em>p</em> and the 95% interval)</p>
+<p><strong>f)</strong> Work out the overlap: the correlation between <code>bill_length_mm</code> and <code>bill_depth_mm</code>. Compare it with the .656 of flipper and bill. What does that one number predict about the outcome of question d?</p>
+<p><strong>g)</strong> Work out the two partial correlations, with the box <strong>Partial out</strong> from this exercise. (report both)</p>
+<p><strong>h)</strong> How much does <strong>bill length</strong> add uniquely to the <em>R</em>²? Put <code>bill_depth_mm</code> in <strong>Model 0</strong> and <code>bill_length_mm</code> added in <strong>Model 1</strong>, and read the row M<sub>1</sub>. (report Δ<em>R</em>² and the <em>F</em>-test) — for bill depth you get it as a gift: Δ<em>R</em>² = .117, <em>F</em>(1, 339) = 74.76.</p>
+<p><strong>i)</strong> Add those two unique contributions together and compare with the <em>R</em>² of the model with both. They don’t add up. Where did the difference go?</p>
+<p><strong>Z)</strong> Can you actually use this model? Go through the assumptions: look at the residuals (under <strong>Plots</strong> the scatterplot <em>Residuals vs.&nbsp;predicted</em> for equal spread, and the <em>Q-Q plot standardized residuals</em> for the distribution), and whether each penguin counts only once.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Answer — open after your own attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Answer — open after your own attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> <em>b</em> = 87.42 grams per millimetre, <em>R</em>² = .354.</p>
+<p><strong>b)</strong> <em>b</em> = −191.64, <em>R</em>² = .223. Negative, and that grates: across all penguins a <em>deeper</em> bill seems to go with a <em>lighter</em> animal. Remember that; it comes back in the dummy exercise and in ANCOVA.</p>
+<p><strong>c)</strong> The null hypothesis: this model — bill length and bill depth together — explains <em>nothing</em> of the differences in weight. In symbols:</p>
+<p><span class="math display">\[H_0:\ \beta_1 = \beta_2 = 0 \qquad H_1:\ \text{at least one } \beta_j \neq 0\]</span></p>
+<p>or about the explained variance: <span class="math inline">\(H_0:\ \rho^2 = 0\)</span> against <span class="math inline">\(H_1:\ \rho^2 &gt; 0\)</span> — Greek (β and ρ²), because it’s about the population and not about these 342. One of the two is enough.</p>
+<p>Outcome: <em>R</em>² = .471, <em>F</em>(2, 339) = 150.82, <em>p</em> &lt; .001. So it can be shown the door.</p>
+<p><strong>d)</strong> It drops, but it doesn’t collapse: from 87.42 to <strong>75.28</strong>. Compare that with what the flipper did — <em>there</em> the same slope went from 87.42 to 6.05. Next to the flipper, bill length kept nothing; next to bill depth it keeps a good eighty-six per cent of its slope.</p>
+<p><strong>e)</strong> Yes, both comfortably. Bill length: <em>b</em> = 75.28, <em>SE</em> = 5.97, <em>t</em>(339) = 12.61, <em>p</em> &lt; .001, 95% CI [63.54, 87.03]. Bill depth: <em>b</em> = −142.72, <em>SE</em> = 16.51, <em>t</em>(339) = −8.65, <em>p</em> &lt; .001, 95% CI [−175.19, −110.25]. Neither interval contains zero.</p>
+<p><strong>f)</strong> <em>r</em> = −.235, against .656 for flipper and bill. <em>That</em> is the answer to question d. Two predictors that overlap only a little can each tell their own story; two that are strongly associated tell each other’s story, and then the weaker keeps nothing of its own.</p>
+<p><strong>g)</strong> <em>r</em>(weight, bill length | bill depth) = <strong>.565</strong> — hardly lower than the ordinary .595. And <em>r</em>(weight, bill depth | bill length) = <strong>−.425</strong>, against an ordinary −.472. Compare with the bill next to the flipper: <em>there</em> .595 dropped to .063.</p>
+<p><strong>h)</strong> Bill length unique (bill depth in <strong>Model 0</strong>, bill length added in <strong>Model 1</strong>): Δ<em>R</em>² = .248, <em>F</em>(1, 339) = 158.97, <em>p</em> &lt; .001. Bill depth unique (the other way round): Δ<em>R</em>² = .117, <em>F</em>(1, 339) = 74.76, <em>p</em> &lt; .001. Both substantial — and compare that once more with the .001 of the bill next to the flipper.</p>
+<p><strong>i)</strong> .248 + .117 = .365, while <em>R</em>²(the model with both) = .471. .106 is missing. That’s the <strong>shared</strong> piece: difference in weight that the two explain together, but that you can’t attribute to either one alone. That’s precisely why a breakdown like this doesn’t add up neatly, and precisely why “how important is this predictor?” is a trickier question than it looks.</p>
+<p><strong>Z)</strong> Yes, with the usual reservation. The residuals lie in an almost even band around zero (no funnel, so equal spread is no problem here) and follow the straight line in the QQ plot reasonably. Each penguin was weighed once, so the observations are independent. And the two predictors overlap only a little (<em>r</em> = −.235), so they don’t get in each other’s way in the estimating.</p>
+</div>
+</div>
+</div>
+<div class="kicker">
+<p>final task</p>
+</div>
+</section>
+<section id="the-closer-of-the-whole-chapter" class="level2">
+<h2 class="anchored" data-anchor-id="the-closer-of-the-whole-chapter">The closer of the whole chapter</h2>
+<p><span class="begrippen">article form · method and results kept apart · unique contribution</span></p>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Final task">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Final task
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The closer of the whole chapter. You bring both exercises together — running and judging the model from 8.1, the overlap and the calculating away from 8.2 — and you write it up the way it would appear in an article.</p>
+<p>This time you predict not the weight but <strong>flipper length</strong>, from the two bill measures you already saw side by side in the task above. Same pair, different question. In JASP, set flipper length as the dependent variable and run three models: one with only bill length, one with only bill depth, and one with both.</p>
+<p>And watch the form: an article falls into <strong>two labelled parts</strong>, and that order isn’t the same as the order in which you learned it. Then, the check of the assumptions could come afterwards, because you first had to see <em>what</em> you were actually checking. Now that you’re writing it up for a reader, it goes up <em>front</em>, because the reader wants to know whether they can believe your numbers <em>before</em> they read them.</p>
+<section id="method-and-data-analysis" class="level3">
+<h3 class="anchored" data-anchor-id="method-and-data-analysis">Method and data analysis</h3>
+<p><strong>a)</strong> What are you investigating, on what, and with which analysis? Write it down without mentioning a single outcome. (two or three sentences; who or what was measured, how many, and which analysis; more than one answer is right)</p>
+<p><strong>b)</strong> How many penguins do you keep if you need all three measures complete, and how many are in the file? (two numbers, and why that matters here when you later subtract models from each other)</p>
+<p><strong>c)</strong> Go through the assumptions and write them up as a data-analysis paragraph: do the residuals lie symmetrically, is the spread of the residuals roughly equal across the range, does each penguin count only once, and do the two predictors get in each other’s way? (four short statements, each with the number you base it on)</p>
+</section>
+<section id="results" class="level3">
+<h3 class="anchored" data-anchor-id="results">Results</h3>
+<p><strong>d)</strong> Test the model as a whole. (report <em>R</em>², <em>F</em>(<em>df</em><sub>1</sub>, <em>df</em><sub>2</sub>) and <em>p</em>, and say <em>what</em> you reject)</p>
+<p><strong>e)</strong> Report both predictors separately. (per predictor <em>b</em>, <em>SE</em>, <em>t</em>, <em>p</em> and the 95% interval)</p>
+<p><strong>f)</strong> How much does each of the two add <strong>uniquely</strong>? (two Δ<em>R</em>²s with their <em>F</em>-test)</p>
+<p><strong>g)</strong> Add the two separate <em>R</em>²s together and compare with the <em>R</em>² of the full model. Then add the two unique contributions together and compare <em>too</em>. What strikes you about the two differences? (two sums and one number that you meet twice)</p>
+<p><strong>h)</strong> Work out both partial correlations with the box <strong>Partial out</strong>. Compare them with the ordinary correlations. (four numbers)</p>
+<p><strong>i)</strong> There’s a trap here, and it’s worth the trouble. Square the partial correlation of bill length and compare it with the unique contribution you worked out at f). Why do those two lie so far apart, while at a quick glance they seem to measure the same thing? (two numbers, and two sentences)</p>
+<p><strong>j)</strong> Write out the results paragraph, in reporting form, with all three layers in it. (whole sentences, past tense, symbols in italics; more than one answer is right)</p>
+<p><strong>Z) Can you believe everything above?</strong> You already went through the assumptions at c) — so now the question that belongs after it: suppose the spread of the residuals had been clearly unequal, which of your answers above would you redo, and which may stand?</p>
+</section>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Answer — open after your own attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Answer — open after your own attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<section id="method-and-data-analysis-1" class="level3">
+<h3 class="anchored" data-anchor-id="method-and-data-analysis-1">Method and data analysis</h3>
+<p><strong>a)</strong> For example: <em>“In 342 penguins of three species, we investigated whether flipper length is associated with the two bill measures. We predicted flipper length with a multiple regression from bill length and bill depth together, and determined for each predictor the unique contribution to the explained variance.”</em> Not a single number from the outcomes — that’s the test by which you see whether the separation is real.</p>
+<p><strong>b)</strong> <strong>342</strong> of the <strong>342</strong> rows in the file are complete on all three measures; not one drops out. That matters because at f) you subtract models from each other, and two models that run on different penguins may not be subtracted from each other. Had something dropped out, you’d have had to run all the models on the same complete rows.</p>
+<p><strong>c)</strong> The residuals lie symmetrically: mean minus median is −0.005 standard deviations, so practically zero. The spread is roughly equal across the range: in the lowest half of the predicted values, the standard deviation of the residuals is 8.24 mm, in the highest half 8.96 mm — a ratio of 0.92, no funnel. Each penguin was measured once, so the observations are independent. And the two predictors overlap only a little, <em>r</em> = −.235, so they don’t get in each other’s way in the estimating.</p>
+</section>
+<section id="results-1" class="level3">
+<h3 class="anchored" data-anchor-id="results-1">Results</h3>
+<p><strong>d)</strong> <em>R</em>² = .63, <em>F</em>(2, 339) = 283.63, <em>p</em> &lt; .001. What you reject is the null hypothesis that this model — the two bill measures together — explains nothing of the differences in flipper length.</p>
+<p><strong>e)</strong> Bill length: <em>b</em> = 1.41 mm of flipper per mm of bill, <em>SE</em> = 0.09, <em>t</em>(339) = 16.07, <em>p</em> &lt; .001, 95% CI [1.24, 1.59]. Bill depth: <em>b</em> = −3.24, <em>SE</em> = 0.24, <em>t</em>(339) = −13.31, <em>p</em> &lt; .001, 95% CI [−3.72, −2.76]. Both comfortably significant, and neither interval contains zero.</p>
+<p><strong>f)</strong> Bill length unique: Δ<em>R</em>² = .285, <em>F</em>(1, 339) = 258.33, <em>p</em> &lt; .001. Bill depth unique: Δ<em>R</em>² = .195, <em>F</em>(1, 339) = 177.05, <em>p</em> &lt; .001. Unlike bill length next to flipper length in 8.1, here they both keep a hefty share of their own.</p>
+<p><strong>g)</strong> Added naively: .43057 + .34088 = <strong>.771</strong>, while the full model comes out at <strong>.6259</strong>. (If you add them with three decimals, .431 and .341, you get .772. That difference of one thousandth is rounding and nothing else, and that’s why they’re given here with more decimals — the full model too.) You counted .43057 + .34088 − .6259 = <strong>.146</strong> too many. Unique contributions added: .285 + .195 = <strong>.480</strong>, against that same .6259. Now you come out .6259 − .480 = <strong>.146</strong> short. That is the same number twice, and that’s no coincidence: the shared piece is counted double in the first sum and not at all in the second.</p>
+<p><strong>h)</strong> <em>r</em>(flipper length, bill length) = .656 ordinary, and <strong>.658</strong> partial. <em>r</em>(flipper length, bill depth) = −.584 ordinary, and <strong>−.586</strong> partial. They hardly move.</p>
+<p><strong>i)</strong> .658² = <strong>.43</strong>, while the unique contribution at f) was <strong>.285</strong>. So whoever squares the partial correlation concludes that bill length lost nothing — while .146 turned out to be shared. The cause is in the box above, but now compared with the <strong>ordinary</strong> correlation instead of with each other. Going from the ordinary to the <strong>partial</strong>, you take bill depth out of both columns: something drops off at the top <em>and</em> at the bottom of the fraction, and so the ratio stays almost where it was. Going from the ordinary to the <strong>semipartial</strong>, you take it out of the predictor only: something drops off only at the top, and the number falls — from .656 to <strong>.534</strong>. And it’s the <em>semi</em>partial that you square: .534² = .285, exactly the Δ<em>R</em>² from f).</p>
+<p>You don’t have to build that .534 yourself: run flipper length on both bill measures with <strong>Part and partial correlations</strong> switched on, and it’s in the same column <em>Part</em> as in the box, on the row of <code>bill_length_mm</code>. This is a nice case to remember, because here nothing seems to be going on and <em>still</em> almost a quarter of the explained room is shared.</p>
+<p><strong>j)</strong> For example:</p>
+<blockquote class="blockquote">
+<p>The model as a whole explained a large part of the differences in flipper length, <em>R</em>² = .63, <em>F</em>(2, 339) = 283.63, <em>p</em> &lt; .001. At equal bill depth, every millimetre of longer bill went together with a good one and a half millimetres of longer flipper, <em>b</em> = 1.41, <em>SE</em> = 0.09, <em>t</em>(339) = 16.07, <em>p</em> &lt; .001, 95% CI [1.24, 1.59]; at equal bill length, every millimetre of deeper bill went together with a good three millimetres of shorter flipper, <em>b</em> = −3.24, <em>SE</em> = 0.24, <em>t</em>(339) = −13.31, <em>p</em> &lt; .001, 95% CI [−3.72, −2.76]. Both predictors also contributed uniquely: bill length Δ<em>R</em>² = .29, <em>F</em>(1, 339) = 258.33, <em>p</em> &lt; .001, and bill depth Δ<em>R</em>² = .20, <em>F</em>(1, 339) = 177.05, <em>p</em> &lt; .001.</p>
+</blockquote>
+<p><strong>Z)</strong> Had the spread of the residuals been clearly unequal, then these <strong>stand</strong>: the slopes at e) and the Δ<em>R</em>²s at f) and g). Those are descriptions of these 342 penguins, and no assumption changes anything about them. <strong>You redo</strong>: all the standard errors, and with them every <em>t</em>, every <em>p</em>, every interval at e) and every <em>F</em> at d) and f). They all rest on one shared leftover spread, and that isn’t there then. So the conclusion at j) goes back with them — you’d still know how big the association is, but no longer how sure.</p>
+</section>
+</div>
+</div>
+</div>
+<div class="kicker">
+<p>reporting</p>
+</div>
+</section>
+<section id="write-up-an-association-with-something-calculated-away" class="level2">
+<h2 class="anchored" data-anchor-id="write-up-an-association-with-something-calculated-away">Write up an association with something calculated away</h2>
+<p><span class="begrippen">partial correlation in a sentence · controlled for · shared variance</span></p>
+<div class="apa callout callout-style-default callout-note callout-titled" title="Reporting">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Reporting
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>You write up a partial correlation like an ordinary correlation, with one phrase added: <strong><em>what</em> you held still</strong>. That phrase isn’t optional. Without it your reader doesn’t know which number they’re looking at, and the two can lie far apart — in this chapter .60 against .06.</p>
+<blockquote class="blockquote">
+<p>The partial correlation between weight and bill length, controlled for flipper length, was <em>r</em> = .06, against an ordinary correlation of <em>r</em> = .60.</p>
+</blockquote>
+<p>Three things are in it, and all three on purpose. It says <strong>what</strong> was controlled for, not just <em>that</em> something was controlled for. The ordinary correlation stands next to it, because without that comparison .06 is just a small number and not a story about where .60 went. And the <em>r</em> leans over while the words stand upright, as with every symbol that carries a value itself.</p>
+<p><strong>One thing you should <em>not</em> do here: attribute the shared piece to anyone.</strong> You may write that two predictors together get <em>R</em>² = .471 and that each contributes .248 and .117 uniquely, respectively. You may not add that the remaining .106 is “a bit of both”, or split it neatly in two. That .106 is difference in weight that the two explain together and that can’t be attributed to either one alone — that’s no shortcoming of your report but a property of the data. So write it up as what it is: <strong>shared</strong>.</p>
+<p>That’s also exactly why the question <em>“which of my predictors is the most important?”</em> is so much trickier than it sounds. You can rank them on the unique contribution, and researchers do — but what’s shared doesn’t take part in that ranking, and that can be a sizeable piece.</p>
+</div>
+</div>
+<div class="kicker">
+<p>exam practice</p>
+</div>
+</section>
+<section id="exam-style-questions" class="level2">
+<h2 class="anchored" data-anchor-id="exam-style-questions">Exam-style questions</h2>
+<p><span class="begrippen">partial versus semipartial · unique contribution · shared variance</span></p>
+<p>These six have the form in which an exam would ask about this topic: four options, and exactly one is the best — the other three may well be true and still not be the best answer. No calculating is needed anywhere: all the numbers are in the questions. With 2 and 4 it does help to redo the sums yourself.</p>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Exam-style questions">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exam-style questions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>1.</strong> You want to know how strongly weight and bill length are still associated once flipper length no longer plays a part in it. Which recipe gives that number?</p>
+<ol type="a">
+<li>Calculate away, from bill length only, what flipper length says about it, and correlate that leftover with weight.</li>
+<li>Calculate away, from weight <em>and</em> from bill length, what flipper length says about them, and correlate the two leftovers.</li>
+<li>Subtract the correlation between flipper length and bill length from the one between weight and bill length.</li>
+<li>Compute the ordinary correlation between weight and bill length, but only over the penguins that sit around the mean flipper length.</li>
+</ol>
+<p><strong>2.</strong> For flipper length, the partial correlation with weight is .793, the semipartial .637 and the ordinary .871. How much does flipper length uniquely add to the explained differences in weight?</p>
+<ol type="a">
+<li>.628 — the partial correlation squared.</li>
+<li>.759 — the ordinary correlation squared.</li>
+<li>.406 — the semipartial correlation squared.</li>
+<li>.024 — the difference between the partial and the semipartial correlation, squared.</li>
+</ol>
+<p><strong>3.</strong> The slope of bill length on weight is 87.42 grams per millimetre in the model with only bill length, and 6.05 as soon as flipper length stands next to it. Which description of what happens there is the best?</p>
+<ol type="a">
+<li>The line on bill length alone credited to the bill what really belonged to the flipper; with flipper length in, that borrowed piece falls away.</li>
+<li>Bill length and flipper length are so strongly associated, <em>r</em> = .656, that the model can no longer estimate the slope of bill length on weight.</li>
+<li>The second model estimates one number more from the same 342 penguins, and that makes the slopes shrink.</li>
+<li>Bill length was measured less accurately than flipper length, and flipper length corrects that measurement error.</li>
+</ol>
+<p><strong>4.</strong> On its own, bill length gets <em>R</em>² = .354, and flipper length on its own .759. Together they get .760, while the sum comes out at 1.113. What is that difference of .353?</p>
+<ol type="a">
+<li>The unique contribution of flipper length to the explained differences in weight.</li>
+<li>The piece of difference in weight that neither of the two predictors explains.</li>
+<li>Nothing: you may not add two <em>R</em>²s from different models together, so the difference means nothing.</li>
+<li>The piece that the two explain <em>together</em> and that you can’t attribute to either one alone.</li>
+</ol>
+<p><strong>5.</strong> Bill length and bill depth together explain <em>R</em>² = .471 of the differences in weight; uniquely they contribute .248 and .117. How do you report the remaining .106?</p>
+<ol type="a">
+<li>Half to each, .053 added to each, so that the breakdown adds up neatly.</li>
+<li>As shared explained variance, which you attribute to neither of the two predictors alone.</li>
+<li>With the stronger of the two, because it brought the biggest part of the shared piece.</li>
+<li>Not at all: what isn’t unique doesn’t belong in a results section.</li>
+</ol>
+<p><strong>6.</strong> Flipper length and bill length are associated with each other at <em>r</em> = .656, and next to flipper length, bill length keeps nothing of its own. Bill length and bill depth are associated at <em>r</em> = −.235, and those two both keep a hefty share of their own. What does such a correlation between two predictors tell you in advance?</p>
+<ol type="a">
+<li>How big the <em>R</em>² of the model with both predictors in it will be.</li>
+<li>Whether a slope changes sign as soon as the second predictor joins in: with a negative correlation between two predictors, the sign of the weaker one flips.</li>
+<li>How strongly the two tell each other’s story about the weight, and so how much of the weaker one is still left as its own contribution.</li>
+<li>Whether the model as a whole can reject the null hypothesis that it explains nothing of the differences in weight.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Answer — open after your own attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Answer — open after your own attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>1 b · 2 c · 3 a · 4 d · 5 b · 6 c</strong></p>
+<p>Below, for each question, is <em>why</em> — and why the other three options are tempting. If you got one right, you can skip it.</p>
+<p><strong>1. b.</strong> Partial is calculating away <em>on both sides</em>: out of the outcome <em>and</em> out of the predictor. <strong>a</strong> is the <strong>semi</strong>partial correlation — a real number, just a different one, and confusing the two is the classic place to trip in this topic. <strong>c</strong> subtracts two correlations from each other as though they lay on the same scale; you can’t do that, and here it gives .595 − .656 = −.061, a number without meaning. <strong>d</strong> holds flipper length constant by throwing penguins away instead of by calculating. However narrow you choose that band, you’re stuck: narrow enough to really hold flipper length still leaves almost nobody, and wide enough to do anything with still varies in flipper length.</p>
+<p><strong>2. c.</strong> You square the <strong>semi</strong>partial: .637² = .406, and the <em>R</em>² does indeed jump from .354 to .760 — a jump of .406. <strong>a</strong> is the trap this exercise warns about: the partial squared is .628, and that number is nowhere in your output. (If you square the printed .793, you get .629; the partial is really .7927, and that gives .628. So round only at the end.) <strong>b</strong> is right as a sum — .871² = .759 — but that’s what flipper length explains on its <em>own</em>, not what it adds <em>next to</em> bill length. <strong>d</strong> is an invented operation; the difference between two correlations, squared, means nothing.</p>
+<p><strong>3. a.</strong> That’s a spurious association: between bill length and weight, through flipper length, and the mechanism is given too — penguins with a long bill usually have long flippers too. <strong>b</strong> is the common guess that strong association between predictors makes estimating impossible. That doesn’t happen here: the standard error of that bill slope is simply in the table of Exercise 8.1, at 5.18 grams per millimetre. So the model estimates it fine, and the answer is that little of it is left — not that it can’t be measured. <strong>c</strong> confuses the number of estimated numbers with the size of the slopes; that one extra number changes the degrees of freedom, not the estimate. <strong>d</strong> invents a measurement error that has been established nowhere in this data, and even <em>with</em> measurement error a slope doesn’t go from 87.42 to 6.05 because of it.</p>
+<p><strong>4. d.</strong> That shared piece you counted twice in the sum: once through bill length, once through flipper length. The model counts it once, because there’s nothing to explain more than once. <strong>a</strong> is the unique contribution of flipper length, and that is .406 — a <em>different</em> number. <strong>b</strong> is the unexplained part, and that is .240: what’s left after .760. <strong>c</strong> grabs the right warning — this exercise does say that something’s wrong with that adding up — and stops one step too early. What’s wrong is that you count double; and <em>how much</em> you count double is exactly the number this question asks for.</p>
+<p><strong>5. b.</strong> The shared piece is difference in weight that the two predictors explain together; hanging it on one of the two is a claim the data don’t carry. <strong>a</strong> looks fair and isn’t: .053 per predictor is a split you invent yourself, and after that it looks as though you know what you don’t know. <strong>c</strong> does the same, and lopsided too. <strong>d</strong> is too strict — the shared piece is a result and so belongs in, simply named as shared.</p>
+<p><strong>6. c.</strong> Two predictors that are strongly associated tell each other’s story, and then the weaker of the two keeps nothing of its own. <strong>a</strong> confuses overlap with height: bill length and bill depth overlap only a little and together get .471, while flipper and bill overlap heavily and <em>still</em> get .760. <strong>b</strong> sounds logical and isn’t right — the slope of bill depth on weight is −191.64 on its own and −142.72 in the model, so it drops without changing sign. <strong>d</strong> looks at the model as a whole, and that’s the other question: for both pairs that null hypothesis can be shown the door.</p>
+<p>Almost all the numbers in these six questions are already on this page, most of them in the table under the box, in the garden and in the answers to <em>Your turn</em>. What’s new are the wrong options, and with each one it says which sum lies behind it — in full in the explanation, or in words in the option itself — so that you can check them without having to take them on trust. Two numbers aren’t on this page. The 5.18 of question 3 is in the table of Exercise 8.1, in the column <strong>Standard Error</strong> for bill length. And the .7927 of question 2 is the partial correlation of the flipper with one decimal more than your screen shows now: under <strong>Preferences → Results</strong>, set the number at <strong>Fix the number of decimals</strong> with the <strong>+</strong> to <strong>4</strong>, and where 0.793 stood, it now says 0.7927 (JASP always puts the zero in front). Afterwards set it back to <strong>3</strong> with the <strong>−</strong>: with three decimals, the numbers in the rest of this practice book match your screen.</p>
+</div>
+</div>
+</div>
+<div class="boekvorm" data-w="W8">
+<p>◠ <strong>Same shape in the book</strong></p>
+<p>Here: the third player that dressed itself up as a piece of the bill effect, the partial correlation that catches what’s left once you calculate it away, and the shared piece that belongs to neither predictor.</p>
+<p>In the book: <strong><a href="https://countcamp.org/en/book/h8.html">Chapter 8 — More Than One Difference</a></strong></p>
+<p><em>There it’s not about more buttons, but about the same question as with that correlation cloud: what is left of an association once you hold still whoever else has a say?</em></p>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../20_blokken/blok_meervoudige_regressie.html" class="pagination-link" aria-label="Exercise 8.1 · Multiple regression">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Exercise 8.1 · Multiple regression</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../90_basishandelingen.html" class="pagination-link" aria-label="Basic moves in JASP">
+        <span class="nav-page-text">Basic moves in JASP</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<script data-goatcounter="https://countcamp.goatcounter.com/count" async="" src="//gc.zgo.at/count.js"></script>
+<button id="toc-toggle" onclick="document.documentElement.classList.toggle('toc-weg'); this.textContent=document.documentElement.classList.contains('toc-weg')?'☰ contents':'⌫ hide contents';">⌫ hide contents</button>
+
+
+
+
+</body></html>
+<!-- countcamp-oefenboek jasp lab-commit=50bab9417b77d665725885ccaf36960c6b9ff6d0 geleverd=2026-12-10T01:37:11 -->
