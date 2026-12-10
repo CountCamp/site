@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<link rel="canonical" href="https://countcamp.org/en/workbooks/r/20_blokken/blok_effectgrootte_d.html">
+<!-- teller:begin — bezoekersteller (GoatCounter). Bron: _tools/teller.html; de bouw zet hem erin, nooit met de hand plakken. -->
+<script>
+(function () {
+  // Alleen de echte site telt. Op een proefdruk (broodje:8788, countcamp.org/pr-preview/),
+  // op localhost of in een los geopend bestand wordt count.js niet eens opgehaald.
+  var h = location.hostname, p = location.pathname;
+  if (h !== 'countcamp.org' && h !== 'www.countcamp.org') return;
+  if (p.indexOf('/pr-preview/') === 0) return;
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://gc.zgo.at/count.js';
+  s.setAttribute('data-goatcounter', 'https://countcamp.goatcounter.com/count');
+  document.head.appendChild(s);
+})();
+</script>
+<!-- teller:eind -->
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Exercise 9.3 · Effect size: Cohen’s d – The R Practice Book</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../libs/quarto-nav/quarto-nav.js"></script>
+<script src="../libs/quarto-nav/headroom.min.js"></script>
+<script src="../libs/clipboard/clipboard.min.js"></script>
+<script src="../libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../libs/quarto-search/fuse.min.js"></script>
+<script src="../libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../20_blokken/blok_anova.html" rel="next">
+<link href="../20_blokken/blok_t_toets.html" rel="prev">
+<script src="../libs/quarto-html/quarto.js" type="module"></script>
+<script src="../libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../libs/quarto-html/popper.min.js"></script>
+<script src="../libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../libs/quarto-html/anchor.min.js"></script>
+<link href="../libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../libs/bootstrap/bootstrap.min.js"></script>
+<link href="../libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../libs/bootstrap/bootstrap-48057d16311d9d91ed8b4f19d25c6006.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../werkboek.css">
+<link rel="stylesheet" href="../werkboek_en.css">
+<link rel="alternate" hreflang="nl" href="https://countcamp.org/oefenboeken/broertjes/r/20_blokken/blok_effectgrootte_d.html">
+<link rel="alternate" hreflang="en" href="https://countcamp.org/en/workbooks/r/20_blokken/blok_effectgrootte_d.html">
+<link rel="alternate" hreflang="x-default" href="https://countcamp.org/oefenboeken/broertjes/r/20_blokken/blok_effectgrootte_d.html">
+<style>
+/* taalknopje NL · EN op een losse bladzij die Quarto niet bouwt (_tools/taalwissel/stijl_knop_los.html) */
+.taalwissel-los{float:right;margin-left:1rem;font-size:.92rem;letter-spacing:.05em;line-height:1.6;color:inherit;}
+.taalwissel-los a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+.taalwissel-los [aria-current]{font-weight:600;}
+.taalwissel-los .taalwissel-sep{margin:0 .45em;}
+</style>
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+<nav class="taalwissel taalwissel-los" aria-label="language"><a href="../../../../oefenboeken/broertjes/r/20_blokken/blok_effectgrootte_d.html" hreflang="nl" lang="nl" title="Deze bladzij in het Nederlands">NL</a><span class="taalwissel-sep" aria-hidden="true">·</span><span aria-current="page">EN</span></nav>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Fourth movement · Difference untied</li><li class="breadcrumb-item"><a href="../20_blokken/blok_dummy_regressie.html">Chapter 9 · Groups Are Numbers Too</a></li><li class="breadcrumb-item"><a href="../20_blokken/blok_effectgrootte_d.html">Exercise 9.3 · Effect size: Cohen’s d</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">The R Practice Book</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/en/book/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">← Back to the book</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The R Practice Book</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">First movement · Difference under the microscope</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 0 · In the Beginning</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../installatie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 0.0 · Installing &amp; setting up</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_voor_je_begint.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 0.1 · Looking at the data</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 1 · The Average Gulp</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_gemiddelde_spreiding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 1.1 · The mean and the standard deviation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 2 · The Shape of the Heap</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_mediaan_scheefheid.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 2.1 · Median, quartiles and skewness</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">Second movement · Coupling differences</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 3 · The Little Rectangle</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_correlatie_scatterplot.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.1 · Correlation and the scatterplot</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_enkelvoudige_regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.2 · Simple regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_residuen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.3 · Looking at the residuals</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false">
+ <span class="menu-text">Third movement · Difference put to the test</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 4 · The Lucky-Dip Barrel, Shaken</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_steekproevenverdeling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 4.1 · Sampling distribution and standard error</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 5 · Is It Really There?</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_betrouwbaarheidsinterval.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 5.1 · The confidence interval</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 6 · How Do You Decide?</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_p_waarde.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 6.1 · The p-value</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_power.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 6.2 · Power, Type I and II</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 7 · Ten Times “Not at All”</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-11" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_cronbach_alpha.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 7.1 · Reliability and Cronbach’s α</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="true">
+ <span class="menu-text">Fourth movement · Difference untied</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-12" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 8 · More Than One Difference</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-13" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_meervoudige_regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 8.1 · Multiple regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_confounding_partiele_correlatie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 8.2 · Confounding and partial correlation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="true">
+ <span class="menu-text">Chapter 9 · Groups Are Numbers Too</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-14" class="collapse list-unstyled sidebar-section depth2 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_dummy_regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.1 · Dummy coding</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_t_toets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.2 · The t-test</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_effectgrootte_d.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Exercise 9.3 · Effect size: Cohen’s d</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_anova.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.4 · One-way ANOVA and η²</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_ancova.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.5 · ANCOVA: a group <em>and</em> a number</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" role="navigation" aria-expanded="false">
+ <span class="menu-text">Reference</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-15" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../90_basishandelingen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Basic moves in R</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../91_datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The datasets</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-16" role="navigation" aria-expanded="false">
+ <span class="menu-text">Shuffle toys</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-16" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-16" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/manuscript/h3_grabbel.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">The lucky-dip barrel (sample, in Dutch)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/en/toys/shuffle-correlation.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Shuffle the correlation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/oefenboeken/broertjes/r/speeltjes/w6_trek_interval.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Draw again (interval, in Dutch)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/oefenboeken/broertjes/r/speeltjes/w6_p_planten.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">The p counted (in Dutch)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/oefenboeken/broertjes/r/speeltjes/w6_schud_verschil.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Shuffling the difference (t, in Dutch)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-17" role="navigation" aria-expanded="false">
+ <span class="menu-text">Choosing</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-17" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-17" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/oefenboeken/broertjes/r/speeltjes/dummy_speeltje.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Choose your starting point (in Dutch)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<main class="content" id="quarto-document-content">
+<p class="beweging">Fourth movement · Difference untied</p>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Fourth movement · Difference untied</li><li class="breadcrumb-item"><a href="../20_blokken/blok_dummy_regressie.html">Chapter 9 · Groups Are Numbers Too</a></li><li class="breadcrumb-item"><a href="../20_blokken/blok_effectgrootte_d.html">Exercise 9.3 · Effect size: Cohen’s d</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Exercise 9.3 · Effect size: Cohen’s d</h1>
+<p class="subtitle lead">A difference divided by the spread</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+<nav id="TOC" role="doc-toc">
+    <h2 id="toc-title">In this exercise</h2>
+   
+  <ul>
+  <li><a href="#is-1375-grams-a-lot" id="toc-is-1375-grams-a-lot">Is 1375 grams a lot?</a></li>
+  <li><a href="#work-out-cohens-d-in-r" id="toc-work-out-cohens-d-in-r">Work out Cohen’s <em>d</em> in R</a></li>
+  <li><a href="#two-hills-that-barely-touch" id="toc-two-hills-that-barely-touch">Two hills that barely touch</a></li>
+  <li><a href="#what-d-2.87-does-and-doesnt-say" id="toc-what-d-2.87-does-and-doesnt-say">What <em>d</em> = 2.87 does and doesn’t say</a></li>
+  <li><a href="#a-d-for-that-half-gram" id="toc-a-d-for-that-half-gram">A <em>d</em> for that half gram</a></li>
+  <li><a href="#exam-style-questions" id="toc-exam-style-questions">Exam-style questions</a></li>
+  </ul>
+</nav>
+<div class="datastrook">
+<p><strong>Data for this exercise</strong> — <a href="../10_data/penguins.csv" download="penguins.csv">penguins.csv</a> 342 penguins · <a href="../10_data/plantgrowth.csv" download="plantgrowth.csv">plantgrowth.csv</a> plant growth under three conditions · <a href="../10_data/stones.csv" download="stones.csv">stones.csv</a> the twelve stones from the book · <a href="../91_datasets.html">what each column means</a></p>
+</div>
+<div class="kicker">
+<p>hook</p>
+</div>
+<section id="is-1375-grams-a-lot" class="level2">
+<h2 class="anchored" data-anchor-id="is-1375-grams-a-lot">Is 1375 grams a lot?</h2>
+<p><span class="begrippen">difference without a measuring stick · spread within groups</span></p>
+<p>Two penguin species on the scales. The Gentoos weigh 5076 grams on average, the Adélies 3701 grams.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> The difference: <strong>1375 grams</strong> — a good kilo of penguin.</p>
+<p>Is that a lot?</p>
+<p>Think about it for a moment before you read on. Because honestly: from “1375 grams” alone you can’t tell. A lot or a little depends on how much the penguins <em>within</em> each species already differ from one another. A kilo is enormous if all the Gentoos weigh almost the same — and nothing if one weighs 4 kilos and the next 6. The number 1375 just stands there, without a measuring stick.</p>
+<p>Come along for a moment. We’re going to give that difference a measure that <em>does</em> say something.</p>
+<div class="kicker">
+<p>play with it</p>
+</div>
+</section>
+<section id="work-out-cohens-d-in-r" class="level2">
+<h2 class="anchored" data-anchor-id="work-out-cohens-d-in-r">Work out Cohen’s <em>d</em> in R</h2>
+<p><span class="begrippen">pooled <em>SD</em> · difference divided by the spread</span></p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="First as in the book — the twelve stones">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>First as in the book — the twelve stones
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"stones.csv"</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># the two groups separately</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>g <span class="ot">&lt;-</span> d<span class="sc">$</span>shine[d<span class="sc">$</span>brand <span class="sc">==</span> <span class="st">"ripple"</span>]</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> d<span class="sc">$</span>shine[d<span class="sc">$</span>brand <span class="sc">==</span> <span class="st">"star"</span>]</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># the shared spread: the ruler we measure with</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>sd_p <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(((<span class="fu">length</span>(g)<span class="sc">-</span><span class="dv">1</span>)<span class="sc">*</span><span class="fu">var</span>(g) <span class="sc">+</span> (<span class="fu">length</span>(s)<span class="sc">-</span><span class="dv">1</span>)<span class="sc">*</span><span class="fu">var</span>(s)) <span class="sc">/</span> (<span class="fu">length</span>(g)<span class="sc">+</span><span class="fu">length</span>(s)<span class="sc">-</span><span class="dv">2</span>))</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># sd_p → 20</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>sd_p</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># the difference, measured in that ruler</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co"># (mean() - mean()) / sd_p → 1.00</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>(<span class="fu">mean</span>(s) <span class="sc">-</span> <span class="fu">mean</span>(g)) <span class="sc">/</span> sd_p</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p>The pooled <em>SD</em> is exactly 20, so the difference between the brands is <em>d</em> = 1.00 — one whole standard deviation, a large effect by any table. And <em>still</em> it wasn’t significant. Effect size and significance answer different questions.</p>
+<p><strong>Now you</strong> — with the penguins: is a difference of 1375 grams a lot? Same animals as a moment ago, different question.</p>
+<p>Bring the penguins in, keep only the two species, and first look at the bare numbers: the two means, and — this is the key — how much spread there is <em>within</em> the groups.</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · give it a tug">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · give it a tug
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>peng <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"penguins.csv"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>ga <span class="ot">&lt;-</span> peng[peng<span class="sc">$</span>species <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Gentoo"</span>, <span class="st">"Adelie"</span>), ]</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Adelie and Gentoo: aggregate() → 3701  5076</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">aggregate</span>(body_mass_g <span class="sc">~</span> species, ga, mean)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Adelie and Gentoo: aggregate() → 459  504</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">aggregate</span>(body_mass_g <span class="sc">~</span> species, ga, sd)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p><span class="naslag">Two <code>aggregate</code> lines for two numbers — that can also be done in one go, with the <em>n</em> alongside (and you want to see that <em>n</em> here, because <em>d</em> leans on it). See <a href="../90_basishandelingen.html#samenvatten">summarising, and per group</a>.</span></p>
+<p>There’s the difference (1375 g), and there’s the spread within each species: some 480 grams up and down. <em>That</em> last number is your ruler — the ordinary variation between two random penguins of the same species. The question “is 1375 a lot?” now becomes a division: <strong>how many of those rulers fit into the difference?</strong></p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · divide by the ruler">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · divide by the ruler
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>g <span class="ot">&lt;-</span> ga<span class="sc">$</span>body_mass_g[ga<span class="sc">$</span>species <span class="sc">==</span> <span class="st">"Gentoo"</span>]</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> ga<span class="sc">$</span>body_mass_g[ga<span class="sc">$</span>species <span class="sc">==</span> <span class="st">"Adelie"</span>]</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># pooled SD: the two spreads merged into one ruler</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>sp <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(((<span class="fu">length</span>(g) <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="fu">var</span>(g) <span class="sc">+</span> (<span class="fu">length</span>(a) <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="fu">var</span>(a)) <span class="sc">/</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>           (<span class="fu">length</span>(g) <span class="sc">+</span> <span class="fu">length</span>(a) <span class="sc">-</span> <span class="dv">2</span>))</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co"># sp → 479.5</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>sp</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Cohen's d → 2.87</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>(<span class="fu">mean</span>(g) <span class="sc">-</span> <span class="fu">mean</span>(a)) <span class="sc">/</span> sp</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p>There it is: <strong>Cohen’s <em>d</em> = 2.87</strong>. The difference is almost <em>three rulers</em> long. And notice what happened to that number — there are no grams left in it. We divided grams by grams; the unit has dropped out. What’s left is a bare number, and that’s exactly what lets it travel.</p>
+<div class="kicker">
+<p>feel the size</p>
+</div>
+</section>
+<section id="two-hills-that-barely-touch" class="level2">
+<h2 class="anchored" data-anchor-id="two-hills-that-barely-touch">Two hills that barely touch</h2>
+<p><span class="begrippen">overlap between groups · the size question versus the chance question</span></p>
+<p>What does “2.87 rulers apart” actually mean? Draw the two species as two hills on the same weighing scale — Adélie around 3701, Gentoo around 5076, each with its own spread of ~480 — and look at how far they overlap.</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · lay the two hills on top of each other">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · lay the two hills on top of each other
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">2500</span>, <span class="dv">6500</span>, <span class="at">length =</span> <span class="dv">400</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Adelie</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(x, <span class="fu">dnorm</span>(x, <span class="dv">3701</span>, <span class="dv">459</span>), <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">lwd =</span> <span class="dv">2</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">"weight (g)"</span>, <span class="at">ylab =</span> <span class="st">""</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Gentoo</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(x, <span class="fu">dnorm</span>(x, <span class="dv">5076</span>, <span class="dv">504</span>), <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">"red"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p>Hardly any overlap. Two hills that barely touch — <em>that’s</em> what <em>d</em> = 2.87 looks like in real life: you can pick up any penguin and almost always guess correctly which species it is, purely on weight. The bigger <em>d</em>, the further apart the hills slide; the smaller, the more they flow into each other.</p>
+<p>Notice: here we didn’t have to shuffle anything. The shuffle move asks <em>“is this difference real, or chance?”</em> — that’s the question of the <em>t</em>-test (see the exercise on the <em>t</em>-test). Effect size asks something else: <em>“how big is it?”</em> Two different questions, and this exercise is about the second.</p>
+<div class="kicker">
+<p>get it</p>
+</div>
+</section>
+<section id="what-d-2.87-does-and-doesnt-say" class="level2">
+<h2 class="anchored" data-anchor-id="what-d-2.87-does-and-doesnt-say">What <em>d</em> = 2.87 does and doesn’t say</h2>
+<p><span class="begrippen">Cohen’s rules of thumb · meta-analysis · group versus individual</span></p>
+<p><em>d</em> = 2.87 is gigantic — in most studies you never come across anything like it. You’ve probably seen Cohen’s rules of thumb go by at some point: 0.2 is “small”, 0.5 “medium”, 0.8 “large”. Handy as a first foothold, but they’re <strong>stopgaps</strong> — Cohen himself meant them as a last resort, for when you <em>really</em> have nothing better. Better to translate it back to the yardstick you were just standing against: 2.87 rulers, two hills that hardly touch. <em>That</em> says more than the label “large”.</p>
+<p><em>Why</em> that bare measure is worth the trouble: because there are no grams left in it, you can lay it beside a <em>d</em> from a completely different study. A <em>d</em> for the difference in weight between penguin species and a <em>d</em> for, say, the effect of a therapy on an anxiety score — different worlds, different units, but the same language. Effect size is the common currency. That’s why almost every modern study carries one, and that’s why a meta-analysis can add up dozens of studies that would otherwise have been incomparable.</p>
+<p>Two things to hold on to, because this is where people go wrong:</p>
+<ul>
+<li><strong>“Significant” is not “big”.</strong> The exercise on the <em>t</em>-test asks whether a difference is real (not chance). This exercise asks how big it is. With large samples, a tiny, uninteresting difference can be unmistakably significant — real, but trivial. And the other way round. <em>Real</em> and <em>big</em> are two separate knobs.</li>
+<li><strong><em>d</em> is about the group means, not about individuals.</strong> Even with this enormous <em>d</em> = 2.87, it says something about the hills as a whole, not about every penguin. In the small overlap that <em>is</em> there, a heavy Adélie can easily come out above a light Gentoo. The species differ enormously on average; that doesn’t rule out an individual exception.</li>
+</ul>
+<p>If you were to write it down in one honest sentence, then not “the species differ by 1375 grams”, but: the Gentoos are on average almost three standard deviations heavier than the Adélies (<em>d</em> = 2.87) — the two species hardly overlap in weight.</p>
+<div class="kicker">
+<p>your turn</p>
+</div>
+</section>
+<section id="a-d-for-that-half-gram" class="level2">
+<h2 class="anchored" data-anchor-id="a-d-for-that-half-gram">A <em>d</em> for that half gram</h2>
+<p><span class="begrippen">pooled <em>SD</em> · overlap between two hills · two separate knobs</span></p>
+<p>Your turn — familiar data, but from another chapter: the plants from <code>plantgrowth.csv</code>, where the difference between water — the control plants — and feed two was only just significant, with <em>p</em> = .048 (the exercise on the <em>p</em>-value). That difference in weight got a verdict there; it never got a measure.</p>
+<p>First set it up, then answer the questions. The last one is called <strong>Z)</strong> on purpose, and not l): the assumptions always come last, and that odd letter says <em>“and also, every time, this one”</em>. And under <em>Exam-style questions</em>, at the end of this exercise, the same topics come round once more, in the form an exam would ask them in.</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · set it up">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · set it up
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pg <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"plantgrowth.csv"</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>ct <span class="ot">&lt;-</span> pg<span class="sc">$</span>weight[pg<span class="sc">$</span>group <span class="sc">==</span> <span class="st">"water"</span>]</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>f2 <span class="ot">&lt;-</span> pg<span class="sc">$</span>weight[pg<span class="sc">$</span>group <span class="sc">==</span> <span class="st">"feed2"</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Your turn">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Your turn
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> How many plants are there in each group? (two numbers)</p>
+<p><strong>b)</strong> How much do they weigh on average, and how much spread is there within each group? (report <em>M</em> and <em>SD</em> per group)</p>
+<p><strong>c)</strong> How many grams is the difference, raw? (one number, in grams)</p>
+<p><strong>d)</strong> Work out the pooled <em>SD</em> by hand — the two spreads merged into one ruler: <code>sp &lt;- sqrt(((length(ct)-1)*var(ct) + (length(f2)-1)*var(f2)) / (length(ct)+length(f2)-2))</code>. (report the pooled <em>SD</em>)</p>
+<p><strong>e)</strong> Divide the difference by that ruler. (report <em>d</em>, and say in plain words what the number means)</p>
+<p><strong>f)</strong> Now get out your calculator and divide the two numbers <strong>as they stand on the page</strong> by each other: 0.49 / 0.52. You don’t arrive at the same as at e). How much is the difference, and where does it come from? (two numbers and one line)</p>
+<p><strong>g)</strong> Put your <em>d</em> next to the one for the penguins in this exercise. How many times as big is that one? (two <em>d</em>s and one ratio)</p>
+<p><strong>h)</strong> Put every treated plant next to every control plant and count in how many of those hundred pairs the treated one wins: <code>mean(outer(f2, ct, "&gt;"))</code>. Do the same in your head for a coin. (two chances, and the penguin chance of .98 next to them)</p>
+<p><strong>i)</strong> The <em>p</em> was .048 and the <em>d</em> is large. Do those two answer the same question? (two questions in your own words, one per number)</p>
+<p><strong>j)</strong> Write down one honest sentence about what this feed does. <em>“It hardly works”</em>, <em>“it works strongly”</em>, or neither? (one sentence, with both numbers in it; more than one answer is right — the wording is up to you, that both numbers are in it is not)</p>
+<p><strong>k)</strong> This <em>d</em> comes from ten plants per group. Why is that number itself wobbly too, and where in this practice book is that covered? (one sentence and a reference)</p>
+<p><strong>Z) Can you believe everything above?</strong> Cohen’s <em>d</em> divides by one shared ruler. Which assumption lies underneath that, and does it hold here? Look at the two <em>SD</em>s from b). (one assumption, and the number you judge it on)</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Answer — open after your own attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Answer — open after your own attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> Ten in each group, so twenty plants in total.</p>
+<p><strong>b)</strong> Water <em>M</em> = 5.03, <em>SD</em> = 0.58. Feed two <em>M</em> = 5.53, <em>SD</em> = 0.44.</p>
+<p><strong>c)</strong> <strong>0.49 grams</strong>. And there you stand: 0.49 grams, without a measuring stick.</p>
+<p><strong>d)</strong> Pooled <em>SD</em> = <strong>0.52</strong>. That’s the ordinary variation between two random plants from the same group — your ruler.</p>
+<p><strong>e)</strong> <em>d</em> = <strong>0.95</strong>. The difference is almost one whole ruler long: the two group means lie almost one standard deviation apart. Its form is the same fraction as a <em>z</em>-score: you simply look at how many times the ruler fits between those two means. With a <em>z</em>-score you compare one person with the mean; here you compare one mean with the other.</p>
+<p><strong>f)</strong> 0.49 / 0.52 = <strong>0.94</strong>, and at e) it said <strong>0.95</strong>. That’s not a mistake of yours: R divides 0.494 by 0.5176 and only rounds at the end; you divide two numbers that had already been rounded. One thousandth in the input becomes one hundredth in the outcome. <strong>Round at the end, never along the way.</strong></p>
+<p><strong>g)</strong> Plants <em>d</em> = 0.95, penguins <em>d</em> = 2.87 — that one is <strong>3.0 times</strong> as big.</p>
+<p><strong>h)</strong> Of the hundred pairs, the treated plant wins <strong>75</strong>, so the chance is .75. For the penguins that same chance is .98, and a coin would come out at .50. That’s how you feel what a <em>d</em> of 0.95 against a <em>d</em> of 2.87 means in real life: two hills that touch a good deal against two that barely touch.</p>
+<p><strong>i)</strong> No, two different questions. The <em>p</em> answers <em>“are we fairly sure</em> that <em>the feed does something?“</em> — and here only just, because .048 sits right up against the cut-off. The <em>d</em> answers <em>“how</em> much <em>does it do?“</em> — and that’s hefty. For the penguins those two knobs pointed the same way; here they each point a different way.</p>
+<p><strong>j)</strong> More than one answer is right; there’s no prescribed wording. For example: “The feed made the plants almost half a gram heavier on average, a large effect (<em>d</em> = 0.95), although the evidence that there is an effect at all is only just convincing (<em>p</em> = .048).” Not <em>“it hardly works”</em> — that confuses only-just-significant with small. And not <em>“it works strongly”</em> without more — that leaves out how shaky the evidence is. Both numbers, each with its own meaning.</p>
+<p><strong>k)</strong> Because <em>d</em> comes from two means and two spreads, and with ten plants per group those are themselves already uncertain. Draw another ten plants and a different <em>d</em> comes out. How hard that wobbles, and what you can do about it, is what the exercise on power is about.</p>
+<p><strong>Z)</strong> The assumption under the pooled <em>SD</em> is that the two groups <strong>spread roughly equally</strong>. After all, you merge their spreads into one ruler, and that’s only allowed if it roughly fits both. Here: 0.58 against 0.44, the bigger is 1.32 times the smaller. That’s no problem.</p>
+<p>The way back, if it had gone wrong:</p>
+<ul>
+<li><strong>Stands:</strong> the raw difference of 0.49 grams at c), and the two means and spreads at b). Those are descriptions of these twenty plants.</li>
+<li><strong>You redo:</strong> the pooled <em>SD</em> at d), and so the <em>d</em> at e). You would then no longer use a shared ruler, but the spread of one group — usually the control group — and say so clearly.</li>
+</ul>
+<p>And notice what is <em>not</em> in this list: that the weights have to be normally distributed. Cohen’s <em>d</em> is a ratio and tests nothing; it only asks for a ruler that fits both.</p>
+<p>One more thing to notice: this is the same requirement that the <em>t</em>-test in <a href="../20_blokken/blok_t_toets.html">Exercise 9.2</a> actually <em>dropped</em>. There you ran Welch, which allows each group its own spread. Cohen’s <em>d</em> can’t do that — it has to choose one ruler, otherwise there’s nothing to divide by. So the test has become more lenient than the measure next to it, and that’s exactly why you <em>do</em> still take a quick look at those two <em>SD</em>s here.</p>
+</div>
+</div>
+</div>
+<div class="kicker">
+<p>exam practice</p>
+</div>
+</section>
+<section id="exam-style-questions" class="level2">
+<h2 class="anchored" data-anchor-id="exam-style-questions">Exam-style questions</h2>
+<p><span class="begrippen">the division · pooled <em>SD</em> · real versus big · what <em>d</em> doesn’t say</span></p>
+<p>These five have the form in which an exam would ask about this topic: four options, and exactly one is the best — the other three may well <em>sound</em> true and still not be the best answer. No calculating is needed anywhere: at question 1 you only have to recognise the right fraction, not work it out.</p>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Exam-style questions">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exam-style questions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>1.</strong> Ten control plants against ten treated ones. The difference in mean weight is 0.49 grams. The control group has a spread of 0.58 grams, the treated group one of 0.44 grams, and merged into one ruler that’s a pooled <em>SD</em> of 0.52 grams. Which calculation gives Cohen’s <em>d</em>?</p>
+<ol type="a">
+<li>0.49 / (0.58 + 0.44)</li>
+<li>0.49 / 0.52</li>
+<li>0.49 / 0.44</li>
+<li>0.49 / 10</li>
+</ol>
+<p><strong>2.</strong> For those plants, <em>d</em> = 0.95 comes out. Which description of that number is the best?</p>
+<ol type="a">
+<li>The feed makes a plant 0.95 grams heavier.</li>
+<li>Of the treated plants, 95% weigh more than a control plant.</li>
+<li>The two group means lie almost one shared standard deviation apart — so the ruler fits between them almost exactly once, and that’s what the division works out.</li>
+<li>The difference is significant, because 0.95 lies above the cut-off of 0.8 that Cohen calls “large”, and with an effect of that size you no longer have to test whether it’s there.</li>
+</ol>
+<p><strong>3.</strong> For the same two groups of plants, <em>p</em> = .048 was on the screen earlier, and now it says <em>d</em> = 0.95. Which statement is the best?</p>
+<ol type="a">
+<li>The <em>p</em> says how sure you are <em>that</em> the feed changes the weight — here only just — and the <em>d</em> how <em>much</em> it changes it; here hefty.</li>
+<li>Because the <em>p</em> lies only just below .05, the effect of the feed on the weight must be small; otherwise the test would have cleared the cut-off by more.</li>
+<li>The two numbers contradict each other — only just convincing against hefty — so something has gone wrong somewhere in the calculation.</li>
+<li>With ten plants per group you may not report an effect size, because with such a small number <em>d</em> is too wobbly to write down.</li>
+</ol>
+<p><strong>4.</strong> The pooled <em>SD</em> merges the spread of the two groups into one ruler. When is that allowed?</p>
+<ol type="a">
+<li>Always, because Cohen’s <em>d</em> tests nothing — it’s only a ratio, and you don’t place demands on a ratio.</li>
+<li>Only if the weight is normally distributed in both groups, because otherwise a standard deviation doesn’t say much.</li>
+<li>Only if the two groups are the same size, because with ten against twenty the bigger group would set the ruler.</li>
+<li>Only if the two groups spread roughly equally; here 0.58 / 0.44 = 1.32, and this practice book keeps to below 2.</li>
+</ol>
+<p><strong>5.</strong> Cohen’s <em>d</em> for the plants is 0.95 and for the penguins 2.87. The first number comes from a weighing scale with plants of five grams, the second from a weighing scale with birds of five kilos. Why may you <em>still</em> lay those two numbers side by side?</p>
+<ol type="a">
+<li>Because in both you divide grams by grams, so the unit drops out and a bare number is left.</li>
+<li>Because the two studies both compare exactly two groups, and two groups make the design the same.</li>
+<li>You may not: a plant of five grams and a bird of five kilos aren’t on the same scale, so their differences aren’t either.</li>
+<li>Because 0.95 and 2.87 both lie above Cohen’s cut-off of 0.8 for a large effect, and so fall into the same class.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Answer — open after your own attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Answer — open after your own attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>1 b · 2 c · 3 a · 4 d · 5 a</strong></p>
+<p>Below, for each question, is <em>why</em> — and why the other three options are tempting. If you got one right, you can skip it.</p>
+<p><strong>1. b.</strong> The difference divided by the shared ruler gives <strong>0.95</strong>.</p>
+<p>If you key in that calculation with the two numbers as they stand on the page, 0.49 / 0.52 = 0.94 comes out. That’s not a different calculation but the same trap as at <strong>f)</strong> above: R divides 0.494 by 0.5176 and only rounds at the end. Round at the end, never along the way — and so, for the three numbers below, expect a hundredth of swing if you work with the values as they stand on the page.</p>
+<p><strong>a</strong> divides by the <em>sum</em> of the two spreads and gives 0.48 — almost half, because adding two spreads is something quite different from merging them. <strong>c</strong> divides by the spread of one group and gives 1.12. That’s not a nonsensical calculation: if the two groups differ strongly in spread, a single group is precisely the way out (see question 4) — but then you take the <strong>control</strong> group, 0.58, and not the 0.44 of this option, and you say that you did. Here the shared ruler simply fits. <strong>d</strong> divides by the number of plants and gives 0.05. That’s the confusion with a standard error: <em>there</em> the number plays a part, in an effect size it doesn’t — <em>d</em> stays the same whether you weigh ten plants or a thousand.</p>
+<p><strong>2. c.</strong> Exactly the division translated back: almost one ruler between the two means. <strong>a</strong> sticks back on the grams you had just divided away; the raw difference is 0.49 grams, and <em>that’s</em> the sentence that <em>is</em> about grams. <strong>b</strong> turns it into a percentage of plants, and that’s a different measure. That measure does exist, by the way, and it’s at <strong>h)</strong> above: put every treated plant next to every control plant, and the treated one wins <strong>75</strong> of the hundred — not 95. <strong>d</strong> mixes up two knobs. Cohen’s cut-off of 0.8 is about <em>large</em>, not about <em>significant</em>, and a large effect never excuses you from testing: the exercise on power shows that a design with ten per group usually <strong>misses</strong> a medium-sized effect, however big that effect really is. Question 3 is about that second knob.</p>
+<p><strong>3. a.</strong> Two questions, two numbers: <em>is there something?</em> and <em>how much?</em> <strong>b</strong> is the confusion this exercise exists to counter — <em>only just significant</em> says something about how convincing the evidence is, nothing about the size of the effect. <strong>c</strong> sees a contradiction that isn’t there: a small study can find a large effect and <em>still</em> have only just enough evidence for it. <strong>d</strong> invents a ban; ten per group does make the <em>d</em> wobbly, and that’s a reason to talk about it with care, not a reason to leave it out.</p>
+<p><strong>4. d.</strong> You merge two spreads into one number, and that’s only allowed if that one number roughly fits both. Divide the bigger by the smaller — 0.58 / 0.44 = 1.32 — and set that beside the limit this practice book keeps to: below 2 it’s no problem. At <strong>Z)</strong> above is the same calculation. <strong>a</strong> is right in what it claims — Cohen’s <em>d</em> does indeed test nothing — and draws the wrong conclusion from it. That it tests nothing means that it needs no assumption about the distribution; it doesn’t mean that it needs no ruler that fits. <strong>b</strong> is precisely the assumption that does <strong>not</strong> apply here, and <strong>Z)</strong> above says so in so many words: normality belongs to tests, not to a ratio. <strong>c</strong> confuses equally big with equally wide. The two groups here both have ten plants, and that makes no difference to this question.</p>
+<p><strong>5. a.</strong> Grams divided by grams leaves a bare number behind, and that’s exactly what lets it travel — that’s why a meta-analysis can add up dozens of studies that would otherwise have been incomparable. <strong>b</strong> names something true that explains nothing: you have two groups in every <em>t</em>-test, and still hours of sleep and grams of weight can’t be added up. <strong>c</strong> looks at the weighing scales and not at the division; the weighing scales do indeed differ, and that’s precisely the problem that <em>d</em> solves. <strong>d</strong> uses Cohen’s rules of thumb as evidence, while they’re a label after the fact — and this exercise calls those rules of thumb a stopgap for a reason.</p>
+<p>If you want to see for yourself where the three distractor numbers from question 1 come from — none of them was typed in:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>pg <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"plantgrowth.csv"</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>ct <span class="ot">&lt;-</span> pg<span class="sc">$</span>weight[pg<span class="sc">$</span>group <span class="sc">==</span> <span class="st">"water"</span>]</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>f2 <span class="ot">&lt;-</span> pg<span class="sc">$</span>weight[pg<span class="sc">$</span>group <span class="sc">==</span> <span class="st">"feed2"</span>]</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>sp <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(((<span class="fu">length</span>(ct)<span class="sc">-</span><span class="dv">1</span>)<span class="sc">*</span><span class="fu">var</span>(ct) <span class="sc">+</span> (<span class="fu">length</span>(f2)<span class="sc">-</span><span class="dv">1</span>)<span class="sc">*</span><span class="fu">var</span>(f2)) <span class="sc">/</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>           (<span class="fu">length</span>(ct)<span class="sc">+</span><span class="fu">length</span>(f2)<span class="sc">-</span><span class="dv">2</span>))</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="co"># question 1b — and this is how the trap comes out: round first, only then divide → 0.94</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">mean</span>(f2) <span class="sc">-</span> <span class="fu">mean</span>(ct), <span class="dv">2</span>) <span class="sc">/</span> <span class="fu">round</span>(sp, <span class="dv">2</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="co"># question 1a — dividing by the SUM of the two spreads → 0.48</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>(<span class="fu">mean</span>(f2) <span class="sc">-</span> <span class="fu">mean</span>(ct)) <span class="sc">/</span> (<span class="fu">sd</span>(ct) <span class="sc">+</span> <span class="fu">sd</span>(f2))</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="co"># question 1c — dividing by the spread of one group → 1.12</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>(<span class="fu">mean</span>(f2) <span class="sc">-</span> <span class="fu">mean</span>(ct)) <span class="sc">/</span> <span class="fu">sd</span>(f2)</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="co"># question 1d — dividing by the number of plants → 0.05</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>(<span class="fu">mean</span>(f2) <span class="sc">-</span> <span class="fu">mean</span>(ct)) <span class="sc">/</span> <span class="fu">length</span>(f2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<div class="boekvorm" data-w="W4">
+<p>◠ <strong>Same shape in the book</strong></p>
+<p>Here: a difference in grams that only says something once you divide it by the spread.</p>
+<p>In the book: <strong><a href="https://countcamp.org/en/book/h9.html">Chapter 9 — Groups Are Numbers Too</a></strong></p>
+<p><em>There, effect size isn’t a one-off trick but a family — d, r and the rest are all ways of giving “how big?” a measure without a unit.</em></p>
+</div>
+
+
+</section>
+
+
+<div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>Palmer Penguins — Gorman, Williams &amp; Fraser (2014), Palmer Station Antarctica LTER; via the R package <code>palmerpenguins</code> (CC0). Every number in this exercise has been recomputed on that real data.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section></div></main> 
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../20_blokken/blok_t_toets.html" class="pagination-link" aria-label="Exercise 9.2 · The t-test">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Exercise 9.2 · The t-test</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../20_blokken/blok_anova.html" class="pagination-link" aria-label="Exercise 9.4 · One-way ANOVA and η²">
+        <span class="nav-page-text">Exercise 9.4 · One-way ANOVA and η²</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> 
+<button id="toc-toggle" onclick="document.documentElement.classList.toggle('toc-weg'); this.textContent=document.documentElement.classList.contains('toc-weg')?'☰ contents':'⌫ hide contents';">⌫ hide contents</button>
+
+
+
+
+</body></html>
+<!-- countcamp-oefenboek r lab-commit=568b29b637d940adb7bdcd1394c7b7c9792c8cde geleverd=2026-12-10T13:28:11 -->
