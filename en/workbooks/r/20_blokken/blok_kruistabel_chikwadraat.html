@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<link rel="canonical" href="https://countcamp.org/en/workbooks/r/20_blokken/blok_kruistabel_chikwadraat.html">
+<!-- teller:begin — bezoekersteller (GoatCounter). Bron: _tools/teller.html; de bouw zet hem erin, nooit met de hand plakken. -->
+<script>
+(function () {
+  // Alleen de echte site telt. Op een proefdruk (broodje:8788, countcamp.org/pr-preview/),
+  // op localhost of in een los geopend bestand wordt count.js niet eens opgehaald.
+  var h = location.hostname, p = location.pathname;
+  if (h !== 'countcamp.org' && h !== 'www.countcamp.org') return;
+  if (p.indexOf('/pr-preview/') === 0) return;
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://gc.zgo.at/count.js';
+  s.setAttribute('data-goatcounter', 'https://countcamp.goatcounter.com/count');
+  document.head.appendChild(s);
+})();
+</script>
+<!-- teller:eind -->
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Layer · Contingency table and χ² – The R Practice Book</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../libs/quarto-nav/quarto-nav.js"></script>
+<script src="../libs/quarto-nav/headroom.min.js"></script>
+<script src="../libs/clipboard/clipboard.min.js"></script>
+<script src="../libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../libs/quarto-search/fuse.min.js"></script>
+<script src="../libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../90_basishandelingen.html" rel="next">
+<link href="../20_blokken/blok_odds_ratio.html" rel="prev">
+<script src="../libs/quarto-html/quarto.js" type="module"></script>
+<script src="../libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../libs/quarto-html/popper.min.js"></script>
+<script src="../libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../libs/quarto-html/anchor.min.js"></script>
+<link href="../libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../libs/bootstrap/bootstrap.min.js"></script>
+<link href="../libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../libs/bootstrap/bootstrap-48057d16311d9d91ed8b4f19d25c6006.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../werkboek.css">
+<link rel="stylesheet" href="../werkboek_en.css">
+<link rel="alternate" hreflang="nl" href="https://countcamp.org/oefenboeken/broertjes/r/20_blokken/blok_kruistabel_chikwadraat.html">
+<link rel="alternate" hreflang="en" href="https://countcamp.org/en/workbooks/r/20_blokken/blok_kruistabel_chikwadraat.html">
+<link rel="alternate" hreflang="x-default" href="https://countcamp.org/oefenboeken/broertjes/r/20_blokken/blok_kruistabel_chikwadraat.html">
+<style>
+/* taalknopje NL · EN op een losse bladzij die Quarto niet bouwt (_tools/taalwissel/stijl_knop_los.html) */
+.taalwissel-los{float:right;margin-left:1rem;font-size:.92rem;letter-spacing:.05em;line-height:1.6;color:inherit;}
+.taalwissel-los a{color:inherit;text-decoration:underline;text-underline-offset:2px;}
+.taalwissel-los [aria-current]{font-weight:600;}
+.taalwissel-los .taalwissel-sep{margin:0 .45em;}
+</style>
+</head>
+
+<body class="nav-sidebar docked quarto-light">
+<nav class="taalwissel taalwissel-los" aria-label="language"><a href="../../../../oefenboeken/broertjes/r/20_blokken/blok_kruistabel_chikwadraat.html" hreflang="nl" lang="nl" title="Deze bladzij in het Nederlands">NL</a><span class="taalwissel-sep" aria-hidden="true">·</span><span aria-current="page">EN</span></nav>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../20_blokken/blok_kruistabel_chikwadraat.html">Alongside the book · Layer</a></li><li class="breadcrumb-item"><a href="../20_blokken/blok_kruistabel_chikwadraat.html">Layer · Contingency table and χ²</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">The R Practice Book</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/en/book/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">← Back to the book</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The R Practice Book</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">First movement · Difference under the microscope</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 0 · In the Beginning</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../installatie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 0.0 · Installing &amp; setting up</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_voor_je_begint.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 0.1 · Looking at the data</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 1 · The Average Gulp</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_gemiddelde_spreiding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 1.1 · The mean and the standard deviation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 2 · The Shape of the Heap</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_mediaan_scheefheid.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 2.1 · Median, quartiles and skewness</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">Second movement · Coupling differences</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 3 · The Little Rectangle</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_correlatie_scatterplot.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.1 · Correlation and the scatterplot</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_enkelvoudige_regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.2 · Simple regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_residuen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 3.3 · Looking at the residuals</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false">
+ <span class="menu-text">Third movement · Difference put to the test</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 4 · The Lucky-Dip Barrel, Shaken</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_steekproevenverdeling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 4.1 · Sampling distribution and standard error</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 5 · Is It Really There?</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_betrouwbaarheidsinterval.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 5.1 · The confidence interval</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 6 · How Do You Decide?</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_p_waarde.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 6.1 · The p-value</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_power.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 6.2 · Power, Type I and II</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 7 · Ten Times “Not at All”</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-11" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_cronbach_alpha.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 7.1 · Reliability and Cronbach’s α</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="false">
+ <span class="menu-text">Fourth movement · Difference untied</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-12" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 8 · More Than One Difference</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-13" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_meervoudige_regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 8.1 · Multiple regression</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_confounding_partiele_correlatie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 8.2 · Confounding and partial correlation</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 9 · Groups Are Numbers Too</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-14" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_dummy_regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.1 · Dummy coding</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_t_toets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.2 · The t-test</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_effectgrootte_d.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.3 · Effect size: Cohen’s d</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_anova.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.4 · One-way ANOVA and η²</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_ancova.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 9.5 · ANCOVA: a group <em>and</em> a number</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 10 · Difference in Difference</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-15" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-15" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_interactie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 10.1 · When the moderator is a group</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_interactie_continu.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 10.2 · When the moderator is a number</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-16" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 11 · The Difference Passed On</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-16" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-16" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_mediatie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 11.1 · Mediation: direct and indirect</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-17" role="navigation" aria-expanded="false">
+ <span class="menu-text">Coda · Difference that bends</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-17" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-17" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-18" role="navigation" aria-expanded="false">
+ <span class="menu-text">Chapter 12 · And It Bends</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-18" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-18" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_odds_ratio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercise 12.1 · Logistic regression: odds and odds ratio</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-19" role="navigation" aria-expanded="true">
+ <span class="menu-text">Alongside the book · Layer</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-19" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-19" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_kruistabel_chikwadraat.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Layer · Contingency table and χ²</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-20" role="navigation" aria-expanded="false">
+ <span class="menu-text">Reference</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-20" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-20" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../90_basishandelingen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Basic moves in R</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../91_datasets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The datasets</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-21" role="navigation" aria-expanded="false">
+ <span class="menu-text">Shuffle toys</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-21" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-21" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/manuscript/h3_grabbel.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">The lucky-dip barrel (sample, in Dutch)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/en/toys/shuffle-correlation.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Shuffle the correlation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/oefenboeken/broertjes/r/speeltjes/w6_trek_interval.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Draw again (interval, in Dutch)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/oefenboeken/broertjes/r/speeltjes/w6_p_planten.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">The p counted (in Dutch)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/oefenboeken/broertjes/r/speeltjes/w6_schud_verschil.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Shuffling the difference (t, in Dutch)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/oefenboeken/broertjes/r/speeltjes/s2_schud_tabel.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Shuffle the table (χ², in Dutch)</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/oefenboeken/broertjes/r/speeltjes/w12_schud_odds.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Shuffle the odds (in Dutch)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-22" role="navigation" aria-expanded="false">
+ <span class="menu-text">Choosing</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-22" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-22" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/oefenboeken/broertjes/r/speeltjes/dummy_speeltje.html" class="sidebar-item-text sidebar-link" target="_blank">
+ <span class="menu-text">Choose your starting point (in Dutch)</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<main class="content" id="quarto-document-content">
+<p class="beweging">Alongside the book · Layer</p>
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../20_blokken/blok_kruistabel_chikwadraat.html">Alongside the book · Layer</a></li><li class="breadcrumb-item"><a href="../20_blokken/blok_kruistabel_chikwadraat.html">Layer · Contingency table and χ²</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Layer · Contingency table and χ²</h1>
+<p class="subtitle lead">Association between two categorical variables</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+<nav id="TOC" role="doc-toc">
+    <h2 id="toc-title">In this exercise</h2>
+   
+  <ul>
+  <li><a href="#same-iceberg-different-chances" id="toc-same-iceberg-different-chances">Same iceberg, different chances</a></li>
+  <li><a href="#count-the-table-and-calculate-χ²-in-r" id="toc-count-the-table-and-calculate-χ²-in-r">Count the table and calculate χ² in R</a></li>
+  <li><a href="#is-that-lopsidedness-real-or-chance" id="toc-is-that-lopsidedness-real-or-chance">Is that lopsidedness real, or chance?</a></li>
+  <li><a href="#what-χ²-does-and-doesnt-say" id="toc-what-χ²-does-and-doesnt-say">What χ² does and doesn’t say</a></li>
+  <li><a href="#from-class-to-role" id="toc-from-class-to-role">From class to role</a></li>
+  <li><a href="#write-it-up-like-a-researcher" id="toc-write-it-up-like-a-researcher">Write it up like a researcher</a></li>
+  <li><a href="#exam-style-questions" id="toc-exam-style-questions">Exam-style questions</a></li>
+  </ul>
+</nav>
+<div class="datastrook">
+<p><strong>Data for this exercise</strong> — <a href="../10_data/titanic.csv" download="titanic.csv">titanic.csv</a> passengers of the Titanic · <a href="../10_data/stones.csv" download="stones.csv">stones.csv</a> the twelve stones from the book · <a href="../91_datasets.html">what each column means</a></p>
+</div>
+<div class="kicker">
+<p>hook</p>
+</div>
+<section id="same-iceberg-different-chances" class="level2">
+<h2 class="anchored" data-anchor-id="same-iceberg-different-chances">Same iceberg, different chances</h2>
+<p><span class="begrippen">chances per class · real difference or chance</span></p>
+<p>On the night of 14 to 15 April 1912 the largest ship in the world sails into an iceberg. The water is two degrees below zero. There are 2201 people on board; when the morning comes, 711 of them are still alive.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> Of each person aboard, two things were written down later, nothing more: which class he or she travelled in — first, second, third, or crew — and whether he or she survived. Two little columns of text. Every row was someone.</p>
+<p>And now us. Because if you count those two columns against each other, something rolls out that makes you go quiet for a moment. In first class, <strong>62%</strong> survived. In third class, <strong>25%</strong>. Among the crew, <strong>24%</strong>. The same iceberg, the same water — and still such different chances. The question itches straight away: did your place on that ship have something to do with your place in that lifeboat? Or can a difference like that also simply be… chance, the kind of lopsidedness every count just has?</p>
+<p>Come along for a moment. We’re going to count it again ourselves — and on the way you’ll learn the tool that was made for exactly this question.</p>
+<div class="kicker">
+<p>play with it</p>
+</div>
+</section>
+<section id="count-the-table-and-calculate-χ²-in-r" class="level2">
+<h2 class="anchored" data-anchor-id="count-the-table-and-calculate-χ²-in-r">Count the table and calculate χ² in R</h2>
+<p><span class="begrippen">contingency table · expected counts · rule of five</span></p>
+<p>No cloud of points this time: both variables are categories, so we count. The house where counted categories live is called the <strong>contingency table</strong> (or cross-table): one variable as rows, the other as columns, and in each cell how many are sitting there. Start small — you already know the smallest house there is.</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="First as in the book — the twelve stones">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>First as in the book — the twelve stones
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Base R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">dplyr</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"stones.csv"</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># two columns that are both already a category: counting, two ways at once</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>xt <span class="ot">&lt;-</span> <span class="fu">table</span>(d<span class="sc">$</span>brand, d<span class="sc">$</span>taken)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># ripple and star against 0 and 1 → 4  2  2  4</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>xt</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># what would be in the cells if brand and the crow's verdict had nothing to do with each other?</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># four times 3</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co"># chisq.test() → 3  3  3  3</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(xt)<span class="sc">$</span>expected</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"stones.csv"</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># count with two columns does the same, in long form</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>d <span class="sc">|&gt;</span> <span class="fu">count</span>(brand, taken)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p><span class="naslag"><code>taken</code> is <em>not</em> a recoding here — the crow did it and someone wrote it down. More often you first have to <em>make</em> a category out of a number before a contingency table, and then it’s about <em>where</em> you put the boundaries, because they decide the table. The forms (<code>ifelse</code>, <code>cut</code>, <code>case_when</code>) are under <a href="../90_basishandelingen.html#hercoderen">making new variables and recoding</a>.</span></p>
+<p>There are the four cells from the book — <strong>Table 12.3</strong>. Of the six stars the crow picked up four, of the six ripples two. (The book prints the same four numbers mirrored, star on top and <em>picked</em> on the left; R puts ripple and the 0 first because it sorts words alphabetically and numbers in order.) A contingency table needs no more than that: no means, no spread, only counts.</p>
+<p>And then of course you want to do <code>chisq.test(xt)</code> — so do that, and read what R puts under it:</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · the test that contradicts itself">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · the test that contradicts itself
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Warning message: Chi-squared approximation may be incorrect</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># X-squared, df and p-value: chisq.test() → 0.33333  1  0.5637</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(xt)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># without Yates' correction</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co"># chisq.test() → X² = 1.33  p = .248</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(xt, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"># the exact test</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co"># fisher.test() → p = .567</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="fu">fisher.test</span>(xt)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p>That warning is no nagging footnote; it’s half of this page. Look at the expected counts you just asked for: <strong>four times 3</strong>. The rule of thumb is that no expected cell may drop below 5, and here not a single one gets <em>above</em> it. χ², you see, is not an exact sum but an <strong>approximation</strong> — the chance hill you’re about to build comes out nice and smooth for big tables, but with twelve stones it’s a handful of loose blocks, and the smooth formula doesn’t fit round it.</p>
+<p>You can see that straight away in the three answers the same four cells give you. The bare χ² = 1.33 says <em>p</em> = .248 — the smallest of the three. With Yates’ continuity correction, which R does by default for a 2×2 and which you therefore got a moment ago without noticing, it becomes χ² = 0.33 and <em>p</em> = .564 — a <em>p</em> that’s more than twice as big. And Fisher, who approximates nothing but simply counts out every possible table with these row and column totals, comes out at <em>p</em> = .567.</p>
+<p>Look where those last two lie: almost on top of each other. That’s no coincidence — Yates’ correction <em>exists</em> to push the approximation towards the exact result. The uncorrected χ² is out by more than a factor of two. One table, three buttons, and only the third really works out what’s in the four cells. That’s why the book chooses Fisher’s exact test here — and draws from it the only conclusion twelve stones allow: there’s nothing to prove here. That the star odds are four times the ripple odds (<em>OR</em> = 4, and the relative risk 2) remains true; it’s just an estimate from four cells you know next to nothing about.</p>
+<p>Hold on to that, because it’s the most important sentence about χ²: <strong>the test needs enough cases before it may say anything.</strong> Which is why we now let it loose on something bigger.</p>
+<p><strong>Now you</strong> — with the Titanic: 2201 people aboard, and there χ² <em>is</em> allowed.</p>
+<p>Same house, bigger: classes as rows, survived — alive or dead — as columns, and in each cell how many people are sitting there. Four rows this time instead of two.</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · give it a tug">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · give it a tug
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>tit <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"titanic.csv"</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># the contingency table: 4 rows x 2 columns</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>t <span class="ot">&lt;-</span> <span class="fu">table</span>(tit<span class="sc">$</span>travel_class, tit<span class="sc">$</span>survived)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>t</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="co"># row percentages: who survived, per class</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">prop.table</span>(t, <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">100</span>)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="co"># with p &lt; .001: chisq.test() → χ²(3) = 190.4</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(t)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p>There’s the table: 203 of the 325 first-class passengers survived, 212 of the 885 crew members. And under it, one number for the <em>whole</em> table: <strong>χ² = 190.4</strong> (say it <em>kai</em>-square). What that number does: it compares every cell with the most boring table imaginable — the table you’d get if class and survival had <em>nothing</em> to do with each other and every class simply followed the ship-wide 32%. Under that boring table there “ought” to be about 105 survivors in first class — those are the expected counts again, and the smallest of these eight cells expects 92 instead of 3; no warning this time. There were 203. χ² adds up all those differences between counted and expected into one measure of “how lopsided is this table?”. Zero means: exactly as boring as expected. And 190.4 — is that a lot? No idea, yet. For that we first need to know how lopsided <em>pure</em> chance can be.</p>
+<div class="kicker">
+<p>shuffle it</p>
+</div>
+</section>
+<section id="is-that-lopsidedness-real-or-chance" class="level2">
+<h2 class="anchored" data-anchor-id="is-that-lopsidedness-real-or-chance">Is that lopsidedness real, or chance?</h2>
+<p><span class="begrippen">shuffling · worlds without association · chance hill</span></p>
+<p>So that’s what we’ll make: chance, with our own hands. We cut the column <em>survived</em> loose from the column <em>travel_class</em> and deal it out again at random. Everyone keeps their class, the 711 “alive”s stay 711 “alive”s — but <em>who</em> survives is now pure fate. Do that a thousand times, and you’ve built a thousand worlds in which there’s <strong>truly no association</strong> between class and survival. In each of those worlds we work out χ².</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · shuffle everything">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · shuffle everything
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># shuffle once: deal 'survived' out again at random over the people aboard</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># chisq.test() → something small</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(<span class="fu">table</span>(tit<span class="sc">$</span>travel_class,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>                 <span class="fu">sample</span>(tit<span class="sc">$</span>survived, <span class="at">replace =</span> <span class="cn">FALSE</span>)))<span class="sc">$</span>statistic</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co"># do it 1000 times and look where χ² lands then</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>fake <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">1000</span>,</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">chisq.test</span>(<span class="fu">table</span>(tit<span class="sc">$</span>travel_class,</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">sample</span>(tit<span class="sc">$</span>survived, <span class="at">replace =</span> <span class="cn">FALSE</span>)))<span class="sc">$</span>statistic)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="co"># the chance hill, on the left of the picture</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(fake, <span class="at">xlim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">200</span>))</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="co"># pure luck gets no further than this</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="co"># max() → 22.3</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(fake)</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="co"># and that's where the real one is</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> <span class="fl">190.4</span>, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p>The shuffle toy linked below still speaks Dutch for now: its title <em>Schud de tabel</em> is ‘shuffle the table’, <em>Schud</em> on the buttons is ‘shuffle’, <em>leeg</em> is ‘clear’, and under the hill it calls the furthest chance <em>verste toeval</em>. Because it shuffles afresh each time, its furthest chance is a number of its own, not the one from R’s thousand shuffles above, which started from <code>set.seed(42)</code>.</p>
+<p><a href="https://countcamp.org/oefenboeken/broertjes/r/speeltjes/s2_schud_tabel.html" target="_blank">▶ See it dance: the shuffle toy</a></p>
+<p>Look first at the hill R drew, because there’s a lesson in it already. In a thousand worlds in which the truth is “no association”, the measured lopsidedness is <strong>never exactly zero</strong> — the smallest shuffled χ² was 0.02, and most lie a good way above it. Chance never deals out perfectly fairly; a little lopsidedness you always get as a gift. <em>That’s</em> what the chance hill shows you: <em>this</em> far pure luck gets — up to 22 or so, and then it stops.</p>
+<p>And then that red line at 190.4. Not at the edge of the hill — <strong>miles</strong> past it, almost ten times as far as the wildest chance in a thousand tries. Not a <em>p</em>-value you have to believe, but a distance you <em>see</em>. The real night of 1912 doesn’t lie in the world of fate. The association between class and survival is real.</p>
+<div class="kicker">
+<p>get it</p>
+</div>
+</section>
+<section id="what-χ²-does-and-doesnt-say" class="level2">
+<h2 class="anchored" data-anchor-id="what-χ²-does-and-doesnt-say">What χ² does and doesn’t say</h2>
+<p><span class="begrippen">Cramér’s V · residuals · degrees of freedom</span></p>
+<p>Real — but what exactly do you <em>know</em> from that? Less than you think, and that’s the heart of this page. χ² answers only one question, with a lot of authority and few words: <em>do these two hang together, or is this chance lopsidedness?</em> Answer: they hang together. Full stop. It’s a bare yes — it doesn’t say how <em>strongly</em>, not <em>where</em> in the table, and certainly not <em>why</em>. For those three questions you need three other things, and you actually have them in hand already.</p>
+<p><strong>How strong?</strong> There’s a separate number for that, an effect size: <strong>Cramér’s V</strong>, which scales χ² back to a range from 0 (no association) to 1 (perfectly predictable). Here: <em>V</em> = .29. Is that a lot? Cohen’s (1988) rule of thumb says: from .10 small, from .30 medium, from .50 large — when the shortest side of your table has two cells, as here (survived: alive or dead). So: small. A word like that is a label on the number, not a verdict on how bad that night was. And it doesn’t contradict χ²: χ² said <em>that</em> class and survival hang together, <em>V</em> says <em>how</em> strongly. Real, but no destiny — in third class too, one in four survived.</p>
+<p><strong>Where is it?</strong> Ask the table which cells depart furthest from what was expected — the <strong>residuals</strong>:</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · where is the lopsidedness?">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · where is the lopsidedness?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>ct <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(t)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co"># per cell: how far from 'expected'?</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(ct<span class="sc">$</span>residuals, <span class="dv">1</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Cramér's V → 0.29</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="fu">sqrt</span>(ct<span class="sc">$</span>statistic <span class="sc">/</span> <span class="fu">sum</span>(t))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<p>The cells that stand out tell the story: first class sits far <em>above</em> expected among the survivors (+9.6), crew and third class far <em>below</em> it (−4.4 and −3.3). The lopsidedness isn’t an even haze over the table — it’s a staircase, from top to bottom through the ship.</p>
+<p><strong>And why?</strong> Here statistics holds its tongue, and rightly so. The contingency table says that class and survival hang together; it doesn’t say your ticket saved you. The explanation is historical, not a number: the first-class cabins were decks closer to the lifeboats, the crew kept working while others got in, gates and corridors and language stood in between. That story is probably <em>true</em> — but it comes from the history books, not from χ². Whoever reports only the test (“χ²(3) = 190.4, <em>p</em> &lt; .001, so there’s an association”) has got hold of the least interesting part. The percentages — 62, 41, 25, 24 — tell what happened that night; the residuals point out where; χ² only says it wasn’t chance. You need all three, in that order. And one more thing, because it easily sinks away behind the numbers: these were counts of people. What the boring expected table “smooths out” were, that night, hundreds.</p>
+<p>(That little number <em>df</em> = 3 that R puts next to it — the <strong>degrees of freedom</strong> — is bookkeeping about the size of the table: (4−1)×(2−1) = 3. It tells the test how big the chance hill ought to be for a table of this size. Exactly what you just built yourself by shuffling.)</p>
+<div class="kicker">
+<p>your turn</p>
+</div>
+</section>
+<section id="from-class-to-role" class="level2">
+<h2 class="anchored" data-anchor-id="from-class-to-role">From class to role</h2>
+<p><span class="begrippen">merging classes · 2×2 table · χ² · Cramér’s V</span></p>
+<p>Your turn. The four classes hide a simpler split: who <em>paid</em> to be on board (the passengers — first up to and including third class) and who <em>worked</em> there (the crew). A real contingency-table question: did it matter whether you were a passenger or crew?</p>
+<p>First set up the analysis below, then answer the questions. In brackets, each time, is what belongs in a complete answer, so you can check yourself without opening our answer. Where it says <em>more than one answer is right</em>, the wording is up to you — for the rest, the answer is fixed. The last one is called <strong>Z)</strong> again: the assumptions always come last.</p>
+<div class="rcode callout callout-style-default callout-note callout-titled" title="In R · from class to role">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>In R · from class to role
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>tit<span class="sc">$</span>role <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(tit<span class="sc">$</span>travel_class <span class="sc">==</span> <span class="st">"Crew"</span>, <span class="st">"crew"</span>, <span class="st">"passenger"</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>tr <span class="ot">&lt;-</span> <span class="fu">table</span>(tit<span class="sc">$</span>role, tit<span class="sc">$</span>survived)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>tr</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co"># who survived, per role</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">prop.table</span>(tr, <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">1</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="co"># correct = TRUE is the default, and on a 2x2 it bites: Yates</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co"># chisq.test() → χ²(1) = 46.54</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(tr)</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="co"># chisq.test() → χ²(1) = 47.18</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(tr, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="co"># the smallest expected cell</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="co"># min() → 285.9</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="fu">min</span>(<span class="fu">chisq.test</span>(tr)<span class="sc">$</span>expected)</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">chisq.test</span>(tr, <span class="at">correct =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>residuals, <span class="dv">1</span>)</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="co"># sqrt() → 0.1454</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a><span class="fu">sqrt</span>(<span class="fu">chisq.test</span>(tr)<span class="sc">$</span>statistic <span class="sc">/</span> <span class="fu">sum</span>(tr))</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a><span class="co"># sqrt() → 0.1464</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a><span class="fu">sqrt</span>(<span class="fu">chisq.test</span>(tr, <span class="at">correct =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>statistic <span class="sc">/</span> <span class="fu">sum</span>(tr))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Your turn">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Your turn
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> How many people are there in the four cells? (four numbers, and the total)</p>
+<p><strong>b)</strong> Work out the row percentages: what percentage survived in each role? (two percentages)</p>
+<p><strong>c)</strong> Test the table with χ². (report χ², <em>df</em> and <em>p</em>, and say <em>what</em> you reject)</p>
+<p><strong>d)</strong> Why is <em>df</em> 1 here and 3 in the table with four classes? (one sum, and one sentence)</p>
+<p><strong>e)</strong> Find the smallest expected cell. Does this table meet the rule of five? (one number, and one sentence)</p>
+<p><strong>f)</strong> Work out Cramér’s V. (one number to two decimals)</p>
+<p><strong>g)</strong> Across the four classes <em>V</em> was .29, and here it’s smaller. <em>Less</em> didn’t happen — you started <em>looking</em> less. What did you throw away by sweeping first, second and third class onto one heap? (one sentence)</p>
+<p><strong>h)</strong> Which cell in this 2×2 departs furthest from expected, and which way? (one cell, one number, and the direction)</p>
+<p><strong>i)</strong> Lay the residuals of the four classes next to it — +9.6, +2.7, −3.3 and −4.4. Which difference disappears as soon as you call the first three “passenger”? (two numbers, and one sentence)</p>
+<p><strong>j)</strong> On a 2×2, R switches Yates’ correction on by default. Work χ² out without it too, and see what that does to Cramér’s V. (twice χ², twice <em>V</em>, and one sentence about whether it matters)</p>
+<p><strong>k)</strong> Give a conclusion about the content in no more than five sentences. (about the people on board — a number may go in, as long as it says <em>what</em> it counts; more than one answer is right)</p>
+<p><strong>Z) Can you believe everything above?</strong> Go through:</p>
+<ul>
+<li>was every person aboard counted exactly once?</li>
+<li>are the expected counts big enough for the approximation?</li>
+<li>is this a sample — and if not, what is that <em>p</em> about?</li>
+</ul>
+<p>And then the question that always belongs at the end: if something goes wrong, which answers above do you redo, and which can stay?</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Answer — open after your own attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Answer — open after your own attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>a)</strong> Crew: <strong>212</strong> survived, <strong>673</strong> didn’t. Passengers: <strong>499</strong> survived, <strong>817</strong> didn’t. Together <strong>2201</strong> — everyone on board.</p>
+<p><strong>b)</strong> Of the passengers <strong>37.9%</strong> survived, of the crew <strong>24.0%</strong>. A good third against almost a quarter.</p>
+<p><strong>c)</strong> χ²(1, <em>N</em> = 2201) = <strong>46.54</strong>, <em>p</em> &lt; .001. What you reject is the null hypothesis that role and survival have nothing to do with each other — in other words, that both roles would simply follow the ship-wide survival percentage of 32.3%. That table is too lopsided to come from chance.</p>
+<p><strong>d)</strong> (2−1) × (2−1) = <strong>1</strong> here, and (4−1) × (2−1) = <strong>3</strong> there. In words: the row and column totals are fixed, so as soon as you fill in one cell of a 2×2, the other three are already settled. Only one cell is really free, and that’s the <em>df</em>. With four rows there are three.</p>
+<p><strong>e)</strong> The smallest expected cell is <strong>285.9</strong> — the surviving crew members. A good fifty times the rule of five, so here χ² may do its work. Compare that with the twelve stones at the start of this page: there every cell expected 3, and R added a warning straight away.</p>
+<p><strong>f)</strong> <em>V</em> = <strong>.15</strong>.</p>
+<p><strong>g)</strong> You threw away the difference <em>between</em> the three passenger classes. After the merge, a first-class and a third-class passenger count as the same kind of person, while it was exactly between those two that the biggest difference in the whole table lay. What’s left is the difference between two groups that are each already a mixture — and a mixture averages out towards the ship’s average.</p>
+<p><strong>h)</strong> The <strong>surviving crew members</strong>, with a residual of <strong>−4.4</strong>: of all eight cells, this one lies furthest below what you’d expect if role and survival had nothing to do with each other. There “ought” to have been 285.9, and there were 212.</p>
+<p><strong>i)</strong> With four classes it ran from <strong>+9.6</strong> (first class) to <strong>−4.4</strong> (crew) — a span of fourteen. Flatten the first three into “passenger”, and +9.6, +2.7 and −3.3 melt together into one number, and +3.6 is left. The staircase from top to bottom through the ship has then become one step, and that one step is shorter than the staircase was tall.</p>
+<p><strong>j)</strong> With Yates: χ² = <strong>46.54</strong>, <em>V</em> = <strong>.1454</strong>. Without: χ² = <strong>47.18</strong>, <em>V</em> = <strong>.1464</strong>. Here it makes no difference — to two decimals <em>V</em> is <strong>.15</strong> both times, and the <em>p</em> stays far below .001. That’s exactly the other way round from the twelve stones, where the same button turned <em>p</em> = .248 into <em>p</em> = .564. The correction pushes a fixed amount off χ², and 2201 people don’t notice it.</p>
+<p><strong>k)</strong> More than one answer is right. Numbers may go in — what matters is that each number says <em>what</em> it counts, because “.15” is nothing and “a Cramér’s <em>V</em> of .15 across 2201 people aboard” is a night. For example: of the 2201 people aboard, a good third of the passengers survived and almost a quarter of the crew, and that difference is too big for chance. It isn’t strong: Cramér’s V stops at .15, and among the crew too almost one in four survived. The passenger–crew split therefore tells only part of the story — across the four classes the association was twice as strong. Who came out of that night alive, then, had more to do with <em>where</em> you belonged on board than with <em>whether</em> you had paid.</p>
+<p><strong>Z)</strong> Yes, with two caveats, and the second is the more interesting.</p>
+<ul>
+<li><strong>Stands:</strong> a), b), e), h) and i). Those are counts and distances within this table; no distribution comes into it. And every person aboard is in the table exactly once — the four cells add up to 2201, so nobody was counted twice or forgotten. That looks like a formality, but it’s the only assumption χ² really leans on.</li>
+<li><strong>You redo:</strong> the <em>p</em> at c), and with it the conclusion at k). Those come from the χ² distribution, and that’s an approximation. Here that’s allowed: e) showed that the smallest expected cell is at 285.9.</li>
+<li><strong>Stands, but means something other than you think:</strong> f) and j). Cramér’s V is a function of the table itself and needs no distribution; it simply describes how lopsidedly these 2201 people are spread.</li>
+</ul>
+<p>And then the third question, because it’s sharper than it looks. <strong>This is not a sample.</strong> There were 2201 people on the Titanic and you have all 2201 of them. There’s no bigger group that this is a handful from, so the usual reading of a <em>p</em>-value — <em>“how often would another sample reproduce this?”</em> — has no meaning here. <em>What</em> you’ve tested, then, is a few steps higher up on this page: you dealt the survivors out again at random and looked at how lopsided it got. That question needs no sample. It isn’t <em>“does this association exist in the population?”</em> but <em>“could fate have done this?”</em> — and that’s exactly why in this practice book you shuffle first and only after that take a <em>p</em> from a distribution.</p>
+</div>
+</div>
+</div>
+<div class="kicker">
+<p>reporting</p>
+</div>
+</section>
+<section id="write-it-up-like-a-researcher" class="level2">
+<h2 class="anchored" data-anchor-id="write-it-up-like-a-researcher">Write it up like a researcher</h2>
+<p><span class="begrippen">APA reporting · χ² upright · no zero before the point</span></p>
+<div class="apa callout callout-style-default callout-note callout-titled" title="Reporting">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Reporting
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Reporting a contingency table sounds heavier than it is — it remains a <strong>shopping list in sentence form</strong>: what you crossed, how many people, and how lopsided the table turned out. Have a look:</p>
+<blockquote class="blockquote">
+<p>To investigate whether travel class was associated with survival, we crossed the class of all 2201 people aboard with whether they survived the disaster. The two turned out to be associated, χ²(3, <em>N</em> = 2201) = 190.40, <em>p</em> &lt; .001, with a small effect size (Cramér’s <em>V</em> = .29).</p>
+</blockquote>
+<p>That’s it. The sentence stands on its own feet: who was counted, which two things were crossed, and between the commas the measure. The agreements you already know, plus a few new ones: only the symbols <em>N</em>, <em>p</em> and <em>V</em> are in italics (χ² is already a sign of its own and stays upright), the numbers are to two decimals, decimals get a point, and because <em>V</em> can never go past 1, you leave out the zero before the point (.29). The sentence is in the past tense, because you’re telling what you <em>found</em>.</p>
+<p>Your turn: write such a self-contained sentence for your passenger-vs-crew table from the task above (χ²(1, <em>N</em> = 2201) = 46.54, <em>p</em> &lt; .001, Cramér’s <em>V</em> = .15). Name the people aboard and both variables — the sentence must be able to stand on its own feet, also for someone who never read this page. Reading it out loud is allowed.</p>
+</div>
+</div>
+<div class="kicker">
+<p>exam practice</p>
+</div>
+</section>
+<section id="exam-style-questions" class="level2">
+<h2 class="anchored" data-anchor-id="exam-style-questions">Exam-style questions</h2>
+<p><span class="begrippen">rule of five · degrees of freedom · expected counts · what χ² doesn’t say</span></p>
+<p>These six have the form an exam would ask this topic in: four options, and exactly one is the best — the other three may well be true and still not be the best answer. At questions 2 and 3 you calculate — and at 3 a rough guess is enough, because the four options lie far apart.</p>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Exam-style questions">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Exam-style questions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>1.</strong> In the table of the twelve stones, the four cells hold 4, 2, 2 and 4 stones, and all four expected counts are 3. What does that mean for the test you report?</p>
+<ol type="a">
+<li>There are too few stones to be <em>able</em> to find an association.</li>
+<li>The approximation is unreliable here; Fisher simply counts out the tables.</li>
+<li>You merge cells until every expected cell gets above five.</li>
+<li>The <em>counted</em> numbers 4, 2, 2 and 4 are below five too, so χ² is not allowed for that reason alone.</li>
+</ol>
+<p><strong>2.</strong> You cross the four classes with survived, alive or dead: four rows by two columns, 2201 people aboard, eight cells. How many degrees of freedom does the χ² test have?</p>
+<ol type="a">
+<li>1</li>
+<li>3</li>
+<li>7</li>
+<li>8</li>
+</ol>
+<p><strong>3.</strong> Of the 2201 people aboard, 711 survived. In third class 706 people travelled, of whom 178 survived. How many survivors would the boring table — in which class and survival have nothing to do with each other — expect in third class?</p>
+<ol type="a">
+<li>105</li>
+<li>178</li>
+<li>228</li>
+<li>353</li>
+</ol>
+<p><strong>4.</strong> You find χ²(3, <em>N</em> = 2201) = 190.40, <em>p</em> &lt; .001. What do you know from that?</p>
+<ol type="a">
+<li>That 190.40 of the lopsidedness in the table is explained by class.</li>
+<li>That your travel class decided your chance of surviving.</li>
+<li>That the association between class and survival is strong, because 190.40 is a big number next to a <em>df</em> of 3.</li>
+<li>That class and survival hang together — and nothing more.</li>
+</ol>
+<p><strong>5.</strong> Across the four classes Cramér’s <em>V</em> = .29, across the passenger–crew split .15. Which statement is the best?</p>
+<ol type="a">
+<li>Across the four classes you measure more: also the difference <em>between</em> the passenger classes.</li>
+<li>Across the four classes <em>more</em> happened than across the split.</li>
+<li>The split is the better analysis, because a lower <em>V</em> points to a purer association.</li>
+<li><em>V</em> depends on the size of the table, so .29 and .15 can’t be set side by side.</li>
+</ol>
+<p><strong>6.</strong> There were 2201 people on the Titanic and you have all 2201. What does that <em>p</em> &lt; .001 mean, then?</p>
+<ol type="a">
+<li>Nothing: with a complete count a <em>p</em>-value always comes out at 1.</li>
+<li>You’re not testing the population here, but whether <em>fate</em> could have dealt this out.</li>
+<li>How often another sample from the same population would reproduce this association.</li>
+<li>That these 2201 people aboard are a sample from all the shipwrecks of those years.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Answer — open after your own attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Answer — open after your own attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>1 b · 2 b · 3 c · 4 d · 5 a · 6 b</strong></p>
+<p>Below, for each question, is first <em>why</em> the right answer is right, and under that a short note on each wrong option. If you got one right, you can skip it.</p>
+<p><strong>1. b.</strong> Four expected cells of 3 don’t meet the rule of thumb, and Fisher doesn’t need that rule — he counts out instead of approximating.</p>
+<ul>
+<li><strong>a</strong> — confuses <em>may</em> with <em>can</em>. Twelve stones give little evidence, and that’s a different complaint from an approximation that doesn’t fit.</li>
+<li><strong>c</strong> — real practice with bigger tables, and impossible here: a 2×2 has nothing to merge.</li>
+<li><strong>d</strong> — wrong by one word: the rule of thumb is about the <strong>expected</strong> counts, not about the counted ones. That both are below five here is a coincidence of this table.</li>
+</ul>
+<p><strong>2. b.</strong> (4 − 1) × (2 − 1) = <strong>3</strong>.</p>
+<ul>
+<li><strong>a</strong> — the <em>df</em> of the 2×2 further down this page: a real number on the wrong table.</li>
+<li><strong>c</strong> — the number of cells minus one. That’s the rule for a single row of counts; in a contingency table the row and column totals are fixed, so fewer are free.</li>
+<li><strong>d</strong> — rows times columns, so the number of cells itself.</li>
+</ul>
+<p><strong>3. c.</strong> 706 × 711 / 2201 = 228.06, so <strong>228</strong>. The expected counts follow from the row and column totals: this row total, that column total, divided by everyone.</p>
+<ul>
+<li><strong>a</strong> — the right sum on the wrong row: 325 × 711 / 2201 = 104.99, first class.</li>
+<li><strong>b</strong> — what was actually counted. That the expectation lies so far from it is exactly what χ² lives on.</li>
+<li><strong>d</strong> — half of 706. The boring table doesn’t split in two but follows the ship-wide survival percentage of 32.3%.</li>
+</ul>
+<p><strong>4. d.</strong> χ² answers one question with a lot of authority and few words: is this chance lopsidedness? No.&nbsp;Not how strong, not where in the table, and not why.</p>
+<ul>
+<li><strong>a</strong> — reads it as explained variance. χ² is a sum of deviations and has no upper limit, so it can’t “explain” anything.</li>
+<li><strong>b</strong> — the causal step the table doesn’t take. The explanation is historical — where the cabins were, who kept working — and comes from the history books.</li>
+<li><strong>c</strong> — reads χ² as a measure of strength. It isn’t one: it grows with <em>n</em>. At a tenth of this size it would have said about 19, with exactly the same Cramér’s <em>V</em>.</li>
+</ul>
+<p><strong>5. a.</strong> <em>Less</em> didn’t happen — you started <em>looking</em> less. The difference <em>between</em> the three passenger classes was still in the table in the first analysis and no longer in the second. Exactly what question g) of <em>Your turn</em> already showed.</p>
+<ul>
+<li><strong>b</strong> — the confusion that answer is meant to prevent: the night of 1912 doesn’t change because you merge two columns.</li>
+<li><strong>c</strong> — sounds methodological and isn’t. A lower <em>V</em> is no mark of quality but a smaller effect.</li>
+<li><strong>d</strong> — there’s a real core to this: <em>V</em> scales χ² by the size of the table, and with <em>more</em> than two rows <em>and</em> two columns it also divides by the smallest number of categories minus one. But <em>that</em> is exactly <em>why</em> you <em>may</em> set them side by side — a bare χ² of 190.40 against 46.54 you couldn’t compare, and .29 against .15 you can.</li>
+</ul>
+<p><strong>6. b.</strong> No sample, so no sample question — but the shuffle question still stands, and you asked it a few steps higher up with your own hands.</p>
+<ul>
+<li><strong>a</strong> — sounds logical and is untrue: <code>chisq.test()</code> doesn’t know whether you’re entering a sample or a complete count, and simply calculates on. You get <em>p</em> &lt; .001 here, not 1.</li>
+<li><strong>c</strong> — the usual reading, neatly written down. Only the population this handful would come from doesn’t exist.</li>
+<li><strong>d</strong> — then invents that population. It sounds like a rescue, but these 2201 weren’t drawn at random from other shipwrecks.</li>
+</ul>
+<p>If you want to see for yourself where the numbers in these six questions come from — none of them was typed in:</p>
+<p>The test itself is already further up on this page; what follows recalculates the numbers from the questions, and does it by hand — that way you see straight away <em>where</em> they come from.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>tit <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"titanic.csv"</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>t <span class="ot">&lt;-</span> <span class="fu">table</span>(tit<span class="sc">$</span>travel_class, tit<span class="sc">$</span>survived)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co"># questions 2 and 3 — the four row totals and the two column totals</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="fu">addmargins</span>(t)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co"># question 3 — what the boring table expects in third class, in people → 228.06</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(tit<span class="sc">$</span>travel_class <span class="sc">==</span> <span class="st">"3rd"</span>) <span class="sc">*</span> <span class="fu">sum</span>(tit<span class="sc">$</span>survived <span class="sc">==</span> <span class="st">"alive"</span>) <span class="sc">/</span> <span class="fu">nrow</span>(tit)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="co"># question 3a — the same sum on first class, the distractor → 104.99</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(tit<span class="sc">$</span>travel_class <span class="sc">==</span> <span class="st">"1st"</span>) <span class="sc">*</span> <span class="fu">sum</span>(tit<span class="sc">$</span>survived <span class="sc">==</span> <span class="st">"alive"</span>) <span class="sc">/</span> <span class="fu">nrow</span>(tit)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="co"># and all eight at once: each row total times each column total, divided by</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="co"># everyone. This is the boring table.</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>expected <span class="ot">&lt;-</span> <span class="fu">outer</span>(<span class="fu">rowSums</span>(t), <span class="fu">colSums</span>(t)) <span class="sc">/</span> <span class="fu">sum</span>(t)</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(expected, <span class="dv">1</span>)</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="co"># question 3d — the ship-wide survival percentage, not 50 → 32.3</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="dv">100</span> <span class="sc">*</span> <span class="fu">sum</span>(tit<span class="sc">$</span>survived <span class="sc">==</span> <span class="st">"alive"</span>) <span class="sc">/</span> <span class="fu">nrow</span>(tit)</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="co"># question 4 — and this is how χ² is made: per cell the difference between counted and</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="co"># expected, squared, divided by expected, and all added up → 190.4011</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>chi2 <span class="ot">&lt;-</span> <span class="fu">sum</span>((t <span class="sc">-</span> expected)<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> expected)</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>chi2</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a><span class="co"># question 4c — χ² grows with n: the same table, a tenth the size → 19.04</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>chi2 <span class="sc">/</span> <span class="dv">10</span></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a><span class="co"># question 4c — but Cramér's V stays put, because it divides by n → 0.2941  0.2941</span></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="fu">sqrt</span>(chi2 <span class="sc">/</span> <span class="fu">sum</span>(t)), <span class="fu">sqrt</span>((chi2 <span class="sc">/</span> <span class="dv">10</span>) <span class="sc">/</span> (<span class="fu">sum</span>(t) <span class="sc">/</span> <span class="dv">10</span>)))</span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>tit<span class="sc">$</span>role <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(tit<span class="sc">$</span>travel_class <span class="sc">==</span> <span class="st">"Crew"</span>, <span class="st">"crew"</span>, <span class="st">"passenger"</span>)</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a><span class="co"># question 5d — the full formula for V also divides by min(rows−1, columns−1),</span></span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a><span class="co"># and with two columns that is always 1. So it doesn't bite here, in either of the</span></span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a><span class="co"># two tables: min() in the 4x2 and in the 2x2 → 1  1</span></span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="fu">min</span>(<span class="fu">dim</span>(t)) <span class="sc">-</span> <span class="dv">1</span>, <span class="fu">min</span>(<span class="fu">dim</span>(<span class="fu">table</span>(tit<span class="sc">$</span>role, tit<span class="sc">$</span>survived))) <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a><span class="co"># question 1 — the twelve stones: the same sum gives four times 3, so not a single</span></span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a><span class="co"># cell meets the rule of five</span></span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"stones.csv"</span>)</span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a>xt <span class="ot">&lt;-</span> <span class="fu">table</span>(d<span class="sc">$</span>brand, d<span class="sc">$</span>taken)</span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a><span class="co"># outer() → 3  3  3  3</span></span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a><span class="fu">outer</span>(<span class="fu">rowSums</span>(xt), <span class="fu">colSums</span>(xt)) <span class="sc">/</span> <span class="fu">sum</span>(xt)</span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a><span class="co"># question 1 — and that's why Fisher: it approximates nothing → p = .567</span></span>
+<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a><span class="fu">fisher.test</span>(xt)<span class="sc">$</span>p.value</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<div class="boekvorm" data-w="S2">
+<p>◠ <strong>Same shape in the book</strong></p>
+<p>Here: do two categorical variables hang together — counting, expecting, and seeing how far the real count lies from boring.</p>
+<p>In the book: not yet — this belongs to layer <strong>S2 · Counting and contingency tables</strong>.</p>
+<p><em>If that layer comes, it will begin where this page began: with the table and the percentages, not with the test.</em></p>
+</div>
+
+
+</section>
+
+
+<div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>The real passenger list of the Titanic, as summarised in the inquiry of the British Board of Trade (1912); via the R dataset <code>Titanic</code> (see also Dawson, 1995, <em>Journal of Statistics Education</em>). Every number on this page has been worked out afresh from that real data.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section></div></main> 
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../20_blokken/blok_odds_ratio.html" class="pagination-link" aria-label="Exercise 12.1 · Logistic regression: odds and odds ratio">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Exercise 12.1 · Logistic regression: odds and odds ratio</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../90_basishandelingen.html" class="pagination-link" aria-label="Basic moves in R">
+        <span class="nav-page-text">Basic moves in R</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> 
+<button id="toc-toggle" onclick="document.documentElement.classList.toggle('toc-weg'); this.textContent=document.documentElement.classList.contains('toc-weg')?'☰ contents':'⌫ hide contents';">⌫ hide contents</button>
+
+
+
+
+</body></html>
+<!-- countcamp-oefenboek r lab-commit=e16a07317920638da84a1a2b07ffd79a14ad6777 geleverd=2026-12-11T00:02:38 -->
