@@ -22,8 +22,13 @@ die breedte, zodat de @media-regels van een telefoon gelden):
   B. HIJ PAST, op elke breedte. Geen woord van de ondertitel steekt rechts buiten zijn
      kader. Dat is de prijs van nowrap, en de reden voor de drempel: zonder drempel stak
      "helder en inzichtelijk." op 320, 340 en 360 px uit (gemeten 14-12-2026).
-  C. HIJ KEEK. Op elke breedte vond hij de ondertitel, en minstens één nadruk. Vindt hij
-     niets, dan is dat afloop 3 en geen groen: een toets die niets vond, bewijst niets.
+  C. HIJ KEEK. Op elke breedte vond hij een zichtbare ondertitel, en minstens één nadruk.
+     Vindt hij niets, dan is dat afloop 3 en geen groen: een toets die niets vond, bewijst
+     niets.
+  D. DE ENGELSE 404. Het servertje doet wat GitHub Pages doet: een adres dat niet bestaat
+     krijgt 404.html. Op een adres onder /en/ moet die bladzij Engels zijn (lang="en-GB" en
+     de Engelse ondertitel zichtbaar), op elke breedte; anders is het script in 404.qmd stuk.
+     A en B gelden daar net zo: de Engelse nadruk is ook een nadruk.
 
 Met --regels drukt hij per breedte af welke woorden op welke regel staan. Zo is "de
 telefoon blijft zoals hij was" geen bewering maar een vergelijking: draai het vóór en ná
@@ -55,7 +60,8 @@ import threading
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HIER))
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
-BLADZIJDEN = ["en/index.html", "index.html", "404.html"]
+GEEN = "en/bestaat-niet.html"   # bestaat niet: het servertje geeft 404.html, zoals GitHub Pages
+BLADZIJDEN = ["en/index.html", "index.html", "404.html", GEEN]
 BREEDTES = [320, 340, 360, 368, 375, 390, 414, 430, 480, 520, 560, 600, 680, 768, 820, 900,
             992, 1100, 1200, 1280, 1440]
 DREMPEL = 368   # 23rem: vanaf hier geldt .cc-tagline em { white-space: nowrap } (styles.css)
@@ -63,8 +69,21 @@ OMHULSEL = "__ondertitel_breuk__.html"
 
 
 class Stil(http.server.SimpleHTTPRequestHandler):
+    """Zoals GitHub Pages: een adres dat niet bestaat krijgt 404.html, met afloop 404."""
     def log_message(self, *a):
         pass
+
+    def send_error(self, code, message=None, explain=None):
+        pad = os.path.join(self.directory, "404.html")
+        if code != 404 or not os.path.isfile(pad):
+            return super().send_error(code, message, explain)
+        with open(pad, "rb") as f:
+            inhoud = f.read()
+        self.send_response(404)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(inhoud)))
+        self.end_headers()
+        self.wfile.write(inhoud)
 
 
 # Wat er in elke iframe gemeten wordt. De regels van de ondertitel komen uit de
@@ -73,7 +92,9 @@ class Stil(http.server.SimpleHTTPRequestHandler):
 MEET_JS = r"""
 function meet(doc, proefCss) {
   if (proefCss) { var s = doc.createElement('style'); s.textContent = proefCss; doc.head.appendChild(s); }
-  var t = doc.querySelector('.cc-tagline');
+  // De zichtbare ondertitel: de 404 heeft er twee, en één staat altijd op hidden.
+  var t = Array.prototype.filter.call(doc.querySelectorAll('.cc-tagline'),
+                                      function (x) { return x.getClientRects().length > 0; })[0];
   if (!t) return {gevonden: false};
   var p = t.querySelector('p') || t;
   var kader = p.getBoundingClientRect();
@@ -100,7 +121,8 @@ function meet(doc, proefCss) {
   });
   return {gevonden: true, regels: regels.map(function (r) { return r.join(' '); }),
           uitsteek: uitsteek, ems: ems, kaderBreed: Math.round(kader.width),
-          docBreed: doc.documentElement.clientWidth};
+          docBreed: doc.documentElement.clientWidth, lang: doc.documentElement.lang,
+          blokEn: !!t.closest('.cc-404-en')};
 }
 """
 
@@ -154,8 +176,11 @@ def main() -> int:
         print(f"KON NIET KIJKEN: Chrome staat niet op {CHROME} (zet CHROME=<pad>)")
         return 3
     wortel = os.path.abspath(a.wortel)
+    if os.path.exists(os.path.join(wortel, GEEN)):
+        print(f"KON NIET KIJKEN: {GEEN} bestaat, en moet juist ontbreken om de 404 te krijgen")
+        return 3
     for b in BLADZIJDEN:
-        if not os.path.isfile(os.path.join(wortel, b)):
+        if b != GEEN and not os.path.isfile(os.path.join(wortel, b)):
             print(f"KON NIET KIJKEN: {b} bestaat niet onder {wortel}")
             return 3
 
@@ -191,8 +216,13 @@ def main() -> int:
                     if x["uitsteek"]:
                         fouten.append(f"B {bladzij} op {breed} px: steekt buiten het kader "
                                       f"({x['kaderBreed']} px): {' '.join(x['uitsteek'])}")
+                    if bladzij == GEEN and (not x["lang"].startswith("en") or not x["blokEn"]):
+                        fouten.append(f"D {bladzij} op {breed} px: de 404 bleef Nederlands "
+                                      f"(lang={x['lang']!r}): {' / '.join(x['regels'])}")
+                    if bladzij == "404.html" and (x["lang"].startswith("en") or x["blokEn"]):
+                        fouten.append(f"D {bladzij} op {breed} px: de Nederlandse 404 werd Engels")
                     if a.regels:
-                        print(f"{bladzij:14} {breed:5} px | " + " / ".join(x["regels"]))
+                        print(f"{bladzij:20} {breed:5} px | " + " / ".join(x["regels"]))
     finally:
         if os.path.exists(hulsel):
             os.remove(hulsel)

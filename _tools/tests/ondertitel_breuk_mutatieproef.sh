@@ -10,6 +10,7 @@
 #   1. de regel weg     -> A: 'made clear' breekt weer op 1280 px (Engelse voorpagina)
 #   2. de drempel weg   -> B: 'helder en inzichtelijk.' steekt uit op 320 px
 #   3. een smal kader   -> B
+#   4. de taalwissel van de 404 stuk (het Engelse blok blijft verborgen) -> D
 # Afloop: 0 alles zoals verwacht · 1 een mutant overleefde of de schone run zakte ·
 #         3 de toets kon niet kijken.
 # ============================================================
@@ -43,7 +44,9 @@ draai 1 "FOUT B index.html op 320 px" "mutant 2, de drempel weg" \
   ".cc-tagline em { white-space: nowrap !important; }" "$@"
 draai 1 "FOUT B" "mutant 3, een smal kader" \
   ".cc-tagline { max-width: 6ch; }" "$@"
+draai 1 "FOUT D en/bestaat-niet.html" "mutant 4, de taalwissel van de 404 stuk" \
+  ".cc-404-en { display: none !important; } .cc-404-nl { display: block !important; }" "$@"
 
-[ "$fout" -eq 0 ] && echo "ondertitel_breuk_mutatieproef: 4 van 4 zoals verwacht" \
+[ "$fout" -eq 0 ] && echo "ondertitel_breuk_mutatieproef: 5 van 5 zoals verwacht" \
                   || echo "ondertitel_breuk_mutatieproef: NIET zoals verwacht"
 exit "$fout"
