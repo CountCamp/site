@@ -115,8 +115,8 @@
   </p>
 
   <div class="sier">
-    <code>mean(gewicht[behandeling]) − mean(gewicht[<b>sample</b>(label)])</code>
-    <p>Eén woord doet het werk: <code>sample()</code> hutselt de labels. Doe het duizend keer
+    <code>diff(tapply(gewicht, <b>sample</b>(groep), mean))</code>
+    <p>Eén woord doet het werk: <code>sample()</code> hutselt de groepslabels. Doe het duizend keer
        en je hebt duizend werelden waarin het middel niets betekende. De <i>p</i>-waarde is geen
        formule om te geloven — het is dit getelde getal.</p>
   </div>
@@ -365,7 +365,10 @@
     tellerBig.innerHTML='<b>'+extreme+' van '+total+'</b> geschudde werelden kwamen '+
       'zo ver of verder ('+String.fromCharCode(8805)+' '+D_SHOW+' g, beide kanten op).';
     const p=extreme/total;
-    const pStr='.'+String(Math.round(p*1000)).padStart(3,'0');
+    // Op duizendsten, zonder voorloopnul. Bij p = 1 hoort er een 1 vóór de punt:
+    // '.'+String(1000) zou ".1000" geven.
+    const pDuizend=Math.round(p*1000);
+    const pStr=pDuizend>=1000?'1.000':'.'+String(pDuizend).padStart(3,'0');
     tellerP.innerHTML='Dat aandeel &Iacute;S de p-waarde: <span class="pv">'+pStr+'</span>'+
       (total>=1000?' &mdash; vlak bij de echte <span class="pv" style="font-size:16px">.048</span>. Nét aan de rand van het toeval-bergje.':'');
   }

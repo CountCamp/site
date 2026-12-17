@@ -2,25 +2,8 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<link rel="canonical" href="https://countcamp.org/en/toys/shuffle-labels.html">
-<!-- teller:begin — bezoekersteller (GoatCounter). Bron: _tools/teller.html; de bouw zet hem erin, nooit met de hand plakken. -->
-<script>
-(function () {
-  // Alleen de echte site telt. Op een proefdruk (broodje:8788, countcamp.org/pr-preview/),
-  // op localhost of in een los geopend bestand wordt count.js niet eens opgehaald.
-  var h = location.hostname, p = location.pathname;
-  if (h !== 'countcamp.org' && h !== 'www.countcamp.org') return;
-  if (p.indexOf('/pr-preview/') === 0) return;
-  var s = document.createElement('script');
-  s.async = true;
-  s.src = 'https://gc.zgo.at/count.js';
-  s.setAttribute('data-goatcounter', 'https://countcamp.goatcounter.com/count');
-  document.head.appendChild(s);
-})();
-</script>
-<!-- teller:eind -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="nl_bron" content="boek/04_speeltjes/w6_p_planten.html@0bd3d9cbf">
+<meta name="nl_bron" content="boek/04_speeltjes/w6_p_planten.html@e693b2aeb">
 <title>Shuffle the labels — the p-value is counted chance</title>
 <style>
   :root{
@@ -86,6 +69,7 @@
   .foot{margin-top:30px;color:#8a7d63;font-size:13px;font-style:italic;line-height:1.6}
   .foot a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 </style>
+  <script data-goatcounter="https://countcamp.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <link rel="alternate" hreflang="nl" href="https://countcamp.org/speeltjes/schud-labels.html">
 <link rel="alternate" hreflang="en" href="https://countcamp.org/en/toys/shuffle-labels.html">
 <link rel="alternate" hreflang="x-default" href="https://countcamp.org/speeltjes/schud-labels.html">
@@ -143,8 +127,8 @@
   </p>
 
   <div class="sier">
-    <code>mean(weight[feed]) - mean(weight[<b>sample</b>(label)])</code>
-    <p>One word does the work: <code>sample()</code> shuffles the labels. Do it a thousand times
+    <code>diff(tapply(weight, <b>sample</b>(group), mean))</code>
+    <p>One word does the work: <code>sample()</code> shuffles the group labels. Do it a thousand times
        and you have a thousand worlds in which the feed meant nothing. The <i>p</i>-value is not a
        formula to take on trust — it is this counted number.</p>
   </div>
@@ -403,7 +387,10 @@
     tellerBig.innerHTML='<b>'+extreme+' of '+total+'</b> shuffled worlds got '+
       'this far or further ('+String.fromCharCode(8805)+' '+D_SHOW+' g, in either direction).';
     const p=extreme/total;
-    const pStr='.'+String(Math.round(p*1000)).padStart(3,'0');
+    // Op duizendsten, zonder voorloopnul. Bij p = 1 hoort er een 1 vóór de punt:
+    // '.'+String(1000) zou ".1000" geven.
+    const pDuizend=Math.round(p*1000);
+    const pStr=pDuizend>=1000?'1.000':'.'+String(pDuizend).padStart(3,'0');
     tellerP.innerHTML='That share <em>is</em> the <i>p</i>-value: <span class="pv">'+pStr+'</span>'+
       (total>=1000?' &mdash; close to the real <span class="pv" style="font-size:16px">.048</span>. Right on the edge of the chance hill.':'');
   }
