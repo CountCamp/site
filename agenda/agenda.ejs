@@ -370,6 +370,24 @@ for (const les of komend) {
     vakken.push({ sleutel: sleutel, vak: tekst(les.vak), opleiding: tekst(les.opleiding).split(",")[0], anker: ankerVan(les) });
   }
 }
+// Een vast anker per vak (spoor links_repareren, 17-12-2026). Een anker met een
+// maand erin (ts-2026-12) verloopt: na de les laat de bouw de kaart weg, en elke
+// link naar #ts-2026-12 komt dan nergens meer uit. Zo wezen op 17-12 twee links in
+// het TS-oefenboek nog naar de les van 13 december (spoor site_linkcheck). Daarom
+// draagt de eerste komende kaart met zo'n anker ook het anker zonder maand (#ts),
+// en dat wijst altijd naar de eerstvolgende les van dat vak. Uitgerekend, niet
+// ingevuld: een nieuw blok in lessen.yml hoeft er niets voor te doen. Nooit twee
+// keer hetzelfde id: heeft een andere kaart dat anker al als haar eigen anker, of
+// kreeg een eerdere kaart het al, dan niet. Geen komende les van dat vak: dan
+// staat het anker er niet, en landt een link erheen bovenaan de agenda.
+// Getoetst: _tools/tests/vast_anker_test.sh.
+const eigenAnkers = new Set(komend.map(ankerVan));
+const vastAnker = new Map();
+for (const les of komend) {
+  const m = /^([a-z0-9-]+?)-\d{4}-\d{2}$/.exec(ankerVan(les));
+  if (!m || eigenAnkers.has(m[1]) || [...vastAnker.values()].includes(m[1])) continue;
+  vastAnker.set(les, m[1]);
+}
 %>
 <% if (vakken.length > 1) { %>
 <p class="cc-les-index">Ga naar: <%= vakken.map((v) => '<a href="#' + v.anker + '">' + html(v.vak) + "</a> (" + html(v.opleiding) + ")").join(" · ") %></p>
@@ -395,6 +413,7 @@ for (const les of komend) {
   const besloten = afgelast || doorgaatVan(les) === "ja";
   const voorbereiding = !lessen && !van && isJa(les.in_voorbereiding);
 %>
+<% if (vastAnker.has(les)) { %><span class="cc-vast-anker" id="<%= vastAnker.get(les) %>"></span><% } %>
 <article class="cc-les<%= lessen ? " cc-cursus" : (voorbereiding ? " cc-les-voorbereiding" : "") %>" id="<%= anker %>">
 <h3 class="cc-les-vak"><%= html(les.vak) %> <span class="cc-les-vorm"><%= lessen ? "cursus" : (voorbereiding ? "in voorbereiding" : "tentamenles") %></span></h3>
 <p class="cc-les-wie"><%= html(les.opleiding) %><%= voor !== "" ? ", " + html(voor) : "" %> · <%= html(les.soort) %> <%= datum(tentamen) %></p>
