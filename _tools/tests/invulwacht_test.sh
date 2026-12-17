@@ -912,9 +912,9 @@ in_bestand "2026-12-11, ja: de uitkomst" "$KJ" "<dt>Doorgaan</dt><dd>ja, de les 
 in_bestand "2026-12-11, ja: aanmelden kan nog, tot en met zaterdag" "$KJ" "<dt>Aanmelden</dt><dd>kan tot en met zaterdag 12 december 2026</dd>"
 in_bestand "2026-12-11, ja: de knop" "$KJ" 'href="https://example.org/ts-ja">Aanmelden</a>'
 in_bestand "2026-12-11, ja: de betaalzin zonder 'gaat de les niet door'" "$KJ" \
-  '<p class="cc-les-betalen">Je meldt je aan door te betalen via de knop Aanmelden.</p>'
+  '<p class="cc-les-betalen">Je meldt je aan door te betalen via de knop Aanmelden, met iDEAL.</p>'
 in_bestand "2026-12-11, nog niet besloten: de betaalzin heel" "$KO" \
-  '<p class="cc-les-betalen">Je meldt je aan door te betalen via de knop Aanmelden; gaat de les niet door, dan krijg je je geld terug.</p>'
+  '<p class="cc-les-betalen">Je meldt je aan door te betalen via de knop Aanmelden, met iDEAL; gaat de les niet door, dan krijg je je geld terug.</p>'
 in_bestand "2026-12-11, nee: de uitkomst" "$KN" "Deze les gaat niet door. Heb je betaald, dan krijg je je geld terug."
 niet_in_bestand "2026-12-11, nee: geen knop" "$KN" 'href="https://example.org/ts-nee"'
 # De wachter zelf, op elke nagebootste bouw. Op de echte site komt zo'n bouw nooit:
