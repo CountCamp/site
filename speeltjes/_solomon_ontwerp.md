@@ -303,7 +303,7 @@ Woordenlijst NL → EN, met de bron van de Engelse term:
 | toegift | encore | |
 | uitwerking | worked solution | |
 | Kijk na | Check | |
-| verschil in verschil | difference in differences | de gangbare Engelse term |
+| verschil in verschil | difference in difference (enkelvoud) | ~~difference in differences, de gangbare Engelse term~~: ingetrokken 17-12-2026 (spoor links_repareren, op voorstel van de anglist). Het Engelse boek koos voor H10 het enkelvoud, de titel is de formule (`countcamp_lab/boek/en/LEESMIJ.md` r521–531), en het speeltje linkt sinds die dag naar dat hoofdstuk; het meervoud zette in één regel twee termen naast elkaar. |
 | regressiegewicht | regression weight (één keer: *the regression coefficient*) | Bens woord; de testlezer kent *coefficient* |
 | de schakelaars | the switches (één keer: *dummy variables, in textbook words*) | Bens beeld; de testlezer kent *dummy variables* |
 | eraf halen | take away | testlezer: *take off* is Brits-informeel en leest voor een Amerikaan als *verwijderen* |
