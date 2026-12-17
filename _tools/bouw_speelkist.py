@@ -76,9 +76,18 @@ BROERTJES = ["r", "jasp", "spss"]
 # countcamp_lab/boek/04_speeltjes/_vertaal_speeltjes_en.py. Het paar met de
 # Nederlandse kopie staat in _tools/taalparen.tsv (los), zodat beide kanten hier
 # hun knopje krijgen.
+# Spoor speeltjes_en (lab, merge 040e475e2, 17-12-2026): de zeven waar Engelse
+# bladzijden al naar wezen. De namen spiegelen de Nederlandse kistnamen (C).
 EN_KIST = {
     "olifantengeheugen_en.html":   "en/toys/elephants-memory.html",
     "w4_schud_correlatie_en.html": "en/toys/shuffle-correlation.html",
+    "h3_grabbel_en.html":          "en/toys/lucky-dip.html",
+    "w6_trek_interval_en.html":    "en/toys/draw-again.html",
+    "w6_p_planten_en.html":        "en/toys/shuffle-labels.html",
+    "w6_schud_verschil_en.html":   "en/toys/shuffle-difference.html",
+    "s2_schud_tabel_en.html":      "en/toys/shuffle-table.html",
+    "w12_schud_odds_en.html":      "en/toys/shuffle-odds.html",
+    "dummy_speeltje_en.html":      "en/toys/starting-point.html",
 }
 
 TERUG = re.compile(
