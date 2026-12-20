@@ -9,7 +9,8 @@ Dat kunnen we niet 1-op-1 in de countcamp_site-repo plakken, om drie redenen:
 
   1. Quarto negeert mappen die met `_` beginnen (`_common/`) en de map `site_libs/`
      wordt niet als project-bron meegekopieerd. → hernoemen naar `common/` en `libs/`
-     en alle verwijzingen herschrijven.
+     en alle verwijzingen herschrijven -- wat de browser laadt, niet wat de lezer
+     leest (zie ALLEEN_PADEN).
   2. De werkboek-render bevat per hoofdstuk één REDUNDANTE, gigantische
      `<link href="data:text/html,...">` tag (een volledig HTML-document
      url-encoded ingebakken; ballast die cumulatief groeit tot ~70 MB/hoofdstuk).
@@ -182,10 +183,79 @@ def strip_other_formats(text: str) -> tuple[str, int]:
     return text, n
 
 
-def rewrite_refs(text: str) -> str:
+# Welke hernoeming alleen in paden mag, niet in wat de lezer leest. Tot 20-12-2026
+# verving rewrite_refs elk "_common/" in de hele bladzij, ook in lezerstekst en code.
+# Het MVDA-oefenboek zei daardoor op 8 plekken common/R/ (bv. thema 2, in code: "Hij
+# komt uit ../common/R/venn.R"), terwijl de download-ZIP de map _common/ houdt: wie
+# dat overnam, kreeg in R "cannot open file". site_libs/ is Quarto's eigen map, die
+# naam schrijft geen auteur; die blijft overal hernoemd, zoals altijd.
+# Getoetst: _tools/tests/publish_refs_test.py.
+ALLEEN_PADEN = {"_common"}
+
+# Een tag of een heel <script>/<style>-blok. Binnen een tag tellen aanhalingstekens,
+# zodat een '>' in een attribuut de tag niet afsluit. Tekst tussen de tags blijft
+# buiten schot: daar staat wat de lezer ziet en kopieert, code incluis (in een
+# codeblok is elke '<' een &lt;, dus daar begint geen tag).
+_TAG = r"""<[A-Za-z](?:"[^"]*"|'[^']*'|[^'">])*>"""
+_BLOK_OF_TAG = re.compile(
+    rf"""(<(script|style)\b(?:"[^"]*"|'[^']*'|[^'">])*>)(.*?)(</\2\s*>)|{_TAG}""",
+    re.S | re.I)
+_ATTR = re.compile(r"""(\s)([^\s"'=<>/]+)(\s*=\s*)("[^"]*"|'[^']*'|[^\s"'>]+)""")
+_CSS_URL = re.compile(r"""(url\(\s*)([^)]*)(\))|(@import\s+)("[^"]*"|'[^']*')""", re.I)
+_JSON_PAD = re.compile(r'("(?:href|objectID|src|url)"\s*:\s*)("(?:[^"\\]|\\.)*")')
+
+
+def _tekst_attribuut(naam: str) -> bool:
+    """Een attribuut dat de lezer leest (of hoort), geen pad dat de browser laadt."""
+    naam = naam.lower()
+    return naam in {"alt", "title", "placeholder"} or naam.startswith("aria-")
+
+
+def _pad(s: str) -> str:
+    """Hernoem in een stuk dat alleen paden draagt. "_common/" alleen als mapnaam aan
+    het begin van een padstuk, dus niet in bv. "bron_common/"."""
     for old, new in RENAMES.items():
-        text = text.replace(old + "/", new + "/")
-    return text
+        if old in ALLEEN_PADEN:
+            s = re.sub(rf"(?<![\w.-]){re.escape(old)}/", new + "/", s)
+        else:
+            s = s.replace(old + "/", new + "/")
+    return s
+
+
+def _css(s: str) -> str:
+    """Alleen url(...) en @import "..." -- een commentaar laadt niets."""
+    return _CSS_URL.sub(lambda m: m.group(1) + _pad(m.group(2)) + m.group(3) if m.group(1)
+                        else m.group(4) + _pad(m.group(5)), s)
+
+
+def _tag(t: str) -> str:
+    return _ATTR.sub(lambda m: m.group(0) if _tekst_attribuut(m.group(2))
+                     else m.group(1) + m.group(2) + m.group(3) + _pad(m.group(4)), t)
+
+
+def rewrite_refs(text: str, soort: str = "html") -> str:
+    """Herschrijf verwijzingen naar de hernoemde mappen (RENAMES), alleen waar de
+    browser iets laadt: in een html-bladzij de attributen van elke tag (behalve
+    alt, title, placeholder en aria-*) en de binnenkant van <script> en <style>; in
+    css url(...) en @import; in json de waarden van href, objectID, src en url.
+    De hernoemingen buiten ALLEEN_PADEN (site_libs/) gaan overal, zoals vóór 20-12."""
+    for old, new in RENAMES.items():
+        if old not in ALLEEN_PADEN:
+            text = text.replace(old + "/", new + "/")
+    if not any(old + "/" in text for old in ALLEEN_PADEN):
+        return text
+    if soort == "css":
+        return _css(text)
+    if soort == "json":
+        return _JSON_PAD.sub(lambda m: m.group(1) + _pad(m.group(2)), text)
+
+    def blok_of_tag(m: re.Match) -> str:
+        if m.group(1) is None:
+            return _tag(m.group(0))
+        binnen = _css(m.group(3)) if m.group(2).lower() == "style" else _pad(m.group(3))
+        return _tag(m.group(1)) + binnen + m.group(4)
+
+    return _BLOK_OF_TAG.sub(blok_of_tag, text)
 
 
 def doelnaam(rel: str) -> str:
@@ -276,7 +346,7 @@ def bouw_nieuwe_stand(src: str, bouw: str, mag) -> tuple[list[tuple[str, str]], 
                 stripped_total += n
                 s, m = strip_other_formats(s)
                 formats_total += m
-            s = rewrite_refs(s)
+            s = rewrite_refs(s, fn.rsplit(".", 1)[1])
             if len(s) != orig or fn.endswith((".css", ".json")):
                 open(f, "w", encoding="utf-8").write(s)
     return sorted(weg.items()), stripped_total, formats_total
