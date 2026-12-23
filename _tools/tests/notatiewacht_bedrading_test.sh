@@ -4,6 +4,8 @@
 #
 #   bash _tools/tests/notatiewacht_bedrading_test.sh
 #   NAAR_BUITEN=<kreupele kopie> PUBLISH_YML=<…> PROEFDRUK_YML=<…> bash …   # mutatieproef
+#   ALLEEN_DE_DRAAD=1 bash …   # zonder deel X (de mutatieproef verminkt alleen de
+#                              # draad, niet de wachters; X kost per ronde ~20 s)
 #
 # Bedraad op 23-12-2026 (spoor notatiewacht_bedraden). De wachter zelf heeft zijn
 # eigen toets (notatiewacht_test.sh); deze meet de DRAAD, want een wachter die
@@ -204,43 +206,46 @@ LOS_PROEF="(op een proefweg houdt dit je niet tegen -- op --productie wel)"
 R="$(nep_repo repo_uit)"
 plant "$R" schoon
 draai "D1 schoon: --nakijken groen" 0 "$R" --nakijken
-telt  "   ... en de notatiewacht las de werkkopie" 1 "bladzijden gelezen: 2 in 1 vakken"
+telt  "D1a en de notatiewacht las de werkkopie" 1 "bladzijden gelezen: 2 in 1 vakken"
 plant "$R" bytes
 draai "D2 bytes: --nakijken HOUDT TEGEN" 1 "$R" --nakijken
-telt  "   ... met één rode poort: de tekenwacht" 1 "$ROOD_TEKEN"
-telt  "   ... en niet ook de notatiewacht (geen dubbel rood)" 0 "$ROOD_NOTATIE"
-telt  "   ... die zegt dat hij de bytes overlaat" 1 "bytes: niet meegeteld (--zonder-bytes)"
+telt  "D2a met één rode poort: de tekenwacht" 1 "$ROOD_TEKEN"
+telt  "D2b en niet ook de notatiewacht (geen dubbel rood)" 0 "$ROOD_NOTATIE"
+telt  "D2c die zegt dat hij de bytes overlaat" 1 "bytes: niet meegeteld (--zonder-bytes)"
 draai "D3 bytes: --productie HOUDT TEGEN, vóór de push" 1 "$R" --productie --droogloop
-telt  "   ... met 'Niet geleverd'" 1 "Niet geleverd."
-telt  "   ... en er werd niet geduwd" 0 "git push origin main"
+telt  "D3a met 'Niet geleverd'" 1 "Niet geleverd."
+telt  "D3b en er werd niet geduwd" 0 "git push origin main"
 draai "D4 bytes: --lokaal laat door, hardop" 0 "$R" --lokaal --droogloop
-telt  "   ... en zegt het" 1 "$ROOD_TEKEN"
+telt  "D4a en zegt het" 1 "$ROOD_TEKEN"
 plant "$R" dollar
 draai "D5 dollar, schakelaar uit: --nakijken groen" 0 "$R" --nakijken
-telt_re "   ... met de telling: 2 dollars op 1 bladzij, meldend" 1 '^ +dollar +2 +1 +TeX tussen dollars.*<-- meldt nog \(schakelaar uit\)$'
-telt_re "   ... en één voorbeeld, met de plek" 1 '^ +manuscript +2 +bv\. manuscript/h2\.html:[0-9]+ \[attr title\] .*»\$p\$«'
-telt  "   ... en zegt dat het nog meldt" 1 "MELDT NOG -- 2 keer dollar of sterretjes in zicht, op 1 bladzijden"
+telt_re "D5a met de telling: 2 dollars op 1 bladzij, meldend" 1 '^ +dollar +2 +1 +TeX tussen dollars.*<-- meldt nog \(schakelaar uit\)$'
+telt_re "D5b en één voorbeeld, met de plek" 1 '^ +manuscript +2 +bv\. manuscript/h2\.html:[0-9]+ \[attr title\] .*»\$p\$«'
+telt  "D5c en zegt dat het nog meldt" 1 "MELDT NOG -- 2 keer dollar of sterretjes in zicht, op 1 bladzijden"
 draai "D6 dollar, schakelaar uit: --productie gaat door tot de push" 0 "$R" --productie --droogloop
-telt  "   ... tot de push" 1 "[droogloop] git push origin main"
+telt  "D6a tot de push" 1 "[droogloop] git push origin main"
 
 R="$(nep_repo repo_aan)"
 if schakelaar_om "$R" > "$M/om_fout" 2>&1; then
   plant "$R" dollar
   draai "D7 dollar, schakelaar AAN: --nakijken HOUDT TEGEN" 1 "$R" --nakijken
-  telt  "   ... met één rode poort: de notatiewacht" 1 "$ROOD_NOTATIE"
-  telt  "   ... en niet de tekenwacht" 0 "$ROOD_TEKEN"
+  telt  "D7a met één rode poort: de notatiewacht" 1 "$ROOD_NOTATIE"
+  telt  "D7b en niet de tekenwacht" 0 "$ROOD_TEKEN"
   draai "D8 dollar, schakelaar AAN: --productie HOUDT TEGEN, vóór de push" 1 "$R" --productie --droogloop
-  telt  "   ... en er werd niet geduwd" 0 "git push origin main"
+  telt  "D8a en er werd niet geduwd" 0 "git push origin main"
+  # Zonder "|| { …; exit 1; }" stopt set -e de pers ook, maar zwijgend: wie de
+  # uitvoer leest, moet zien dat er niet geleverd is.
+  telt  "D8b met 'Niet geleverd'" 1 "Niet geleverd."
   draai "D9 dollar, schakelaar AAN: --lokaal laat door, hardop" 0 "$R" --lokaal --droogloop
-  telt  "   ... en zegt het" 1 "$LOS_PROEF"
+  telt  "D9a en zegt het" 1 "$LOS_PROEF"
   git -C "$R" switch -q -c proef
   draai "D10 dollar, schakelaar AAN: --proefdruk laat door, hardop" 0 "$R" --proefdruk --droogloop
-  telt  "   ... en zegt het" 1 "$LOS_PROEF"
+  telt  "D10a en zegt het" 1 "$LOS_PROEF"
   git -C "$R" switch -q main
   plant "$R" bytes
   draai "D11 bytes, schakelaar AAN: --nakijken HOUDT TEGEN" 1 "$R" --nakijken
-  telt  "   ... nog steeds met één rode poort" 1 "$ROOD_TEKEN"
-  telt  "   ... en niet ook de notatiewacht" 0 "$ROOD_NOTATIE"
+  telt  "D11a nog steeds met één rode poort" 1 "$ROOD_TEKEN"
+  telt  "D11b en niet ook de notatiewacht" 0 "$ROOD_NOTATIE"
 else
   zakt "D7-D11 kon de schakelaar in de nagemaakte repo niet omzetten" "$(cat "$M/om_fout")"
 fi
@@ -248,12 +253,15 @@ fi
 R="$(nep_repo repo_blind)"
 printf 'import sys; print("KON NIET KIJKEN -- nagemaakt"); sys.exit(3)\n' > "$R/_tools/notatiewacht.py"
 draai "D12 een notatiewacht die niet kan kijken: --nakijken HOUDT TEGEN" 1 "$R" --nakijken
-telt  "   ... en noemt het blind" 1 "De notatiewacht kon niet kijken"
+telt  "D12a en noemt het blind" 1 "De notatiewacht kon niet kijken"
 rm -f "$R/_tools/notatiewacht.py"
 draai "D13 geen notatiewacht: --nakijken HOUDT TEGEN" 1 "$R" --nakijken
-telt  "   ... en zegt dat het ONGEMETEN is" 1 "De notatiewacht zelf liep vast"
+telt  "D13a en zegt dat het ONGEMETEN is" 1 "De notatiewacht zelf liep vast"
 
 # ------------------------------------------------------------------ X --------
+if [ -n "${ALLEEN_DE_DRAAD:-}" ]; then
+  echo "X. overgeslagen (ALLEEN_DE_DRAAD) -- dit is geen volledige uitslag"
+else
 echo "X. geen gat tussen de twee bytewachters"
 vorm() {  # $1 = naam, $2 = body: beide wachters moeten rood zijn
   local d="$M/x$getoetst" t n
@@ -285,6 +293,7 @@ if [ "$t" = 0 ] && command grep -qE '^  bytes +0 +0 ' "$M/x_n" \
   ok "X0 op deze repo allebei 0 bytes ($(command grep -oE '[0-9]+ bladzijden gelezen' "$M/x_t"); notatiewacht: $(command grep -oE 'bladzijden gelezen: [0-9]+' "$M/x_n"))"
 else
   zakt "X0 op deze repo niet allebei 0 bytes (tekenwacht afloop $t)" "$(tail -2 "$M/x_t")" "$(command grep -E '^  bytes ' "$M/x_n")"
+fi
 fi
 
 echo
