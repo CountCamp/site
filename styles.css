@@ -1105,3 +1105,91 @@ main#quarto-document-content .cc-les h4.cc-rooster-kop {
   color: var(--cc-ink-soft);
   margin: 1.4rem 0;
 }
+
+/* ============================================================
+   VIDEOPAGINA: DE FILMKAARTEN — begin van dit blok
+   (23-12-2026, spoor videopagina, ronde 4): videos/index.qmd.
+   Ben, die avond, bij de bladzij met drie filmpjes onder elkaar: "de filmpje
+   op de pagina mogen kleiner qua frame zodat je wat meer overzicht ziet, twee
+   naast elkaar ofzo met tekst eronder."
+
+   ALLEEN OPMAAK, GEEN EIGEN KLEUR. Vlak en rand zijn die van de kaarten op de
+   voorpagina (--cc-card, --cc-line); er staat hier geen kleurcode. Zo hoeft
+   spoor kleur_migratie in dit blok niets te doen: verandert de kaartkleur,
+   dan volgt deze kaart vanzelf.
+
+   DE KAART IS DE SECTIE ZELF. In de bladzij staat één omhulling
+   (::::: {.cc-films}) om de drie koppen; Quarto maakt van elke kop een
+   <section id="..."> en die wordt hier de kaart. Zo staan de vaste ankers
+   (#sd-gezellig, #gemiddelde-nerd, #sd-nerd) nog precies waar ze stonden:
+   op de section, en die begint bovenaan de kaart.
+
+   DE VORM (variant A): het filmpje voor iedereen over de hele breedte, de
+   twee voor wiskundenerdjes naast elkaar eronder. De andere proef, B (2+1:
+   het gewone en het eerste nerdfilmpje naast elkaar, het tweede alleen
+   eronder), staat alleen als schermafdruk in ~/Documents/Ben_OS/_logs/
+   videopagina_r4/. Twee testlezers kozen allebei A:
+   "groot = begin hier, klein = extra"; bij B moesten ze de koppen lezen om
+   hun filmpje te vinden, lazen ze de losse derde kaart als "hier is iets
+   kwijt", en stonden "de verkeerde twee naast elkaar".
+
+   KOP, FILM, TEKST, in die volgorde, zoals in de bron. Eerst stond de film
+   bovenaan de kaart (order: -1, zodat de films in een rij op één hoogte
+   staan). Allebei de testlezers struikelden daarover: op het eerste scherm
+   zag je dan alleen het grote plaatje, een tabel met Σ en een wortel, en
+   geen woord dat zei welk filmpje dit was ("ik las dat als: dit is dus de
+   wiskundige"). Met de kop bovenaan staat die er wel.
+   De prijs: zijn de twee koppen in een rij niet even lang, dan staan de films
+   niet op één hoogte. Daarom twee kolommen pas vanaf 900 px. Gemeten
+   23-12-2026: van 900 tot 1280 px hebben beide nerdkoppen drie regels; op
+   800 en 768 px heeft het gemiddelde er vier, en zakt zijn film 27 à 28 px.
+   Op 768 px was zo'n halve film bovendien 317 px breed, smaller dan op een
+   telefoon van 375 px (319). Onder 900 px dus één kolom.
+
+   Geen schuif bij aanwijzen, anders dan .cc-card: de kaart zelf is geen link
+   (net als de lessen in de agenda, .cc-les).
+   ============================================================ */
+.cc-films {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem;
+  margin: 2.2rem 0 3rem;
+}
+.cc-films > section {
+  min-width: 0;
+  background: var(--cc-card);
+  border: 1px solid var(--cc-line);
+  border-radius: 8px;
+  padding: 1rem 1.2rem 1.2rem;
+}
+.cc-films > section:first-child { grid-column: 1 / -1; }
+/* De film van rand tot rand door de kaart (de negatieve marge is precies de
+   binnenruimte van de kaart), zodat hij de hele kaart breed is.
+   width: auto is nodig: Bootstraps .ratio zet width: 100%, en dan schoof de
+   negatieve marge de film alleen opzij (gemeten op 375 px: links op de rand,
+   maar nog steeds 289 px breed). */
+.cc-films > section > .quarto-video {
+  width: auto;
+  margin: 0.2rem -1.2rem 0.9rem;
+}
+/* Met main#quarto-document-content ervoor, zoals bij .cc-les: anders winnen
+   Quarto's regels voor een h2 (marge boven, streep eronder). */
+main#quarto-document-content .cc-films > section > h2 {
+  font-size: 1.2rem;
+  line-height: 1.35;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  border: 0;
+}
+.cc-films > section p {
+  font-size: 0.98rem;
+  line-height: 1.65;
+  margin-bottom: 0.9rem;
+}
+.cc-films > section p:last-child { margin-bottom: 0; }
+@media (max-width: 899.98px) {
+  .cc-films { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+  .cc-films > section { padding: 0.8rem 0.9rem 1rem; }
+  .cc-films > section > .quarto-video { margin: 0.2rem -0.9rem 0.8rem; }
+}
+/* VIDEOPAGINA: DE FILMKAARTEN — einde van dit blok */
