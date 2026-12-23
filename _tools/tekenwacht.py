@@ -27,6 +27,10 @@ Alleen bytes van 80 tot ff tellen: R schrijft alleen niet-ASCII zo, en met die g
 gaat hij nergens anders af. Gemeten op 23-12-2026 over 598 bladzijden: buiten
 manuscript/ nul treffers; elke hex-waarde toelaten gaf er 516, allemaal <dd>.
 Om dezelfde reden telt <dd> (de HTML-tag) nooit mee, ook ge-escaped niet.
+En een vijfde vorm, die geen bytes toont maar een teken stil vervangt:
+  'e'en      macOS maakt in een kale tekenset van é een 'e. Zo stond er in H3 sinds
+             17-12 "afgerond op 'e'en cijfer". Hij zoekt letter-apostrof-klinker-
+             letter buiten <script> en <style>: 1 treffer op 598 bladzijden, die in H3.
 
 WAT HIJ LEEST. Elke .html onder de wortel: wat in de repo staat en dus meegaat.
 Niet: .git, .claude (werkkopieën van zetters), _logs, .quarto, __pycache__,
@@ -39,9 +43,13 @@ AFLOOP (huisafspraak): 0 schoon · 1 minstens één bladzij met bytenotatie ·
 bladzij is niet te lezen). Bij 1 noemt hij per bladzij het aantal plekken, welk
 teken er had moeten staan en één plek met zijn omgeving.
 
-WAT DIT NIET DEKT. R in een kale tekenset kan een teken ook stil vervangen
-(macOS maakte van "één" in inline R 'e'en, 18-12-2026). Dat is geen bytenotatie
-en ziet deze wachter niet. Een teken dat R als ?  afdrukt ook niet.
+WAT DIT NIET DEKT. Van de stille vervangingen alleen de apostrof-vorm, want alleen
+die is gezien. Een ë die "e wordt, een à die `a wordt, een teken dat R als ?
+afdrukt: niet. Een vervanging aan het eind van een woord (caf'e) ook niet; het
+patroon wil een letter erna, anders gaat het af op elke Engelse apostrof.
+Andersom gaat hij WEL af op Franse elisie in lezerstekst (l'eau, d'ici); op de
+site stond die op 23-12 nergens. Komt hij, zet hem dan in <span lang="fr"> en
+laat deze wachter dat overslaan, of schrijf hem met ’ (U+2019).
 Getoetst door _tools/tests/tekenwacht_test.sh.
 """
 from __future__ import annotations
@@ -59,6 +67,28 @@ TOKEN = re.compile(r"&lt;" + _HEX + r"&gt;|<" + _HEX + r">|</" + _HEX + r">")
 # Een plek: tokens die direct op elkaar volgen (zo komt één teken in twee tot vier bytes).
 PLEK = re.compile(r"(?:(?:&lt;|</?)(?![dD][dD])[89a-fA-F][0-9a-fA-F](?:&gt;|>))+")
 UNICODE = re.compile(r"(?:&lt;|<)U\+([0-9A-Fa-f]{4,6})(?:&gt;|>)")
+# De stille vervanging: macOS maakt in een kale tekenset van é een 'e, dus van
+# "één" "'e'en" (H8 op 18-12, H3 op 17-12: "afgerond op 'e'en cijfer"). Alleen de
+# vorm letter-apostrof-klinker-letter, en buiten <script> en <style>. Gemeten op
+# 23-12-2026 over 598 bladzijden: 1 treffer (die in H3), elders 0. "zo'n", "auto's",
+# "'s avonds", "y'all" en "o'clock" vallen erbuiten (medeklinker of a na de apostrof).
+VERVANGING = re.compile(r"[a-z](?:&#39;|&#x27;|')[eiou][a-z]")
+
+
+def zonder_code(tekst: str) -> str:
+    """De tekst zonder <script>…</script> en <style>…</style>. Met find en niet met
+    een regex: <(script|style)\\b.*?</\\1> deed 9,5 s over de site (23-12-2026)."""
+    laag, stukken, i = tekst.lower(), [], 0
+    while True:
+        begin = [p for p in (laag.find("<script", i), laag.find("<style", i)) if p >= 0]
+        if not begin:
+            stukken.append(tekst[i:])
+            return " ".join(stukken)
+        a = min(begin)
+        eind = laag.find("</script" if laag.startswith("<script", a) else "</style", a)
+        stukken.append(tekst[i:a])
+        sluit = laag.find(">", eind) if eind >= 0 else -1
+        i = len(tekst) if sluit < 0 else sluit + 1
 
 
 def lees_teken(stuk: str) -> str:
@@ -88,6 +118,14 @@ def bekijk(tekst: str):
         k = f"{t} (U+{ord(t):04X}, als <U+...>)"
         tekens[k] = tekens.get(k, 0) + 1
         eerste = eerste or m
+    tekst_zonder_code = zonder_code(tekst)
+    for m in VERVANGING.finditer(tekst_zonder_code):
+        plekken += 1
+        k = "stille vervanging (apostrof voor een klinker: 'e'en waar één hoort)"
+        tekens[k] = tekens.get(k, 0) + 1
+        if not eerste:
+            # De plek in de tekst zonder code; de omgeving komt dan ook daaruit.
+            tekst, eerste = tekst_zonder_code, m
     # Een losse sluittag zonder plek ervoor is ook bytenotatie; tel hem dan alsnog.
     if plekken == 0:
         m = TOKEN.search(tekst)
@@ -137,9 +175,10 @@ def main() -> int:
         print(f"tekenwacht: BLIND — geen enkele .html onder {wortel}; niets gelezen is niet schoon.")
         return 3
     if not fout:
-        print(f"tekenwacht: {gelezen} bladzijden gelezen, geen bytenotatie (<e2>, &lt;e2&gt;, <U+2212>).")
+        print(f"tekenwacht: {gelezen} bladzijden gelezen, geen bytenotatie (<e2>, &lt;e2&gt;, <U+2212>) "
+              f"en geen stille vervanging ('e'en).")
         return 0
-    print(f"tekenwacht: {len(fout)} van {gelezen} bladzijden dragen bytes waar een teken hoort:")
+    print(f"tekenwacht: {len(fout)} van {gelezen} bladzijden dragen bytes of een vervangen teken waar een teken hoort:")
     for rel, plekken, tekens, omgeving in fout:
         welke = ", ".join(f"{n}× {t}" for t, n in sorted(tekens.items(), key=lambda kv: -kv[1]))
         print(f"  {rel}: {plekken} plek(ken) — {welke}")

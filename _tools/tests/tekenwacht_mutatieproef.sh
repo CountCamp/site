@@ -70,6 +70,12 @@ proef "submappen worden niet gelezen" wacht "B7" \
   's.replace("        mappen[:] = sorted(", "        mappen[:] = [] and sorted(")'
 proef "een losse sluittag telt niet" wacht "B8" \
   's.replace("            plekken, eerste = 1, m\n", "            pass\n").replace("            tekens[\"losse bytetag\"] = 1\n", "")'
+proef "de stille vervanging 'e'en wordt niet gezocht" wacht "B10" \
+  's.replace("    for m in VERVANGING.finditer(zonder_code):", "    for m in []:")'
+proef "JavaScript telt mee bij de stille vervanging" wacht "A5" \
+  's.replace("    tekst_zonder_code = zonder_code(tekst)", "    tekst_zonder_code = tekst")'
+proef "een a na de apostrof telt ook (y-apostrof-all)" wacht "A5" \
+  's.replace("(?:&#39;|&#x27;|'"'"')[eiou][a-z]", "(?:&#39;|&#x27;|'"'"')[aeiou][a-z]")'
 proef "niets gelezen heet schoon" wacht "C2" \
   's.replace("    if gelezen == 0:\n", "    if False:\n")'
 proef "een onleesbare bladzij wordt overgeslagen" wacht "C3" \

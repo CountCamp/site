@@ -10,15 +10,17 @@
 # renderde op 17-12 in een kale tekenset, en R zette <e2><88><92>0.6 op de site waar
 # −0.6 hoort. Wat deze toets eist, in vier delen:
 #
-#   A. SCHOON IS SCHOON. Echte tekens (− × – ² ≤ ’ é), de HTML-tag <dd> (ook
-#      ge-escaped, in een codevoorbeeld), minified JavaScript met <16>, en een
+#   A. SCHOON IS SCHOON. De echte repo; echte tekens (− × – ² ≤ ’ é), de HTML-tag
+#      <dd> (ook ge-escaped, in een codevoorbeeld), minified JavaScript met <16>,
+#      gewone apostroffen (zo'n, auto's, o'clock) en 'e' in JavaScript, en een
 #      kapotte bladzij in bouwuitvoer of werkruimte (_site/, _logs/, .claude/):
 #      afloop 0.
 #   B. HIJ BIJT, op elke gedaante die op de site stond: het ge-escapete minteken in
 #      een formule, de rauwe <e2>-tag die de browser inslikt, het maalteken, de
-#      <U+2212>-vorm (ge-escaped en rauw), een bladzij diep in een submap, en de
-#      echte h1.html van site-commit 7e0e1cd6. Afloop 1, en hij noemt de bladzij en
-#      het teken dat er had moeten staan.
+#      <U+2212>-vorm (ge-escaped en rauw), een bladzij diep in een submap, de
+#      stille vervanging 'e'en uit H3, en de echte h1.html van site-commit
+#      7e0e1cd6. Afloop 1, en hij noemt de bladzij en het teken dat er had moeten
+#      staan.
 #   C. HIJ ZEGT NIET "SCHOON" ALS HIJ NIET KEEK. Een map die niet bestaat, een map
 #      zonder .html, een bladzij die niet te lezen is: afloop 3, nooit 0.
 #   D. DE BEDRADING. naar_buiten.sh roept hem blokkerend aan op --nakijken en
@@ -71,6 +73,7 @@ nep() {  # $1 = naam, $2 = extra body -> pad
 }
 
 echo "== A. schoon is schoon"
+zaak "A0 de echte repo" 0 wacht .
 R="$(nep schoon)"
 zaak "A1 echte tekens en een <dd>-tag" 0 wacht "$R"
 in_uitvoer "A1 en hij zegt hoeveel hij las" "1 bladzijden gelezen, geen bytenotatie"
@@ -84,6 +87,8 @@ for sub in _site/manuscript _site_en _logs .claude/worktrees/x .quarto; do
   printf '<p>&lt;e2&gt;&lt;88&gt;&lt;92&gt;0.6</p>\n' > "$R/$sub/kapot.html"
 done
 zaak "A4 kapotte bladzijden alleen in bouwuitvoer en werkruimte" 0 wacht "$R"
+R="$(nep apostrof "<p>zo&#39;n auto's, 's avonds, y'all, it's five o'clock, rock'n'roll, m'n z'n d'r</p><script>var t=\"l'eau d'ici\"; k='e'+'en';</script>")"
+zaak "A5 gewone apostroffen, en l'eau in JavaScript" 0 wacht "$R"
 
 echo "== B. hij bijt"
 R="$(nep formule '<p><span class="math inline">\(1.0 - 1.6 = &lt;e2&gt;&lt;88&gt;&lt;92&gt;0.6\)</span></p>')"
@@ -108,6 +113,9 @@ zaak "B7 een kapotte bladzij diep in een submap" 1 wacht "$R"
 in_uitvoer "B7 en hij noemt het pad" "en/book/deel/x.html"
 R="$(nep sluit '<p>tekst</e2></p>')"
 zaak "B8 alleen een losse sluittag </e2>" 1 wacht "$R"
+R="$(nep vervangen '<p>bij groen en bordeaux afgerond op &#39;e&#39;en cijfer achter de punt</p>')"
+zaak "B10 stille vervanging: 'e'en waar één hoort (H3, 17-12)" 1 wacht "$R"
+in_uitvoer "B10 en hij noemt het" "stille vervanging"
 R="$M/echt"; mkdir -p "$R/manuscript"
 if git show 7e0e1cd6:manuscript/h1.html > "$R/manuscript/h1.html" 2>"$M/git_fout"; then
   zaak "B9 de echte h1.html van site-commit 7e0e1cd6 (17-12-2026)" 1 wacht "$R"
