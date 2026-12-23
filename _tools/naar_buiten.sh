@@ -405,6 +405,8 @@ oefenwijzer_nakijken() {   # $1 = blokkerend | melden
 # Zelfde afweging als hierboven: rood kan hij alleen worden door een echte fout
 # (gemeten 23-12: buiten de kapotte hoofdstukken nul treffers op 598 bladzijden).
 # Getoetst in _tools/tests/tekenwacht_test.sh.
+# In deze pers is hij de ENIGE die bytes leest: notatie_nakijken hieronder slaat ze
+# over (--zonder-bytes), zodat één fout één rode poort geeft.
 tekens_nakijken() {   # $1 = blokkerend | melden
   local streng="$1" code=0
   python3 "$HIER/_tools/tekenwacht.py" | sed 's/^/  /' || code=$?
@@ -418,6 +420,44 @@ tekens_nakijken() {   # $1 = blokkerend | melden
     *) echo "  De tekenwacht zelf liep vast (afloopcode $code). Wat hij had moeten"
        echo "  meten is dus ONGEMETEN -- dit zegt niets over de bladzijden."
        echo "  Staat _tools/tekenwacht.py er, en draait hij los?" ;;
+  esac
+  if [ "$streng" = blokkerend ]; then return 1; fi
+  echo "  (op een proefweg houdt dit je niet tegen -- op --productie wel)"
+  return 0
+}
+
+# ---- geen kapotte notatie in wat een lezer ziet -------------------------
+# Ben, 23-12-2026: "Er moet even goed gescanned worden, wat er mis gaat soms met
+# notatie". De scan van die avond (spoor notatie_scan) vond naast de bytes een
+# tweede soort die live stond: TeX en markdown letterlijk in een title, aria-label
+# of alt. Een tooltip "Een $p$ opzoeken in de $F$-tabel" (MVDA), een schermlezer die
+# bij elke bladerknop van GGZ-VS "De sterretje p sterretje-waarde" voorleest.
+# _tools/notatiewacht.py leest wat een lezer ziet. Hier leest hij de WERKKOPIE
+# (--repo: dezelfde bladzijden als tekenwacht.py, geen bouw nodig) en laat hij de
+# bytes aan tekens_nakijken hierboven (--zonder-bytes). In de Actions leest hij de
+# bouw, mét bytes, want daar draait tekenwacht niet.
+# WAT HIER ROOD KAN WORDEN, beslist de wachter zelf: dollar en sterretjes blokkeren
+# pas als DOLLAR_EN_STERRETJES_BLOKKEREN in _tools/notatiewacht.py op True staat. Tot
+# dan meldt hij ze -- telling per vak, één voorbeeld, afloop 0 -- en houdt deze poort
+# alleen tegen als de wachter niet kon kijken. Met opzet geen eigen schakelaar of
+# `|| true` hier: dan moest C hem op drie plekken omzetten (hier en in de twee
+# Actions), en een `|| true` liet in de Actions ook de bytes door.
+# Blokkerend op --nakijken en --productie, meldend op de proefwegen, zoals
+# tekens_nakijken. Getoetst in _tools/tests/notatiewacht_bedrading_test.sh.
+notatie_nakijken() {   # $1 = blokkerend | melden
+  local streng="$1" code=0
+  python3 "$HIER/_tools/notatiewacht.py" --repo --zonder-bytes | sed 's/^/  /' || code=$?
+  if [ "$code" -eq 0 ]; then return 0; fi
+  case "$code" in
+    1) echo "  Er staat kapotte notatie in wat een lezer ziet (de plekken staan hierboven):"
+       echo "  TeX tussen dollars of markdown-sterretjes die niets tekenen, meestal in een"
+       echo "  title of aria-label. Herstellen in de bron van het boek, niet in de HTML:"
+       echo "  een kadertitel als kopje in het kader, een paginatitel zonder opmaak." ;;
+    3) echo "  De notatiewacht kon niet kijken. Dat is geen schone uitslag maar"
+       echo "  een blinde: stilte betekent ongeldig, nooit goed." ;;
+    *) echo "  De notatiewacht zelf liep vast (afloopcode $code). Wat hij had moeten"
+       echo "  meten is dus ONGEMETEN -- dit zegt niets over de bladzijden."
+       echo "  Staat _tools/notatiewacht.py er, en draait hij los?" ;;
   esac
   if [ "$streng" = blokkerend ]; then return 1; fi
   echo "  (op een proefweg houdt dit je niet tegen -- op --productie wel)"
@@ -552,6 +592,7 @@ case "$WEG" in
   perswacht_nakijken   blokkerend || code=1
   oefenwijzer_nakijken blokkerend || code=1
   tekens_nakijken      blokkerend || code=1
+  notatie_nakijken     blokkerend || code=1
   echo
   if [ "$code" = 0 ]; then
     echo "Alle poorten staan groen. --productie zou hierop niet struikelen."
@@ -573,6 +614,7 @@ case "$WEG" in
   perswacht_nakijken melden
   oefenwijzer_nakijken melden
   tekens_nakijken melden
+  notatie_nakijken melden
   doe bash _spooksite/maak_banner.sh "lokale proefdruk" "tak $(huidige_tak)"
   if [ -z "$DROOG" ]; then
     # Niet ter plaatse: Quarto loopt dan de hele map af, ook .claude/worktrees/
@@ -606,6 +648,7 @@ case "$WEG" in
   namen_nakijken melden "$(nog_te_pushen)"
   oefenwijzer_nakijken melden
   tekens_nakijken melden
+  notatie_nakijken melden
   [ "$TAK" != main ] || { echo "STOP: main is de echte site, niet een proefdruk."; echo "  Maak eerst een tak: git switch -c <naam>"; exit 1; }
   git rev-parse --verify --quiet "$TAK" >/dev/null || { echo "STOP: tak '$TAK' bestaat niet"; exit 1; }
   if [ -n "$(git status --porcelain)" ]; then
@@ -663,6 +706,7 @@ case "$WEG" in
   perswacht_nakijken blokkerend   || { echo "  Niet geleverd."; exit 1; }
   oefenwijzer_nakijken blokkerend || { echo "  Niet geleverd."; exit 1; }
   tekens_nakijken blokkerend      || { echo "  Niet geleverd."; exit 1; }
+  notatie_nakijken blokkerend     || { echo "  Niet geleverd."; exit 1; }
   echo
   echo "  dan bouwen en controleren dat dit géén proefdruk is:"
   if [ -z "$DROOG" ]; then

@@ -18,6 +18,9 @@
 # (_tools/commentaarwacht.py) op de gebouwde _site/. Rood = er gaat niets live.
 # Daarvóór ook, sinds 24-11-2026: de namenwacht (_tools/namenwacht.py) op de
 # bestanden van de repo zelf. Rood = er gaat niets live.
+# Na de commentaarwacht, sinds 23-12-2026 (spoor notatiewacht_bedraden): de
+# notatiewacht (_tools/notatiewacht.py) op de gebouwde _site/. Rood (bytes; dollar
+# en sterretjes pas als de schakelaar in de wachter om staat) = er gaat niets live.
 # En als laatste, sinds 24-11-2026 (spoor sitemap_canoniek): de sitemapwacht
 # (_tools/sitemapwacht.py --echt) op de gebouwde _site/. Rood = er gaat niets live.
 #
@@ -145,6 +148,21 @@ jobs:
         # Sinds 24-11-2026 ook rood bij 'werknotities' / 'work notes' in wat een
         # bezoeker ziet (Ben: "we doen geen werk notities meer").
         run: python3 _tools/commentaarwacht.py
+
+      - name: Notatiewacht
+        # Ben, 23-12-2026: "Er moet even goed gescanned worden, wat er mis gaat soms met
+        # notatie" -- na <e2><88><92>0.6 waar −0.6 hoort, in H1 van het live boek. Leest
+        # de GEBOUWDE _site/ na: wat een lezer ziet, ook in title, alt en aria-label.
+        # Hier is hij de enige die bytes leest (de tekenwacht draait in naar_buiten.sh,
+        # niet hier), en hij ziet ook wat deze bouw uit een .qmd maakt.
+        # In fasen: bytes houden nu tegen; dollar en sterretjes ($p$, *d* in een
+        # tooltip) melden alleen -- telling per boek in dit logboek, afloop 0 -- tot
+        # DOLLAR_EN_STERRETJES_BLOKKEREN in _tools/notatiewacht.py op True staat. Die
+        # schakelaar staat in de wachter en niet hier, zodat één regel alle drie de
+        # persen omzet; en dus geen `|| true`, want dat liet ook de bytes door.
+        # Afloop 1 = een blokkerende vondst, 3 = niet gekeken; allebei rood, en dan gaat
+        # er niets live.
+        run: python3 _tools/notatiewacht.py
 
       - name: Sitemapwacht
         # Ben, 24-11-2026: "Sitemap + dubbele adressen". De bouw schrijft
