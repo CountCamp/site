@@ -104,8 +104,13 @@ HTML
 plant "B2 bytes rauw in een tabelcel, leidende byte ingeslikt (H1 r3257)" bytes <<'HTML'
 <table><tr><td>glans (0<e2><80><93>100)</td><td><e2><88><92>110</td></tr></table>
 HTML
-plant "B3 <U+2212> in R-uitvoer" bytes <<'HTML'
+plant "B3 <U+2212> rauw in R-uitvoer (de browser slikt hem in: 0.6 waar −0.6 staat)" bytes <<'HTML'
 <pre><code>[1] <U+2212>0.6</code></pre>
+HTML
+# De gewone vorm: knitr zet R-uitvoer ge-escaped in de bladzij, dus alleen wie de
+# tekst van een codeblok leest ziet hem (de mutatieproef vond dat B3 dit niet dekte).
+plant "B3b bytes ge-escaped in R-uitvoer" bytes <<'HTML'
+<div class="cell-output"><pre><code>[1] &lt;e2&gt;&lt;88&gt;&lt;92&gt;0.6</code></pre></div>
 HTML
 plant "B4 een é die helemaal verdwijnt (<c3><a9>)" bytes <<'HTML'
 <p>afgerond op <c3><a9>n cijfer</p>
