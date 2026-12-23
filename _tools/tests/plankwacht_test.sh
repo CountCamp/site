@@ -745,6 +745,8 @@ printf 'print("variabelenwacht - nagemaakt, alles in orde")\n' > "$T7/_tools/var
 printf 'print("perswacht - nagemaakt, schoon")\n' > "$T7/_tools/perswacht.py"
 # Sinds 5-12-2026 ook de oefenwijzer (zijn eigen toets: oefenwijzer_test.py).
 printf 'print("oefenwijzer - nagemaakt, geen zakker in een regel die blokkeert")\n' > "$T7/_tools/oefenwijzer.py"
+# Sinds 23-12-2026 ook de tekenwacht (zijn eigen toets: tekenwacht_test.sh).
+printf 'print("tekenwacht - nagemaakt, geen bytenotatie")\n' > "$T7/_tools/tekenwacht.py"
 # Eén echte bladzij mét teller, zodat de tellerwachter hier groen staat omdat
 # hij iets ZAG en niet omdat er niets te zien was.
 mkdir -p "$T7/oefenboeken/geteld"

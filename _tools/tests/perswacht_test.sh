@@ -421,6 +421,8 @@ nep_repo() {  # $1 = naam -> een git-werkkopie met naar_buiten.sh en een schoon 
   cp "$PERSWACHT" "$r/_tools/perswacht.py"
   # Sinds 5-12-2026 ook de oefenwijzer (zijn eigen toets: oefenwijzer_test.py).
   printf 'print("oefenwijzer - nagemaakt, geen zakker in een regel die blokkeert")\n' > "$r/_tools/oefenwijzer.py"
+  # Sinds 23-12-2026 ook de tekenwacht (zijn eigen toets: tekenwacht_test.sh).
+  printf 'print("tekenwacht - nagemaakt, geen bytenotatie")\n' > "$r/_tools/tekenwacht.py"
   cp "$PW_MAP/perswacht_soorten.tsv" "$PW_MAP/perswacht_regels.tsv" "$r/_tools/"
   printf '<html><head><title>p</title></head><body>schoon</body></html>\n' > "$r/oefenboeken/proefboek/index.html"
   git -C "$r" init -q && git -C "$r" add -A

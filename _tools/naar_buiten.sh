@@ -393,6 +393,37 @@ oefenwijzer_nakijken() {   # $1 = blokkerend | melden
   return 0
 }
 
+# ---- geen bytes waar een teken hoort -----------------------------------
+# Ben zag het op 23-12-2026 zelf: in tabel 1.2 van manuscript/h1.html stond
+# <e2><88><92>0.6 waar −0.6 hoort. De boekpers had op 17-12 gerenderd in een kale
+# tekenset (LC_CTYPE=C), en R drukt een minteken, × of – dan af als zijn bytes.
+# Zeven hoofdstukken gingen zo door lever.sh --push, deze poort, de Action en de
+# live-controle: alles groen, want niets keek naar wát er op de bladzij stond.
+# _tools/tekenwacht.py leest elke .html in de repo (geen bouw nodig) en zoekt de
+# bytenotatie in alle gedaanten die hij aanneemt: ge-escaped (&lt;e2&gt;), als
+# rauwe tag die de browser inslikt (<e2>), en als <U+2212>.
+# Zelfde afweging als hierboven: rood kan hij alleen worden door een echte fout
+# (gemeten 23-12: buiten de kapotte hoofdstukken nul treffers op 598 bladzijden).
+# Getoetst in _tools/tests/tekenwacht_test.sh.
+tekens_nakijken() {   # $1 = blokkerend | melden
+  local streng="$1" code=0
+  python3 "$HIER/_tools/tekenwacht.py" | sed 's/^/  /' || code=$?
+  if [ "$code" -eq 0 ]; then return 0; fi
+  case "$code" in
+    1) echo "  Er staan bytes waar een teken hoort (de bladzijden staan hierboven): die zijn"
+       echo "  gerenderd in een tekenset zonder UTF-8. Herstellen: pers ze opnieuw. De boekpers"
+       echo "  (lab boek/publiceer.sh, ook via lever.sh) kiest sinds 18-12-2026 zelf UTF-8." ;;
+    3) echo "  De tekenwacht kon niet kijken. Dat is geen schone uitslag maar"
+       echo "  een blinde: stilte betekent ongeldig, nooit goed." ;;
+    *) echo "  De tekenwacht zelf liep vast (afloopcode $code). Wat hij had moeten"
+       echo "  meten is dus ONGEMETEN -- dit zegt niets over de bladzijden."
+       echo "  Staat _tools/tekenwacht.py er, en draait hij los?" ;;
+  esac
+  if [ "$streng" = blokkerend ]; then return 1; fi
+  echo "  (op een proefweg houdt dit je niet tegen -- op --productie wel)"
+  return 0
+}
+
 # ---- de GEBOUWDE site: elke bladzij precies één teller, of geen ---------
 # `tellers_nakijken` hierboven leest de BRONNEN van de bijlagen. Sinds
 # 14-11-2026 (spoor teller2; ontworpen 9-10, spoor teller) zet de bouw zelf de
@@ -520,6 +551,7 @@ case "$WEG" in
   namen_nakijken       blokkerend "$(nog_te_pushen)" || code=1
   perswacht_nakijken   blokkerend || code=1
   oefenwijzer_nakijken blokkerend || code=1
+  tekens_nakijken      blokkerend || code=1
   echo
   if [ "$code" = 0 ]; then
     echo "Alle poorten staan groen. --productie zou hierop niet struikelen."
@@ -540,6 +572,7 @@ case "$WEG" in
   namen_nakijken melden "$(nog_te_pushen)"
   perswacht_nakijken melden
   oefenwijzer_nakijken melden
+  tekens_nakijken melden
   doe bash _spooksite/maak_banner.sh "lokale proefdruk" "tak $(huidige_tak)"
   if [ -z "$DROOG" ]; then
     # Niet ter plaatse: Quarto loopt dan de hele map af, ook .claude/worktrees/
@@ -572,6 +605,7 @@ case "$WEG" in
   variabelen_nakijken melden
   namen_nakijken melden "$(nog_te_pushen)"
   oefenwijzer_nakijken melden
+  tekens_nakijken melden
   [ "$TAK" != main ] || { echo "STOP: main is de echte site, niet een proefdruk."; echo "  Maak eerst een tak: git switch -c <naam>"; exit 1; }
   git rev-parse --verify --quiet "$TAK" >/dev/null || { echo "STOP: tak '$TAK' bestaat niet"; exit 1; }
   if [ -n "$(git status --porcelain)" ]; then
@@ -628,6 +662,7 @@ case "$WEG" in
   namen_nakijken blokkerend origin/main..main || { echo "  Niet geleverd."; exit 1; }
   perswacht_nakijken blokkerend   || { echo "  Niet geleverd."; exit 1; }
   oefenwijzer_nakijken blokkerend || { echo "  Niet geleverd."; exit 1; }
+  tekens_nakijken blokkerend      || { echo "  Niet geleverd."; exit 1; }
   echo
   echo "  dan bouwen en controleren dat dit géén proefdruk is:"
   if [ -z "$DROOG" ]; then

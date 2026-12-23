@@ -60,6 +60,9 @@ nep_basis() {  # $1 = naam -> maakt de repo, geeft het pad terug
   # Sinds 5-12-2026 een ACHTSTE: de oefenwijzer (wegwijzers naar de oefenboeken).
   # Zelfde reden; zijn eigen toets is oefenwijzer_test.py.
   printf 'print("oefenwijzer - nagemaakt, geen zakker in een regel die blokkeert")\n' > "$r/_tools/oefenwijzer.py"
+  # Sinds 23-12-2026 een NEGENDE: de tekenwacht (bytes waar een teken hoort).
+  # Zelfde reden; zijn eigen toets is tekenwacht_test.sh.
+  printf 'print("tekenwacht - nagemaakt, geen bytenotatie")\n' > "$r/_tools/tekenwacht.py"
   echo "$r"
 }
 
