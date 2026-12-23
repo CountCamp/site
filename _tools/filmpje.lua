@@ -88,18 +88,18 @@ return {
     if titel == "" then
       quarto.log.warning("filmpje: '" .. id .. "' heeft geen titel. Zet er titel=\"...\" bij; "
         .. "die leest een schermlezer voor.")
-      return kaart("Dit filmpje heeft nog geen titel.", "FILMPJE_TITEL_NOG_KIEZEN", context)
+      return kaart("Dit filmpje heeft nog geen titel voor de schermlezer.", "FILMPJE_TITEL_NOG_KIEZEN", context)
     end
 
     if id:match("^YT_[A-Z0-9_]+$") and #id ~= 11 then
-      return kaart("Dit filmpje staat nog niet online.", id .. "_NOG_KIEZEN", context)
+      return kaart("Dit filmpje staat hier nog niet.", id .. "_NOG_KIEZEN", context)
     end
 
     if not (#id == 11 and id:match("^[A-Za-z0-9_-]+$")) then
       quarto.log.warning("filmpje: '" .. id .. "' is geen YouTube-ID. Zet alleen de 11 tekens na "
-        .. "youtu.be/ of watch?v= neer, of laat het merk (YT_...) staan zolang het filmpje "
-        .. "nog niet online is.")
-      return kaart("Dit filmpje staat nog niet goed in de bron.", "FILMPJE_ONLEESBAAR_NOG_KIEZEN", context)
+        .. "youtu.be/ of watch?v= neer, of laat het merk (YT_...) staan zolang het ID er "
+        .. "nog niet is.")
+      return kaart("Wat hier in de bron staat, is geen YouTube-ID.", "FILMPJE_ONLEESBAAR_NOG_KIEZEN", context)
     end
 
     return blok(

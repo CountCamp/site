@@ -154,10 +154,10 @@ def main() -> int:
         if m in UITLEG:
             print(f"  {m}: {UITLEG[m]}")
         elif m.startswith("YT_"):
-            # Een filmpje dat nog niet online staat (23-12-2026, spoor videopagina):
+            # Een filmpje zonder YouTube-ID (23-12-2026, spoor videopagina):
             # het merk zet _tools/filmpje.lua, zie de kop daarvan.
-            print(f"  {m}: dit filmpje staat nog niet online. Zet na het uploaden zijn "
-                  f"YouTube-ID in plaats van {m[:-len('_NOG_KIEZEN')]} in videos/index.qmd.")
+            print(f"  {m}: dit filmpje heeft op de site nog geen YouTube-ID. Zet na het "
+                  f"uploaden zijn ID in plaats van {m[:-len('_NOG_KIEZEN')]} in videos/index.qmd.")
     if not streng:
         print("  Een proefdruk mag dit laten zien; een echte bouw zakt hierop.")
         return 0

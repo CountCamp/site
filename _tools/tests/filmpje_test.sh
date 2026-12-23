@@ -81,7 +81,7 @@ bladzij wacht '{{< filmpje YT_PROEF_FILM titel="Proeffilm" >}}'
 if bouw wacht; then ok "de bladzij met een merk bouwt"; else zakt "de bladzij met een merk bouwt niet"; tail -8 "$M/bouw_wacht" | sed 's/^/          /'; fi
 H="$P/_site/videos/wacht.html"
 in_bestand "de kaart draagt het merk YT_PROEF_FILM_NOG_KIEZEN" "$H" "YT_PROEF_FILM_NOG_KIEZEN"
-in_bestand "de kaart zegt het in gewone taal" "$H" "Dit filmpje staat nog niet online."
+in_bestand "de kaart zegt het in gewone taal" "$H" "Dit filmpje staat hier nog niet."
 in_bestand "de kaart is even groot als een speler (ratio-16x9)" "$H" 'class="quarto-video ratio ratio-16x9 cc-filmpje-wacht"'
 niet_in_bestand "geen speler zolang het merk er staat" "$H" "<iframe"
 getoetst=$((getoetst + 1))
