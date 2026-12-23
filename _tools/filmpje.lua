@@ -29,9 +29,20 @@ Wat het doet
   <MERK>_NOG_KIEZEN erin. Dat merk ziet _tools/invulwacht.py in de gebouwde
   site: een proefdruk laat hem door en noemt hem, een echte bouw zakt erop. Zo
   kan de bladzij niet live gaan met een lege plek waar een film hoort.
-- Eerste argument is een YouTube-ID (11 tekens: letters, cijfers, - en _): de
-  speler, op youtube-nocookie.com, in dezelfde omhulling als {{< video >}}
-  (div.quarto-video.ratio.ratio-16x9), dus met dezelfde maten.
+- Eerste argument is een YouTube-ID (11 tekens: letters, cijfers, - en _): een
+  AFSPEELKAART in dezelfde omhulling als {{< video >}}
+  (div.quarto-video.ratio.ratio-16x9), dus met dezelfde maten. De kaart is een
+  link naar het filmpje op youtube-nocookie.com, met het voorplaatje uit de
+  repo erin (videos/plaatjes/<ID>.jpg, of plaatje="..."; ophalen met
+  _tools/filmplaatjes.py) en een afspeelknop. Pas bij een klik zet
+  _tools/filmpje.js er de speler neer (autoplay=1), en die klik telt als één
+  keer afspelen (video/<anker>/play). Tot die klik vraagt de bladzij niets aan
+  YouTube. Ontbreekt het plaatje, dan geeft de bouw een WARN en staat er een
+  donker vlak met de knop.
+  (Opdracht goatcounter, 23-12-2026; een voorstel voor Ben. Daarvóór stond hier
+  meteen de speler, en die haalde bij het openen van de bladzij al van alles bij
+  YouTube en Google en schreef in de localStorage van de bezoeker; hoeveel,
+  meet _tools/filmpjes_privacymeting.py.)
 - Iets anders (een hele link, een tikfout), of geen `titel`: ook een kaart, met
   FILMPJE_ONLEESBAAR_NOG_KIEZEN of FILMPJE_TITEL_NOG_KIEZEN, en een WARN in de
   uitvoer van Quarto die zegt wat er moet staan. Dus nooit een kapotte speler,
@@ -43,12 +54,13 @@ Wat het doet
   Ook schone_bouw.py laat zo'n ERROR-regel door. Dezelfde keuze als het
   agenda-sjabloon: een onleesbare vorm wordt een merk (PRIJS_ONLEESBAAR_NOG_KIEZEN).
 
-`titel` wordt de title van de iframe: dat leest een schermlezer voor, en
-zonder title meldt hij alleen "frame". Na de bouw staat een < daarin weer als <
+`titel` wordt het aria-label van de kaart ("Afspelen: <titel>") en, na de
+klik, de title van de iframe (filmpje.js leest hem uit data-titel): dat leest
+een schermlezer voor, en zonder title meldt hij alleen "frame". Na de bouw staat een < daarin weer als <
 (Quarto schrijft de bladzij opnieuw uit, en in een attribuut tussen
 aanhalingstekens hoeft alleen & en " geëscapet); dat is geldige HTML.
 
-referrerpolicy staat erbij omdat YouTube sinds 2025 een speler zonder Referer
+referrerpolicy (nu in filmpje.js, op de iframe die na de klik komt) staat erbij omdat YouTube sinds 2025 een speler zonder Referer
 weigert: "Error 153 Video player configuration error" (Simon Willison,
 til.simonwillison.net/youtube/fixing-153-embed, 1-12-2025: Django's standaard
 Referrer-Policy same-origin brak zijn embeds). strict-origin-when-cross-origin is ook wat een browser
@@ -102,13 +114,35 @@ return {
       return kaart("Wat hier in de bron staat, is geen YouTube-ID.", "FILMPJE_ONLEESBAAR_NOG_KIEZEN", context)
     end
 
+    -- De afspeelkaart (opdracht goatcounter, 23-12-2026): het voorplaatje uit de
+    -- repo met een knop, en pas na een klik de speler; zie de kop hierboven en
+    -- _tools/filmpje.js. Het script komt mee op elke bladzij met een filmpje.
+    quarto.doc.add_html_dependency({
+      name = "cc-filmpje",
+      version = "1",
+      scripts = { { path = "filmpje.js", afterBody = true } },
+    })
+    -- Let op: een kwarg die er niet staat, is in een Quarto-shortcode een LEGE
+    -- tekst en geen nil (gemeten 23-12-2026: `kwargs["plaatje"] and ... or ...`
+    -- gaf src="", en de controle hieronder keek toen naar de map zelf).
+    local plaatje = pandoc.utils.stringify(kwargs["plaatje"] or "")
+    if plaatje == "" then plaatje = "plaatjes/" .. id .. ".jpg" end
+    local bron = quarto.doc.input_file and (pandoc.path.directory(quarto.doc.input_file) .. "/" .. plaatje) or nil
+    if bron then
+      local f = io.open(bron, "rb")
+      if f then f:close() else
+        quarto.log.warning("filmpje: het voorplaatje " .. plaatje .. " voor " .. id .. " ontbreekt. "
+          .. "Haal het met: python3 _tools/filmplaatjes.py")
+      end
+    end
+    local t = html_veilig(titel)
     return blok(
-      '<div class="quarto-video ratio ratio-16x9">'
-        .. '<iframe data-external="1" src="https://www.youtube-nocookie.com/embed/' .. id .. '"'
-        .. ' title="' .. html_veilig(titel) .. '" frameborder="0"'
-        .. ' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"'
-        .. ' referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allowfullscreen=""></iframe>'
-        .. "</div>",
+      '<div class="quarto-video ratio ratio-16x9 cc-filmpje" data-filmpje="' .. id .. '" data-titel="' .. t .. '">'
+        .. '<a class="cc-filmpje-start" href="https://www.youtube-nocookie.com/embed/' .. id .. '"'
+        .. ' aria-label="Afspelen: ' .. t .. '">'
+        .. '<img src="' .. html_veilig(plaatje) .. '" alt="" loading="lazy" decoding="async">'
+        .. '<span class="cc-filmpje-knop" aria-hidden="true"></span>'
+        .. "</a></div>",
       context)
   end,
 }
