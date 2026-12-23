@@ -1,7 +1,7 @@
 --[[
 filmpje.lua — een YouTube-filmpje op de site, of een kaart zolang het er nog niet is.
 
-    {{< filmpje YT_SD_GEZELLIG titel="De standaardafwijking: van gokfout naar lineaaltje" >}}
+    {{< filmpje YT_SD_GEZELLIG titel="De standaardafwijking: van gokfout naar liniaaltje" >}}
     {{< filmpje dQw4w9WgXcQ   titel="..." >}}
 
 Een bladzij zet dit aan in haar eigen kop (`shortcodes: [../_tools/filmpje.lua]`),
