@@ -7,13 +7,16 @@
 #
 # Een toets die altijd groen staat, toetst niets. Hier krijgt de toets kreupele
 # kopieën (hoeveel, zegt de laatste regel), en bij elk moet hij zakken (afloop niet 0):
-#   1. de speler staat weer op youtube.com (zoals Quarto's eigen {{< video >}});
+#   1. de kaart linkt weer naar youtube.com (zoals Quarto's eigen {{< video >}});
 #   2. de kaart van een nog niet geüpload filmpje draagt het merk zonder
 #      _NOG_KIEZEN (dan laat invulwacht de echte bouw door);
 #   3. een onleesbaar ID wordt toch een speler (de link komt achter /embed/);
 #   4. een filmpje zonder titel wordt toch een speler;
-#   5. de titel komt onbewerkt in de iframe (een " breekt hem open);
-#   6. de referrerpolicy valt weg;
+#   5. de titel komt onbewerkt in de kaart (een " breekt hem open);
+#   6. het voorplaatje komt weer van i.ytimg.com (dan vraagt elke bezoeker al
+#      bij het openen iets aan Google);
+#      (de referrerpolicy staat sinds de afspeelkaart in filmpje.js; die
+#      bewaakt filmteller_browser_mutatieproef.sh, mutatie 8)
 #   7. op de bladzij heet een anker anders (#sd-gezelig): de links uit het boek
 #      komen dan bovenaan de bladzij uit;
 #   8. op de bladzij staan twee filmpjes onder één kop;
@@ -30,7 +33,10 @@
 #  15. er staat een losse alinea in een sectie, naast ::: {.cc-film-tekst} in
 #      plaats van erin (in de browser valt hij dan over de tekst heen);
 #  16. de laatste sectie mist haar ::: {.cc-film-tekst} (haar alinea's worden
-#      dan elk een eigen deel van de kaart, en vallen over elkaar heen).
+#      dan elk een eigen deel van de kaart, en vallen over elkaar heen);
+#  17. het script van de kaart komt niet mee (dan doet een klik alleen de link
+#      volgen, en telt niets);
+#  18. de bouw zegt niets meer als een voorplaatje ontbreekt.
 # Afloop: 0 elke mutatie gevangen, 1 minstens één bleef groen of paste niet meer.
 # Spoor videopagina, 23-12-2026.
 # ============================================================
@@ -78,12 +84,12 @@ proef() {  # $1 = naam, $2.. = env-toewijzingen voor de toets
 # Met <iframe ervoor: de eerste youtube-nocookie.com in filmpje.lua staat in zijn
 # kop (de meting van 23-12), en een mutatie daar raakt de code niet. Zo
 # ontsnapte deze in de eerste ronde.
-proef "1 speler op youtube.com" FILMPJE="$(kreupel_filmpje m1 '<iframe data-external="1" src="https://www.youtube-nocookie.com/embed/' '<iframe data-external="1" src="https://www.youtube.com/embed/')"
+proef "1 kaart naar youtube.com" FILMPJE="$(kreupel_filmpje m1 '<a class="cc-filmpje-start" href="https://www.youtube-nocookie.com/embed/' '<a class="cc-filmpje-start" href="https://www.youtube.com/embed/')"
 proef "2 merk zonder _NOG_KIEZEN" FILMPJE="$(kreupel_filmpje m2 'id .. "_NOG_KIEZEN"' 'id')"
 proef "3 onleesbaar ID wordt een speler" FILMPJE="$(kreupel_filmpje m3 'if not (#id == 11 and id:match("^[A-Za-z0-9_-]+$")) then' 'if false then')"
 proef "4 geen titel wordt een speler" FILMPJE="$(kreupel_filmpje m4 'if titel == "" then' 'if false then')"
-proef "5 titel onbewerkt" FILMPJE="$(kreupel_filmpje m5 "' title=\"' .. html_veilig(titel) .. '\"" "' title=\"' .. titel .. '\"")"
-proef "6 geen referrerpolicy" FILMPJE="$(kreupel_filmpje m6 ' referrerpolicy="strict-origin-when-cross-origin"' '')"
+proef "5 titel onbewerkt" FILMPJE="$(kreupel_filmpje m5 'local t = html_veilig(titel)' 'local t = titel')"
+proef "6 voorplaatje van i.ytimg.com" FILMPJE="$(kreupel_filmpje m6 'plaatje = "plaatjes/" .. id .. ".jpg"' 'plaatje = "https://i.ytimg.com/vi/" .. id .. "/hqdefault.jpg"')"
 proef "7 anker anders" BLADZIJ="$(kreupel_bladzij m7 '{#sd-gezellig}' '{#sd-gezelig}')"
 # 8 en 11 hangen aan de kop, niet aan een ID of merk: dat verandert per ronde
 # (zo paste 8 niet meer toen de ID's erin kwamen, 23-12).
@@ -153,6 +159,8 @@ open(sys.argv[2], "w", encoding="utf-8").write(s[:a] + s[a + len(open_):b] + "\n
 PY
 }
 proef "16 de laatste sectie zonder tekstomhulling" BLADZIJ="$(kreupel_zonder_tekstomhulling)"
+proef "17 het script komt niet mee" FILMPJE="$(kreupel_filmpje m17 'quarto.doc.add_html_dependency({' 'local _weg = ({')"
+proef "18 geen klacht over een ontbrekend plaatje" FILMPJE="$(kreupel_filmpje m18 'if f then f:close() else' 'if true then if f then f:close() end else')"
 
 echo
 [ "$ontsnapt" = 0 ] && echo "alle $gedaan mutaties gevangen" || echo "$ontsnapt van de $gedaan mutatie(s) ontsnapt"
