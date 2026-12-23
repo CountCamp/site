@@ -20,7 +20,9 @@
 #   9. de wachter noemt het nog niet geüploade filmpje zonder te zeggen waar het
 #      ID moet;
 #  10. een ingevuld ID wordt toch een kaart (met <ID>_NOG_KIEZEN erin);
-#  11. op de bladzij verdwijnt één filmpje onder zijn kop.
+#  11. op de bladzij verdwijnt één filmpje onder zijn kop;
+#  12. op de bladzij staat het gemiddelde weer bovenaan (de volgorde van vóór
+#      Bens "VOOR Iedereen bovenaan", 23-12).
 # Afloop: 0 elke mutatie gevangen, 1 minstens één bleef groen of paste niet meer.
 # Spoor videopagina, 23-12-2026.
 # ============================================================
@@ -94,6 +96,20 @@ proef "11 een filmpje kwijt uit de bron" BLADZIJ="$(kreupel_bladzij m11 '{#sd-ne
 {{< filmpje ' '{#sd-nerd}
 
 Geen filmpje: ')"
+# De oude volgorde: de sectie van het gewone filmpje (van zijn kop tot de kop van
+# het gemiddelde) achter de sectie van het gemiddelde zetten.
+kreupel_volgorde() {
+  python3 - videos/index.qmd "$M/m12.qmd" >&2 <<'PY' && echo "$M/m12.qmd" || echo ""
+import re, sys
+s = open(sys.argv[1], encoding="utf-8").read()
+a = s.index("\n## De standaardafwijking: van gokfout")
+b = s.index("\n## Het gemiddelde, voor wiskundenerdjes")
+c = s.index("\n## De standaardafwijking, voor wiskundenerdjes")
+assert a < b < c, "mutatie past niet meer: de volgorde is al anders"
+open(sys.argv[2], "w", encoding="utf-8").write(s[:a] + s[b:c] + s[a:b] + s[c:])
+PY
+}
+proef "12 het gemiddelde weer bovenaan" BLADZIJ="$(kreupel_volgorde)"
 
 echo
 [ "$ontsnapt" = 0 ] && echo "alle $gedaan mutaties gevangen" || echo "$ontsnapt van de $gedaan mutatie(s) ontsnapt"

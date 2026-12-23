@@ -22,8 +22,9 @@
 #      invulwacht --echt zakt erop. (Niet "de bouw stopt": zie filmpje.lua.)
 #   D. DE TITEL WORDT VEILIG. Een <, & of " in de titel breekt de iframe niet.
 #   E. DE ECHTE BLADZIJ. videos/index.qmd, gebouwd: de drie vaste ankers
-#      (#gemiddelde-nerd, #sd-gezellig, #sd-nerd) staan er elk één keer en in
-#      die volgorde, elk met één filmpje eronder; een merk in de bron geeft zijn
+#      (#sd-gezellig, #gemiddelde-nerd, #sd-nerd) staan er elk één keer en in
+#      die volgorde (Ben, 23-12: "VOOR Iedereen bovenaan lijkt me fijner..."),
+#      elk met één filmpje eronder; een merk in de bron geeft zijn
 #      kaart, een ingevuld ID een speler met dat ID; zonder merken in de bron
 #      staat er nergens _NOG_KIEZEN op de bladzij.
 #   F. HET MENU. _quarto-nl.yml: "Video's" naar videos/index.qmd, direct na
@@ -167,7 +168,7 @@ html = open(sys.argv[1], encoding="utf-8").read()
 # Quarto zet het id op de <section> om de kop heen, en op de <h2> een
 # data-anchor-id met dezelfde naam. Alleen een echt id telt: niet voorafgegaan
 # door een letter of een streepje.
-ankers = ["gemiddelde-nerd", "sd-gezellig", "sd-nerd"]
+ankers = ["sd-gezellig", "gemiddelde-nerd", "sd-nerd"]
 fout = []
 plekken = []
 for a in ankers:
