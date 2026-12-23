@@ -18,7 +18,9 @@
 #      komen dan bovenaan de bladzij uit;
 #   8. op de bladzij staan twee filmpjes onder één kop;
 #   9. de wachter noemt het nog niet geüploade filmpje zonder te zeggen waar het
-#      ID moet.
+#      ID moet;
+#  10. een ingevuld ID wordt toch een kaart (met <ID>_NOG_KIEZEN erin);
+#  11. op de bladzij verdwijnt één filmpje onder zijn kop.
 # Afloop: 0 elke mutatie gevangen, 1 minstens één bleef groen of paste niet meer.
 # Spoor videopagina, 23-12-2026.
 # ============================================================
@@ -73,10 +75,25 @@ proef "4 geen titel wordt een speler" FILMPJE="$(kreupel_filmpje m4 'if titel ==
 proef "5 titel onbewerkt" FILMPJE="$(kreupel_filmpje m5 "' title=\"' .. html_veilig(titel) .. '\"" "' title=\"' .. titel .. '\"")"
 proef "6 geen referrerpolicy" FILMPJE="$(kreupel_filmpje m6 ' referrerpolicy="strict-origin-when-cross-origin"' '')"
 proef "7 anker anders" BLADZIJ="$(kreupel_bladzij m7 '{#sd-gezellig}' '{#sd-gezelig}')"
-proef "8 twee filmpjes onder één kop" BLADZIJ="$(kreupel_bladzij m8 '{{< filmpje YT_SD_NERD ' '{{< filmpje YT_SD_GEZELLIG titel="x" >}}
+# 8 en 11 hangen aan de kop, niet aan een ID of merk: dat verandert per ronde
+# (zo paste 8 niet meer toen de ID's erin kwamen, 23-12).
+proef "8 twee filmpjes onder één kop" BLADZIJ="$(kreupel_bladzij m8 '{#sd-nerd}
 
-{{< filmpje YT_SD_NERD ')"
+{{< filmpje ' '{#sd-nerd}
+
+{{< filmpje YT_EXTRA titel="x" >}}
+
+{{< filmpje ')"
 proef "9 wachter zonder plek voor het ID" INVULWACHT="$(kreupel_wacht m9 'in videos/index.qmd.")' 'in de bron.")')"
+# Een ingevuld ID wordt toch een kaart. Het merk is dan <ID>_NOG_KIEZEN, met
+# kleine letters erin: dat ziet invulwacht niet (hij zoekt hoofdletters), dus
+# alleen de toets op de bladzij zelf kan dit vangen.
+proef "10 ingevuld ID wordt een kaart" FILMPJE="$(kreupel_filmpje m10 'if id:match("^YT_[A-Z0-9_]+$") and #id ~= 11 then' 'if #id == 11 then')"
+proef "11 een filmpje kwijt uit de bron" BLADZIJ="$(kreupel_bladzij m11 '{#sd-nerd}
+
+{{< filmpje ' '{#sd-nerd}
+
+Geen filmpje: ')"
 
 echo
 [ "$ontsnapt" = 0 ] && echo "alle $gedaan mutaties gevangen" || echo "$ontsnapt van de $gedaan mutatie(s) ontsnapt"

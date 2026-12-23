@@ -23,8 +23,9 @@
 #   D. DE TITEL WORDT VEILIG. Een <, & of " in de titel breekt de iframe niet.
 #   E. DE ECHTE BLADZIJ. videos/index.qmd, gebouwd: de drie vaste ankers
 #      (#gemiddelde-nerd, #sd-gezellig, #sd-nerd) staan er elk één keer en in
-#      die volgorde, elk met één filmpje eronder; zolang de merken er staan,
-#      drie kaarten en geen speler.
+#      die volgorde, elk met één filmpje eronder; een merk in de bron geeft zijn
+#      kaart, een ingevuld ID een speler met dat ID; zonder merken in de bron
+#      staat er nergens _NOG_KIEZEN op de bladzij.
 #   F. HET MENU. _quarto-nl.yml: "Video's" naar videos/index.qmd, direct na
 #      Speeltjes. _quarto-en.yml noemt videos/ niet.
 #
@@ -192,13 +193,20 @@ PY
 then echo "  ok    de drie vaste ankers staan er elk één keer, in volgorde, met elk één filmpje"
 else echo "  ZAKT  de ankers of de filmpjes eronder kloppen niet"; sed 's/^/          /' "$M/ankers"; gezakt=$((gezakt + 1)); fi
 H="$P/_site/videos/index.html"
-for merk in YT_GEMIDDELDE_NERD YT_SD_GEZELLIG YT_SD_NERD; do
-  if command grep -qF "{{< filmpje $merk " "$BLADZIJ"; then
-    in_bestand "zolang $merk er staat: zijn kaart" "$H" "${merk}_NOG_KIEZEN"
-  else
-    ok "$merk is ingevuld (geen merk meer in de bron)"
-  fi
-done
+# Per filmpje in de bron: een merk geeft zijn kaart, een ingevuld ID zijn speler
+# met dát ID. Staat er geen merk meer, dan ook nergens _NOG_KIEZEN op de bladzij.
+n_film=0
+while read -r arg; do
+  n_film=$((n_film + 1))
+  case "$arg" in
+    YT_*) in_bestand "zolang $arg er staat: zijn kaart" "$H" "${arg}_NOG_KIEZEN" ;;
+    *)    in_bestand "$arg is ingevuld: zijn speler op youtube-nocookie.com" "$H" "src=\"https://www.youtube-nocookie.com/embed/$arg\"" ;;
+  esac
+done < <(command grep -oE '^\{\{< filmpje [^ ]+' "$BLADZIJ" | sed 's/.* //')
+if [ "$n_film" = 3 ]; then ok "de bron heeft drie filmpjes"; else zakt "de bron heeft $n_film filmpjes, niet 3"; fi
+if ! command grep -qE '^\{\{< filmpje YT_' "$BLADZIJ"; then
+  niet_in_bestand "geen merk meer in de bron, dus geen merk op de bladzij" "$H" "_NOG_KIEZEN"
+fi
 
 echo "== F. het menu"
 getoetst=$((getoetst + 1))
