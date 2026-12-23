@@ -25,7 +25,8 @@ VIDEOPAGINA: DE FILMKAARTEN in styles.css)
                        eronder, even breed, met hun films op één hoogte
   899, 375 px          één kolom: drie kaarten even breed onder elkaar
   overal               de kop staat boven de film; de film loopt van rand tot
-                       rand door de kaart en is 16:9
+                       rand door de kaart en is 16:9; elke kaart heeft evenveel
+                       wit boven zijn kop
 
 Afloop: 0 groen, 1 gezakt, 3 kon niet kijken.
 """
@@ -115,8 +116,16 @@ def toets(breed: int, d: dict) -> list[str]:
                         f"{x['kaart']['w']:.0f} px (niet van rand tot rand)")
         if abs(x["film"]["h"] - x["film"]["w"] * 9 / 16) > SPEL:
             fout.append(f"#{x['id']}: de film is {x['film']['w']:.0f}x{x['film']['h']:.0f}, geen 16:9")
-    if any(not x["film"] for x in k):
+    if any(not x["film"] or not x["kop"] for x in k):
         return fout
+    # Elke kaart even veel wit boven zijn kop. Gevonden 23-12-2026: Quarto zet op
+    # een smal scherm margin-top 1rem op de eerste h2 van de eerste sectie
+    # (#quarto-content section:first-of-type h2:first-of-type), en dat won van
+    # de kaartregel; alleen de eerste kaart had 17 px wit extra.
+    wit = [x["kop"]["b"] - x["kaart"]["b"] for x in k]
+    if max(wit) - min(wit) > SPEL:
+        fout.append("niet elke kaart heeft evenveel wit boven de kop: "
+                    + ", ".join(f"#{x['id']} {w:.0f} px" for x, w in zip(k, wit)))
     g, m, s = k
     if breed in TWEE_KOLOMMEN:
         if abs(m["kaart"]["b"] - s["kaart"]["b"]) > SPEL:

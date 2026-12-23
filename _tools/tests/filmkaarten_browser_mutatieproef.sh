@@ -14,7 +14,9 @@
 #   3. de film weer zo breed als de binnenkant van de kaart (width: auto weg);
 #   4. twee kolommen al vanaf 768 px (de grens van vóór de testlezers);
 #   5. de film weer boven de kop (order: -1);
-#   6. de omhulling cc-films weg uit de bladzij.
+#   6. de omhulling cc-films weg uit de bladzij;
+#   7. de kopregel weer zonder section.level2 (dan wint Quarto's margin-top
+#      1rem op de eerste kop onder 992 px: de fout van 23-12-2026).
 # Vooraf nodig: wat filmkaarten_browser_test.py nodig heeft (Chrome, een gebouwde
 # videos/index.html). Afloop: 0 elke mutatie gevangen, 1 minstens één ontsnapt
 # of paste niet meer, 3 de echte site zelf is niet groen (dan zegt dit niets).
@@ -101,6 +103,9 @@ proef "5 de film boven de kop" styles.css \
   min-width: 0;"
 proef "6 de omhulling weg uit de bladzij" videos/index.html \
   '<div class="cc-films">' '<div>'
+proef "7 de kopregel zonder section.level2" styles.css \
+  "main#quarto-document-content .cc-films > section.level2 > h2 {" \
+  "main#quarto-document-content .cc-films > section > h2 {"
 
 echo
 [ "$ontsnapt" = 0 ] && echo "alle $gedaan mutaties gevangen" || echo "$ontsnapt van de $gedaan mutatie(s) ontsnapt"
