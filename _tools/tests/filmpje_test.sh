@@ -29,12 +29,15 @@
 #      staat er nergens _NOG_KIEZEN op de bladzij.
 #   F. HET MENU. _quarto-nl.yml: "Video's" naar videos/index.qmd, direct na
 #      Speeltjes. _quarto-en.yml noemt videos/ niet.
-#   G. DE KAARTEN (ronde 4, 23-12-2026). Op de gebouwde bladzij staat precies
-#      één <div class="cc-films">, en daarin staan direct de drie secties, in
-#      de volgorde van E, en verder niets: styles.css maakt van de eerste
-#      sectie de brede kaart (het gewone filmpje), en van elke sectie een kaart.
-#      Staat er iets anders tussen, of valt de omhulling weg, dan klopt dat niet
-#      meer. Of de kaarten er in een browser ook zo uitzien: dat meet
+#   G. DE KAARTEN (ronde 4 en 5, 23-12-2026). Op de gebouwde bladzij staat
+#      precies één <div class="cc-films">, en daarin staan direct de drie
+#      secties, in de volgorde van E, en verder niets: styles.css maakt van
+#      elke sectie een kaart. En elke sectie bestaat uit precies drie delen,
+#      in die volgorde: de kop (h2), het filmpje (div.quarto-video) en de tekst
+#      (div.cc-film-tekst). Elke kaart is een subgrid met drie rijen; een vierde
+#      deel, zoals een losse alinea naast de tekst, krijgt geen rij en valt in
+#      de browser over de tekst heen (gemeten 23-12-2026: 600 px). Of de kaarten
+#      er in een browser ook zo uitzien: dat meet
 #      _tools/tests/filmkaarten_browser_test.py.
 #
 # Afloop: 0 alles goed, 1 minstens één zaak zakt, 3 kon niet bouwen (geen quarto).
@@ -230,6 +233,9 @@ class Lees(HTMLParser):
         self.diepte = 0          # diepte binnen de omhulling (0 = erbuiten)
         self.omhullingen = 0
         self.kinderen = []       # (tag, id) van de directe kinderen
+        self.delen = {}          # id van een sectie -> (tag, eerste klasse) van haar directe kinderen
+    def sectie(self):
+        return self.kinderen[-1][1] if self.kinderen and self.kinderen[-1][0] == "section" else None
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         if self.diepte == 0:
@@ -239,6 +245,11 @@ class Lees(HTMLParser):
             return
         if self.diepte == 1:
             self.kinderen.append((tag, a.get("id")))
+            if tag == "section":
+                self.delen[a.get("id")] = []
+        elif self.diepte == 2 and self.sectie() is not None:
+            klassen = (a.get("class") or "").split()
+            self.delen[self.sectie()].append((tag, klassen[0] if klassen else ""))
         if tag not in LEEG:
             self.diepte += 1
     def handle_endtag(self, tag):
@@ -247,14 +258,20 @@ class Lees(HTMLParser):
     def handle_data(self, data):
         if self.diepte == 1 and data.strip():
             self.kinderen.append(("tekst", data.strip()[:40]))
+        elif self.diepte == 2 and data.strip() and self.sectie() is not None:
+            self.delen[self.sectie()].append(("tekst", data.strip()[:40]))
 l = Lees()
 l.feed(open(sys.argv[1], encoding="utf-8").read())
 verwacht = [("section", "sd-gezellig"), ("section", "gemiddelde-nerd"), ("section", "sd-nerd")]
+drie = [("h2", "anchored"), ("div", "quarto-video"), ("div", "cc-film-tekst")]
 print("omhullingen:", l.omhullingen, "· directe kinderen:", l.kinderen)
-sys.exit(0 if l.omhullingen == 1 and l.kinderen == verwacht else 1)
+fout = [i for i, d in l.delen.items() if d != drie]
+for i in fout:
+    print(f"#{i} bestaat uit {l.delen[i]}, niet uit {drie}")
+sys.exit(0 if l.omhullingen == 1 and l.kinderen == verwacht and not fout else 1)
 PY
-then echo "  ok    één omhulling cc-films, met direct de drie secties erin, in volgorde, en verder niets"
-else echo "  ZAKT  de omhulling cc-films ontbreekt, staat er dubbel, of heeft andere kinderen dan de drie secties"; sed 's/^/          /' "$M/kaarten"; gezakt=$((gezakt + 1)); fi
+then echo "  ok    één omhulling cc-films, met direct de drie secties erin, in volgorde, en verder niets; elke sectie is kop, filmpje, tekst"
+else echo "  ZAKT  de omhulling cc-films klopt niet (weg, dubbel, of andere kinderen dan de drie secties), of een sectie is niet precies kop, filmpje, .cc-film-tekst"; sed 's/^/          /' "$M/kaarten"; gezakt=$((gezakt + 1)); fi
 
 echo "== F. het menu"
 getoetst=$((getoetst + 1))

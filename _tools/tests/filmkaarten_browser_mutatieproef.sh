@@ -10,17 +10,29 @@
 # gekopieerd en kreupel gemaakt worden), en op elke kopie moet de toets zakken
 # (afloop 1). Afloop 3 telt als ontsnapt: dan keek hij niet.
 #   1. één kolom op elk scherm (grid-template-columns weg);
-#   2. het gewone filmpje niet meer breed (variant B, 2+1);
+#   2. het gewone filmpje weer over de hele breedte (ronde 4, variant A);
 #   3. de film weer zo breed als de binnenkant van de kaart (width: auto weg);
 #   4. twee kolommen al vanaf 768 px (de grens van vóór de testlezers);
-#   5. de film weer boven de kop (order: -1);
+#   5. de film boven de kop (order: -1);
 #   6. de omhulling cc-films weg uit de bladzij;
 #   7. de kopregel weer zonder section.level2 (dan wint Quarto's margin-top
-#      1rem op de eerste kop onder 992 px: de fout van 23-12-2026).
+#      1rem op de eerste kop onder 992 px: de fout van 23-12-2026);
+#   8. de derde kaart uitgerekt over twee kolommen (het lege vak "opgevuld");
+#   9. de derde kaart gecentreerd onder de twee (het andere bekende recept
+#      voor een losse laatste kaart);
+#  10. de laatste kaart vastgepind in kolom 1: met drie kaarten zie je niets,
+#      maar een vierde valt dan niet in het lege vak (alleen de vierde
+#      proefkaart vangt dit);
+#  11. meer wit tussen de rijen dan tussen de kolommen;
+#  12. geen subgrid meer (grid-template-rows: subgrid weg): de films in een
+#      rij staan dan weer niet op één hoogte;
+#  13. een losse alinea in kaart 2, naast .cc-film-tekst in plaats van erin;
+#  14. een gat onder de onderste rij (padding onder in de omhulling);
+#  15. de eerste kaart met een eigen marge eronder.
 # Vooraf nodig: wat filmkaarten_browser_test.py nodig heeft (Chrome, een gebouwde
 # videos/index.html). Afloop: 0 elke mutatie gevangen, 1 minstens één ontsnapt
 # of paste niet meer, 3 de echte site zelf is niet groen (dan zegt dit niets).
-# Spoor videopagina, ronde 4, 23-12-2026.
+# Spoor videopagina, ronde 4 en 5, 23-12-2026.
 # ============================================================
 set -uo pipefail
 cd "$(dirname "$0")/../.."
@@ -82,8 +94,9 @@ proef() {  # $1 = naam, $2 = bestand in de kopie (styles.css | videos/index.html
 proef "1 één kolom op elk scherm" styles.css \
   "  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.4rem;" "  gap: 1.4rem;"
-proef "2 het gewone filmpje niet breed (2+1)" styles.css \
-  ".cc-films > section:first-child { grid-column: 1 / -1; }" ""
+proef "2 het gewone filmpje weer breed" styles.css \
+  "/* VIDEOPAGINA: DE FILMKAARTEN — einde van dit blok */" \
+  ".cc-films > section:first-child { grid-column: 1 / -1; }"
 proef "3 de film niet van rand tot rand" styles.css \
   ".cc-films > section > .quarto-video {
   width: auto;" ".cc-films > section > .quarto-video {"
@@ -91,21 +104,47 @@ proef "4 twee kolommen al vanaf 768 px" styles.css \
   "@media (max-width: 899.98px) {
   .cc-films { grid-template-columns" "@media (max-width: 767.98px) {
   .cc-films { grid-template-columns"
-# order doet alleen iets in een flexkolom, dus de kaart wordt er ook weer een.
 proef "5 de film boven de kop" styles.css \
   ".cc-films > section > .quarto-video {
   width: auto;" ".cc-films > section > .quarto-video {
   order: -1;
-  width: auto;" \
-  ".cc-films > section {
-  min-width: 0;" ".cc-films > section {
-  display: flex; flex-direction: column;
-  min-width: 0;"
+  width: auto;"
 proef "6 de omhulling weg uit de bladzij" videos/index.html \
   '<div class="cc-films">' '<div>'
 proef "7 de kopregel zonder section.level2" styles.css \
   "main#quarto-document-content .cc-films > section.level2 > h2 {" \
   "main#quarto-document-content .cc-films > section > h2 {"
+proef "8 de derde kaart uitgerekt" styles.css \
+  "/* VIDEOPAGINA: DE FILMKAARTEN — einde van dit blok */" \
+  ".cc-films > section:last-child { grid-column: 1 / -1; }"
+proef "9 de derde kaart gecentreerd" styles.css \
+  "/* VIDEOPAGINA: DE FILMKAARTEN — einde van dit blok */" \
+  ".cc-films > section:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 0.7rem); }"
+proef "10 de laatste kaart vastgepind in kolom 1" styles.css \
+  "/* VIDEOPAGINA: DE FILMKAARTEN — einde van dit blok */" \
+  ".cc-films > section:last-child { grid-column: 1; }"
+proef "11 meer wit tussen de rijen" styles.css \
+  "  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem;" "  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3rem 1.4rem;"
+proef "12 geen subgrid" styles.css \
+  "  grid-template-rows: subgrid;
+" ""
+proef "13 een losse alinea naast de tekst" videos/index.html \
+  '</div>
+</section>
+<section id="sd-nerd"' '</div>
+<p>Een losse alinea.</p>
+</section>
+<section id="sd-nerd"'
+proef "14 een gat onder de onderste rij" styles.css \
+  "  margin: 2.2rem 0 3rem;
+}" "  margin: 2.2rem 0 3rem;
+  padding-bottom: 2rem;
+}"
+proef "15 de eerste kaart met een eigen marge eronder" styles.css \
+  "/* VIDEOPAGINA: DE FILMKAARTEN — einde van dit blok */" \
+  ".cc-films > section:first-child { margin-bottom: 2rem; }"
 
 echo
 [ "$ontsnapt" = 0 ] && echo "alle $gedaan mutaties gevangen" || echo "$ontsnapt van de $gedaan mutatie(s) ontsnapt"

@@ -1108,10 +1108,12 @@ main#quarto-document-content .cc-les h4.cc-rooster-kop {
 
 /* ============================================================
    VIDEOPAGINA: DE FILMKAARTEN — begin van dit blok
-   (23-12-2026, spoor videopagina, ronde 4): videos/index.qmd.
+   (23-12-2026, spoor videopagina, ronde 4 en 5): videos/index.qmd.
    Ben, die avond, bij de bladzij met drie filmpjes onder elkaar: "de filmpje
    op de pagina mogen kleiner qua frame zodat je wat meer overzicht ziet, twee
-   naast elkaar ofzo met tekst eronder."
+   naast elkaar ofzo met tekst eronder." En bij de proefdruk van ronde 4, waar
+   het gewone filmpje nog over de hele breedte stond: "Alle filmpjes even
+   klein."
 
    ALLEEN OPMAAK, GEEN EIGEN KLEUR. Vlak en rand zijn die van de kaarten op de
    voorpagina (--cc-card, --cc-line); er staat hier geen kleurcode. Zo hoeft
@@ -1119,35 +1121,55 @@ main#quarto-document-content .cc-les h4.cc-rooster-kop {
    dan volgt deze kaart vanzelf.
 
    DE KAART IS DE SECTIE ZELF. In de bladzij staat één omhulling
-   (::::: {.cc-films}) om de drie koppen; Quarto maakt van elke kop een
+   (::::: {.cc-films}) om de koppen; Quarto maakt van elke kop een
    <section id="..."> en die wordt hier de kaart. Zo staan de vaste ankers
    (#sd-gezellig, #gemiddelde-nerd, #sd-nerd) nog precies waar ze stonden:
    op de section, en die begint bovenaan de kaart.
 
-   DE VORM (variant A): het filmpje voor iedereen over de hele breedte, de
-   twee voor wiskundenerdjes naast elkaar eronder. De andere proef, B (2+1:
-   het gewone en het eerste nerdfilmpje naast elkaar, het tweede alleen
-   eronder), staat alleen als schermafdruk in ~/Documents/Ben_OS/_logs/
-   videopagina_r4/. Twee testlezers kozen allebei A:
-   "groot = begin hier, klein = extra"; bij B moesten ze de koppen lezen om
-   hun filmpje te vinden, lazen ze de losse derde kaart als "hier is iets
-   kwijt", en stonden "de verkeerde twee naast elkaar".
+   DE VORM (ronde 5): een gewoon raster van twee kolommen, elke kaart even
+   breed, in de volgorde van de bladzij. Met drie films blijft rechts naast de
+   derde een vak leeg, en dat is de bedoeling: het vierde filmpje (het gewone
+   over het gemiddelde) komt daar vanzelf, zonder één regel CSS erbij. Zet
+   op de kaarten zelf (.cc-films > section) dus niets met :first-child,
+   :last-child of :nth-child: dan valt een vierde kaart niet meer in dat vak. De derde kaart wordt niet uitgerekt en
+   niet gecentreerd; het wit tussen de rijen is dat tussen de kolommen.
+   (Ronde 4 had het gewone filmpje over de hele breedte, variant A; dat
+   vervalt hiermee. Die keuze en haar testlezers: ~/Documents/Ben_OS/_logs/
+   videopagina_r4/.)
 
-   KOP, FILM, TEKST, in die volgorde, zoals in de bron. Eerst stond de film
-   bovenaan de kaart (order: -1, zodat de films in een rij op één hoogte
-   staan). Allebei de testlezers struikelden daarover: op het eerste scherm
-   zag je dan alleen het grote plaatje, een tabel met Σ en een wortel, en
-   geen woord dat zei welk filmpje dit was ("ik las dat als: dit is dus de
-   wiskundige"). Met de kop bovenaan staat die er wel.
-   De prijs: zijn de twee koppen in een rij niet even lang, dan staan de films
-   niet op één hoogte. Daarom twee kolommen pas vanaf 900 px. Gemeten
-   23-12-2026: van 900 tot 1280 px hebben beide nerdkoppen drie regels; op
-   800 en 768 px heeft het gemiddelde er vier, en zakt zijn film 27 à 28 px.
-   Op 768 px was zo'n halve film bovendien 317 px breed, smaller dan op een
-   telefoon van 375 px (319). Onder 900 px dus één kolom.
+   KOP, FILM, TEKST, zoals in de bron. Gemeten tegen de film bovenaan
+   (23-12-2026, twee testlezers, los van elkaar en met de volgorde van de
+   proeven omgedraaid): allebei kozen ze de kop bovenaan. De kop draagt "voor
+   wiskundenerdjes", en daarop kies je ("in Y zijn de drie blauwe titels het
+   menu"); met de film bovenaan lazen ze YouTube's eigen titel in de speler als
+   dé titel, en die is bij alle drie een andere zin dan de kop.
+   DE PRIJS, EN HOE DIE BETAALD IS. Twee koppen in een rij zijn niet even lang
+   (op 1280 px heeft "De standaardafwijking: van gokfout naar liniaaltje" twee
+   regels, die van het gemiddelde drie), en dan hing de ene film 27 px lager
+   dan de andere ("wiebelig", zei een testlezer). Daarom is elke kaart een
+   subgrid: een raster in de kaart dat de rijen van het buitenraster deelt.
+   Elke kaart beslaat drie rijen (kop, film, tekst), en de kaarten naast
+   elkaar delen die rijen: de koppen beginnen op één hoogte, de films staan
+   op één hoogte, en de tekst begint op één hoogte. Dat vraagt dat elke kaart
+   uit precies die drie delen bestaat; daarom staat de tekst in de bladzij in
+   een eigen ::: {.cc-film-tekst}. Een losse alinea ernaast krijgt geen rij
+   en valt over een andere heen (filmpje_test.sh, zaak G, bewaakt dat).
+   De kortere kaart in een rij is even hoog als de langere (dat doet een
+   subgrid altijd), dus onder de korte tekst blijft wit. Dat wit staat onder
+   de slotregel, en zo hoort het. Gemeten 23-12-2026: met de slotregel
+   onderaan de kaart (margin-top: auto) kwam het wit midden in de tekst te
+   staan, en dat vonden beide testlezers erger: "de tweede alinea van kaart 2
+   is weggevallen". Wit onder de slotregel: "Leeg, niet kapot."
+
+   Twee kolommen vanaf 900 px. Op 768 px zou zo'n halve film 317 px breed
+   zijn, smaller dan op een telefoon van 375 px (319). Onder 900 px dus één
+   kolom.
 
    Geen schuif bij aanwijzen, anders dan .cc-card: de kaart zelf is geen link
    (net als de lessen in de agenda, .cc-les).
+
+   Getoetst in een echte browser door _tools/tests/filmkaarten_browser_test.py
+   (vijf breedtes, plus een vierde proefkaart), met een mutatieproef ernaast.
    ============================================================ */
 .cc-films {
   display: grid;
@@ -1155,14 +1177,19 @@ main#quarto-document-content .cc-les h4.cc-rooster-kop {
   gap: 1.4rem;
   margin: 2.2rem 0 3rem;
 }
+/* row-gap: 0 binnen de kaart: het wit tussen kop, film en tekst komt van hun
+   eigen marges; het wit van het buitenraster (gap) blijft tussen de kaarten. */
 .cc-films > section {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
   min-width: 0;
   background: var(--cc-card);
   border: 1px solid var(--cc-line);
   border-radius: 8px;
   padding: 1rem 1.2rem 1.2rem;
 }
-.cc-films > section:first-child { grid-column: 1 / -1; }
 /* De film van rand tot rand door de kaart (de negatieve marge is precies de
    binnenruimte van de kaart), zodat hij de hele kaart breed is.
    width: auto is nodig: Bootstraps .ratio zet width: 100%, en dan schoof de
