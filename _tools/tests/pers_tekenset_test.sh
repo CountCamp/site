@@ -16,7 +16,8 @@
 #      (env -i, LANG=C): het zet een UTF-8-tekenset en zegt welke, en een KIND ziet
 #      die (zo krijgt quarto, en daarmee R, hem). Met LC_ALL=C: LC_ALL gaat om, want
 #      die gaat boven LC_CTYPE. Al UTF-8: ongemoeid. Geen UTF-8-locale te vinden:
-#      afloop 3, BLIND.
+#      afloop 3, BLIND. En R zelf: kaal maakt hij van "één −" <c3><a9><c3><a9>n
+#      <e2><88><92>, na het blok niet meer (2g; gemeten 23-12 op broodje).
 #   3. De echte pers in een kale omgeving zegt het, vóór hij het lab aanraakt (met
 #      een PERS_LAB die niet bestaat stopt hij daarna met afloop 2).
 #   4. Tegenproef: zonder `export` ziet het kind geen UTF-8 -- zaak 2 zakt dan.
@@ -91,6 +92,21 @@ if [ "$(command grep -c '' "$M/blok.sh")" -gt 10 ]; then
     ok "2f geen UTF-8-locale te vinden: afloop 3, BLIND"
   else
     zakt "2f geen UTF-8-locale: verwacht afloop 3 en BLIND, kreeg $code" "$(cat "$M/uit")"
+  fi
+  # 2g: wat R er echt van maakt. Kaal zet R "één" om in <c3><a9><c3><a9>n -- de vorm
+  # die op 17-12 live stond; na het blok in één. De kale meting is de tegenproef:
+  # zakt die niet, dan bewijst de tweede niets. Zonder Rscript: niet gemeten, niet groen.
+  if command -v Rscript > /dev/null 2>&1; then
+    R_CODE='cat(iconv("één −", "UTF-8", "", sub = "byte"), "\n")'
+    kaal="$("${KAAL[@]}" LANG=C Rscript -e "$R_CODE" 2>&1)"
+    blokr="$("${KAAL[@]}" LANG=C R_CODE="$R_CODE" bash -c '. "$1"; Rscript -e "$R_CODE"' _ "$M/blok.sh" 2>&1 | command grep -v '^tekenset:')"
+    if [ "$kaal" = "<c3><a9><c3><a9>n <e2><88><92> " ] && [ "$blokr" = "één − " ]; then
+      ok "2g R kaal: '$kaal'; na het blok: '$blokr'"
+    else
+      zakt "2g R: kaal verwacht '<c3><a9><c3><a9>n <e2><88><92> ', na het blok 'één − '" "kaal: '$kaal'" "na het blok: '$blokr'"
+    fi
+  else
+    zakt "2g niet gemeten: geen Rscript in PATH -- niet gemeten is niet groen"
   fi
 else
   zakt "2  kon het blok niet losknippen (tussen de markeringen: $(command grep -c '' "$M/blok.sh") regels)"
