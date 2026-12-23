@@ -63,6 +63,9 @@ nep_basis() {  # $1 = naam -> maakt de repo, geeft het pad terug
   # Sinds 23-12-2026 een NEGENDE: de tekenwacht (bytes waar een teken hoort).
   # Zelfde reden; zijn eigen toets is tekenwacht_test.sh.
   printf 'print("tekenwacht - nagemaakt, geen bytenotatie")\n' > "$r/_tools/tekenwacht.py"
+  # Sinds 23-12-2026 een TIENDE: de notatiewacht (TeX en sterretjes in wat een lezer
+  # ziet). Zelfde reden; zijn eigen toets is notatiewacht_bedrading_test.sh.
+  printf 'print("notatiewacht - nagemaakt, geen blokkerende vondst")\n' > "$r/_tools/notatiewacht.py"
   echo "$r"
 }
 

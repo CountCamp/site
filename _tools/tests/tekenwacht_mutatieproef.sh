@@ -71,7 +71,7 @@ proef "submappen worden niet gelezen" wacht "B7" \
 proef "een losse sluittag telt niet" wacht "B8" \
   's.replace("            plekken, eerste = 1, m\n", "            pass\n").replace("            tekens[\"losse bytetag\"] = 1\n", "")'
 proef "de stille vervanging 'e'en wordt niet gezocht" wacht "B10" \
-  's.replace("    for m in VERVANGING.finditer(zonder_code):", "    for m in []:")'
+  's.replace("    for m in VERVANGING.finditer(tekst_zonder_code):", "    for m in []:")'
 proef "JavaScript telt mee bij de stille vervanging" wacht "A5" \
   's.replace("    tekst_zonder_code = zonder_code(tekst)", "    tekst_zonder_code = tekst")'
 proef "een a na de apostrof telt ook (y-apostrof-all)" wacht "A5" \

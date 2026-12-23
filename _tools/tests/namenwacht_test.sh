@@ -436,6 +436,8 @@ nep_pers() {  # $1 = naam -> een proefrepo met naar_buiten.sh erbij
   printf 'print("oefenwijzer - nagemaakt, geen zakker in een regel die blokkeert")\n' > "$r/_tools/oefenwijzer.py"
   # Sinds 23-12-2026 ook de tekenwacht (zijn eigen toets: tekenwacht_test.sh).
   printf 'print("tekenwacht - nagemaakt, geen bytenotatie")\n' > "$r/_tools/tekenwacht.py"
+  # En de notatiewacht (zijn eigen toets: notatiewacht_bedrading_test.sh).
+  printf 'print("notatiewacht - nagemaakt, geen blokkerende vondst")\n' > "$r/_tools/notatiewacht.py"
   G "$r" add -A && G "$r" commit -q -m pers
   echo "$r"
 }

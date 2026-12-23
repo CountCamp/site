@@ -247,6 +247,43 @@ PY
   exit $?
 fi
 
+# ---- tekenset: begin (23-12-2026, spoor notatiewacht_bedraden) ---------------
+# Hetzelfde blok als countcamp_lab/boek/publiceer.sh r61-95 (18-12-2026, spoor
+# h8_render), om dezelfde reden. Deze pers rendert het Engelse oefenboek in het lab,
+# en het R-boek draait R (toets_en.py --render --draai). Een kale ssh of een
+# zettershell geeft US-ASCII -- in een zettershell op broodje gemeten op 23-12:
+# `locale charmap` gaf US-ASCII -- en quarto geeft die door aan R. R zet dan −, × en
+# – als hun bytes op de bladzij (<e2><88><92>0.6) en maakt van é stil 'e; zo ging
+# H1 op 17-12 live. De notatiewacht vangt dat achteraf (naar_buiten.sh, de Actions);
+# dit voorkomt het. Na de rijregels: die renderen niets, en hun uitvoer gaat de
+# wachtrij in. Getoetst door _tools/tests/pers_tekenset_test.sh.
+TEKENSET_WAS="$(locale charmap 2>&1)"
+if [ "$TEKENSET_WAS" = "UTF-8" ]; then
+  echo "tekenset: UTF-8, ongemoeid"
+else
+  TEKENSET_UTF8=""
+  for kandidaat in C.UTF-8 en_US.UTF-8 nl_NL.UTF-8; do
+    if [ "$(LC_ALL="$kandidaat" locale charmap 2>&1)" = "UTF-8" ]; then
+      TEKENSET_UTF8="$kandidaat"; break
+    fi
+  done
+  if [ -z "$TEKENSET_UTF8" ]; then
+    echo "BLIND: de tekenset is $TEKENSET_WAS en er is geen UTF-8-locale te vinden"
+    echo "       (geprobeerd: C.UTF-8, en_US.UTF-8, nl_NL.UTF-8). R zou é, − en ×"
+    echo "       verminken; er gaat niets de deur uit."
+    exit 3
+  fi
+  # LC_ALL gaat boven LC_CTYPE; staat hij, dan moet hij zelf om.
+  if [ -n "${LC_ALL:-}" ]; then
+    export LC_ALL="$TEKENSET_UTF8"
+    echo "tekenset: $TEKENSET_WAS -> LC_ALL=$TEKENSET_UTF8 gezet door de pers"
+  else
+    export LC_CTYPE="$TEKENSET_UTF8"
+    echo "tekenset: $TEKENSET_WAS -> LC_CTYPE=$TEKENSET_UTF8 gezet door de pers"
+  fi
+fi
+# ---- tekenset: eind -----------------------------------------------------------
+
 is_lab() { [ -f "$1/boek/oefenboeken/broertjes/$BOEK/en/_quarto.yml" ] && [ -f "$1/boek/oefenboeken/broertjes/$BOEK/en/_tools/toets_en.py" ]; }
 # Zonder WACHTRIJ_REPO (met het Engelse boek erin) en zonder PERS_LAB: een eigen tijdelijke,
 # schone werkboom van het gedeelde lab, op origin/<hoofdtak> zoals die NU is (zie WELK LAB).

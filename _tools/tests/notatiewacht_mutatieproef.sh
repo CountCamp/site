@@ -19,7 +19,10 @@ zorgelijk=0
 mutatie() {  # $1 = naam, $2 = bestand in _tools/, $3 = oud, $4 = nieuw
   local naam="$1" bestand="$2"
   rm -rf "$M/kreupel"; mkdir -p "$M/kreupel"
-  cp _tools/notatieregel.py _tools/notatiewacht.py "$M/kreupel/"
+  # tekenwacht.py hoort erbij sinds 23-12-2026 (notatiewacht_bedraden): de wachter
+  # importeert er zijn VERVANGING en bladzijden() uit. Zonder hem gaf elke kopie
+  # afloop 3, en dan "merkte" de toets elke mutatie op om de verkeerde reden.
+  cp _tools/notatieregel.py _tools/notatiewacht.py _tools/tekenwacht.py "$M/kreupel/"
   python3 - "$M/kreupel/$bestand" "$3" "$4" <<'PY'
 import sys
 pad, oud, nieuw = sys.argv[1:4]
@@ -76,12 +79,35 @@ mutatie "wachter keurt niets af" notatiewacht.py \
 mutatie "lege map telt als schoon" notatiewacht.py \
   "    if n_html == 0 and not onleesbaar:" "    if False:"
 mutatie "onleesbaar bestand stil overgeslagen" notatiewacht.py \
-  "                with open(pad, encoding='utf-8', errors='strict') as h:" \
-  "                with open(pad, encoding='utf-8', errors='replace') as h:"
+  "            with open(pad, encoding='utf-8', errors='strict') as h:" \
+  "            with open(pad, encoding='utf-8', errors='replace') as h:"
 mutatie "melden gaat blokkeren (streepje)" notatiewacht.py \
-  "BLOKKEREND = ('bytes', 'dollar', 'sterretjes')" "BLOKKEREND = ('bytes', 'dollar', 'sterretjes', 'streepje')"
+  "NOG_MELDEND = tuple(s for s in KAPOT if s not in BLOKKEREND)" \
+  "BLOKKEREND = BLOKKEREND + ('streepje',)
+NOG_MELDEND = tuple(s for s in KAPOT if s not in BLOKKEREND)"
 mutatie "wachter loopt niet in submappen" notatiewacht.py \
   "        dn[:] = sorted(d for d in dn if d not in OVERSLAAN)" "        dn[:] = []"
+# Sinds 23-12-2026 (spoor notatiewacht_bedraden): de schakelaar, --repo, --zonder-bytes
+# en de stille vervanging uit tekenwacht.py.
+mutatie "schakelaar genegeerd: dollar en sterretjes blokkeren altijd" notatiewacht.py \
+  "BLOKKEREND = tuple(s for s in KAPOT if s not in GEFASEERD or DOLLAR_EN_STERRETJES_BLOKKEREN is True)" \
+  "BLOKKEREND = KAPOT"
+mutatie "schakelaar genegeerd: dollar en sterretjes blokkeren nooit" notatiewacht.py \
+  "BLOKKEREND = tuple(s for s in KAPOT if s not in GEFASEERD or DOLLAR_EN_STERRETJES_BLOKKEREN is True)" \
+  "BLOKKEREND = ('bytes',)"
+mutatie "een tikfout in de schakelaar telt als uit" notatiewacht.py \
+  "    if type(DOLLAR_EN_STERRETJES_BLOKKEREN) is not bool:" "    if False:"
+mutatie "bytes wachten ook op de schakelaar" notatiewacht.py \
+  "GEFASEERD = ('dollar', 'sterretjes')" "GEFASEERD = ('bytes', 'dollar', 'sterretjes')"
+mutatie "stille vervanging ('e'en) niet meer gezocht" notatiewacht.py \
+  "            for m in VERVANGING.finditer(s.tekst):" "            for m in VERVANGING.finditer(''):"
+mutatie "--zonder-bytes doet niets" notatiewacht.py \
+  "            if soort == 'bytes' and args.zonder_bytes:
+                continue" "            pass"
+mutatie "--zonder-bytes laat alles weg" notatiewacht.py \
+  "            if soort == 'bytes' and args.zonder_bytes:" "            if args.zonder_bytes:"
+mutatie "--repo leest ook _site/ en _logs/" notatiewacht.py \
+  "        wortel, paden = REPO, werkkopie_bladzijden(REPO)" "        wortel, paden = REPO, site_bladzijden(REPO)"
 
 echo
 if [ "$zorgelijk" -eq 0 ]; then
