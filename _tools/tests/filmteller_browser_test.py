@@ -12,7 +12,7 @@ van beide: afloop 3, niet gemeten.
 
 HOE. Zoals filmkaarten_browser_test.py: een eigen http-servertje, Chrome zonder
 scherm en zonder internet (er wordt dus niets echt afgespeeld en niets echt
-geteld), de bladzij in een iframe. Twee rondes:
+geteld), de bladzij in een iframe. Drie rondes:
   PROEF   op 127.0.0.1, dus geen echte site. filmpje.js zet daar zijn stub neer.
           Vóór een klik: geen speler, en nog geen telling. Daarna per kaart één
           klik: precies één telling erbij, met path video/<anker van de sectie>/
@@ -25,6 +25,9 @@ geteld), de bladzij in een iframe. Twee rondes:
           nep-window.goatcounter neer (zoals count.js dat zou doen), klikt op de
           eerste kaart, en eist dat die precies één telling kreeg, met hetzelfde
           path, titel en event: true.
+  PRDRUK  dezelfde bladzij als countcamp.org/pr-preview/pr-9/videos/: zo staat
+          een proefdruk op internet. Daar hoort weer de stub (een proefdruk
+          telt nooit mee), met dezelfde eisen als in de ronde PROEF.
 
 Spoor videopagina, opdracht goatcounter, 23-12-2026. Afloop: 0 groen, 1 gezakt,
 3 kon niet kijken.
@@ -92,16 +95,20 @@ f.addEventListener('load', function () {
 """
 
 
+PRDRUK = "pr-preview/pr-9"   # een proefdruk-adres zoals op countcamp.org
+
+
 def omhulsel(ronde: str) -> str:
+    bladzij = f"/{PRDRUK}/videos/index.html" if ronde == "prdruk" else "/videos/index.html"
     return (f'<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0">'
-            f'<iframe id="v" src="/videos/index.html" style="border:0;display:block;width:1280px;height:900px">'
+            f'<iframe id="v" src="{bladzij}" style="border:0;display:block;width:1280px;height:900px">'
             f'</iframe><script>{JS.replace("RONDE", json.dumps(ronde))}</script></body></html>')
 
 
 def meet(poort: int, wortel: str, ronde: str) -> dict | None:
     with open(os.path.join(wortel, OMHULSEL), "w", encoding="utf-8") as fh:
         fh.write(omhulsel(ronde))
-    if ronde == "echt":
+    if ronde in ("echt", "prdruk"):
         regels = f"MAP countcamp.org 127.0.0.1:{poort}, MAP * ~NOTFOUND , EXCLUDE 127.0.0.1"
         url = f"http://countcamp.org/{OMHULSEL}"
     else:
@@ -128,11 +135,11 @@ def meet(poort: int, wortel: str, ronde: str) -> dict | None:
     return json.loads(html.unescape(m.group(1)))
 
 
-def toets_proef(d: dict) -> list[str]:
+def toets_proef(d: dict, host: str = "127.0.0.1") -> list[str]:
     fout = []
     v = d["voor"]
-    if d["host"] != "127.0.0.1":
-        fout.append(f"de proef draaide op {d['host']}, niet op 127.0.0.1")
+    if d["host"] != host:
+        return [f"de proef draaide op {d['host']!r}, niet op {host}: niets gemeten"]
     if v["kaarten"] != len(ANKERS):
         fout.append(f"{v['kaarten']} afspeelkaarten in de omhulling, niet {len(ANKERS)}")
     if v["spelers"]:
@@ -207,19 +214,30 @@ def main() -> int:
         return 3
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Stil, directory=wortel))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
+    # Voor de ronde PRDRUK een eigen wortel: daarin wijst pr-preview/pr-9 naar de site.
+    pr = tempfile.TemporaryDirectory(prefix="filmteller_pr_")
+    os.makedirs(os.path.join(pr.name, os.path.dirname(PRDRUK)))
+    os.symlink(wortel, os.path.join(pr.name, PRDRUK))
+    srv2 = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Stil, directory=pr.name))
+    threading.Thread(target=srv2.serve_forever, daemon=True).start()
     try:
         proef = meet(srv.server_address[1], wortel, "proef")
         echt = meet(srv.server_address[1], wortel, "echt")
+        prdruk = meet(srv2.server_address[1], pr.name, "prdruk")
     finally:
         p = os.path.join(wortel, OMHULSEL)
         if os.path.exists(p):
             os.remove(p)
         srv.shutdown()
-    if proef is None or echt is None:
+        srv2.shutdown()
+        pr.cleanup()
+    if proef is None or echt is None or prdruk is None:
         print("KON NIET KIJKEN: minstens één ronde gaf geen maat")
         return 3
     gezakt = 0
-    for naam, d, f in (("proef (127.0.0.1)", proef, toets_proef), ("echt (countcamp.org)", echt, toets_echt)):
+    for naam, d, f in (("proef (127.0.0.1)", proef, toets_proef), ("echt (countcamp.org)", echt, toets_echt),
+                       (f"proefdruk (countcamp.org/{PRDRUK}/)", prdruk,
+                        lambda x: toets_proef(x, "countcamp.org"))):
         fout = f(d)
         if fout:
             gezakt += 1
@@ -227,7 +245,7 @@ def main() -> int:
         else:
             paden = ", ".join((k["laatste"] or {}).get("path", "?") for k in d["kliks"])
             print(f"  ok    {naam}: {len(d['kliks'])} klik(s), geteld als {paden}")
-    print(f"\n2 rondes, {gezakt} gezakt")
+    print(f"\n3 rondes, {gezakt} gezakt")
     return 1 if gezakt else 0
 
 

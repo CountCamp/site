@@ -19,7 +19,9 @@
 #   6. de telling zonder event: true (dan wordt het een gewone paginaweergave
 #      van een bladzij die niet bestaat);
 #   7. tellen bij het openen van de bladzij in plaats van bij de klik;
-#   8. de referrerpolicy weg (YouTube-fout 153).
+#   8. de referrerpolicy weg (YouTube-fout 153);
+#   9. een proefdruk op countcamp.org/pr-preview/ telt als de echte site (dan
+#      zou een proefdruk meetellen in Bens cijfers, en heeft hij geen stub).
 # Spoor videopagina, opdracht goatcounter, 23-12-2026.
 # ============================================================
 set -uo pipefail
@@ -92,6 +94,7 @@ proef "7 tellen bij het openen" "  document.addEventListener('click', function (
   document.addEventListener('click', function (e) {"
 proef "8 geen referrerpolicy" "  f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
 " ""
+proef "9 een proefdruk telt als echt" " && p.indexOf('/pr-preview/') !== 0;" ";"
 
 echo
 [ "$ontsnapt" = 0 ] && echo "alle $gedaan mutaties gevangen" || echo "$ontsnapt van de $gedaan mutatie(s) ontsnapt"
