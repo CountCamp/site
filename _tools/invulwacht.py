@@ -16,6 +16,9 @@ merk dat iedereen ziet: PRIJS_NOG_KIEZEN, MINIMUM_NOG_KIEZEN, ... (in
 agenda/lessen.yml, en bovenin agenda/index.qmd voor de hele bladzij). Zonder wachter kon de
 bladzij met zo'n merk live gaan -- of erger: met een waarde die iemand alvast
 had ingevuld om de proefdruk netjes te laten ogen.
+Sinds 23-12-2026 (spoor videopagina) ook de filmpjes op videos/index.qmd: zolang
+er een merk staat in plaats van een YouTube-ID, zet _tools/filmpje.lua er
+YT_<FILM>_NOG_KIEZEN neer.
 
 WAT HIJ DOET. Hij leest elk .html-, .json- en .xml-bestand in de uitvoermap (dus
 ook search.json, waar Quarto de tekst van elke bladzij in zet, en de JSON-LD in
@@ -75,6 +78,14 @@ UITLEG = {
                                      "die variabele.",
     "BOUWDAG_ONLEESBAAR_NOG_KIEZEN": "AGENDA_BOUWDAG staat in de omgeving, maar is geen JJJJ-MM-DD. "
                                      "Haal hem weg.",
+    # De filmpjes op videos/index.qmd (23-12-2026, spoor videopagina); het
+    # sjabloon _tools/filmpje.lua zet ze. Een nog niet geüpload filmpje (YT_...)
+    # krijgt zijn uitleg in main(), want die naam verschilt per film.
+    "FILMPJE_ONLEESBAAR_NOG_KIEZEN": "op videos/index.qmd staat bij een filmpje iets dat geen "
+                                     "YouTube-ID is (bijvoorbeeld een hele link). Zet alleen de 11 "
+                                     "tekens na youtu.be/ of watch?v= neer; de waarschuwing van "
+                                     "filmpje in de uitvoer van Quarto noemt wat er nu staat.",
+    "FILMPJE_TITEL_NOG_KIEZEN": "op videos/index.qmd staat een filmpje zonder titel=\"...\".",
 }
 
 
@@ -142,6 +153,11 @@ def main() -> int:
     for m in merken:
         if m in UITLEG:
             print(f"  {m}: {UITLEG[m]}")
+        elif m.startswith("YT_"):
+            # Een filmpje dat nog niet online staat (23-12-2026, spoor videopagina):
+            # het merk zet _tools/filmpje.lua, zie de kop daarvan.
+            print(f"  {m}: dit filmpje staat nog niet online. Zet na het uploaden zijn "
+                  f"YouTube-ID in plaats van {m[:-len('_NOG_KIEZEN')]} in videos/index.qmd.")
     if not streng:
         print("  Een proefdruk mag dit laten zien; een echte bouw zakt hierop.")
         return 0

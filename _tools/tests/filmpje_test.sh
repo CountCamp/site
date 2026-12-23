@@ -1,0 +1,222 @@
+#!/usr/bin/env bash
+# ============================================================
+# filmpje_test.sh — bijtproef voor _tools/filmpje.lua en de bladzij die het
+# gebruikt (videos/index.qmd).
+#
+#   bash _tools/tests/filmpje_test.sh
+#   FILMPJE=<kreupele filmpje.lua> bash _tools/tests/filmpje_test.sh
+#   BLADZIJ=<kreupele index.qmd>   bash _tools/tests/filmpje_test.sh
+#   INVULWACHT=<kreupele invulwacht.py> bash _tools/tests/filmpje_test.sh
+#   Of ze bijten: bash _tools/tests/filmpje_mutatieproef.sh
+#
+# Spoor videopagina, 23-12-2026. Wat deze toets eist, in een wegwerpbouw:
+#
+#   A. NOG NIET GEÜPLOAD. {{< filmpje YT_IETS >}} geeft een kaart met
+#      YT_IETS_NOG_KIEZEN erin en GEEN iframe; invulwacht --echt zakt erop (1),
+#      --spook laat hem door (0) en noemt hem, met de plek waar het ID moet.
+#   B. GEÜPLOAD. Een ID van 11 tekens geeft de speler op youtube-nocookie.com
+#      (niet youtube.com), met title en referrerpolicy, zonder merk.
+#   C. EEN TIKFOUT GEEFT EEN MERK. Een hele link, een te kort ID of een merk in
+#      kleine letters: geen speler, wel een kaart met FILMPJE_ONLEESBAAR_NOG_KIEZEN
+#      en een waarschuwing in de bouw; geen titel: FILMPJE_TITEL_NOG_KIEZEN.
+#      invulwacht --echt zakt erop. (Niet "de bouw stopt": zie filmpje.lua.)
+#   D. DE TITEL WORDT VEILIG. Een <, & of " in de titel breekt de iframe niet.
+#   E. DE ECHTE BLADZIJ. videos/index.qmd, gebouwd: de drie vaste ankers
+#      (#gemiddelde-nerd, #sd-gezellig, #sd-nerd) staan er elk één keer en in
+#      die volgorde, elk met één filmpje eronder; zolang de merken er staan,
+#      drie kaarten en geen speler.
+#   F. HET MENU. _quarto-nl.yml: "Video's" naar videos/index.qmd, direct na
+#      Speeltjes. _quarto-en.yml noemt videos/ niet.
+#
+# Afloop: 0 alles goed, 1 minstens één zaak zakt, 3 kon niet bouwen (geen quarto).
+# ============================================================
+set -uo pipefail
+cd "$(dirname "$0")/../.."
+REPO="$(pwd)"
+FILMPJE="${FILMPJE:-_tools/filmpje.lua}"
+BLADZIJ="${BLADZIJ:-videos/index.qmd}"
+INVULWACHT="${INVULWACHT:-_tools/invulwacht.py}"
+case "$FILMPJE" in /*) ;; *) FILMPJE="$REPO/$FILMPJE" ;; esac
+case "$BLADZIJ" in /*) ;; *) BLADZIJ="$REPO/$BLADZIJ" ;; esac
+case "$INVULWACHT" in /*) ;; *) INVULWACHT="$REPO/$INVULWACHT" ;; esac
+M="$(mktemp -d)"
+trap 'rm -rf "$M"' EXIT
+gezakt=0
+getoetst=0
+
+if ! command -v quarto >/dev/null 2>&1; then
+  echo "  KON NIET BOUWEN — quarto staat niet op het pad"; exit 3
+fi
+
+ok()   { getoetst=$((getoetst + 1)); echo "  ok    $1"; }
+zakt() { getoetst=$((getoetst + 1)); echo "  ZAKT  $1"; gezakt=$((gezakt + 1)); }
+
+in_bestand() {  # $1 = naam, $2 = bestand, $3 = tekst die erin moet staan
+  if [ -f "$2" ] && command grep -qF -- "$3" "$2"; then ok "$1"
+  else zakt "$1 — '$3' staat niet in $(basename "$2")"; fi
+}
+niet_in_bestand() {  # $1 = naam, $2 = bestand, $3 = tekst die er NIET in mag staan
+  if [ ! -f "$2" ]; then zakt "$1 — $(basename "$2") is niet gebouwd"
+  elif command grep -qF -- "$3" "$2"; then zakt "$1 — '$3' staat in $(basename "$2")"
+  else ok "$1"; fi
+}
+
+# Een wegwerpproject met dezelfde indeling als de site: _tools/filmpje.lua, en
+# de bladzij in videos/, die hem aanzet met ../_tools/filmpje.lua.
+P="$M/proef"
+mkdir -p "$P/_tools" "$P/videos"
+cp "$FILMPJE" "$P/_tools/filmpje.lua"
+printf 'project:\n  type: website\n  render:\n    - "*.qmd"\nwebsite:\n  title: proef\nlang: nl\n' > "$P/_quarto.yml"
+printf -- '---\ntitle: thuis\n---\nhoi\n' > "$P/index.qmd"
+
+bladzij() {  # $1 = naam (zonder .qmd), $2 = de shortcode-regel
+  printf -- '---\ntitle: proef\nshortcodes:\n  - ../_tools/filmpje.lua\n---\n\n## Kop {#kop}\n\n%s\n\nTekst eronder.\n' "$2" > "$P/videos/$1.qmd"
+}
+bouw() {  # $1 = naam; afloopcode van quarto render, uitvoer in $M/bouw_$1
+  (cd "$P" && quarto render "videos/$1.qmd" > "$M/bouw_$1" 2>&1)
+}
+
+echo "== A. nog niet geüpload"
+bladzij wacht '{{< filmpje YT_PROEF_FILM titel="Proeffilm" >}}'
+if bouw wacht; then ok "de bladzij met een merk bouwt"; else zakt "de bladzij met een merk bouwt niet"; tail -8 "$M/bouw_wacht" | sed 's/^/          /'; fi
+H="$P/_site/videos/wacht.html"
+in_bestand "de kaart draagt het merk YT_PROEF_FILM_NOG_KIEZEN" "$H" "YT_PROEF_FILM_NOG_KIEZEN"
+in_bestand "de kaart zegt het in gewone taal" "$H" "Dit filmpje staat nog niet online."
+in_bestand "de kaart is even groot als een speler (ratio-16x9)" "$H" 'class="quarto-video ratio ratio-16x9 cc-filmpje-wacht"'
+niet_in_bestand "geen speler zolang het merk er staat" "$H" "<iframe"
+getoetst=$((getoetst + 1))
+env -u QUARTO_PROJECT_OUTPUT_DIR QUARTO_PROFILE=echt python3 -B "$INVULWACHT" --site "$P/_site" > "$M/wacht_echt" 2>&1
+c=$?
+if [ "$c" = 1 ]; then echo "  ok    invulwacht --echt zakt op het merk (afloopcode 1)"
+else echo "  ZAKT  invulwacht --echt zou moeten zakken, kreeg $c"; sed 's/^/          /' "$M/wacht_echt"; gezakt=$((gezakt + 1)); fi
+in_bestand "en zegt waar het ID moet" "$M/wacht_echt" "in videos/index.qmd"
+getoetst=$((getoetst + 1))
+env -u QUARTO_PROJECT_OUTPUT_DIR QUARTO_PROFILE=spook,nl python3 -B "$INVULWACHT" --site "$P/_site" > "$M/wacht_spook" 2>&1
+c=$?
+if [ "$c" = 0 ]; then echo "  ok    invulwacht op een proefdruk laat hem door (afloopcode 0)"
+else echo "  ZAKT  invulwacht op een proefdruk zou 0 moeten geven, kreeg $c"; gezakt=$((gezakt + 1)); fi
+in_bestand "en noemt hem toch" "$M/wacht_spook" "videos/wacht.html: YT_PROEF_FILM_NOG_KIEZEN"
+
+echo "== B. geüpload"
+bladzij echt '{{< filmpje aBc-12_XyZ9 titel="Proeffilm" >}}'
+if bouw echt; then ok "de bladzij met een ID bouwt"; else zakt "de bladzij met een ID bouwt niet"; tail -8 "$M/bouw_echt" | sed 's/^/          /'; fi
+H="$P/_site/videos/echt.html"
+in_bestand "de speler staat op youtube-nocookie.com" "$H" 'src="https://www.youtube-nocookie.com/embed/aBc-12_XyZ9"'
+niet_in_bestand "en niet op youtube.com" "$H" "https://www.youtube.com/embed/"
+in_bestand "met een title voor de schermlezer" "$H" 'title="Proeffilm"'
+in_bestand "met een referrerpolicy (anders foutcode 153)" "$H" 'referrerpolicy="strict-origin-when-cross-origin"'
+in_bestand "in dezelfde omhulling als {{< video >}}" "$H" '<div class="quarto-video ratio ratio-16x9"><iframe'
+niet_in_bestand "zonder merk" "$H" "_NOG_KIEZEN"
+
+echo "== C. een tikfout geeft een merk, nooit een kapotte speler"
+# Niet "de bouw stopt": error() in een shortcode is in Quarto niet fataal (zie de
+# kop van filmpje.lua). Wat wel houdt: een merk, waar invulwacht --echt op zakt.
+tikfout() {  # $1 = naam, $2 = shortcode-regel, $3 = verwacht merk, $4 = wat de WARN moet noemen
+  bladzij "$1" "$2"
+  bouw "$1"
+  local h="$P/_site/videos/$1.html"
+  niet_in_bestand "$1: geen speler" "$h" "<iframe"
+  in_bestand "$1: een kaart met $3" "$h" "$3"
+  in_bestand "$1: de waarschuwing van Quarto zegt het" "$M/bouw_$1" "$4"
+}
+tikfout link  '{{< filmpje https://youtu.be/aBc-12_XyZ9 titel="Proeffilm" >}}' FILMPJE_ONLEESBAAR_NOG_KIEZEN "is geen YouTube-ID"
+tikfout kort  '{{< filmpje aBc-12 titel="Proeffilm" >}}'                       FILMPJE_ONLEESBAAR_NOG_KIEZEN "is geen YouTube-ID"
+tikfout klein '{{< filmpje yt_sd_gezellig titel="Proeffilm" >}}'               FILMPJE_ONLEESBAAR_NOG_KIEZEN "is geen YouTube-ID"
+tikfout zonder '{{< filmpje aBc-12_XyZ9 >}}'                                   FILMPJE_TITEL_NOG_KIEZEN      "heeft geen titel"
+getoetst=$((getoetst + 1))
+env -u QUARTO_PROJECT_OUTPUT_DIR QUARTO_PROFILE=echt python3 -B "$INVULWACHT" --site "$P/_site" > "$M/wacht_tik" 2>&1
+c=$?
+if [ "$c" = 1 ]; then echo "  ok    invulwacht --echt zakt op de tikfouten (afloopcode 1)"
+else echo "  ZAKT  invulwacht --echt zou op de tikfouten moeten zakken, kreeg $c"; gezakt=$((gezakt + 1)); fi
+in_bestand "en legt FILMPJE_ONLEESBAAR uit" "$M/wacht_tik" "FILMPJE_ONLEESBAAR_NOG_KIEZEN: op videos/index.qmd"
+niet_in_bestand "zonder de woorden WARN of ERROR (en_bouw.py leest die als fout)" "$M/wacht_tik" "WARN"
+
+echo "== D. de titel wordt veilig"
+bladzij teken "{{< filmpje aBc-12_XyZ9 titel='Een <b>vette</b> & een \"citaat\"' >}}"
+if bouw teken; then ok "een titel met <, & en \" bouwt"; else zakt "een titel met <, & en \" bouwt niet"; tail -8 "$M/bouw_teken" | sed 's/^/          /'; fi
+# Gelezen met een echte HTML-lezer, niet met grep: na de bouw staat een < in een
+# attribuut weer als < (geldige HTML). Wat telt: één iframe, en zijn title is
+# precies de titel, en src klopt nog (een losse " zou de iframe openbreken).
+getoetst=$((getoetst + 1))
+if python3 - "$P/_site/videos/teken.html" > "$M/teken" 2>&1 <<'PY'
+import sys
+from html.parser import HTMLParser
+class Lees(HTMLParser):
+    def __init__(self):
+        super().__init__(); self.frames = []
+    def handle_starttag(self, tag, attrs):
+        if tag == "iframe": self.frames.append(dict(attrs))
+l = Lees(); l.feed(open(sys.argv[1], encoding="utf-8").read())
+print(l.frames)
+f = l.frames
+sys.exit(0 if len(f) == 1 and f[0].get("title") == 'Een <b>vette</b> & een "citaat"'
+         and f[0].get("src") == "https://www.youtube-nocookie.com/embed/aBc-12_XyZ9" else 1)
+PY
+then echo "  ok    één iframe, de title is precies de titel, de src klopt"
+else echo "  ZAKT  de titel brak de iframe"; sed 's/^/          /' "$M/teken"; gezakt=$((gezakt + 1)); fi
+
+echo "== E. de echte bladzij"
+cp "$BLADZIJ" "$P/videos/index.qmd"
+if (cd "$P" && quarto render videos/index.qmd > "$M/bouw_index" 2>&1); then ok "videos/index.qmd bouwt"
+else zakt "videos/index.qmd bouwt niet"; tail -8 "$M/bouw_index" | sed 's/^/          /'; fi
+getoetst=$((getoetst + 1))
+if python3 - "$P/_site/videos/index.html" > "$M/ankers" 2>&1 <<'PY'
+import re, sys
+html = open(sys.argv[1], encoding="utf-8").read()
+# Quarto zet het id op de <section> om de kop heen, en op de <h2> een
+# data-anchor-id met dezelfde naam. Alleen een echt id telt: niet voorafgegaan
+# door een letter of een streepje.
+ankers = ["gemiddelde-nerd", "sd-gezellig", "sd-nerd"]
+fout = []
+plekken = []
+for a in ankers:
+    vorm = r'(?<![\w-])id="%s"' % re.escape(a)
+    n = len(re.findall(vorm, html))
+    if n != 1:
+        fout.append(f"#{a} staat er {n} keer")
+    m = re.search(vorm, html)
+    plekken.append(m.start() if m else -1)
+if plekken != sorted(plekken):
+    fout.append(f"de volgorde klopt niet: {plekken}")
+# Elk anker heeft precies één filmpje (speler of kaart) vóór het volgende anker.
+grenzen = plekken + [len(html)]
+for i, a in enumerate(ankers):
+    stuk = html[grenzen[i]:grenzen[i + 1]] if grenzen[i] >= 0 else ""
+    n = stuk.count('class="quarto-video ratio ratio-16x9')
+    if n != 1:
+        fout.append(f"onder #{a} staan {n} filmpjes")
+print("ankers:", ", ".join(f"#{a}@{p}" for a, p in zip(ankers, plekken)))
+print("\n".join(fout))
+sys.exit(1 if fout else 0)
+PY
+then echo "  ok    de drie vaste ankers staan er elk één keer, in volgorde, met elk één filmpje"
+else echo "  ZAKT  de ankers of de filmpjes eronder kloppen niet"; sed 's/^/          /' "$M/ankers"; gezakt=$((gezakt + 1)); fi
+H="$P/_site/videos/index.html"
+for merk in YT_GEMIDDELDE_NERD YT_SD_GEZELLIG YT_SD_NERD; do
+  if command grep -qF "{{< filmpje $merk " "$BLADZIJ"; then
+    in_bestand "zolang $merk er staat: zijn kaart" "$H" "${merk}_NOG_KIEZEN"
+  else
+    ok "$merk is ingevuld (geen merk meer in de bron)"
+  fi
+done
+
+echo "== F. het menu"
+getoetst=$((getoetst + 1))
+if python3 - "$REPO/_quarto-nl.yml" "$REPO/_quarto-en.yml" > "$M/menu" 2>&1 <<'PY'
+import re, sys
+nl = open(sys.argv[1], encoding="utf-8").read()
+en = open(sys.argv[2], encoding="utf-8").read()
+paren = re.findall(r"-\s*href:\s*(\S+)\s*\n\s*text:\s*(.+)", nl)
+woorden = [t.strip() for _, t in paren]
+print("menu NL:", " · ".join(woorden))
+i = woorden.index("Video's") if "Video's" in woorden else -1
+ok = (i > 0 and paren[i][0] == "videos/index.qmd" and woorden[i - 1] == "Speeltjes"
+      and "videos/" not in en)
+sys.exit(0 if ok else 1)
+PY
+then echo "  ok    het menu: Video's naar videos/index.qmd, direct na Speeltjes; niet in het Engelse menu"
+else echo "  ZAKT  het menu: Video's staat er niet, niet op zijn plek, of ook in het Engelse menu"; sed 's/^/          /' "$M/menu"; gezakt=$((gezakt + 1)); fi
+
+echo
+echo "$getoetst zaken getoetst, $gezakt gezakt"
+[ "$gezakt" = 0 ]
