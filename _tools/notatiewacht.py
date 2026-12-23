@@ -21,7 +21,7 @@ Wat hem rood maakt (afloop 1) -- elke soort ving op 23-12 een echt geval live
                 tabel of een title/alt. MathJax staat hier niet op `$` afgesteld,
                 en in een title tekent niets. Ving: de opgavekaders van het
                 MVDA-oefenboek (NL en EN): title="Vraag 0.4.c — Een $p$ opzoeken
-                in de $F$-tabel", als tooltip zichtbaar; en de handleiding (2018).
+                in de $F$-tabel", als tooltip zichtbaar; en de handleiding (2021).
     sterretjes  markdown-nadruk die als sterretjes blijft staan: `*M*`, `**vet**`.
                 Ving: MVDA, title="Vraag E2 — Box's *M* test …".
 
@@ -30,7 +30,7 @@ Wat hij alleen MELDT (telling per vak, één voorbeeld; afloop blijft 0)
     streepje    een koppelteken (-) voor een getal in tekst of tabel, waar het
                 huis een minteken (−) wil (gt_apa.R apa_minus; OZP2 getallen.R).
                 Op 23-12 alleen in OZP 2 (nagebootste SPSS-schermen, die mogen:
-                OZP2 getallen.R r10) en in de handleiding van 2018.
+                OZP2 getallen.R r10) en in de handleiding van 2021.
     p_nul       p met voorloopnul (p = 0.03) of p = .000 (TAALGIDS r446).
                 Op 23-12: JASP-schermaflezingen (die volgen het scherm, TAALGIDS
                 r369) en de handleiding.
