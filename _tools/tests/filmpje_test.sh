@@ -29,6 +29,13 @@
 #      staat er nergens _NOG_KIEZEN op de bladzij.
 #   F. HET MENU. _quarto-nl.yml: "Video's" naar videos/index.qmd, direct na
 #      Speeltjes. _quarto-en.yml noemt videos/ niet.
+#   G. DE KAARTEN (ronde 4, 23-12-2026). Op de gebouwde bladzij staat precies
+#      één <div class="cc-films">, en daarin staan direct de drie secties, in
+#      de volgorde van E, en verder niets: styles.css maakt van de eerste
+#      sectie de brede kaart (het gewone filmpje), en van elke sectie een kaart.
+#      Staat er iets anders tussen, of valt de omhulling weg, dan klopt dat niet
+#      meer. Of de kaarten er in een browser ook zo uitzien: dat meet
+#      _tools/tests/filmkaarten_browser_test.py.
 #
 # Afloop: 0 alles goed, 1 minstens één zaak zakt, 3 kon niet bouwen (geen quarto).
 # ============================================================
@@ -208,6 +215,46 @@ if [ "$n_film" = 3 ]; then ok "de bron heeft drie filmpjes"; else zakt "de bron 
 if ! command grep -qE '^\{\{< filmpje YT_' "$BLADZIJ"; then
   niet_in_bestand "geen merk meer in de bron, dus geen merk op de bladzij" "$H" "_NOG_KIEZEN"
 fi
+
+echo "== G. de kaarten"
+getoetst=$((getoetst + 1))
+# Gelezen met een echte HTML-lezer: wat telt zijn de DIRECTE kinderen van de
+# omhulling, en dat ziet grep niet.
+if python3 - "$H" > "$M/kaarten" 2>&1 <<'PY'
+import sys
+from html.parser import HTMLParser
+LEEG = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+class Lees(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.diepte = 0          # diepte binnen de omhulling (0 = erbuiten)
+        self.omhullingen = 0
+        self.kinderen = []       # (tag, id) van de directe kinderen
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if self.diepte == 0:
+            if tag == "div" and "cc-films" in (a.get("class") or "").split():
+                self.omhullingen += 1
+                self.diepte = 1
+            return
+        if self.diepte == 1:
+            self.kinderen.append((tag, a.get("id")))
+        if tag not in LEEG:
+            self.diepte += 1
+    def handle_endtag(self, tag):
+        if self.diepte > 0 and tag not in LEEG:
+            self.diepte -= 1
+    def handle_data(self, data):
+        if self.diepte == 1 and data.strip():
+            self.kinderen.append(("tekst", data.strip()[:40]))
+l = Lees()
+l.feed(open(sys.argv[1], encoding="utf-8").read())
+verwacht = [("section", "sd-gezellig"), ("section", "gemiddelde-nerd"), ("section", "sd-nerd")]
+print("omhullingen:", l.omhullingen, "· directe kinderen:", l.kinderen)
+sys.exit(0 if l.omhullingen == 1 and l.kinderen == verwacht else 1)
+PY
+then echo "  ok    één omhulling cc-films, met direct de drie secties erin, in volgorde, en verder niets"
+else echo "  ZAKT  de omhulling cc-films ontbreekt, staat er dubbel, of heeft andere kinderen dan de drie secties"; sed 's/^/          /' "$M/kaarten"; gezakt=$((gezakt + 1)); fi
 
 echo "== F. het menu"
 getoetst=$((getoetst + 1))
