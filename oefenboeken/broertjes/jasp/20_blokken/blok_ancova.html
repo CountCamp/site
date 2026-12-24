@@ -751,7 +751,7 @@ window.Quarto = {
 </div>
 <div class="callout-body-container callout-body">
 <ol type="1">
-<li><p>Open <code>penguins.csv</code> in JASP (menu linksboven → Open). Voor dit blok houd je de Adélies als vertrekpunt aan, zoals in <a href="../20_blokken/blok_dummy_regressie.html">Oefening 9.1</a> afgesproken — dus bouw je de dummy’s <code>chinstrap</code> en <code>gentoo</code>. Heb je <code>chinstrap</code> nog staan van die oefening, dan hoeft alleen <code>gentoo</code> erbij: een berekende kolom (klik op de <strong><code>+</code></strong> rechts van de laatste kolom, naam <code>gentoo</code>, icoon <strong>R</strong>, <strong>Create Column</strong>) met</p>
+<li><p>Open <code>penguins.csv</code> in JASP (menu linksboven → Open). Voor dit blok houd je de Adélies als vertrekpunt aan, zoals in <a href="../20_blokken/blok_dummy_regressie.html">Oefening 9.1</a> afgesproken — dus bouw je de dummy’s <code>chinstrap</code> en <code>gentoo</code>. Heb je <code>chinstrap</code> nog staan van die oefening, dan hoeft alleen <code>gentoo</code> erbij: een berekende kolom (klik op de <strong><code>+</code></strong> rechts van de laatste kolom, naam <code>gentoo</code>, type <strong>Scale</strong>, icoon <strong>R</strong>, <strong>Create Column</strong>). Typ in het R-vak de regel en klik <strong>Compute column</strong>:</p>
 <pre><code>ifelse(soort == "Gentoo", 1, 0)</code></pre></li>
 <li><p>Kijk of hij staat waar je denkt: <strong>Frequencies → Contingency Tables</strong>, <code>gentoo</code> in <strong>Rows</strong> en <code>soort</code> in <strong>Columns</strong> — 123 Gentoo’s op 1, alle andere op 0.</p></li>
 <li><p><strong>Model 1 — alleen de soort.</strong> Dit is de eenweg-ANOVA uit <a href="../20_blokken/blok_anova.html">Oefening 9.4</a>, nu als regressie geschreven. <strong>Regression → Linear Regression</strong>: <code>gewicht</code> naar <strong>Dependent Variable</strong>, <code>chinstrap</code> en <code>gentoo</code> naar <strong>Covariates</strong>. In <em>Coefficients</em>: intercept <strong>3700.66</strong>, <code>chinstrap</code> <strong>32.43</strong>, <code>gentoo</code> <strong>1375.35</strong>; in <em>Model Summary</em> drukt JASP <strong>0.670</strong> af.</p></li>
@@ -933,7 +933,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="de-aanname-die-zakte-en-wat-je-dan-doet">De aanname die zakte, en wat je dan doet</h2>
 <p><span class="begrippen">evenwijdige lijnen · interactie · wat je niet mag beweren</span></p>
 <p>Een ANCOVA leunt op iets wat de gewone meervoudige regressie niet nodig heeft. Model 2 geeft <strong>één</strong> helling voor de vinlengte, en gebruikt die voor alle drie de soorten. Dat mag alleen als die ene helling in elke groep ongeveer klopt. In dit werkboek heet die eis de aanname van <strong>evenwijdige lijnen</strong>: teken je per groep de lijn van de uitkomst op de covariaat, dan lopen die lijnen evenwijdig. Je komt dezelfde eis ook tegen als <strong>gelijke hellingen</strong> (of gelijke hellingshoeken), als <strong>parallelliteit</strong>, en in het Engels als <em>homogeneity of regression slopes</em> of <em>parallelism</em>, zoals bij De Heus hieronder. Het blijft één eis, en verder zeggen we hier evenwijdig.</p>
-<p>Waarom hij ertoe doet, is met één beeld te zien. Drie evenwijdige lijnen liggen overal even ver uit elkaar, dus “het verschil tussen de soorten” is één getal, waar je ook kijkt. Lopen de lijnen niet evenwijdig, dan <strong>waaieren</strong> ze — en dan hangt het verschil ervan af bij welke vinlengte je meet. Bij korte vinnen is het verschil anders dan bij lange. Dan bestaat <em>het</em> gecorrigeerde gemiddelde helemaal niet meer.</p>
+<p>Waarom hij ertoe doet, is met één beeld te zien. Drie evenwijdige lijnen liggen overal even ver uit elkaar, dus “het verschil tussen de soorten” is één getal, waar je ook kijkt. Lopen de lijnen niet evenwijdig, dan <strong>waaieren</strong> ze — en dan hangt het verschil ervan af bij welke vinlengte je meet. Bij korte vinnen is het verschil anders dan bij lange. Dan bestaat <em>het</em> verschil tussen de gecorrigeerde gemiddelden helemaal niet meer.</p>
 <p>En dat is precies de situatie hier: 32.83, 34.57 en 54.62. De Gentoo-lijn loopt veel steiler dan de andere twee.</p>
 <div class="apa callout callout-style-default callout-note callout-titled" title="De regel, en waar hij vandaan komt">
 <div class="callout-header d-flex align-content-center">
@@ -958,12 +958,12 @@ window.Quarto = {
 <p>Zeg dat verschil één keer hardop, want het is de hele kunst van dit blok: <strong>berekenen mocht, rapporteren mag niet.</strong> Je hebt die getallen nodig gehad om te zíen wat een covariaat doet. Ze in een verslag zetten is iets anders.</p>
 <p>Voordat je denkt dat je iets fout hebt gedaan: dat heb je niet. Je hebt de keuring gedraaid en die heeft gewerkt. <strong>Zo hoort het te gaan</strong> — een aanname die nooit zakt, is geen aanname maar een formaliteit.</p>
 <p>En je kent dit eigenlijk al.&nbsp;Een covariaat-maal-factor-interactie is exact wat je in de volgende oefening onder een andere naam tegenkomt: een helling die per groep verschilt. Bij een ANCOVA is dat een probleem, want die wíl één helling delen. In de volgende oefening is het juist het onderwerp.</p>
-<p>Wat je nu doet, is drie dingen kunnen kiezen — en de eerste is bijna altijd de goede:</p>
+<p>Je hebt nu twee wegen — en de eerste is bijna altijd de goede:</p>
 <ol type="1">
 <li><strong>De covariaat niet gebruiken</strong> en gewoon de eenweg-ANOVA rapporteren. Dat is De Heus’ voorschrift.</li>
 <li><strong>De interactie tot onderwerp maken</strong> en per groep een eigen helling rapporteren. Dan doe je geen ANCOVA meer, maar precies wat de volgende oefening doet.</li>
-<li><strong>Een andere factor kiezen</strong> waar de aanname wél houdt — en dat gaan we nu doen, want de pinguïns hebben er een.</li>
 </ol>
+<p>Een andere factor kiezen waar de aanname wél houdt, is geen derde weg: dan onderzoek je een andere groepering dan waar je mee begon. We doen het hieronder toch, want de pinguïns hebben er een — niet om de soort-ANCOVA te redden, maar zodat je ook een ANCOVA ziet die je wél mag opschrijven.</p>
 <div class="kicker">
 <p>jouw beurt</p>
 </div>
@@ -984,7 +984,7 @@ window.Quarto = {
 <div class="callout-body-container callout-body">
 <ol type="1">
 <li><p><strong>Tel eerst wie er meedoet</strong>, net als in <a href="../20_blokken/blok_anova.html">Oefening 9.4</a>: <strong>Descriptives → Descriptive Statistics</strong>, <code>sekse</code> bij <strong>Variables</strong>, vink <strong>Frequency tables</strong> aan. Je hoort <strong>Valid</strong> 333 en <strong>Missing</strong> 9 te zien staan — van negen pinguïns is de sekse nooit vastgesteld. Staat er 342 bij <strong>Valid</strong> met <code>NA</code> als derde categorie, zet die twee letters dan onder <strong>Preferences → Data</strong> in de lijst met ontbrekende waarden en draai opnieuw.</p></li>
-<li><p>Bouw de dummy <code>man</code>: een berekende kolom (<strong><code>+</code></strong>, icoon <strong>R</strong>) met</p>
+<li><p>Bouw de dummy <code>man</code>: een berekende kolom (<strong><code>+</code></strong>, naam <code>man</code>, type <strong>Scale</strong>, icoon <strong>R</strong>, <strong>Create Column</strong>). Typ in het R-vak de regel en klik <strong>Compute column</strong>:</p>
 <pre><code>ifelse(sekse == "male", 1, 0)</code></pre>
 <p>Kijk het na: vraag ook van <code>man</code> de <strong>Frequency tables</strong> op — 165 nullen, 168 enen en 9 bij <strong>Missing</strong>. Staan de negen zonder sekse op 0 in plaats van bij <strong>Missing</strong>, dan tellen ze stiekem als vrouwtje mee; regel dan eerst stap 1.</p></li>
 <li><p>Model 1: <strong>Regression → Linear Regression</strong>, <code>gewicht</code> naar <strong>Dependent Variable</strong> en <code>man</code> naar <strong>Covariates</strong>. Model 2: sleep ook <code>vinlengte</code> naar <strong>Covariates</strong>. Vraag onder <strong>Statistics</strong> weer de <strong>Confidence intervals</strong> op.</p></li>
@@ -1027,7 +1027,7 @@ window.Quarto = {
 <p><strong>a)</strong> <em>b</em> = 683.41 gram (mannetjes zwaarder dan vrouwtjes), <em>R</em>² = .181.</p>
 <p><strong>b)</strong> Van negen pinguïns is de sekse niet vastgesteld; die doen in elk model met sekse erin niet mee. In je rapportage noem je die <em>n</em> = 333 dus expliciet, en niet de 342 van het hele bestand. Een steekproefgrootte die stilletjes verandert tussen twee analyses is precies het soort ding waar een lezer over struikelt.</p>
 <p><strong>c)</strong> <em>R</em>² = .806, <em>F</em>(2, 330) = 684.80, <em>p</em> &lt; .001.</p>
-<p><strong>d)</strong> Het halveert ruimschoots: van 683.41 naar <em>b</em> = 347.85, <em>SE</em> = 40.34, <em>t</em>(330) = 8.62, <em>p</em> &lt; .001, 95% CI [268.49, 427.21]. Nog steeds fors en nog steeds significant — maar de helft van het “sekseverschil” was vinlengte.</p>
+<p><strong>d)</strong> Het halveert bijna: van 683.41 naar <em>b</em> = 347.85, <em>SE</em> = 40.34, <em>t</em>(330) = 8.62, <em>p</em> &lt; .001, 95% CI [268.49, 427.21]. Nog steeds fors en nog steeds significant — maar bijna de helft van het “sekseverschil” was vinlengte.</p>
 <p><strong>e)</strong> Ja. Mannetjes 204.51 mm, vrouwtjes 197.36 mm — ruim zeven millimeter langer. En wat een millimeter waard is, staat gewoon in je eigen model:</p>
 <div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · de vin-helling van dit model">
 <div class="callout-header d-flex align-content-center">
@@ -1043,10 +1043,10 @@ window.Quarto = {
 </div>
 </div>
 <p>Ruim zeven millimeter maal bijna 47 gram is ongeveer 336 gram — en dat is vrijwel precies het stuk dat uit het sekseverschil verdween (683.41 − 347.85 = 335.56).</p>
-<p><strong>f)</strong> Bij de gemiddelde vinlengte van <strong>200.97</strong> mm: vrouwtjes 4031.57 gram, mannetjes 4379.42 gram. Ruw waren dat 3862.27 en 4545.68.</p>
-<p>Geen 200.92 dus. Eerder in dit blok was de gemiddelde vinlengte 200.92, gerekend over alle 342 pinguïns; dit model draait op de 333 met een bekende sekse, en JASP rekent de tabel <em>Marginal Means</em> uit bij het gemiddelde van precies díé 333: 200.97. Die negen weggevallen pinguïns verschuiven het gemiddelde met vijf honderdsten millimeter, en dus je gecorrigeerde gemiddelden met een paar gram. Dat is geen rekenfout — het is dezelfde <em>n</em> = 333 uit vraag b, die nu ook je covariaat raakt. <strong>Een gecorrigeerd gemiddelde hoort gerekend te zijn op precies de gegevens waar het model op draait</strong> — en dat doet het programma hier zelf. De twee schuiven dus naar elkaar toe, maar de volgorde blijft dezelfde — anders dan bij de Chinstrap.</p>
+<p><strong>f)</strong> Bij de gemiddelde vinlengte van <strong>200.97</strong> mm: vrouwtjes 4031.57 gram, mannetjes 4379.42 gram. Ruw waren dat 3862.27 en 4545.68. Gecorrigeerd schuiven de twee naar elkaar toe, maar de volgorde blijft dezelfde — anders dan bij de Chinstrap.</p>
+<p>Dus 200.97, geen 200.92. Eerder in dit blok was de gemiddelde vinlengte 200.92, gerekend over alle 342 pinguïns; dit model draait op de 333 met een bekende sekse, en JASP rekent de tabel <em>Marginal Means</em> uit bij het gemiddelde van precies díé 333: 200.97. Die negen weggevallen pinguïns verschuiven het gemiddelde met vijf honderdsten millimeter, en dus je gecorrigeerde gemiddelden met een paar gram. Dat is geen rekenfout — het is dezelfde <em>n</em> = 333 uit vraag b, die nu ook je covariaat raakt. <strong>Een gecorrigeerd gemiddelde hoort gerekend te zijn op precies de gegevens waar het model op draait</strong> — en dat doet het programma hier zelf.</p>
 <p><strong>g)</strong> <em>F</em>(1, 330) = 1062.63, <em>p</em> &lt; .001. Enorm, zoals te verwachten: de vinlengte is verreweg de beste voorspeller van het gewicht die deze data heeft.</p>
-<p><strong>h)</strong> Bij de soort ging het grootste deel van het groepsverschil naar de covariaat toe, en één verschil klapte zelfs om van teken. Hier blijft ruim de helft staan. Dat komt doordat de seksen véél minder in vinlengte verschillen (7 mm) dan de soorten onderling (27 mm tussen Adélie en Gentoo). Hoe sterker de groepen op de covariaat verschillen, hoe meer er van het groepsverschil verdwijnt zodra je ervoor corrigeert.</p>
+<p><strong>h)</strong> Bij de soort ging het grootste deel van het groepsverschil naar de covariaat toe, en één verschil klapte zelfs om van teken. Hier blijft ruim de helft staan. Dat komt doordat de seksen véél minder in vinlengte verschillen (7 mm) dan de Adélies en de Gentoo’s (27 mm). Hoe sterker de groepen op de covariaat verschillen, hoe meer er van het groepsverschil verdwijnt zodra je ervoor corrigeert.</p>
 <p><strong>Z) Ja, deze keer wél.</strong> De toets:</p>
 <div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · lopen de lijnen evenwijdig? Nog een keer">
 <div class="callout-header d-flex align-content-center">
