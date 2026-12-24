@@ -7,6 +7,7 @@
 #   FILMPJE=<kreupele filmpje.lua> bash _tools/tests/filmpje_test.sh
 #   BLADZIJ=<kreupele index.qmd>   bash _tools/tests/filmpje_test.sh
 #   INVULWACHT=<kreupele invulwacht.py> bash _tools/tests/filmpje_test.sh
+#   VIDEOS=<kreupele kopie van videos/> bash _tools/tests/filmpje_test.sh  (zaak H)
 #   Of ze bijten: bash _tools/tests/filmpje_mutatieproef.sh
 #
 # Spoor videopagina, 23-12-2026. Wat deze toets eist, in een wegwerpbouw:
@@ -51,6 +52,12 @@
 #      24-12-2026, Quarto 1.9.38). En in dezelfde kaart een creditregel
 #      (div.cc-film-credit in .cc-film-tekst): de muziek staat onder CC BY, en
 #      die vraagt de naamsvermelding waar de film staat.
+#      En elk mp4 is faststart (24-12-2026, spoor videopagina_nerd_muziek): de
+#      moov, de inhoudsopgave van het bestand, staat vóór de mdat, de beelden
+#      zelf. Staat hij achteraan, dan moet de browser eerst het einde van het
+#      bestand ophalen voor hij kan beginnen. Allebei de eerste mp4's hadden hem
+#      achteraan, en niets zei het: de bouw niet, de speler ook niet (die doet
+#      het gewoon, alleen later).
 #
 #   E telt de filmpjes in de bron: shortcodes én <video>-blokken, samen drie.
 #   (Tot 24-12 telde hij alleen de shortcodes; toen #sd-gezellig zelf gehost
@@ -64,9 +71,11 @@ REPO="$(pwd)"
 FILMPJE="${FILMPJE:-_tools/filmpje.lua}"
 BLADZIJ="${BLADZIJ:-videos/index.qmd}"
 INVULWACHT="${INVULWACHT:-_tools/invulwacht.py}"
+VIDEOS="${VIDEOS:-videos}"
 case "$FILMPJE" in /*) ;; *) FILMPJE="$REPO/$FILMPJE" ;; esac
 case "$BLADZIJ" in /*) ;; *) BLADZIJ="$REPO/$BLADZIJ" ;; esac
 case "$INVULWACHT" in /*) ;; *) INVULWACHT="$REPO/$INVULWACHT" ;; esac
+case "$VIDEOS" in /*) ;; *) VIDEOS="$REPO/$VIDEOS" ;; esac
 M="$(mktemp -d)"
 trap 'rm -rf "$M"' EXIT
 gezakt=0
@@ -295,12 +304,29 @@ else echo "  ZAKT  de omhulling cc-films klopt niet (weg, dubbel, of andere kind
 
 echo "== H. de zelf gehoste film"
 getoetst=$((getoetst + 1))
-# De bestanden worden gezocht in videos/ van de REPO, niet naast $BLADZIJ: een
-# kreupele kopie (mutatieproef) staat in een wegwerpmap zonder media/.
-if python3 - "$H" "$BLADZIJ" "$REPO/videos" > "$M/zelf" 2>&1 <<'PY'
-import os, re, sys
+# De bestanden worden gezocht in videos/ van de REPO (of $VIDEOS), niet naast
+# $BLADZIJ: een kreupele kopie (mutatieproef) staat in een wegwerpmap zonder media/.
+if python3 - "$H" "$BLADZIJ" "$VIDEOS" > "$M/zelf" 2>&1 <<'PY'
+import os, re, struct, sys
 from html.parser import HTMLParser
 html_pad, bron_pad, videos = sys.argv[1:4]
+
+def dozen(pad):
+    """De dozen (atoms) op het hoogste niveau van een mp4, in volgorde: ftyp, moov, mdat, ..."""
+    uit = []
+    with open(pad, "rb") as f:
+        f.seek(0, 2); eind = f.tell(); plek = 0
+        while plek + 8 <= eind:
+            f.seek(plek)
+            maat, soort = struct.unpack(">I4s", f.read(8))
+            if maat == 1:
+                maat = struct.unpack(">Q", f.read(8))[0]
+            elif maat == 0:
+                maat = eind - plek
+            if maat < 8:
+                uit.append("?"); break
+            uit.append(soort.decode("latin-1")); plek += maat
+    return uit
 LEEG = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 class Lees(HTMLParser):
     def __init__(self):
@@ -350,8 +376,16 @@ for f in l.films:
     for pad in f["bronnen"] + ([a["poster"]] if a.get("poster") else []):
         if re.match(r"^[a-z]+:|^/", pad):
             continue       # een adres elders; daar gaat deze toets niet over
-        if not os.path.isfile(os.path.join(videos, pad)):
+        vol = os.path.join(videos, pad)
+        if not os.path.isfile(vol):
             fout.append(f"{s}: {pad} staat niet in videos/")
+        elif pad.lower().endswith(".mp4"):
+            d = dozen(vol)
+            if "moov" not in d or "mdat" not in d or d.index("moov") > d.index("mdat"):
+                fout.append(f"{s}: {pad} is niet faststart (dozen: {' '.join(d)}); "
+                            "maak hem zo: ffmpeg -i X -c copy -movflags +faststart Y")
+            else:
+                print(f"  {s}: {pad} is faststart ({' '.join(d)})")
         if pad not in bijlagen:
             fout.append(f"{s}: {pad} staat niet onder resources: in de kop")
         print(f"  {s}: {pad}")
@@ -360,8 +394,9 @@ for f in l.films:
 print("\n".join(fout))
 sys.exit(1 if fout else 0)
 PY
-then echo "  ok    elke zelf gehoste film: preload none, een poster, zijn bestanden in videos/ en onder resources:, en een creditregel"
-else echo "  ZAKT  een zelf gehoste film mist iets (preload, poster, een bestand in videos/ of onder resources:, of zijn creditregel)"; sed 's/^/          /' "$M/zelf"; gezakt=$((gezakt + 1)); fi
+then echo "  ok    elke zelf gehoste film: preload none, een poster, zijn bestanden in videos/ en onder resources:, faststart, en een creditregel"
+     sed -n 's/^\(zelf gehoste films:.*\)/          \1/p' "$M/zelf"
+else echo "  ZAKT  een zelf gehoste film mist iets (preload, poster, een bestand in videos/ of onder resources:, faststart, of zijn creditregel)"; sed 's/^/          /' "$M/zelf"; gezakt=$((gezakt + 1)); fi
 
 echo "== F. het menu"
 getoetst=$((getoetst + 1))

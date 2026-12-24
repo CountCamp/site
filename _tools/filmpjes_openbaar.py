@@ -27,7 +27,7 @@ openbare vraag "mag ik dit filmpje insluiten?"):
         zelf geeft ("Private video", "Video unavailable", ...).
 Een merk (YT_...) is een filmpje dat nog niet geüpload is: ook niet te zien.
 Een zelf gehoste film (een gewone <video> met een mp4 op de site zelf, zoals
-#sd-gezellig sinds 24-12-2026) staat niet bij YouTube. Die noemt het, en kijkt er
+#sd-gezellig en #sd-nerd sinds 24-12-2026) staat niet bij YouTube. Die noemt het, en kijkt er
 niet naar: of het mp4 er staat, toetst _tools/tests/filmpje_test.sh (zaak H), en
 of het live is, zie je met curl -sI op het adres van het mp4.
 

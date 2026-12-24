@@ -37,6 +37,9 @@
 #  18. de film wijst een mp4 aan dat er niet staat (de bouw zegt niets);
 #  19. preload="none" wordt "auto" (elke bezoeker haalt de hele film op);
 #  20. de creditregel valt weg (de licenties van piano en cello vragen hem).
+#  21 (24-12-2026, spoor videopagina_nerd_muziek):
+#  21. een mp4 is niet faststart (de moov staat achter de mdat): de browser moet
+#      dan eerst het einde van het bestand ophalen voor hij kan beginnen.
 # Afloop: 0 elke mutatie gevangen, 1 minstens één bleef groen of paste niet meer.
 # Spoor videopagina, 23-12-2026.
 # ============================================================
@@ -92,10 +95,12 @@ proef "5 titel onbewerkt" FILMPJE="$(kreupel_filmpje m5 "' title=\"' .. html_vei
 proef "6 geen referrerpolicy" FILMPJE="$(kreupel_filmpje m6 ' referrerpolicy="strict-origin-when-cross-origin"' '')"
 proef "7 anker anders" BLADZIJ="$(kreupel_bladzij m7 '{#sd-gezellig}' '{#sd-gezelig}')"
 # 8 en 11 hangen aan de kop, niet aan een ID of merk: dat verandert per ronde
-# (zo paste 8 niet meer toen de ID's erin kwamen, 23-12).
-proef "8 twee filmpjes onder één kop" BLADZIJ="$(kreupel_bladzij m8 '{#sd-nerd}
+# (zo paste 8 niet meer toen de ID's erin kwamen, 23-12). Ze hangen aan
+# #gemiddelde-nerd, de enige kaart die sinds 24-12 nog een {{< filmpje >}} heeft;
+# tot dan hingen ze aan #sd-nerd, en die werd een zelf gehoste film.
+proef "8 twee filmpjes onder één kop" BLADZIJ="$(kreupel_bladzij m8 '{#gemiddelde-nerd}
 
-{{< filmpje ' '{#sd-nerd}
+{{< filmpje ' '{#gemiddelde-nerd}
 
 {{< filmpje YT_EXTRA titel="x" >}}
 
@@ -105,9 +110,9 @@ proef "9 wachter zonder plek voor het ID" INVULWACHT="$(kreupel_wacht m9 'in vid
 # kleine letters erin: dat ziet invulwacht niet (hij zoekt hoofdletters), dus
 # alleen de toets op de bladzij zelf kan dit vangen.
 proef "10 ingevuld ID wordt een kaart" FILMPJE="$(kreupel_filmpje m10 'if id:match("^YT_[A-Z0-9_]+$") and #id ~= 11 then' 'if #id == 11 then')"
-proef "11 een filmpje kwijt uit de bron" BLADZIJ="$(kreupel_bladzij m11 '{#sd-nerd}
+proef "11 een filmpje kwijt uit de bron" BLADZIJ="$(kreupel_bladzij m11 '{#gemiddelde-nerd}
 
-{{< filmpje ' '{#sd-nerd}
+{{< filmpje ' '{#gemiddelde-nerd}
 
 Geen filmpje: ')"
 # De oude volgorde: de sectie van het gewone filmpje (van zijn kop tot de kop van
@@ -147,15 +152,16 @@ proef "15 een losse alinea naast de tekst" BLADZIJ="$(kreupel_bladzij m15 ':::
 Een losse alinea.
 
 ## Het gemiddelde, voor wiskundenerdjes')"
+# De omhulling heeft drie dubbele punten, of vier als er een creditregel in staat
+# (een zelf gehoste film, sinds 24-12): het slot heeft er dan net zoveel.
 kreupel_zonder_tekstomhulling() {
   python3 - videos/index.qmd "$M/m16.qmd" >&2 <<'PY' && echo "$M/m16.qmd" || echo ""
-import sys
+import re, sys
 s = open(sys.argv[1], encoding="utf-8").read()
-open_ = "::: {.cc-film-tekst}\n"
-dicht = "\n:::\n\n:::::\n"
-a = s.rindex(open_)
-b = s.index(dicht, a)
-open(sys.argv[2], "w", encoding="utf-8").write(s[:a] + s[a + len(open_):b] + "\n\n:::::\n" + s[b + len(dicht):])
+m = list(re.finditer(r"^(:{3,4}) \{\.cc-film-tekst\}\n", s, re.M))[-1]
+dicht = "\n%s\n\n:::::\n" % m.group(1)
+b = s.index(dicht, m.end())
+open(sys.argv[2], "w", encoding="utf-8").write(s[:m.start()] + s[m.end():b] + "\n\n:::::\n" + s[b + len(dicht):])
 PY
 }
 proef "16 de laatste sectie zonder tekstomhulling" BLADZIJ="$(kreupel_zonder_tekstomhulling)"
@@ -186,6 +192,25 @@ open(sys.argv[2], "w", encoding="utf-8").write(s[:a] + s[b:])
 PY
 }
 proef "20 de creditregel weg" BLADZIJ="$(kreupel_zonder_credit)"
+# Een kopie van videos/media/ met wegwijzers naar de echte bestanden, behalve
+# het nerd-mp4: dat wordt een nepbestand van 32 bytes met de dozen in de oude
+# volgorde (ftyp, mdat, moov). De toets leest alleen die volgorde, dus meer
+# hoeft niet; een echt mp4 omzetten kost 26 MB in een wegwerpmap.
+kreupel_niet_faststart() {
+  python3 - videos "$M/v21" >&2 <<'PY' && echo "$M/v21" || echo ""
+import os, struct, sys
+bron, doel = sys.argv[1:3]
+naam = "sd_nerd_nl.mp4"
+assert os.path.isfile(os.path.join(bron, "media", naam)), "mutatie past niet meer: %s" % naam
+os.makedirs(os.path.join(doel, "media"))
+for f in os.listdir(os.path.join(bron, "media")):
+    if f != naam:
+        os.symlink(os.path.abspath(os.path.join(bron, "media", f)), os.path.join(doel, "media", f))
+doos = lambda soort, maat: struct.pack(">I4s", maat, soort) + b"\0" * (maat - 8)
+open(os.path.join(doel, "media", naam), "wb").write(doos(b"ftyp", 16) + doos(b"mdat", 8) + doos(b"moov", 8))
+PY
+}
+proef "21 een mp4 dat niet faststart is" VIDEOS="$(kreupel_niet_faststart)"
 
 echo
 [ "$ontsnapt" = 0 ] && echo "alle $gedaan mutaties gevangen" || echo "$ontsnapt van de $gedaan mutatie(s) ontsnapt"
