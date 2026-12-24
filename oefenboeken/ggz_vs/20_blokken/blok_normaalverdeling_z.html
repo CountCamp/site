@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="nl" xml:lang="nl"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>De normaalverdeling en de z-score – GGZ-VS/JASP-oefenboek</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../20_blokken/blok_standaardfout.html" rel="next">
+<link href="../20_blokken/blok_mediaan_kwartielen.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-48057d16311d9d91ed8b4f19d25c6006.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Geen resultaten",
+    "search-matching-documents-text": "Gevonden documenten",
+    "search-copy-link-title": "Kopieer link om te zoeken",
+    "search-hide-matches-text": "Extra overeenkomsten verbergen",
+    "search-more-match-text": "meer overeenkomst in dit document",
+    "search-more-matches-text": "meer overeenkomsten in dit document",
+    "search-clear-button-title": "Wissen",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuleren",
+    "search-submit-button-title": "Verzenden",
+    "search-label": "Zoeken"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../werkboek.css">
+</head>
+
+<body class="nav-sidebar docked fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Schakel zijbalknavigatie" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../20_blokken/blok_normaalverdeling_z.html">De normaalverdeling en de <em>z</em>-score</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Schakel zijbalknavigatie" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Zoeken" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">GGZ-VS/JASP-oefenboek</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Zoeken"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="https://countcamp.org/manuscript/" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">← Terug naar het boek</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">GGZ-VS/JASP-oefenboek</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/00_parkeerkaart.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">De parkeerkaart</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/01_vijf_basisvragen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">De vijf basisvragen</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/02_effectmaten_kaart.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">De effectmatenkaart</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_meetniveaus.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Meetniveaus</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_gemiddelde_spreiding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Gemiddelde en standaardafwijking</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_mediaan_kwartielen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mediaan, kwartielen en scheefheid</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_normaalverdeling_z.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">De normaalverdeling en de <em>z</em>-score</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_standaardfout.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Standaardfout en non-respons</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_correlatie_scatterplot.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">De correlatie <em>r</em> en de scatterplot</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_enkelvoudige_regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Enkelvoudige regressie</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_effectgrootte_d.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">De effectgrootte — Cohens <em>d</em></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_cronbach_alpha.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cronbachs α</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">W6 · Bestaat het verschil echt?</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Schakel sectie">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_betrouwbaarheidsinterval.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Het betrouwbaarheidsinterval</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_p_waarde.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">De <em>p</em>-waarde</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_t_toets_gepaard_onafhankelijk.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">De <em>t</em>-toets: gepaard en onafhankelijk</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_power_significant.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Significantie en power</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_meervoudige_regressie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Meervoudige regressie</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_anova.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ANOVA en η²</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_interactie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Interactie en moderatie</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_mediatie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mediatie</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_odds_ratio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">De odds ratio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_klinische_relevantie.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Van significant naar relevant</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Schil (naast het boek)</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Schakel sectie">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_kruistabel_chikwadraat.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">De kruistabel en χ²</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_mann_whitney.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">De Mann-Whitney-toets</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/99_register.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Het register</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">De normaalverdeling en de <em>z</em>-score</h1>
+<p class="subtitle lead"><em>normal distribution &amp; z-score</em></p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<blockquote class="blockquote">
+<p><strong>Vooraf, in één zin:</strong> een <em>z</em>-score telt hoeveel standaardafwijkingen iemand van het gemiddelde van zijn groep af ligt, en <em>normaal verdeeld</em> gaat over de vorm van alle scores samen; geen van beide zegt dat iemand gezond is (zie <em>Wat het niet zegt</em>, onderaan).</p>
+</blockquote>
+<section id="wat-je-ziet" class="level2">
+<h2 class="anchored" data-anchor-id="wat-je-ziet">Wat je ziet</h2>
+<p><strong>In het kort.</strong> Twee zinnetjes uit de methodesectie, vaak vlak na elkaar. Het ene zegt dat scores <strong>gestandaardiseerd</strong> zijn / <em>standardized</em>, met <em>z</em>-scores tussen haakjes. Het andere zegt of een variabele <strong>normaal verdeeld</strong> is / <em>normally distributed</em>, meestal met een toets erbij: Shapiro-Wilk. Staat er dat een variabele níét normaal verdeeld is, dan volgt vaak een andere toets dan de <em>t</em>-toets, zoals de Mann-Whitney. Dit blok gaat over wat die twee zinnen zeggen.</p>
+<p>Zo ziet het eruit in het wild:</p>
+<blockquote class="blockquote">
+<p><em>Voorbeeldfragment, geschreven in de stijl van een methodesectie — het artikel bestaat niet.</em></p>
+<p>At intake, 120 outpatients completed the Beck Depression Inventory (BDI-II; range 0–63). BDI-II scores were approximately normally distributed (<em>M</em> = 25.98, <em>SD</em> = 8.64; Shapiro-Wilk <em>W</em> = .99, <em>p</em> = .40) and were standardized (<em>z</em>-scores) for the analyses. The number of crisis contacts in the preceding year was not normally distributed (Shapiro-Wilk <em>W</em> = .76, <em>p</em> &lt; .001); it is reported as median (IQR) and was compared between patients with and without a previous admission using the Mann-Whitney <em>U</em> test.</p>
+</blockquote>
+</section>
+<section id="wat-er-staat" class="level2">
+<h2 class="anchored" data-anchor-id="wat-er-staat">Wat er staat</h2>
+<p><strong>In het kort.</strong> Twee dingen. Eén: van elke BDI-II-score is uitgerekend hoeveel standaardafwijkingen hij boven of onder het gemiddelde van de groep ligt. Dat getal is de <strong><em>z</em>-score</strong>: 0 is precies gemiddeld, +1 is één standaardafwijking erboven, −2 twee eronder. Twee: de BDI-II-scores hebben samen ongeveer de vorm van een klok, de <strong>normaalverdeling</strong> / <em>normal distribution</em>. De crisiscontacten hebben die vorm niet: die plakken tegen de nul. Daarom krijgen de crisiscontacten een mediaan en een rangtoets (een toets die met de volgorde van de scores rekent), en geen gemiddelde en <em>t</em>-toets.</p>
+<p>Nu rustig van voren af aan, en eerst die <em>z</em>.</p>
+<section id="hoe-ver-tel-de-lineaaltjes" class="level3">
+<h3 class="anchored" data-anchor-id="hoe-ver-tel-de-lineaaltjes">Hoe ver? Tel de liniaaltjes</h3>
+<p>Neem een patiënt die bij de intake 40 scoort op de BDI-II. Is dat veel? Hij zit 14.02 punten boven het gemiddelde van 25.98. Maar zijn 14.02 punten veel? Dat hangt ervan af hoe ver de patiënten in deze groep gewoonlijk van dat gemiddelde af liggen. Ik roep in de les altijd: <em>ruw is ruk.</em> Een ruwe score zegt op zichzelf weinig; je hebt een liniaaltje nodig.</p>
+<p>Dat liniaaltje is de standaardafwijking (zie het blok <a href="../20_blokken/blok_gemiddelde_spreiding.html">Gemiddelde en standaardafwijking</a>). Hier is het 8.64 BDI-punten lang. De vraag wordt dan: hoe vaak past het liniaaltje tussen het gemiddelde en de 40?</p>
+<p><span class="math display">\[
+z = \dfrac{\text{score} - \text{gemiddelde}}{\text{standaardafwijking}}
+\]</span></p>
+<p>Eerst aftrekken: zo komt het gemiddelde op nul te liggen. Dan delen: zo worden BDI-punten liniaaltjes. Met de getallen van deze patiënt:</p>
+<p><span class="math display">\[
+\begin{aligned}
+z &amp;= \dfrac{40 - 25.98}{8.64} \\[0.4em]
+  &amp;= \dfrac{14.02}{8.64} \\[0.4em]
+  &amp;= 1.62
+\end{aligned}
+\]</span></p>
+<p>Iets meer dan anderhalf keer. Deze patiënt ligt 1.62 liniaaltjes boven het gemiddelde: zijn <em>z</em>-score is 1.62. Dat is de hele <em>z</em>-score. Geen nieuwe maat, gewoon een telling: hoeveel standaardafwijkingen ligt deze score van het gemiddelde af? Het teken zegt aan welke kant: plus erboven, min eronder. Een patiënt met 14 krijgt zo een <em>z</em> van −1.39: bijna anderhalf liniaaltje onder het gemiddelde.</p>
+<p>In een leerboek zie je dezelfde som vaak met letters: μ voor het gemiddelde en σ voor de standaardafwijking, allebei van de populatie.</p>
+<p><span class="math display">\[
+z = \dfrac{X - \mu}{\sigma}
+\]</span></p>
+<p>Het is dezelfde som; hier staan het gemiddelde en de standaardafwijking van je eigen 120 patiënten op de plek van μ en σ. En omdat de BDI-punten eruit zijn weggedeeld, heeft een <em>z</em> geen eenheid meer. Daarom standaardiseren onderzoekers: zo kunnen ze scores op verschillende meetlatten naast elkaar leggen, een BDI-II hier en een andere depressielijst daar.</p>
+</section>
+<section id="welke-vorm-de-klok" class="level3">
+<h3 class="anchored" data-anchor-id="welke-vorm-de-klok">Welke vorm? De klok</h3>
+<p>Dan de vorm. Zet alle 120 BDI-II-scores in een histogram, en leg er de liniaaltjes onder.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-bdi-klok" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Histogram van de BDI-II-scores van 120 patiënten, van 8 tot 46. De staven vormen een bult in het midden die naar beide kanten afloopt, met ongeveer evenveel links als rechts. Een groene klokvormige lijn ligt er dicht overheen. Een gestreepte lijn markeert het gemiddelde; de nul van de bovenste schaal staat er recht boven. Daaromheen ligt een donkere strook van één standaardafwijking naar elke kant, met het opschrift 82 van de 120 binnen één liniaaltje, en een lichtere strook tot twee standaardafwijkingen, met het opschrift 114 van de 120 binnen twee, 3 eronder, 3 erboven. Bovenaan staat een tweede schaal in z, van min drie tot plus drie, waarop elke streep één liniaaltje is.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bdi-klok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="blok_normaalverdeling_z_files/figure-html/fig-bdi-klok-1.png" class="img-fluid figure-img" alt="Histogram van de BDI-II-scores van 120 patiënten, van 8 tot 46. De staven vormen een bult in het midden die naar beide kanten afloopt, met ongeveer evenveel links als rechts. Een groene klokvormige lijn ligt er dicht overheen. Een gestreepte lijn markeert het gemiddelde; de nul van de bovenste schaal staat er recht boven. Daaromheen ligt een donkere strook van één standaardafwijking naar elke kant, met het opschrift 82 van de 120 binnen één liniaaltje, en een lichtere strook tot twee standaardafwijkingen, met het opschrift 114 van de 120 binnen twee, 3 eronder, 3 erboven. Bovenaan staat een tweede schaal in z, van min drie tot plus drie, waarop elke streep één liniaaltje is." width="633">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bdi-klok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figuur&nbsp;1: De BDI-II-scores van 120 patiënten bij de intake. Onder: de score zelf. Boven: dezelfde score als <em>z</em>, in liniaaltjes vanaf het gemiddelde. De donkere strook is één liniaaltje naar elke kant, de lichte twee.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Dat is de vorm die artikelen bedoelen als ze <em>normally distributed</em> schrijven: een klok, zoals een kerkklok die in een toren hangt. Veel patiënten in het midden, naar beide kanten steeds minder, en links ongeveer evenveel als rechts. Gemiddelde (25.98) en mediaan (26.5) liggen vrijwel op elkaar. En zoek de patiënt met 40 maar eens op: onderaan staat 40, bovenaan zit hij tussen +1 en +2. Dat is zijn <em>z</em> van 1.62.</p>
+<p>Bij zo’n klok hoort een vuistregel: zo’n 68 van de 100 scores liggen binnen één liniaaltje van het gemiddelde, en zo’n 95 van de 100 binnen twee. (Precies is het 1.96 liniaaltjes, maar voor dit blok is 2 genoeg.) Tel het na in de figuur: binnen één liniaaltje liggen er 82 van de 120, binnen twee 114, omgerekend 68 en 95 van de 100. Netter zie je het zelden; deze scores zijn gemaakt om het te laten zien. Van de 6 die erbuiten vallen, liggen er 3 onder en 3 boven: aan beide kanten evenveel.</p>
+<p>Doe nu hetzelfde met de crisiscontacten: gemiddelde 2.17, standaardafwijking 2.71.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-crisis-geen-klok" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Histogram van het aantal crisiscontacten van 120 patiënten, van 0 tot 14. De hoogste staaf staat op 0, de linkerrand van wat kan, met 38 patiënten; daarna worden de staven snel lager, met een lange dunne staart naar rechts tot 14. Een groene klokvormige lijn met hetzelfde gemiddelde en dezelfde standaardafwijking past er slecht overheen: een flink stuk van die klok hangt links van de nul, boven aantallen die niet bestaan. Alles links van de staaf op nul is zacht roze gekleurd, met het opschrift hier kan niemand zitten. Een gestreepte lijn markeert het gemiddelde; de nul van de bovenste schaal staat er recht boven. Daaromheen liggen weer twee grijze stroken: de donkere van één liniaaltje naar elke kant, met het opschrift 102 van de 120 binnen één liniaaltje, en de lichte van twee, die links begint bij −3.25, diep in het roze, met het opschrift 114 van de 120 binnen twee, 0 eronder, 6 erboven. Bovenaan staat weer een schaal in z, hier van min twee tot plus drie; min drie valt buiten de figuur.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-crisis-geen-klok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="blok_normaalverdeling_z_files/figure-html/fig-crisis-geen-klok-1.png" class="img-fluid figure-img" alt="Histogram van het aantal crisiscontacten van 120 patiënten, van 0 tot 14. De hoogste staaf staat op 0, de linkerrand van wat kan, met 38 patiënten; daarna worden de staven snel lager, met een lange dunne staart naar rechts tot 14. Een groene klokvormige lijn met hetzelfde gemiddelde en dezelfde standaardafwijking past er slecht overheen: een flink stuk van die klok hangt links van de nul, boven aantallen die niet bestaan. Alles links van de staaf op nul is zacht roze gekleurd, met het opschrift hier kan niemand zitten. Een gestreepte lijn markeert het gemiddelde; de nul van de bovenste schaal staat er recht boven. Daaromheen liggen weer twee grijze stroken: de donkere van één liniaaltje naar elke kant, met het opschrift 102 van de 120 binnen één liniaaltje, en de lichte van twee, die links begint bij −3.25, diep in het roze, met het opschrift 114 van de 120 binnen twee, 0 eronder, 6 erboven. Bovenaan staat weer een schaal in z, hier van min twee tot plus drie; min drie valt buiten de figuur." width="633">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-crisis-geen-klok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figuur&nbsp;2: Het aantal crisiscontacten van dezelfde 120 patiënten, met ook hier de liniaaltjes eronder, nu 2.71 contacten lang. Wie twee liniaaltjes naar links legt, komt uit op −3.25 contacten.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Leg twee liniaaltjes naar links en je komt uit op −3.25 crisiscontacten: daar kan niemand zitten. 38 van de 120 patiënten hadden er nul, en de helft hooguit 1. Geen klok, maar een bult tegen de vloer: een <strong>vloereffect</strong> / <em>floor effect</em> (ook: bodemeffect). Met een lange staart naar rechts: de verdeling is <strong>rechtsscheef</strong> / <em>right-skewed</em> (ook: positief scheef / <em>positively skewed</em>).</p>
+<p>De vuistregel klopt hier dan ook niet. Binnen één liniaaltje liggen er 102 van de 120, omgerekend 85 van de 100: veel meer dan de 68 van de BDI-II. Binnen twee liggen er toevallig net als daar 114. Maar kijk waar de andere 6 liggen: allemaal boven het gemiddelde, geen enkele eronder. Aan de onderkant kan dat niet eens, want daar zit de nul.</p>
+</section>
+<section id="en-de-toets-erbij-shapiro-wilk" class="level3">
+<h3 class="anchored" data-anchor-id="en-de-toets-erbij-shapiro-wilk">En de toets erbij: Shapiro-Wilk</h3>
+<p>De <strong>Shapiro-Wilk-toets</strong> / <em>Shapiro-Wilk test</em> stelt één vraag aan je scores: zouden die kunnen komen uit een populatie die precies een klok is? Hij geeft twee getallen. Het toetsgetal <em>W</em> kan niet boven de 1 komen; hoe dichter bij 1, hoe meer de scores op een klok lijken. En een <em>p</em>: hoe kleiner, hoe vreemder deze scores zouden zijn als de populatie precies een klok was. (Wat een <em>p</em> precies is, komt in het blok <a href="../20_blokken/blok_p_waarde.html">De <em>p</em>-waarde</a>; voor dit blok heb je genoeg aan <em>klein is slecht nieuws voor de klok</em>.)</p>
+<p>BDI-II: <em>W</em> = .99, <em>p</em> = .40. Geen reden om aan de klok te twijfelen. Crisiscontacten: <em>W</em> = .76, <em>p</em> &lt; .001. Geen klok, en dat zag je al.</p>
+<p>Twee dingen om bij zo’n toets te onthouden. Eén: wie een <em>t</em>-toets wil doen, hoopt hier op een grote <em>p</em>, want dan is er geen reden om aan de klok te twijfelen. Twee: kijk ook. Bij grote groepen (denk aan honderden patiënten) slaat de toets al aan op piepkleine, onschuldige afwijkingen, en bij kleine groepen mist hij grove. Daarom kun je in JASP een plaatje ernaast zetten, de Q-Q-plot; dat komt bij <em>Zelf doen in JASP</em>.</p>
+</section>
+<section id="waarom-dan-een-andere-toets" class="level3">
+<h3 class="anchored" data-anchor-id="waarom-dan-een-andere-toets">Waarom dan een andere toets?</h3>
+<p>De <em>t</em>-toets vergelijkt gemiddelden, en meet de afstand met de standaardafwijking. Bij een klok zijn dat eerlijke getallen. Bij de crisiscontacten trekt de staart het gemiddelde omhoog (2.17 tegen een mediaan van 1), en beschrijft de standaardafwijking een klok die er niet is. Of, zoals ik het in de les zeg: als de wereld lelijk is, pak je de Mann-Whitney. Die zet alle patiënten op volgorde en rekent met hun plek in de rij, en dan maakt het niet uit hoe ver de staart uitloopt. Daarom beschrijven de auteurs de crisiscontacten met de mediaan en de IQR (de interkwartielafstand: hoe ver de middelste helft van de patiënten uiteenligt; zie het blok <a href="../20_blokken/blok_mediaan_kwartielen.html">Mediaan, kwartielen en scheefheid</a>). En ze toetsen met de Mann-Whitney-toets het verschil in crisiscontacten tussen patiënten met en zonder eerdere opname. Hoe dat gaat, en waarom het niet de enige goede keuze is, staat in het blok <a href="../20_blokken/blok_mann_whitney.html">De Mann-Whitney-toets</a>.</p>
+</section>
+</section>
+<section id="waar-het-vandaan-komt" class="level2">
+<h2 class="anchored" data-anchor-id="waar-het-vandaan-komt">Waar het vandaan komt</h2>
+<p>In het boek heet die telling niet <em>z</em>. In <em>De gemiddelde slok</em> is de standaardafwijking het liniaaltje: daarmee meet je af hoe ver een diamantje van het midden ligt (het midden is daar het gemiddelde). Anna, het dofste diamantje, heeft een glans van 20; het midden is 50 en het liniaaltje 21.74 glanspunten. Ze ligt 1.4 liniaaltjes links van het midden, zegt het boek. Een artikel zou zeggen: haar <em>z</em> is −1.38. Dezelfde telling, met een min voor <em>links</em> en een decimaal meer. Het boek houdt het bewust bij liniaaltjes, en noemt het woord <em>z</em> alleen even, in een notitie.</p>
+<p>En de patiënt met 14 op de BDI-II? <em>z</em> = −1.39. Een diamantje en een patiënt, op vrijwel dezelfde plek in hun eigen groep. Dat is wat standaardiseren doet: de eenheid valt weg, alleen de plek blijft over.</p>
+<p>De klok zelf, met de vuistregel van 95 van de 100, kom je in het boek tegen in <em>De grabbelton geschud</em>. Daar hangt hij aan iets anders dan hier: niet aan losse patiënten, maar aan gemiddelden van steeds nieuwe steekproeven. Dat hoef je nu niet te snappen; het komt terug in het blok <a href="../20_blokken/blok_standaardfout.html">Standaardfout en non-respons</a>. Hier gaat het om losse scores, en die kunnen een klok vormen (de BDI-II) of niet (de crisiscontacten).</p>
+<p>Het boek behandelt de normaalverdeling en de <em>z</em>-score dus niet als eigen onderwerp. Dit blok doet dat wel, omdat je ze in artikelen tegenkomt.</p>
+</section>
+<section id="zelf-doen-in-jasp" class="level2">
+<h2 class="anchored" data-anchor-id="zelf-doen-in-jasp">Zelf doen in JASP</h2>
+<p><a href="../10_data/intake_bdi_crisis.csv" class="data-download" download="intake_bdi_crisis.csv">⬇ Download de data — <code>intake_bdi_crisis.csv</code></a></p>
+<p>Bij dit blok hoort het databestand <code>intake_bdi_crisis.csv</code>: 120 rijen, drie kolommen — <code>id</code> (patiëntnummer), <code>bdi</code> (de BDI-II-score bij de intake, 0–63) en <code>crisiscontacten</code> (het aantal contacten met de crisisdienst in het jaar ervoor). Het verhaal kan zo uit een ggz-intake komen; de rijen zijn gegenereerd, er zit geen echte patiënt in. Ze reproduceren precies de getallen uit het fragment.</p>
+<p>De stappen hieronder zijn genummerd, en de plaatjes erbij dragen dezelfde nummers.</p>
+<p><strong>Eerst de <em>z</em>.</strong> JASP heeft er geen vinkje voor; je maakt er zelf een kolom voor, met precies de som van hierboven.</p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · JASP 0.99.0">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Opmerking</span>In JASP · JASP 0.99.0
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Open het bestand in JASP (menu linksboven → Open). Je ziet het datavenster met de drie kolommen.</li>
+<li>Klik op het <strong>+</strong> rechts naast de laatste kolom, <code>crisiscontacten</code>. Er gaat een venstertje open.</li>
+<li>Typ als naam <code>z_bdi</code>.</li>
+<li>Kies <strong>R</strong> (het R-logo). <strong>Scale</strong> staat al goed.</li>
+<li>Klik <strong>Create Column</strong>. Er gaat een groot vak open.</li>
+<li>Typ in dat vak <code>(bdi - mean(bdi)) / sd(bdi)</code>. Dat is de som van hierboven, letterlijk: score min gemiddelde, gedeeld door de standaardafwijking.</li>
+<li>Klik <strong>Compute column</strong>. Klaar als er onderaan een kolom <code>z_bdi</code> met getallen staat.</li>
+</ol>
+</div>
+</div>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="Laat zien waar je klikt: de nieuwe kolom">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Opmerking</span>Laat zien waar je klikt: de nieuwe kolom
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><a href="../_figuren/klik_nz/klik_nz_01_nieuwe_kolom.png"><img src="../_figuren/klik_nz/klik_nz_01_nieuwe_kolom.png" class="img-fluid" alt="Het datavenster met de kolommen id, bdi en crisiscontacten, en daaroverheen het venstertje Create Computed Column. Genummerd: 2, het plusje rechts naast crisiscontacten: klik het +; 3, het vak Name met z_bdi erin: typ z_bdi; 4, het R-logo: kies R; 5, de knop Create Column: klik Create Column."></a></p>
+<p><a href="../_figuren/klik_nz/klik_nz_02_r_vak.png"><img src="../_figuren/klik_nz/klik_nz_02_r_vak.png" class="img-fluid" alt="Het venster van de nieuwe kolom z_bdi. Genummerd: 6, in het grote vak staat de regel (bdi - mean(bdi)) / sd(bdi): typ de regel; 7, de brede knop Compute column eronder: klik Compute column. Onderaan een kader om de nieuwe kolom z_bdi, met in de eerste drie rijen −0.92417…, 0.117691… en 2.317178…: je nieuwe kolom."></a></p>
+</div>
+</div>
+</div>
+<p>In de nieuwe kolom staat bij de eerste patiënt (BDI-II 18) −0.924…, en bij de derde (46, de hoogste score van de groep) 2.317…; JASP toont daar meer cijfers dan je nodig hebt.</p>
+<p><strong>Dan de vorm.</strong></p>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · JASP 0.99.0">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Opmerking</span>In JASP · JASP 0.99.0
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol start="8" type="1">
+<li>Klik in de balk bovenin op <strong>Descriptives</strong>.</li>
+<li>Kies <strong>Descriptive Statistics</strong>.</li>
+<li>Klik <code>bdi</code> aan.</li>
+<li>Druk op het pijltje naar <strong>Variables</strong>: <code>bdi</code> staat nu in dat vak. Doe stap 10 en 11 ook met <code>crisiscontacten</code> en met <code>z_bdi</code>. Klaar als er drie namen in Variables staan; <code>id</code> laat je staan.</li>
+<li>Klap <strong>Statistics</strong> open en vink onder <strong>Central tendency</strong> <strong>Median</strong> aan. Wat al aangevinkt staat, laat je staan: klik je erop, dan zet je het uit.</li>
+<li>Vink onder <strong>Distribution</strong> <strong>Skewness</strong> aan.</li>
+<li>Vink daaronder <strong>Shapiro-Wilk test</strong> aan.</li>
+<li>Klap <strong>Basic Plots</strong> open en vink <strong>Q-Q plots</strong> aan.</li>
+<li>Klik op het kleine pijltje ◀ tussen de instellingen en de uitvoer. Klaar: de uitvoer krijgt het hele venster, met de hele tabel en de plaatjes eronder.</li>
+</ol>
+</div>
+</div>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="Laat zien waar je klikt: de vorm">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Opmerking</span>Laat zien waar je klikt: de vorm
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><a href="../_figuren/klik_nz/klik_nz_03_menu_descriptives.png"><img src="../_figuren/klik_nz/klik_nz_03_menu_descriptives.png" class="img-fluid" alt="Het menu Descriptives open boven het datavenster. Genummerd: 8, de knop Descriptives in de balk: klik Descriptives; 9, de eerste regel van het menu: kies Descriptive Statistics."></a></p>
+<p><a href="../_figuren/klik_nz/klik_nz_04_kies_bdi.png"><img src="../_figuren/klik_nz/klik_nz_04_kies_bdi.png" class="img-fluid" alt="Het instellingenpaneel van Descriptive Statistics. Links de lijst met id, bdi, crisiscontacten en z_bdi; bdi is blauw aangeklikt, het vak Variables is nog leeg. Genummerd: 10, bdi: kies bdi; 11, het pijltje naar het vak Variables: druk op het pijltje."></a></p>
+<p><a href="../_figuren/klik_nz/klik_nz_05_statistics.png"><img src="../_figuren/klik_nz/klik_nz_05_statistics.png" class="img-fluid" alt="Het paneel Statistics open, met rechts de tabel. Genummerd: 12, het vinkje Median onder Central tendency: vink Median aan; 13, Skewness onder Distribution: vink Skewness aan; 14, Shapiro-Wilk test daaronder: vink Shapiro-Wilk test aan. In de tabel staan bdi en crisiscontacten helemaal; z_bdi valt er rechts half af."></a></p>
+<p><a href="../_figuren/klik_nz/klik_nz_06_qq_bdi.png"><img src="../_figuren/klik_nz/klik_nz_06_qq_bdi.png" class="img-fluid" alt="Het paneel Basic Plots, en rechts de Q-Q-plot van bdi. Genummerd: 15, het vinkje Q-Q plots: vink Q-Q plots aan; 16, het kleine pijltje tussen de instellingen en de uitvoer: klik het pijltje. Een kader om de Q-Q-plot van bdi: de grijze puntjes liggen bijna allemaal op de rode schuine lijn, op een paar aan de uiteinden na: puntjes op de lijn."></a></p>
+<p><a href="../_figuren/klik_nz/klik_nz_07_qq_crisis.png"><img src="../_figuren/klik_nz/klik_nz_07_qq_crisis.png" class="img-fluid" alt="Verder naar beneden in de uitvoer: de Q-Q-plot van crisiscontacten. Twee kaders. Linksonder een vlakke rij puntjes naast elkaar, allemaal op dezelfde hoogte: de 38 nullen. Rechtsboven een groepje puntjes ver boven de rode lijn: de staart."></a></p>
+<p><a href="../_figuren/klik_nz/klik_nz_08_hele_tabel.png"><img src="../_figuren/klik_nz/klik_nz_08_hele_tabel.png" class="img-fluid" alt="De uitvoer over het hele venster, met de tabel van bdi, crisiscontacten en z_bdi. Een kader om Mean en Std. Deviation van z_bdi, −3.849×10 tot de macht −16 en 1.000: gemiddelde 0, liniaaltje 1. Een tweede kader om de rijen Skewness tot en met P-value of Shapiro-Wilk, waar bdi en z_bdi dezelfde getallen hebben, −0.067, 0.221, 0.988 en .404: zelfde vorm als bdi. Onder de tabel de Q-Q-plots van bdi en crisiscontacten naast elkaar."></a></p>
+</div>
+</div>
+</div>
+<p>Op je scherm staat nu deze tabel, met drie decimalen (de instelling van de <a href="../index.html">voorpagina</a>):</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th style="text-align: right;"><code>bdi</code></th>
+<th style="text-align: right;"><code>crisiscontacten</code></th>
+<th style="text-align: right;"><code>z_bdi</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Valid</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">120</td>
+</tr>
+<tr class="even">
+<td>Missing</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>Median</td>
+<td style="text-align: right;">26.500</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">0.060</td>
+</tr>
+<tr class="even">
+<td>Mean (arithmetic)</td>
+<td style="text-align: right;">25.983</td>
+<td style="text-align: right;">2.167</td>
+<td style="text-align: right;">iets als −3.849×10<sup>−16</sup></td>
+</tr>
+<tr class="odd">
+<td>Std. Deviation</td>
+<td style="text-align: right;">8.638</td>
+<td style="text-align: right;">2.708</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr class="even">
+<td>Skewness</td>
+<td style="text-align: right;">−0.067</td>
+<td style="text-align: right;">2.008</td>
+<td style="text-align: right;">−0.067</td>
+</tr>
+<tr class="odd">
+<td>Std. Error of Skewness</td>
+<td style="text-align: right;">0.221</td>
+<td style="text-align: right;">0.221</td>
+<td style="text-align: right;">0.221</td>
+</tr>
+<tr class="even">
+<td>Shapiro-Wilk</td>
+<td style="text-align: right;">0.988</td>
+<td style="text-align: right;">0.764</td>
+<td style="text-align: right;">0.988</td>
+</tr>
+<tr class="odd">
+<td>P-value of Shapiro-Wilk</td>
+<td style="text-align: right;">.404</td>
+<td style="text-align: right;">&lt; .001</td>
+<td style="text-align: right;">.404</td>
+</tr>
+<tr class="even">
+<td>Minimum</td>
+<td style="text-align: right;">8.000</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">−2.082</td>
+</tr>
+<tr class="odd">
+<td>Maximum</td>
+<td style="text-align: right;">46.000</td>
+<td style="text-align: right;">14.000</td>
+<td style="text-align: right;">2.317</td>
+</tr>
+</tbody>
+</table>
+<p>Wat je eruit leest, kolom voor kolom.</p>
+<p><strong><code>bdi</code> en <code>crisiscontacten</code>.</strong> <strong>Skewness</strong> is de scheefheid: rond 0 is symmetrisch, een plus betekent een staart naar rechts (rechtsscheef). Bij <code>bdi</code> −0.067, bij <code>crisiscontacten</code> 2.008. De rij <strong>Std. Error of Skewness</strong> mag je hier laten liggen. Dan de Shapiro-Wilk: 0.988 met <em>p</em> = .404 tegen 0.764 met <em>p</em> &lt; .001. In je eigen tekst schrijf je die getallen iets anders; dat staat bij <em>Zelf opschrijven</em>. En de kwartielen (0 en 3, de twee grenzen van de IQR) die daar in de modelzin staan, laat JASP zien als je onder <strong>Quantiles</strong> ook <strong>Quartiles</strong> aanvinkt.</p>
+<p>Let op één ding dat geen artikel je vertelt: JASP noemt dit toetsgetal <em>W</em>, en het noemt het toetsgetal van de Mann-Whitney-toets óók <em>W</em>. Twee verschillende toetsen, één letter. Kijk dus altijd in welke tabel je staat.</p>
+<p><strong><code>z_bdi</code>.</strong> Std. Deviation 1.000: het liniaaltje is nu precies één lang, en dat is wat delen door de standaardafwijking doet. Bij Mean (arithmetic) staat geen nette 0.000, maar iets als −3.849×10<sup>−16</sup>. Schrik daar niet van. ×10<sup>−16</sup> betekent: schuif de punt zestien plekken naar links. Er staat dus −0.0000000000000003849, rekenruis van de computer. Lees het als 0. Bij jou kunnen de cijfers iets anders zijn, maar het is altijd nul.</p>
+<p>En nu het belangrijkste: bij <code>z_bdi</code> staan Skewness −0.067 en Shapiro-Wilk 0.988. Precies wat <code>bdi</code> zelf had. Standaardiseren heeft de vorm niet veranderd.</p>
+<p><strong>De Q-Q-plots</strong>, onder de tabel: één plaatje per variabele. Op de verticale as staat elke patiënt als <em>z</em>-score, zijn eigen aantal liniaaltjes. Op de horizontale as staat de <em>z</em> die hij zou hebben als de scores een perfecte klok waren. (De Engelse namen van de assen hoef je niet te onthouden.) Zijn die twee het eens, dan ligt zijn puntje op de rode lijn. Bij <code>bdi</code> liggen de puntjes er netjes op, op een paar aan de uiteinden na. Bij <code>crisiscontacten</code> niet. Links onderaan ligt een vlakke rij puntjes op −0.80 (0 min 2.17, gedeeld door 2.71): de 38 patiënten zonder crisiscontact, die allemaal dezelfde <em>z</em> hebben, waar een klok ze zou uitspreiden. En rechtsboven buigen de puntjes ver boven de lijn uit: dat is de staart.</p>
+</section>
+<section id="zelf-opschrijven" class="level2">
+<h2 class="anchored" data-anchor-id="zelf-opschrijven">Zelf opschrijven</h2>
+<div class="apa callout callout-style-default callout-note callout-titled" title="Schrijf het op — de vorm van een verdeling en een *z*-score">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Opmerking</span>Schrijf het op — de vorm van een verdeling en een <em>z</em>-score
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Voor je eigen Nederlandstalige literatuurstudie:</p>
+<blockquote class="blockquote">
+<p>Op grond van de Q-Q-plot en de Shapiro-Wilk-toets bleken de BDI-II-scores van de intake bij benadering normaal verdeeld (<em>M</em> = 25.98, <em>SD</em> = 8.64; <em>W</em> = .99, <em>p</em> = .40). Het aantal crisiscontacten in het jaar vóór de intake was rechtsscheef verdeeld, met een vloereffect: 38 van de 120 patiënten hadden er geen (<em>Mdn</em> = 1, kwartielen 0 en 3; Shapiro-Wilk <em>W</em> = .76, <em>p</em> &lt; .001).</p>
+</blockquote>
+<blockquote class="blockquote">
+<p>Een patiënt met een BDI-II-score van 40 lag 1.62 standaardafwijkingen boven het gemiddelde van de 120 patiënten bij de intake (<em>z</em> = 1.62).</p>
+</blockquote>
+<p>Vier werkafspraken daarbij:</p>
+<ul>
+<li><strong><em>W</em> en <em>p</em> in je eigen tekst.</strong> JASP toont 0.988 en .404. In je tekst wordt dat <em>W</em> = .99: geen nul ervoor, want <em>W</em> kan niet boven de 1 komen, en twee decimalen. En <em>p</em> = .40: vanaf .100 twee decimalen.</li>
+<li><strong>Zeg ten opzichte van welke groep.</strong> Een <em>z</em>-score is altijd een plek in een groep. <em>z</em> = 1.62 zonder groep is een getal zonder adres.</li>
+<li><strong>Schrijf <em>bij benadering</em> normaal verdeeld.</strong> Een steekproef kan nooit precies een klok zijn; daar zijn oneindig veel scores voor nodig. En een Shapiro-Wilk-toets die niets vindt, bewijst geen klok: hij vond alleen geen reden om eraan te twijfelen.</li>
+<li><strong>Zeg hoe je naar de vorm keek.</strong> Plaatje én toets, niet alleen een <em>p</em>: daar zijn de woorden <em>op grond van de Q-Q-plot en de Shapiro-Wilk-toets</em> voor. Ze schelen je lezer een vraag.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="wat-het-niet-zegt" class="level2">
+<h2 class="anchored" data-anchor-id="wat-het-niet-zegt">Wat het niet zegt</h2>
+<p>De verleidelijkste redenering die je over dit fragment kunt opschrijven is: “De scores zijn gestandaardiseerd, dus nu zijn ze normaal verdeeld, en een patiënt met <em>z</em> = 0 scoort normaal.” Eén korte zin, drie haarscheurtjes.</p>
+<p><strong>“Gestandaardiseerd, dus normaal verdeeld.”</strong> Nee. Standaardiseren trekt van elke score hetzelfde af en deelt elke score door hetzelfde. Daarmee schuift de verdeling op en wordt hij als geheel smaller of breder, zoals een foto die je kleiner of groter maakt (hier smaller: het liniaaltje van 8.64 punten wordt er een van 1). De vorm, met zijn bult en zijn staart, blijft precies dezelfde. Je zag het in JASP: <code>z_bdi</code> heeft dezelfde scheefheid en dezelfde Shapiro-Wilk als <code>bdi</code>. En kijk nog eens naar figuur 2: de bovenste schaal ís de crisiscontacten als <em>z</em>, en daarop is de bult net zo scheef, met dezelfde vloer (nu bij −0.80) en dezelfde staart. Een <em>z</em>-transformatie doet níks met de vorm. Het woord helpt ook niet mee: <em>gestandaardiseerd</em> klinkt als <em>netjes gemaakt</em>, maar een belastingformulier is ook gestandaardiseerd. Hier betekent het alleen: omgerekend naar liniaaltjes.</p>
+<p><strong>“Normaal verdeeld, dus normaal.”</strong> Aan de normaalverdeling is niks normaals. Het woord gaat over een vorm, de klok, en niet over mensen. Een groep met een normaal verdeelde BDI-II kan een wachtkamer vol depressieve mensen zijn. En een scheve verdeling is geen fout in de data: crisiscontacten zíjn zo. Veel mensen bellen nooit, een paar heel vaak.</p>
+<p><strong>“<em>z</em> = 0 is een normale score.”</strong> Een <em>z</em> van 0 betekent: precies het gemiddelde van déze groep. Hier is dat 25.98, en volgens de gangbare afkappunten van de BDI-II (20 tot en met 28) zijn dat matige depressieve klachten. Wie hier op <em>z</em> = 0 zit, is gemiddeld voor een ggz-intake, niet gezond. Zelfs de patiënt met 14, op <em>z</em> = −1.39, heeft nog lichte klachten (14 tot en met 19). Een <em>z</em> zegt waar je staat tussen deze mensen, en niets over hoe het met je gaat. Wil een artikel zeggen hoe iemand ervoor staat vergeleken met de gewone bevolking, dan moet het een andere groep als maatstaf nemen, een normgroep, en dan hoort dat erbij te staan.</p>
+</section>
+<section id="oefening" class="level2">
+<h2 class="anchored" data-anchor-id="oefening">Oefening</h2>
+<div class="opgave callout callout-style-default callout-note callout-titled" title="Oefening">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Opmerking</span>Oefening
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Leesopgave.</strong> <strong>(a)</strong> Hieronder twee voorbeeldfragmenten (verzonnen), uit twee studies, elk met een eigen depressielijst. Meneer De Wit scoort in studie A 32 op de BDI-II, mevrouw Yilmaz scoort in studie B 18 op de PHQ-9. Wie ligt verder boven het gemiddelde van haar of zijn eigen groep? Reken het uit in liniaaltjes. En mag je daaruit concluderen wie van de twee depressiever is?</p>
+<blockquote class="blockquote">
+<p>Study A: At baseline, depressive symptoms were measured with the BDI-II (<em>M</em> = 26.00, <em>SD</em> = 9.00).</p>
+<p>Study B: At baseline, depressive symptoms were measured with the PHQ-9 (<em>M</em> = 14.00, <em>SD</em> = 5.00).</p>
+</blockquote>
+<p><strong>(b)</strong> In een derde artikel staat dit. Wat klopt hier niet?</p>
+<blockquote class="blockquote">
+<p>Scores were standardized (<em>z</em>-scores) to correct for non-normality.</p>
+</blockquote>
+<p><strong>Doe-opgave.</strong> Werk verder in je bestand van hierboven. Drie vragen.</p>
+<p><strong>(1)</strong> Maak ook een kolom <code>z_crisis</code>, en zet hem in je Descriptives. De route:</p>
+<ol type="1">
+<li>Klik op het buitenste pijltje ▶, helemaal links in het venster: je data komen terug.</li>
+<li>Maak de kolom zoals in stap 2 tot en met 7 hierboven, met de naam <code>z_crisis</code> en de regel <code>(crisiscontacten - mean(crisiscontacten)) / sd(crisiscontacten)</code>. Het <strong>+</strong> staat nu rechts naast <code>z_bdi</code>.</li>
+<li>Klik op het pijltje ◀, rechts in het venster (ook als het grote vak van stap 6 nog openstaat): je uitvoer komt terug.</li>
+<li>Klik op het binnenste pijltje ▶, links van je uitvoer: je instellingen komen terug. Zet <code>z_crisis</code> erbij zoals in stap 10 en 11.</li>
+</ol>
+<p>Vergelijk Skewness en Shapiro-Wilk van <code>z_crisis</code> met die van <code>crisiscontacten</code>. Wat zie je?</p>
+<p><strong>(2)</strong> Bij <code>z_bdi</code> staat als Minimum −2.082. Welke BDI-II-score hoort daarbij? Reken terug: leg het liniaaltje zo vaak neer als de <em>z</em> zegt, vanaf het gemiddelde. Klopt het met het Minimum van <code>bdi</code>?</p>
+<p><strong>(3)</strong> Reken op een kladblaadje de <em>z</em> uit van een patiënt met een BDI-II van 29, de ondergrens van <em>ernstig</em>. Zoek daarna in de kolom <code>bdi</code> een patiënt met 29 op, en kijk wat er in die rij bij <code>z_bdi</code> staat.</p>
+</div>
+</div>
+<div class="jasp callout callout-style-default callout-note callout-titled" title="Laat zien waar de pijltjes zitten (doe-opgave 1)">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Opmerking</span>Laat zien waar de pijltjes zitten (doe-opgave 1)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>De nummers in deze twee plaatjes zijn die van de route hierboven, niet die van stap 1 tot en met 16.</p>
+<p><a href="../_figuren/klik_nz/klik_nz_09_twee_pijltjes.png"><img src="../_figuren/klik_nz/klik_nz_09_twee_pijltjes.png" class="img-fluid" alt="De uitvoer over het hele venster, zoals na stap 16. Helemaal links twee kleine pijltjes naar rechts, naast elkaar. De nummers zijn die van de route van doe-opgave 1. Genummerd: 1, het buitenste pijltje: je data; 4, het binnenste pijltje: je instellingen."></a></p>
+<p><a href="../_figuren/klik_nz/klik_nz_10_data_terug.png"><img src="../_figuren/klik_nz/klik_nz_10_data_terug.png" class="img-fluid" alt="Het datavenster over het hele venster, met de kolommen id, bdi, crisiscontacten en z_bdi, en rechts naast z_bdi het plusje. De nummers zijn die van de route van doe-opgave 1. Genummerd: 2, het plusje: maak hier z_crisis; 3, het kleine pijltje naar links helemaal rechts in het venster: terug naar je uitvoer."></a></p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Uitwerkingen — klik open">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Opgelet</span>Uitwerkingen — klik open
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<section id="uitwerking-leesopgave" class="level3">
+<h3 class="anchored" data-anchor-id="uitwerking-leesopgave">Uitwerking leesopgave</h3>
+<p><strong>(a)</strong> Meneer De Wit: (32 − 26) / 9 = 0.67. Mevrouw Yilmaz: (18 − 14) / 5 = 0.80. Mevrouw Yilmaz ligt dus iets verder boven het gemiddelde van haar groep: 0.80 liniaaltjes tegen 0.67. Dat is precies waar standaardiseren voor is: twee verschillende meetlatten, toch naast elkaar te leggen. Maar wie depressiever is? Dat mag je er niet uit concluderen. Elke <em>z</em> zegt alleen waar iemand staat in de eigen groep, en dat zijn twee verschillende groepen. Zat studie B in een huisartsenpraktijk en studie A in een specialistische kliniek, dan kan een gemiddelde patiënt van A veel zwaarder zijn dan een patiënt die in B ver boven het gemiddelde zit.</p>
+<p><strong>(b)</strong> Standaardiseren corrigeert niets aan de vorm. De verdeling schuift op en krijgt een liniaaltje van precies één, maar een scheve verdeling blijft scheef, met dezelfde staart. Wie iets aan de vorm wil doen, moet iets anders doen, of een toets kiezen die de vorm niet nodig heeft. Noteer zo’n zin in je evidencetabel als een methodologisch zwak punt.</p>
+</section>
+<section id="uitwerking-doe-opgave" class="level3">
+<h3 class="anchored" data-anchor-id="uitwerking-doe-opgave">Uitwerking doe-opgave</h3>
+<p><strong>(1)</strong> <code>z_crisis</code> heeft dezelfde Skewness (2.008) en dezelfde Shapiro-Wilk (0.764) als <code>crisiscontacten</code>. Gemiddelde nul (ook hier staat bij Mean weer rekenruis in plaats van een nette 0.000), standaardafwijking één, en verder precies dezelfde scheve bult: het antwoord op leesopgave (b), op je eigen scherm.</p>
+<p><strong>(2)</strong> Eerst hoe ver: het liniaaltje 2.082 keer. Dan naar links, want de <em>z</em> is negatief:</p>
+<p><span class="math display">\[
+\begin{aligned}
+2.082 \times 8.64 &amp;= 17.99 \\[0.4em]
+25.98 - 17.99 &amp;= 7.99
+\end{aligned}
+\]</span></p>
+<p>Bijna precies 8, en dat is het Minimum van <code>bdi</code>. Van <em>z</em> terug naar de score is dezelfde som andersom: vanaf het gemiddelde het liniaaltje zo vaak neerleggen als de <em>z</em> zegt, en de min zegt welke kant op.</p>
+<p><strong>(3)</strong></p>
+<p><span class="math display">\[
+\begin{aligned}
+z &amp;= \dfrac{29 - 25.98}{8.64} \\[0.4em]
+  &amp;= \dfrac{3.02}{8.64} \\[0.4em]
+  &amp;= 0.35
+\end{aligned}
+\]</span></p>
+<p>In de kolom <code>z_bdi</code> staat bij elke patiënt met 29 het getal 0.349… Een patiënt op de grens van ernstige klachten ligt in deze groep dus maar een derde van een liniaaltje boven het gemiddelde: zo zwaar is deze groep al.</p>
+</section>
+</div>
+</div>
+</div>
+<div class="boekvorm" data-w="W1">
+<p>◠ <strong>Zelfde vorm in het boek</strong></p>
+<p>Hier: een score uitgedrukt in liniaaltjes vanaf het gemiddelde.</p>
+<p>In het boek: <strong><a href="https://countcamp.org/manuscript/h1.html">Hoofdstuk 1 — De gemiddelde slok</a></strong> (waar het liniaaltje geplant wordt, en Anna 1.4 liniaaltjes links van het midden ligt).</p>
+<p><em>Daar heet het liniaaltjes; hier heet het z, want zo staat het in het artikel.</em></p>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Gekopieerd!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Gekopieerd!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../20_blokken/blok_mediaan_kwartielen.html" class="pagination-link" aria-label="Mediaan, kwartielen en scheefheid">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Mediaan, kwartielen en scheefheid</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../20_blokken/blok_standaardfout.html" class="pagination-link" aria-label="Standaardfout en non-respons">
+        <span class="nav-page-text">Standaardfout en non-respons</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<script data-goatcounter="https://countcamp.goatcounter.com/count" async="" src="//gc.zgo.at/count.js"></script>
+<button id="toc-toggle" onclick="document.documentElement.classList.toggle('toc-weg'); this.textContent=document.documentElement.classList.contains('toc-weg')?'☰ inhoud':'⌫ verberg inhoud';">⌫ verberg inhoud</button>
+
+
+
+
+</body></html>
