@@ -51,7 +51,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
 <link href="../20_blokken/blok_correlatie_scatterplot.html" rel="next">
-<link href="../20_blokken/blok_mediaan_kwartielen.html" rel="prev">
+<link href="../20_blokken/blok_normaalverdeling_z.html" rel="prev">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
@@ -172,6 +172,12 @@ ul.task-list li input[type="checkbox"] {
   <div class="sidebar-item-container"> 
   <a href="../20_blokken/blok_mediaan_kwartielen.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Mediaan, kwartielen en scheefheid</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../20_blokken/blok_normaalverdeling_z.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">De normaalverdeling en de <em>z</em>-score</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -360,13 +366,13 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="zelf-doen-in-jasp">Zelf doen in JASP</h2>
 <p><a href="../10_data/oq45_respons.csv" class="data-download" download="oq45_respons.csv">⬇ Download de data — <code>oq45_respons.csv</code></a></p>
 <p>Bij dit blok hoort het databestand <code>oq45_respons.csv</code>: 159 rijen, drie kolommen — <code>id</code> (patiëntnummer), <code>oq45_score</code> (OQ-45-totaalscore) en <code>respons</code> (ja of nee: deed deze patiënt mee aan het vragenlijstonderzoek?). Het voorbeeld is verzonnen — er zit geen echte patiënt in. En let op de luxe die dit bestand je geeft: óók van de 47 nee-zeggers staat de OQ-45-score erin, omdat die bij intake routinematig was afgenomen en dus in het dossier stond. Een echte onderzoeker heeft die kolom bijna nooit; dit bestand is een kijkdoos waarin je kunt zien wat non-respons dóét.</p>
-<div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · JASP 0.98.1">
+<div class="jasp callout callout-style-default callout-note callout-titled" title="In JASP · JASP 0.99.0">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Opmerking</span>In JASP · JASP 0.98.1
+<span class="screen-reader-only">Opmerking</span>In JASP · JASP 0.99.0
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -374,14 +380,14 @@ ul.task-list li input[type="checkbox"] {
 <li>Open het bestand in JASP (menu linksboven → Open).</li>
 <li>Klik in de balk bovenin op <strong>Descriptives</strong>.</li>
 <li>Sleep <code>oq45_score</code> naar het vak <strong>Variables</strong>; de kolom <code>id</code> laat je staan waar hij staat.</li>
-<li>Klap het paneel <strong>Statistics</strong> open en vink <strong>Std. error of mean</strong> aan.</li>
+<li>Klap het paneel <strong>Statistics</strong> open en vink onder <strong>Inference</strong> aan: <strong>S.E. mean</strong>.</li>
 <li>Kijk naar de tabel, en sleep dán pas <code>respons</code> naar het vak <strong>Split</strong> — de tabel splitst zich in een ja-kolom en een nee-kolom.</li>
 </ol>
 </div>
 </div>
-<p>Vóór de splitsing zie je de hele groep: Valid 159, Mean 87.981, Std. deviation 20.033, Std. error of mean 1.589. Reken de standaardfout gerust even na: 20.03 gedeeld door √159 (≈ 12.6) is inderdaad 1.59.</p>
-<p>Ná de splitsing wordt het interessant. De ja-groep: <em>n</em> = 112, <em>M</em> = 84.87, <em>SD</em> = 19.51, <em>SE</em> = 1.84 — dit zijn de getallen uit het fragment. De nee-groep: <em>n</em> = 47, <em>M</em> = 95.40, <em>SD</em> = 19.49, <em>SE</em> = 2.84. De patiënten die niet meededen, scoorden gemiddeld ruim tien punten hóger: de zieksten deden het minst mee. En kijk nu nog eens naar de hele groep: 87.98. Het fragment rapporteerde 84.9 en noemde dat “this population” — maar de populatie zat drie punten hoger, en die drie punten zaten verstopt in de 47 rijen die het fragment niet noemde.</p>
-<p>Wie het verschil tussen ja en nee hard wil maken: <strong>T-Tests</strong> → <strong>Independent Samples T-Test</strong>, <code>oq45_score</code> naar Dependent Variables, <code>respons</code> naar Grouping Variable, en vink Welch aan: <em>t</em>(86.5) = −3.11, <em>p</em> = .003. Dit heet een <strong>non-responsanalyse</strong>, en het is precies wat je in een goed artikel hoopt aan te treffen: de auteurs vergelijken deelnemers en niet-deelnemers op wat er wél van beiden bekend is.</p>
+<p>Vóór de splitsing zie je de hele groep: Valid 159, Mean (arithmetic) 87.981, Std. Deviation 20.033, Std. Error of A. Mean 1.589 (de A is van <em>arithmetic</em>: het gewone gemiddelde). Reken de standaardfout gerust even na: 20.03 gedeeld door √159 (≈ 12.6) is inderdaad 1.59.</p>
+<p>Ná de splitsing wordt het interessant. De ja-groep: <em>n</em> = 112, <em>M</em> = 84.866, <em>SD</em> = 19.513, <em>SE</em> = 1.844 — de getallen uit het fragment, voordat het ze afrondde. De nee-groep: <em>n</em> = 47, <em>M</em> = 95.404, <em>SD</em> = 19.485, <em>SE</em> = 2.842. De patiënten die niet meededen, scoorden gemiddeld ruim tien punten hóger: de zieksten deden het minst mee. En kijk nu nog eens naar de hele groep: 87.98. Het fragment rapporteerde 84.9 en noemde dat “this population” — maar de populatie zat drie punten hoger, en die drie punten zaten verstopt in de 47 rijen die het fragment niet noemde.</p>
+<p>Wie het verschil tussen ja en nee hard wil maken: <strong>T-Tests</strong> → <strong>Independent Samples T-Test</strong>, <code>oq45_score</code> naar <strong>Dependent Variables</strong>, <code>respons</code> naar <strong>Grouping Variable</strong>, en vink onder <strong>Tests</strong> ook <strong>Welch</strong> aan. <strong>Student</strong> staat er al; lees de rij <strong>Welch</strong>: <em>t</em>(86.515) = −3.111, <em>p</em> = .003. Welch is de variant van de <em>t</em>-toets die niet aanneemt dat de twee groepen even ver spreiden; daarom heeft hij gebroken vrijheidsgraden. Zo’n vergelijking van wie wel en wie niet meedeed, heet een <strong>non-responsanalyse</strong>, en het is precies wat je in een goed artikel hoopt aan te treffen: de auteurs vergelijken deelnemers en niet-deelnemers op wat er wél van beiden bekend is.</p>
 </section>
 <section id="zelf-opschrijven" class="level2">
 <h2 class="anchored" data-anchor-id="zelf-opschrijven">Zelf opschrijven</h2>
@@ -461,7 +467,7 @@ ul.task-list li input[type="checkbox"] {
 <div class="boekvorm" data-w="W3">
 <p>◠ <strong>Zelfde vorm in het boek</strong></p>
 <p>Hier: de standaardfout als maat voor hoe zeker je van een gemiddelde mag zijn — en non-respons als reden waarom zeker nog niet juist is.</p>
-<p>In het boek: <strong>W3 — Van steekproef naar populatie</strong>.</p>
+<p>In het boek: <strong><a href="https://countcamp.org/manuscript/h4.html">Hoofdstuk 4 — De grabbelton geschud</a></strong>.</p>
 <p><em>Daar staat de muur van bordjes: schep na schep uit de ton, elk gemiddelde een bordje aan de muur. De standaardfout is hoe breed die muur uitwaaiert — en hij is alleen te vertrouwen zolang er blind geschept is.</em></p>
 </div>
 
@@ -871,8 +877,8 @@ ul.task-list li input[type="checkbox"] {
   </script>
 <nav class="page-navigation">
   <div class="nav-page nav-page-previous">
-      <a href="../20_blokken/blok_mediaan_kwartielen.html" class="pagination-link" aria-label="Mediaan, kwartielen en scheefheid">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Mediaan, kwartielen en scheefheid</span>
+      <a href="../20_blokken/blok_normaalverdeling_z.html" class="pagination-link" aria-label="De normaalverdeling en de *z*-score">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">De normaalverdeling en de <em>z</em>-score</span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

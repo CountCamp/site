@@ -551,14 +551,29 @@
       }
     }
 
-    // lineaaltje σ/√n  (lengte = 1 SE)
+    // lineaaltje σ/√n  (lengte = 1 SE). Sinds 23-12-2026 in de vorm van elk
+    // liniaaltje in het boek (boek/02_figuren/_stijl.R, liniaal()): een rechte
+    // balk met platte uiteinden en een dun dwarsstreepje aan elk eind, in het
+    // bordeaux van H1. Was amber en wiebelig, met even dikke streepjes. De balk
+    // staat tot de streepjes als MAAT_LW tot LINIAAL_KAP_LW in de figuren (1.1
+    // tegen 0.6). Naam en lengte ernaast, APA: σ en de cijfers rechtop, n schuin.
     const rulY=AX_Y-maxBarH-16, r0=xmu, r1=xPix(st.mu+se);
-    ctx.strokeStyle=C.amber; ctx.lineWidth=2;
-    wline(r0,rulY,r1,rulY,0.7);
-    wline(r0,rulY-4,r0,rulY+4,0.5);
-    wline(r1,rulY-4,r1,rulY+4,0.5);
-    ctx.fillStyle=C.amberInk; ctx.font=fnt(14,'italic'); ctx.textAlign='left';
-    ctx.fillText('σ/√n = '+se.toFixed(2), r1+8, rulY+4);
+    ctx.save();
+    ctx.strokeStyle=C.bordeaux; ctx.lineCap='butt';
+    ctx.lineWidth=3.5;
+    ctx.beginPath(); ctx.moveTo(r0,rulY); ctx.lineTo(r1,rulY); ctx.stroke();
+    ctx.lineWidth=1.9;
+    ctx.beginPath();
+    ctx.moveTo(r0,rulY-6); ctx.lineTo(r0,rulY+6);
+    ctx.moveTo(r1,rulY-6); ctx.lineTo(r1,rulY+6);
+    ctx.stroke();
+    ctx.restore();
+    // drie stukjes tekst, zodat alleen de n schuin staat
+    ctx.fillStyle=C.bordeaux; ctx.textAlign='left';
+    let lx=r1+8;
+    ctx.font=fnt(14); ctx.fillText('σ/√', lx, rulY+4); lx+=ctx.measureText('σ/√').width;
+    ctx.font=fnt(14,'italic'); ctx.fillText('n', lx, rulY+4); lx+=ctx.measureText('n').width;
+    ctx.font=fnt(14); ctx.fillText(' = '+se.toFixed(2), lx, rulY+4);
 
     // marker (vallend gemiddelde bij enkele greep) — een vonkje
     if(markerX!=null && markerAge<1){

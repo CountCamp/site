@@ -787,10 +787,10 @@ window.Quarto = {
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"diamantjes.csv"</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># twee getallen als voorspellers, en hun product</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>model.gl.k <span class="ot">&lt;-</span> <span class="fu">lm</span>(glans <span class="sc">~</span> gladheid <span class="sc">*</span> karaat, <span class="at">data =</span> d)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>model.gl.x.k <span class="ot">&lt;-</span> <span class="fu">lm</span>(glans <span class="sc">~</span> gladheid <span class="sc">*</span> karaat, <span class="at">data =</span> d)</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># b van gladheid, karaat en gladheid:karaat, p van gladheid:karaat: summary() → 10.005  4.696  -1.215  0.802</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.gl.k)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.gl.x.k)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <p><em><code>lm()</code>, <code>t.test()</code> en <code>aov()</code> zijn in beide talen precies dezelfde functie — daar valt niets te vertalen. Het verschil tussen base R en dplyr zit in het klaarzetten van de data, niet in het model.</em></p>
@@ -809,19 +809,19 @@ window.Quarto = {
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># gemiddelde karaat = 1.6</span></span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>kar_c  <span class="ot">&lt;-</span> d<span class="sc">$</span>karaat   <span class="sc">-</span> <span class="fu">mean</span>(d<span class="sc">$</span>karaat)</span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>model.gl.k.c <span class="ot">&lt;-</span> <span class="fu">lm</span>(glans <span class="sc">~</span> glad_c <span class="sc">*</span> kar_c, <span class="at">data =</span> d)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>model.gl.x.k.c <span class="ot">&lt;-</span> <span class="fu">lm</span>(glans <span class="sc">~</span> glad_c <span class="sc">*</span> kar_c, <span class="at">data =</span> d)</span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co"># b van glad_c, de helling bij GEMIDDELDE karaat: summary() → 8.061</span></span>
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co"># b van glad_c:kar_c, exact hetzelfde als hierboven: summary() → -1.215</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.gl.k.c)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.gl.x.k.c)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> d <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">glad_c =</span> gladheid <span class="sc">-</span> <span class="fu">mean</span>(gladheid),</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">kar_c  =</span> karaat   <span class="sc">-</span> <span class="fu">mean</span>(karaat))</span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>model.gl.k.c <span class="ot">&lt;-</span> <span class="fu">lm</span>(glans <span class="sc">~</span> glad_c <span class="sc">*</span> kar_c, <span class="at">data =</span> d)</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.gl.k.c)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>model.gl.x.k.c <span class="ot">&lt;-</span> <span class="fu">lm</span>(glans <span class="sc">~</span> glad_c <span class="sc">*</span> kar_c, <span class="at">data =</span> d)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.gl.x.k.c)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
@@ -867,14 +867,14 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>model.vl.sn.c <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> vin_c <span class="sc">*</span> snav_c, <span class="at">data =</span> peng)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>model.vl.x.sn.c <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> vin_c <span class="sc">*</span> snav_c, <span class="at">data =</span> peng)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co"># b van (Intercept), het gewicht van een dóórsnee pinguïn: summary() → 4141.49</span></span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co"># b van vin_c, de helling bij GEMIDDELDE snavellengte: summary() → 45.39</span></span>
 <span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co"># b en p van snav_c: summary() → 11.82  0.026785</span></span>
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="co"># b en p van vin_c:snav_c: summary() → 1.20  0.000232</span></span>
 <span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Multiple R-squared: summary() → 0.7694</span></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.vl.sn.c)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.vl.x.sn.c)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <p>Lees die tabel nu met de vraag van hierboven in je hoofd — <em>wat betekent nul?</em></p>
@@ -915,7 +915,7 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>k <span class="ot">&lt;-</span> <span class="fu">coef</span>(model.vl.sn.c)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>k <span class="ot">&lt;-</span> <span class="fu">coef</span>(model.vl.x.sn.c)</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">sd</span>(peng<span class="sc">$</span>snav_c)</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co"># hellingen → 38.84  45.39  51.94</span></span>
@@ -963,12 +963,12 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>model.vl.sn <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> vinlengte <span class="sc">*</span> snavellengte, <span class="at">data =</span> peng)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>model.vl.x.sn <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> vinlengte <span class="sc">*</span> snavellengte, <span class="at">data =</span> peng)</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co"># b en p van vinlengte: summary() → -7.31  0.627145</span></span>
 <span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co"># b en p van snavellengte: summary() → -229.24  0.000347</span></span>
 <span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co"># b en p van vinlengte:snavellengte, exact hetzelfde: summary() → 1.20  0.000232</span></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.vl.sn)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.vl.x.sn)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <p>Kijk naar de eerste regel. De helling van gewicht op vinlengte is nu <strong>−7.31</strong>. Negatief. Alsof een langere vin een pinguïn <em>lichter</em> maakt.</p>
@@ -993,7 +993,7 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>echt <span class="ot">&lt;-</span> <span class="fu">coef</span>(model.vl.sn.c)[<span class="st">"vin_c:snav_c"</span>]</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>echt <span class="ot">&lt;-</span> <span class="fu">coef</span>(model.vl.x.sn.c)[<span class="st">"vin_c:snav_c"</span>]</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co"># echt → 1.1998</span></span>
 <span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>echt</span>
@@ -1060,8 +1060,8 @@ window.Quarto = {
 </div>
 <div class="callout-body-container callout-body">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>peng<span class="sc">$</span>dp_c <span class="ot">&lt;-</span> peng<span class="sc">$</span>snaveldiepte <span class="sc">-</span> <span class="fu">mean</span>(peng<span class="sc">$</span>snaveldiepte)</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>model.vl.dp.c <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> vin_c <span class="sc">*</span> dp_c, <span class="at">data =</span> peng)</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.vl.dp.c)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>model.vl.x.dp.c <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> vin_c <span class="sc">*</span> dp_c, <span class="at">data =</span> peng)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.vl.x.dp.c)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <div class="opgave callout callout-style-default callout-note callout-titled" title="Jouw beurt">
@@ -1080,7 +1080,7 @@ window.Quarto = {
 <p><strong>d)</strong> Schrijf de nulhypothese voor de interactie voluit op, in woorden én in symbolen. (één zin, en die ook in symbolen)</p>
 <p><strong>e)</strong> Toets de interactie. (rapporteer <em>b</em>, <em>SE</em>, <em>t</em>, <em>p</em> en het 95%-interval)</p>
 <p><strong>f)</strong> Op welke drie waarden van de snaveldiepte ga je de helling aflezen, en waarom juist die drie? (drie getallen in millimeters, en één zin)</p>
-<p><strong>g)</strong> Reken de drie simple slopes uit met <code>k &lt;- coef(model.vl.dp.c); s &lt;- sd(peng$dp_c); k["vin_c"] + k["vin_c:dp_c"] * c(-s, 0, s)</code>. (drie hellingen in gram per millimeter)</p>
+<p><strong>g)</strong> Reken de drie simple slopes uit met <code>k &lt;- coef(model.vl.x.dp.c); s &lt;- sd(peng$dp_c); k["vin_c"] + k["vin_c:dp_c"] * c(-s, 0, s)</code>. (drie hellingen in gram per millimeter)</p>
 <p><strong>h)</strong> Hoeveel keer zwaarder telt een millimeter vin bij een ondiepe snavel dan bij een diepe? (één verhouding)</p>
 <p><strong>i)</strong> Leg deze waaier naast die van de snavellengte uit dit blok. Wat is er hetzelfde en wat is er tegengesteld? (twee reeksen van drie, en één zin)</p>
 <p><strong>j)</strong> Een interactie is symmetrisch. Schrijf jouw bevinding daarom nog een keer op, maar dan met de vinlengte als moderator. (één zin, en hetzelfde getal)</p>
@@ -1151,21 +1151,21 @@ window.Quarto = {
 </div>
 <div class="callout-body-container callout-body">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. het getal (staat er al uit de romp van dit blok)</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>model.vl.sn.c <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> vin_c <span class="sc">*</span> snav_c, <span class="at">data =</span> peng)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>model.vl.x.sn.c <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> vin_c <span class="sc">*</span> snav_c, <span class="at">data =</span> peng)</span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. geknipt in tweeën, bij de middelste snavel</span></span>
 <span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>peng<span class="sc">$</span>lang <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(peng<span class="sc">$</span>snavellengte <span class="sc">&gt;=</span> <span class="fu">median</span>(peng<span class="sc">$</span>snavellengte))</span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>model.vl.lang <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> vin_c <span class="sc">*</span> lang, <span class="at">data =</span> peng)</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>model.vl.x.lang.c <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> vin_c <span class="sc">*</span> lang, <span class="at">data =</span> peng)</span>
 <span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. geknipt in drieën, in vrijwel even grote klassen</span></span>
 <span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>grens <span class="ot">&lt;-</span> <span class="fu">quantile</span>(peng<span class="sc">$</span>snavellengte, <span class="fu">c</span>(<span class="dv">1</span><span class="sc">/</span><span class="dv">3</span>, <span class="dv">2</span><span class="sc">/</span><span class="dv">3</span>))</span>
 <span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>peng<span class="sc">$</span>klasse <span class="ot">&lt;-</span> <span class="fu">cut</span>(peng<span class="sc">$</span>snavellengte, <span class="fu">c</span>(<span class="sc">-</span><span class="cn">Inf</span>, grens, <span class="cn">Inf</span>),</span>
 <span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>                   <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"kort"</span>, <span class="st">"midden"</span>, <span class="st">"lang"</span>))</span>
-<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>model.klasse.zonder <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> vin_c <span class="sc">+</span> klasse, <span class="at">data =</span> peng)</span>
-<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>model.klasse.met    <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> vin_c <span class="sc">*</span> klasse, <span class="at">data =</span> peng)</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>model.vl.klasse.c   <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> vin_c <span class="sc">+</span> klasse, <span class="at">data =</span> peng)</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>model.vl.x.klasse.c <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> vin_c <span class="sc">*</span> klasse, <span class="at">data =</span> peng)</span>
 <span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. de echte soort, uit oefening 10.1</span></span>
-<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>model.vl.soort <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> vin_c <span class="sc">*</span> soort, <span class="at">data =</span> peng)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. de echte soort, uit oefening 10.1, met de gecentreerde vin van deze bladzij</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>model.vl.x.soort.c <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> vin_c <span class="sc">*</span> soort, <span class="at">data =</span> peng)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <div class="opgave callout callout-style-default callout-note callout-titled" title="Eindopdracht">
@@ -1187,13 +1187,19 @@ window.Quarto = {
 </section>
 <section id="resultaten" class="level3">
 <h3 class="anchored" data-anchor-id="resultaten">Resultaten</h3>
-<p><strong>e)</strong> Waar ligt de middelste snavellengte, en wat geeft het dummy-model? Draai <code>summary(model.vl.lang)</code>. (rapporteer de mediaan, de helling bij de korte helft, de extra helling met <em>p</em>, en <em>R</em>²)</p>
+<p><strong>e)</strong> Waar ligt de middelste snavellengte, en wat geeft het dummy-model? Draai <code>summary(model.vl.x.lang.c)</code>. (rapporteer de mediaan, de helling bij de korte helft, de extra helling met <em>p</em>, en <em>R</em>²)</p>
 <p><strong>f)</strong> Tel die twee hellingen bij elkaar op. Welke twee getallen uit de romp van deze oefening krijg je terug? (twee getallen)</p>
 <p><strong>g)</strong> Nu de eerste aanwijzing. Het getal-model zei dat de helling met <strong>1.20</strong> per millimeter snavel meebeweegt, en de twee helften liggen gemiddeld <code>diff(tapply(peng$snavellengte, peng$lang, mean))</code> millimeter uit elkaar. Hoeveel kloof vóórspelt het getal-model dus tussen de helften, en hoeveel meet de knip er? (één som en twee getallen)</p>
-<p><strong>h)</strong> Knip nu in drieën en toets zoals bij de drie soorten: eerst één toets over allebei de interactieregels samen, met <code>anova(model.klasse.zonder, model.klasse.met)</code>, dan de drie hellingen los. (rapporteer de twee grenzen, <em>F</em>(<em>df</em><sub>1</sub>, <em>df</em><sub>2</sub>), <em>p</em> en de drie hellingen)</p>
+<p><strong>h)</strong> Knip nu in drieën en toets zoals bij de drie soorten: eerst één toets over allebei de interactieregels samen, met <code>anova(model.vl.klasse.c, model.vl.x.klasse.c)</code>, dan de drie hellingen los. (rapporteer de twee grenzen, <em>F</em>(<em>df</em><sub>1</sub>, <em>df</em><sub>2</sub>), <em>p</em> en de drie hellingen)</p>
 <p><strong>i)</strong> Zet de vier <em>R</em>²’s op een rij, en vergelijk alleen wat je bij b) mocht vergelijken. Waar zit de verrassing? (vier <em>R</em>²’s en één zin)</p>
 <p><strong>j)</strong> Die verrassing is niet gratis. Tel na wie er in die groepen zit met <code>table(peng$lang, peng$soort)</code> en <code>table(peng$klasse, peng$soort)</code>. Wat blijkt de knip eigenlijk te zijn? (twee percentages en één zin)</p>
-<p><strong>k)</strong> Draai het nu om en geef de groep een getal. Vergelijk <code>model.vl.gentoo</code> met het diepte-model uit je Jouw beurt, en reken uit wat de gemiddelde snaveldiepte van de Gentoo’s bij een interactie van −8.60 zou voorspellen. (twee <em>R</em>²’s, twee gemiddelde diepten, en één voorspelde helling naast één gemeten)</p>
+<p><strong>k)</strong> Draai het nu om en geef de groep een getal. Zet het model met de Gentoo-dummy uit oefening 10.1 hier opnieuw klaar. De kolom <code>gentoo</code> maakte je toen zelf, en deze bladzij las <code>penguins.csv</code> opnieuw in, zonder die kolom:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># de nullen en enen uit oefening 10.1</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>peng<span class="sc">$</span>gentoo <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(peng<span class="sc">$</span>soort <span class="sc">==</span> <span class="st">"Gentoo"</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co"># het model van toen, met de gecentreerde vin van deze bladzij</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>model.vl.x.gentoo.c <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> vin_c <span class="sc">*</span> gentoo, <span class="at">data =</span> peng)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Vergelijk <code>model.vl.x.gentoo.c</code> met het diepte-model uit <em>Jouw beurt</em>, <code>model.vl.x.dp.c</code>, en reken uit wat het verschil in gemiddelde snaveldiepte tussen de Gentoo’s en de rest bij een interactie van −8.60 zou voorspellen. De twee gemiddelde diepten krijg je met <code>tapply(peng$snaveldiepte, peng$gentoo, mean)</code>. (twee <em>R</em>²’s, twee gemiddelde diepten, en één voorspelde extra helling naast één gemeten)</p>
 <p><strong>l)</strong> Houd tot slot één soort tegelijk vast en draai dezelfde interactie binnen elke soort. Wat blijft er van de snaveldiepte over? (per soort <em>b</em>, <em>SE</em> en <em>p</em>, en daarna twee of drie zinnen met je eerlijke antwoord)</p>
 <p><strong>Z) Mag je alles hierboven geloven?</strong> Je hebt bij b) en c) al gecontroleerd of de vergelijking eerlijk was — dus nu de vraag die erachteraan hoort. Waar kwam die mediaan van 44.45 mm vandaan, en waarom is de <em>R</em>² van .7762 daardoor eerder te mooi dan te lelijk? (één zin over waar het mes vandaan kwam, en in welke richting dat je uitkomst duwt)</p>
 </section>
@@ -1368,45 +1374,45 @@ window.Quarto = {
 <li><strong>d</strong> — gooit een bruikbaar woord weg: moderatie bestaat prima tussen twee getallen. Wat niet bestaat, is een moderator die het model voor je kiest.</li>
 </ul>
 <p>Wil je de getallen uit deze vijf vragen zelf zien ontstaan — geen ervan is overgetikt:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>peng <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"penguins.csv"</span>)</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>peng<span class="sc">$</span>vin_c  <span class="ot">&lt;-</span> peng<span class="sc">$</span>vinlengte    <span class="sc">-</span> <span class="fu">mean</span>(peng<span class="sc">$</span>vinlengte)</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>peng<span class="sc">$</span>snav_c <span class="ot">&lt;-</span> peng<span class="sc">$</span>snavellengte <span class="sc">-</span> <span class="fu">mean</span>(peng<span class="sc">$</span>snavellengte)</span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>model.vl.sn.c <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> vin_c <span class="sc">*</span> snav_c, <span class="at">data =</span> peng)</span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>model.vl.sn <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> vinlengte <span class="sc">*</span> snavellengte, <span class="at">data =</span> peng)</span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 1 en 3 — ongecentreerd staat vinlengte op een onbewoond adres → -7.31</span></span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(model.vl.sn)[[<span class="st">"vinlengte"</span>]]</span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 3 — en de interactie blijft staan, gecentreerd of niet → TRUE</span></span>
-<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="fu">all.equal</span>(<span class="fu">coef</span>(model.vl.sn)[[<span class="st">"vinlengte:snavellengte"</span>]], <span class="fu">coef</span>(model.vl.sn.c)[[<span class="st">"vin_c:snav_c"</span>]])</span>
-<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 3a en 3c — die twee verschuiven wel: intercept en snavel-helling</span></span>
-<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="co"># gecentreerd → 4141.49  11.82</span></span>
-<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="fu">coef</span>(model.vl.sn.c)[[<span class="st">"(Intercept)"</span>]], <span class="fu">coef</span>(model.vl.sn.c)[[<span class="st">"snav_c"</span>]])</span>
-<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a><span class="co"># ongecentreerd → 5090.51  -229.24</span></span>
-<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="fu">coef</span>(model.vl.sn)[[<span class="st">"(Intercept)"</span>]], <span class="fu">coef</span>(model.vl.sn)[[<span class="st">"snavellengte"</span>]])</span>
-<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 2 — de helling bij één SD boven het gemiddelde → 51.94</span></span>
-<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(model.vl.sn.c)[[<span class="st">"vin_c"</span>]] <span class="sc">+</span> <span class="fu">coef</span>(model.vl.sn.c)[[<span class="st">"vin_c:snav_c"</span>]] <span class="sc">*</span> <span class="fu">sd</span>(peng<span class="sc">$</span>snav_c)</span>
-<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 2b — de afleider: de SD vergeten → 46.59</span></span>
-<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(model.vl.sn.c)[[<span class="st">"vin_c"</span>]] <span class="sc">+</span> <span class="fu">coef</span>(model.vl.sn.c)[[<span class="st">"vin_c:snav_c"</span>]]</span>
-<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 4d — de afleider: de mediaan is 44.45 en het gemiddelde 43.92</span></span>
-<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a><span class="co"># median() en mean() → 44.45  43.92</span></span>
-<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="fu">median</span>(peng<span class="sc">$</span>snavellengte), <span class="fu">mean</span>(peng<span class="sc">$</span>snavellengte))</span>
-<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 4 — de drie afleeswaarden zijn gemiddelde ± één SD → 38.46  43.92  49.38</span></span>
-<span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(peng<span class="sc">$</span>snavellengte) <span class="sc">+</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>) <span class="sc">*</span> <span class="fu">sd</span>(peng<span class="sc">$</span>snavellengte)</span>
-<span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-33"><a href="#cb14-33" aria-hidden="true" tabindex="-1"></a>model.sn.vl.c <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> snav_c <span class="sc">*</span> vin_c, <span class="at">data =</span> peng)</span>
-<span id="cb14-34"><a href="#cb14-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-35"><a href="#cb14-35" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 5a — de afleider: omgedraaid is het hetzelfde model → TRUE</span></span>
-<span id="cb14-36"><a href="#cb14-36" aria-hidden="true" tabindex="-1"></a><span class="fu">all.equal</span>(<span class="fu">summary</span>(model.sn.vl.c)<span class="sc">$</span>r.squared, <span class="fu">summary</span>(model.vl.sn.c)<span class="sc">$</span>r.squared)</span>
-<span id="cb14-37"><a href="#cb14-37" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-38"><a href="#cb14-38" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 5a — en dus ook dezelfde R² → 0.7694</span></span>
-<span id="cb14-39"><a href="#cb14-39" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.sn.vl.c)<span class="sc">$</span>r.squared</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>peng <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"penguins.csv"</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>peng<span class="sc">$</span>vin_c  <span class="ot">&lt;-</span> peng<span class="sc">$</span>vinlengte    <span class="sc">-</span> <span class="fu">mean</span>(peng<span class="sc">$</span>vinlengte)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>peng<span class="sc">$</span>snav_c <span class="ot">&lt;-</span> peng<span class="sc">$</span>snavellengte <span class="sc">-</span> <span class="fu">mean</span>(peng<span class="sc">$</span>snavellengte)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>model.vl.x.sn.c <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> vin_c <span class="sc">*</span> snav_c, <span class="at">data =</span> peng)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>model.vl.x.sn <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> vinlengte <span class="sc">*</span> snavellengte, <span class="at">data =</span> peng)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 1 en 3 — ongecentreerd staat vinlengte op een onbewoond adres → -7.31</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(model.vl.x.sn)[[<span class="st">"vinlengte"</span>]]</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 3 — en de interactie blijft staan, gecentreerd of niet → TRUE</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="fu">all.equal</span>(<span class="fu">coef</span>(model.vl.x.sn)[[<span class="st">"vinlengte:snavellengte"</span>]], <span class="fu">coef</span>(model.vl.x.sn.c)[[<span class="st">"vin_c:snav_c"</span>]])</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 3a en 3c — die twee verschuiven wel: intercept en snavel-helling</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a><span class="co"># gecentreerd → 4141.49  11.82</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="fu">coef</span>(model.vl.x.sn.c)[[<span class="st">"(Intercept)"</span>]], <span class="fu">coef</span>(model.vl.x.sn.c)[[<span class="st">"snav_c"</span>]])</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a><span class="co"># ongecentreerd → 5090.51  -229.24</span></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="fu">coef</span>(model.vl.x.sn)[[<span class="st">"(Intercept)"</span>]], <span class="fu">coef</span>(model.vl.x.sn)[[<span class="st">"snavellengte"</span>]])</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 2 — de helling bij één SD boven het gemiddelde → 51.94</span></span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(model.vl.x.sn.c)[[<span class="st">"vin_c"</span>]] <span class="sc">+</span> <span class="fu">coef</span>(model.vl.x.sn.c)[[<span class="st">"vin_c:snav_c"</span>]] <span class="sc">*</span> <span class="fu">sd</span>(peng<span class="sc">$</span>snav_c)</span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 2b — de afleider: de SD vergeten → 46.59</span></span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(model.vl.x.sn.c)[[<span class="st">"vin_c"</span>]] <span class="sc">+</span> <span class="fu">coef</span>(model.vl.x.sn.c)[[<span class="st">"vin_c:snav_c"</span>]]</span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 4d — de afleider: de mediaan is 44.45 en het gemiddelde 43.92</span></span>
+<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a><span class="co"># median() en mean() → 44.45  43.92</span></span>
+<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="fu">median</span>(peng<span class="sc">$</span>snavellengte), <span class="fu">mean</span>(peng<span class="sc">$</span>snavellengte))</span>
+<span id="cb15-29"><a href="#cb15-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-30"><a href="#cb15-30" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 4 — de drie afleeswaarden zijn gemiddelde ± één SD → 38.46  43.92  49.38</span></span>
+<span id="cb15-31"><a href="#cb15-31" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(peng<span class="sc">$</span>snavellengte) <span class="sc">+</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>) <span class="sc">*</span> <span class="fu">sd</span>(peng<span class="sc">$</span>snavellengte)</span>
+<span id="cb15-32"><a href="#cb15-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-33"><a href="#cb15-33" aria-hidden="true" tabindex="-1"></a>model.sn.x.vl.c <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> snav_c <span class="sc">*</span> vin_c, <span class="at">data =</span> peng)</span>
+<span id="cb15-34"><a href="#cb15-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-35"><a href="#cb15-35" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 5a — de afleider: omgedraaid is het hetzelfde model → TRUE</span></span>
+<span id="cb15-36"><a href="#cb15-36" aria-hidden="true" tabindex="-1"></a><span class="fu">all.equal</span>(<span class="fu">summary</span>(model.sn.x.vl.c)<span class="sc">$</span>r.squared, <span class="fu">summary</span>(model.vl.x.sn.c)<span class="sc">$</span>r.squared)</span>
+<span id="cb15-37"><a href="#cb15-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-38"><a href="#cb15-38" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 5a — en dus ook dezelfde R² → 0.7694</span></span>
+<span id="cb15-39"><a href="#cb15-39" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.sn.x.vl.c)<span class="sc">$</span>r.squared</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
