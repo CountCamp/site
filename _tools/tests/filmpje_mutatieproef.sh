@@ -23,6 +23,14 @@
 #  11. op de bladzij verdwijnt één filmpje onder zijn kop;
 #  12. op de bladzij staat het gemiddelde weer bovenaan (de volgorde van vóór
 #      Bens "VOOR Iedereen bovenaan", 23-12).
+#  13. de omhulling ::::: {.cc-films} valt weg (de bladzij bouwt dan gewoon, en
+#      de drie films staan weer groot onder elkaar);
+#  14. er staat een losse alinea in de omhulling, vóór de eerste sectie (die
+#      wordt dan een kaart zonder kop en zonder film);
+#  15. er staat een losse alinea in een sectie, naast ::: {.cc-film-tekst} in
+#      plaats van erin (in de browser valt hij dan over de tekst heen);
+#  16. de laatste sectie mist haar ::: {.cc-film-tekst} (haar alinea's worden
+#      dan elk een eigen deel van de kaart, en vallen over elkaar heen).
 # Afloop: 0 elke mutatie gevangen, 1 minstens één bleef groen of paste niet meer.
 # Spoor videopagina, 23-12-2026.
 # ============================================================
@@ -110,6 +118,41 @@ open(sys.argv[2], "w", encoding="utf-8").write(s[:a] + s[b:c] + s[a:b] + s[c:])
 PY
 }
 proef "12 het gemiddelde weer bovenaan" BLADZIJ="$(kreupel_volgorde)"
+# Beide regels van de omhulling weg (alleen de opening weg laat een losse
+# ::::: achter, en dat is een andere fout).
+kreupel_zonder_omhulling() {
+  python3 - videos/index.qmd "$M/m13.qmd" >&2 <<'PY' && echo "$M/m13.qmd" || echo ""
+import sys
+s = open(sys.argv[1], encoding="utf-8").read()
+assert s.count("\n::::: {.cc-films}\n") == 1 and s.count("\n:::::\n") == 1, "mutatie past niet meer: de omhulling ziet er anders uit"
+open(sys.argv[2], "w", encoding="utf-8").write(s.replace("\n::::: {.cc-films}\n", "\n", 1).replace("\n:::::\n", "\n", 1))
+PY
+}
+proef "13 de omhulling weg" BLADZIJ="$(kreupel_zonder_omhulling)"
+proef "14 een losse alinea in de omhulling" BLADZIJ="$(kreupel_bladzij m14 '::::: {.cc-films}
+' '::::: {.cc-films}
+
+Een losse alinea.
+')"
+proef "15 een losse alinea naast de tekst" BLADZIJ="$(kreupel_bladzij m15 ':::
+
+## Het gemiddelde, voor wiskundenerdjes' ':::
+
+Een losse alinea.
+
+## Het gemiddelde, voor wiskundenerdjes')"
+kreupel_zonder_tekstomhulling() {
+  python3 - videos/index.qmd "$M/m16.qmd" >&2 <<'PY' && echo "$M/m16.qmd" || echo ""
+import sys
+s = open(sys.argv[1], encoding="utf-8").read()
+open_ = "::: {.cc-film-tekst}\n"
+dicht = "\n:::\n\n:::::\n"
+a = s.rindex(open_)
+b = s.index(dicht, a)
+open(sys.argv[2], "w", encoding="utf-8").write(s[:a] + s[a + len(open_):b] + "\n\n:::::\n" + s[b + len(dicht):])
+PY
+}
+proef "16 de laatste sectie zonder tekstomhulling" BLADZIJ="$(kreupel_zonder_tekstomhulling)"
 
 echo
 [ "$ontsnapt" = 0 ] && echo "alle $gedaan mutaties gevangen" || echo "$ontsnapt van de $gedaan mutatie(s) ontsnapt"

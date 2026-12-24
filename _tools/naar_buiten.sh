@@ -659,21 +659,15 @@ case "$WEG" in
   perswacht_nakijken blokkerend --commit "$TAK" || { echo "STOP: een proefdruk staat op internet; dit gaat er niet heen."; exit 1; }
   doe git push -u origin "$TAK"
   if [ -z "$DROOG" ]; then
-    if gh pr view "$TAK" >/dev/null 2>&1; then
-      echo "  bestaande pull request bijgewerkt."
-    else
-      gh pr create --base main --head "$TAK" \
-        --title "proefdruk: $TAK" \
-        --body "Proefdruk-PR. De Action zet hem neer op /pr-preview/pr-<nummer>/ met noindex en een balk. Niet bedoeld om zomaar te mergen." \
-        --draft
-    fi
-    NR="$(gh pr view "$TAK" --json number -q .number)"
+    # Alleen een OPEN pull request telt; zie de kop van _tools/proefdruk_pr.sh
+    # (23-12-2026: een gemergde PR gold hier als "bestaand", en het adres gaf 404).
+    NR="$(bash _tools/proefdruk_pr.sh "$TAK")" || { echo "STOP: geen open pull request, dus ook geen proefdruk-adres."; exit 1; }
     echo
     echo "over een minuut of twee staat hij hier:"
     echo "  https://countcamp.org/pr-preview/pr-$NR/"
     echo "de Action volgen:  gh run watch"
   else
-    echo "  [droogloop] gh pr create --base main --head $TAK --draft"
+    echo "  [droogloop] bash _tools/proefdruk_pr.sh $TAK   (een open pull request: bijwerken, of een nieuwe draft)"
   fi
   ;;
 
