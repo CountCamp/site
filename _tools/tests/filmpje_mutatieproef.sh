@@ -31,6 +31,12 @@
 #      plaats van erin (in de browser valt hij dan over de tekst heen);
 #  16. de laatste sectie mist haar ::: {.cc-film-tekst} (haar alinea's worden
 #      dan elk een eigen deel van de kaart, en vallen over elkaar heen).
+#  17-20 (24-12-2026, spoor videopagina_sd_muziek), de zelf gehoste film:
+#  17. de poster staat niet meer onder resources: (Quarto neemt hem dan niet
+#      mee, en de speler is zwart tot je afspeelt);
+#  18. de film wijst een mp4 aan dat er niet staat (de bouw zegt niets);
+#  19. preload="none" wordt "auto" (elke bezoeker haalt de hele film op);
+#  20. de creditregel valt weg (de licenties van piano en cello vragen hem).
 # Afloop: 0 elke mutatie gevangen, 1 minstens één bleef groen of paste niet meer.
 # Spoor videopagina, 23-12-2026.
 # ============================================================
@@ -153,6 +159,33 @@ open(sys.argv[2], "w", encoding="utf-8").write(s[:a] + s[a + len(open_):b] + "\n
 PY
 }
 proef "16 de laatste sectie zonder tekstomhulling" BLADZIJ="$(kreupel_zonder_tekstomhulling)"
+proef "17 de poster niet onder resources:" BLADZIJ="$(kreupel_bladzij m17 '
+  - media/sd_gezellig_nl_poster.jpg
+' '
+')"
+# In de speler én onder resources: hernoemd, zodat alleen "staat niet in videos/"
+# hem kan vangen.
+kreupel_mp4_weg() {
+  python3 - videos/index.qmd "$M/m18.qmd" >&2 <<'PY' && echo "$M/m18.qmd" || echo ""
+import sys
+s = open(sys.argv[1], encoding="utf-8").read()
+oud = "media/sd_gezellig_nl.mp4"
+assert s.count('src="%s"' % oud) == 1 and s.count("  - %s\n" % oud) == 1, "mutatie past niet meer: %s" % oud
+open(sys.argv[2], "w", encoding="utf-8").write(s.replace(oud, "media/sd_gezellig_nl_bestaat_niet.mp4"))
+PY
+}
+proef "18 een mp4 dat er niet staat" BLADZIJ="$(kreupel_mp4_weg)"
+proef "19 preload auto" BLADZIJ="$(kreupel_bladzij m19 '<video controls preload="none"' '<video controls preload="auto"')"
+kreupel_zonder_credit() {
+  python3 - videos/index.qmd "$M/m20.qmd" >&2 <<'PY' && echo "$M/m20.qmd" || echo ""
+import sys
+s = open(sys.argv[1], encoding="utf-8").read()
+a = s.index("::: {.cc-film-credit}\n")
+b = s.index("\n:::\n", a) + len("\n:::\n")
+open(sys.argv[2], "w", encoding="utf-8").write(s[:a] + s[b:])
+PY
+}
+proef "20 de creditregel weg" BLADZIJ="$(kreupel_zonder_credit)"
 
 echo
 [ "$ontsnapt" = 0 ] && echo "alle $gedaan mutaties gevangen" || echo "$ontsnapt van de $gedaan mutatie(s) ontsnapt"

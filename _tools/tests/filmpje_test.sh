@@ -39,6 +39,22 @@
 #      de browser over de tekst heen (gemeten 23-12-2026: 600 px). Of de kaarten
 #      er in een browser ook zo uitzien: dat meet
 #      _tools/tests/filmkaarten_browser_test.py.
+#   H. DE ZELF GEHOSTE FILM (24-12-2026, spoor videopagina_sd_muziek). Een film
+#      die nog geen YouTube-ID heeft, staat er als gewone <video> in een
+#      ```{=html}-blok, in dezelfde omhulling als de speler (E en G tellen hem zo
+#      als filmpje). Voor elke <video> op de gebouwde bladzij: preload="none"
+#      (anders haalt elke bezoeker de hele film op), een poster, en elk bestand
+#      dat hij aanwijst (src van <source>, poster) staat in videos/ in de repo
+#      ÉN onder resources: in de kop van de bladzij. Waarom allebei: Quarto zegt
+#      niets als zo'n bestand ontbreekt (de bouw eindigt met 0 en de speler
+#      blijft zwart), en een poster neemt hij zonder resources: niet mee (gemeten
+#      24-12-2026, Quarto 1.9.38). En in dezelfde kaart een creditregel
+#      (div.cc-film-credit in .cc-film-tekst): de muziek staat onder CC BY, en
+#      die vraagt de naamsvermelding waar de film staat.
+#
+#   E telt de filmpjes in de bron: shortcodes én <video>-blokken, samen drie.
+#   (Tot 24-12 telde hij alleen de shortcodes; toen #sd-gezellig zelf gehost
+#   werd, waren dat er twee en zakte hij op een bladzij die klopte.)
 #
 # Afloop: 0 alles goed, 1 minstens één zaak zakt, 3 kon niet bouwen (geen quarto).
 # ============================================================
@@ -214,7 +230,11 @@ while read -r arg; do
     *)    in_bestand "$arg is ingevuld: zijn speler op youtube-nocookie.com" "$H" "src=\"https://www.youtube-nocookie.com/embed/$arg\"" ;;
   esac
 done < <(command grep -oE '^\{\{< filmpje [^ ]+' "$BLADZIJ" | sed 's/.* //')
-if [ "$n_film" = 3 ]; then ok "de bron heeft drie filmpjes"; else zakt "de bron heeft $n_film filmpjes, niet 3"; fi
+# Plus de zelf gehoste films (zaak H): elk één <video ...> in de bron. Niet in de
+# commentaarregels van de kop (die beginnen met #): daar staat het woord ook.
+n_video=$(command grep -v '^#' "$BLADZIJ" | command grep -oE '<video[[:space:]>]' | wc -l | tr -d ' ')
+if [ "$((n_film + n_video))" = 3 ]; then ok "de bron heeft drie filmpjes ($n_film van YouTube, $n_video zelf gehost)"
+else zakt "de bron heeft $((n_film + n_video)) filmpjes ($n_film van YouTube, $n_video zelf gehost), niet 3"; fi
 if ! command grep -qE '^\{\{< filmpje YT_' "$BLADZIJ"; then
   niet_in_bestand "geen merk meer in de bron, dus geen merk op de bladzij" "$H" "_NOG_KIEZEN"
 fi
@@ -272,6 +292,76 @@ sys.exit(0 if l.omhullingen == 1 and l.kinderen == verwacht and not fout else 1)
 PY
 then echo "  ok    één omhulling cc-films, met direct de drie secties erin, in volgorde, en verder niets; elke sectie is kop, filmpje, tekst"
 else echo "  ZAKT  de omhulling cc-films klopt niet (weg, dubbel, of andere kinderen dan de drie secties), of een sectie is niet precies kop, filmpje, .cc-film-tekst"; sed 's/^/          /' "$M/kaarten"; gezakt=$((gezakt + 1)); fi
+
+echo "== H. de zelf gehoste film"
+getoetst=$((getoetst + 1))
+# De bestanden worden gezocht in videos/ van de REPO, niet naast $BLADZIJ: een
+# kreupele kopie (mutatieproef) staat in een wegwerpmap zonder media/.
+if python3 - "$H" "$BLADZIJ" "$REPO/videos" > "$M/zelf" 2>&1 <<'PY'
+import os, re, sys
+from html.parser import HTMLParser
+html_pad, bron_pad, videos = sys.argv[1:4]
+LEEG = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+class Lees(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.stapel = []      # (tag, klassen, id) van de open elementen
+        self.films = []       # per <video>: {sectie, attrs, bronnen, credit}
+        self.credit = set()   # id's van secties met een div.cc-film-credit in .cc-film-tekst
+    def sectie(self):
+        for tag, _, i in reversed(self.stapel):
+            if tag == "section":
+                return i
+        return None
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        klassen = (a.get("class") or "").split()
+        if tag == "video":
+            self.films.append({"sectie": self.sectie(), "attrs": a, "bronnen": []})
+        elif tag == "source" and any(t == "video" for t, _, _ in self.stapel):
+            self.films[-1]["bronnen"].append(a.get("src") or "")
+        if tag == "div" and "cc-film-credit" in klassen and any("cc-film-tekst" in k for _, k, _ in self.stapel):
+            self.credit.add(self.sectie())
+        if tag not in LEEG:
+            self.stapel.append((tag, klassen, a.get("id")))
+    def handle_endtag(self, tag):
+        if tag in LEEG:
+            return
+        while self.stapel:
+            if self.stapel.pop()[0] == tag:
+                break
+l = Lees()
+l.feed(open(html_pad, encoding="utf-8").read())
+bron = open(bron_pad, encoding="utf-8").read()
+kop = bron.split("\n---", 1)[0] + "\n" if bron.startswith("---") else ""
+m = re.search(r"^resources:\s*\n((?:[ \t]+-[^\n]*\n)+)", kop, re.M)
+bijlagen = [r.strip().lstrip("-").strip().strip("\"'") for r in m.group(1).splitlines()] if m else []
+print("zelf gehoste films:", len(l.films), "· resources in de kop:", bijlagen or "geen")
+fout = []
+for f in l.films:
+    s = "#%s" % f["sectie"]
+    a = f["attrs"]
+    if a.get("preload") != "none":
+        fout.append(f'{s}: preload is {a.get("preload")!r}, niet "none"')
+    if not a.get("poster"):
+        fout.append(f"{s}: geen poster")
+    if not f["bronnen"]:
+        fout.append(f"{s}: geen <source src=...>")
+    for pad in f["bronnen"] + ([a["poster"]] if a.get("poster") else []):
+        if re.match(r"^[a-z]+:|^/", pad):
+            continue       # een adres elders; daar gaat deze toets niet over
+        if not os.path.isfile(os.path.join(videos, pad)):
+            fout.append(f"{s}: {pad} staat niet in videos/")
+        if pad not in bijlagen:
+            fout.append(f"{s}: {pad} staat niet onder resources: in de kop")
+        print(f"  {s}: {pad}")
+    if f["sectie"] not in l.credit:
+        fout.append(f"{s}: geen creditregel (div.cc-film-credit in .cc-film-tekst)")
+print("\n".join(fout))
+sys.exit(1 if fout else 0)
+PY
+then echo "  ok    elke zelf gehoste film: preload none, een poster, zijn bestanden in videos/ en onder resources:, en een creditregel"
+else echo "  ZAKT  een zelf gehoste film mist iets (preload, poster, een bestand in videos/ of onder resources:, of zijn creditregel)"; sed 's/^/          /' "$M/zelf"; gezakt=$((gezakt + 1)); fi
 
 echo "== F. het menu"
 getoetst=$((getoetst + 1))

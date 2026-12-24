@@ -26,6 +26,10 @@ openbare vraag "mag ik dit filmpje insluiten?"):
   anders  niet te zien. Dan leest het de watch-pagina voor de reden die YouTube
         zelf geeft ("Private video", "Video unavailable", ...).
 Een merk (YT_...) is een filmpje dat nog niet geüpload is: ook niet te zien.
+Een zelf gehoste film (een gewone <video> met een mp4 op de site zelf, zoals
+#sd-gezellig sinds 24-12-2026) staat niet bij YouTube. Die noemt het, en kijkt er
+niet naar: of het mp4 er staat, toetst _tools/tests/filmpje_test.sh (zaak H), en
+of het live is, zie je met curl -sI op het adres van het mp4.
 
 WAT DIT NIET DEKT. Of het filmpje in de speler ook echt afspeelt (een
 leeftijdsgrens, een land waar het geblokkeerd is), en of de titel bij YouTube de
@@ -53,6 +57,8 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HIER)
 SHORTCODE = re.compile(r'^\{\{< filmpje (\S+) titel="([^"]*)" >\}\}', re.M)
 KOP = re.compile(r"^## (.*?)\s*(?:\{#([\w-]+)\})?\s*$", re.M)
+# Een zelf gehoste film: <source src="..."> in een <video>, buiten de commentaarregels.
+ZELF = re.compile(r'^(?!#).*<video[\s>].*?<source src="([^"]+)"', re.M)
 NERD = "wiskundenerdjes"
 
 
@@ -94,6 +100,11 @@ def main() -> int:
         kop = koppen[-1] if koppen else None
         films.append((m.group(1), kop.group(1) if kop else "(geen kop)",
                       kop.group(2) if kop and kop.group(2) else "?"))
+    zelf = []
+    for m in ZELF.finditer(bron):
+        koppen = list(KOP.finditer(bron, 0, m.start()))
+        kop = koppen[-1] if koppen else None
+        zelf.append((m.group(1), kop.group(2) if kop and kop.group(2) else "?"))
     if not films:
         print(f"filmpjes_openbaar: KON NIET KIJKEN -- geen enkel filmpje in {a.bladzij}")
         return 3
@@ -132,9 +143,14 @@ def main() -> int:
         print("  te zien           openbaar of niet-vermeld, insluiten mag")
         te_zien += 1
 
+    for src, anker in zelf:
+        print(f"#{anker}  {src}")
+        print("  NIET GEKEKEN      zelf gehost, niet bij YouTube (zie de kop van dit script)")
+
     print()
     print(f"gekeken: {len(films)} filmpjes op {os.path.relpath(a.bladzij, REPO)}, "
-          f"{tijd}, op {machine}")
+          f"{tijd}, op {machine}"
+          + (f"; niet gekeken: {len(zelf)} zelf gehost" if zelf else ""))
     if blind:
         print(f"filmpjes_openbaar: KON NIET KIJKEN bij {blind} van {len(films)} "
               f"({te_zien} te zien, {niet} niet) -- dat is geen schone uitslag")
