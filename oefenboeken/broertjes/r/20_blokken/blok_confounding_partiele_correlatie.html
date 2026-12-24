@@ -755,7 +755,7 @@ window.Quarto = {
 <section id="reken-de-vin-weg-en-kijk-wat-er-overblijft" class="level2">
 <h2 class="anchored" data-anchor-id="reken-de-vin-weg-en-kijk-wat-er-overblijft">Reken de vin weg en kijk wat er overblijft</h2>
 <p><span class="begrippen">partiële correlatie · residuen · wegrekenen</span></p>
-<p>Oefening 8.1 gaf je een <em>p</em> en een helling. Maar de vraag die nu op tafel ligt is eigenlijk een correlatie-vraag: <em>hoe sterk hangen gewicht en snavel nog samen als de vin er niet tussen zit?</em> Daar bestaat een eigen getal voor, en je bouwt het in drie regels zelf — met gereedschap dat je al hebt.</p>
+<p>Oefening 8.1 gaf je een <em>p</em> en een helling. Maar de vraag die nu op tafel ligt is eigenlijk een correlatie-vraag: <em>hoe sterk hangen gewicht en snavel nog samen als de vin er niet tussen zit?</em> Daar bestaat een eigen getal voor, en je bouwt het in drie stappen zelf — met gereedschap dat je al hebt.</p>
 <p>Haal eerst de pinguïns weer binnen, want deze oefening staat op eigen benen:</p>
 <div class="rcode callout callout-style-default callout-note callout-titled" title="In R · zet klaar">
 <div class="callout-header d-flex align-content-center">
@@ -782,18 +782,20 @@ window.Quarto = {
 </div>
 <div class="callout-body-container callout-body">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># haal uit gewicht weg wat de vin erover zegt</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>rest.gewicht <span class="ot">&lt;-</span> <span class="fu">resid</span>(<span class="fu">lm</span>(gewicht <span class="sc">~</span> vinlengte, <span class="at">data =</span> peng))</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># haal uit snavellengte weg wat de vin erover zegt</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>rest.snavel  <span class="ot">&lt;-</span> <span class="fu">resid</span>(<span class="fu">lm</span>(snavellengte <span class="sc">~</span> vinlengte, <span class="at">data =</span> peng))</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># en kijk of de restjes nog iets met elkaar hebben</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># cor() → .063</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(rest.gewicht, rest.snavel)</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co"># ter vergelijking, zonder wegrekenen</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="co"># cor() → .595</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(peng<span class="sc">$</span>gewicht, peng<span class="sc">$</span>snavellengte)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>model.gewicht <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> vinlengte, <span class="at">data =</span> peng)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>rest.gewicht  <span class="ot">&lt;-</span> <span class="fu">resid</span>(model.gewicht)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># haal uit snavellengte weg wat de vin erover zegt</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>model.snavel <span class="ot">&lt;-</span> <span class="fu">lm</span>(snavellengte <span class="sc">~</span> vinlengte, <span class="at">data =</span> peng)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>rest.snavel  <span class="ot">&lt;-</span> <span class="fu">resid</span>(model.snavel)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># en kijk of de restjes nog iets met elkaar hebben</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co"># cor() → .063</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(rest.gewicht, rest.snavel)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="co"># ter vergelijking, zonder wegrekenen</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="co"># cor() → .595</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(peng<span class="sc">$</span>gewicht, peng<span class="sc">$</span>snavellengte)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <p>Van <strong>.595 naar .063</strong>. Dit getal heet de <strong>partiële correlatie</strong> (<em>partial correlation</em>): de samenhang tussen gewicht en snavellengte <em>bij gelijk gehouden vinlengte</em>. Onderzoekers zeggen daar iets deftigs bij — <em>“gecontroleerd voor vinlengte”</em> — maar je hebt nu met je eigen handen gevoeld wat het is: wegrekenen, en kijken wat overblijft.</p>
@@ -809,15 +811,17 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>rest.gewicht2 <span class="ot">&lt;-</span> <span class="fu">resid</span>(<span class="fu">lm</span>(gewicht <span class="sc">~</span> snavellengte, <span class="at">data =</span> peng))</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>rest.vin      <span class="ot">&lt;-</span> <span class="fu">resid</span>(<span class="fu">lm</span>(vinlengte <span class="sc">~</span> snavellengte, <span class="at">data =</span> peng))</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># cor() → .793</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(rest.gewicht2, rest.vin)</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"># zonder wegrekenen</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co"># cor() → .871</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(peng<span class="sc">$</span>gewicht, peng<span class="sc">$</span>vinlengte)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>model.gewicht2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> snavellengte, <span class="at">data =</span> peng)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>model.vin      <span class="ot">&lt;-</span> <span class="fu">lm</span>(vinlengte <span class="sc">~</span> snavellengte, <span class="at">data =</span> peng)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>rest.gewicht2  <span class="ot">&lt;-</span> <span class="fu">resid</span>(model.gewicht2)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>rest.vin       <span class="ot">&lt;-</span> <span class="fu">resid</span>(model.vin)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co"># cor() → .793</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(rest.gewicht2, rest.vin)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"># zonder wegrekenen</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co"># cor() → .871</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(peng<span class="sc">$</span>gewicht, peng<span class="sc">$</span>vinlengte)</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <p>De vin houdt bijna alles over: van .871 naar <strong>.793</strong>. De snavel houdt vrijwel niets over: van .595 naar <strong>.063</strong>. Dáár staat, in twee getallen naast elkaar, wat de tabel je met een <em>p</em> van .244 al probeerde te vertellen.</p>
@@ -1193,49 +1197,50 @@ window.Quarto = {
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>model.sn.vl <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> snavellengte <span class="sc">+</span> vinlengte, <span class="at">data =</span> peng)</span>
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>model.dp    <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> snaveldiepte, <span class="at">data =</span> peng)</span>
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>model.sn.dp <span class="ot">&lt;-</span> <span class="fu">lm</span>(gewicht <span class="sc">~</span> snavellengte <span class="sc">+</span> snaveldiepte, <span class="at">data =</span> peng)</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>rest.vin    <span class="ot">&lt;-</span> <span class="fu">resid</span>(<span class="fu">lm</span>(vinlengte <span class="sc">~</span> snavellengte, <span class="at">data =</span> peng))</span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 2 — de semi-partiële in het kwadraat: de unieke bijdrage → .406</span></span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(peng<span class="sc">$</span>gewicht, rest.vin)<span class="sc">^</span><span class="dv">2</span></span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 2 — en dezelfde .406 langs de andere weg, uit de twee R²'s → .406</span></span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.sn.vl)<span class="sc">$</span>r.squared <span class="sc">-</span> <span class="fu">summary</span>(model.sn)<span class="sc">$</span>r.squared</span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 2a — de partiële in het kwadraat, het getal dat nergens staat → .628</span></span>
-<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(<span class="fu">resid</span>(model.sn), rest.vin)<span class="sc">^</span><span class="dv">2</span></span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 2a — en zo zie je waarom: de partiële is niet .793 maar → .7927</span></span>
-<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(<span class="fu">resid</span>(model.sn), rest.vin)</span>
-<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 2a — de gedrukte .793 gekwadrateerd geeft een ander getal → .629</span></span>
-<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fl">0.793</span><span class="sc">^</span><span class="dv">2</span>, <span class="dv">3</span>)</span>
-<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 2b — de gewone correlatie in het kwadraat: de vin in haar eentje → .759</span></span>
-<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(peng<span class="sc">$</span>gewicht, peng<span class="sc">$</span>vinlengte)<span class="sc">^</span><span class="dv">2</span></span>
-<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 2d — de verzonnen bewerking → .024</span></span>
-<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>(<span class="fu">cor</span>(<span class="fu">resid</span>(model.sn), rest.vin) <span class="sc">-</span> <span class="fu">cor</span>(peng<span class="sc">$</span>gewicht, rest.vin))<span class="sc">^</span><span class="dv">2</span></span>
-<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 1c — twee correlaties van elkaar aftrekken geeft dit → -.061</span></span>
-<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(peng<span class="sc">$</span>gewicht, peng<span class="sc">$</span>snavellengte) <span class="sc">-</span> <span class="fu">cor</span>(peng<span class="sc">$</span>vinlengte, peng<span class="sc">$</span>snavellengte)</span>
-<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 4 — de naïeve optelsom, meer dan alles → 1.113</span></span>
-<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.sn)<span class="sc">$</span>r.squared <span class="sc">+</span> <span class="fu">summary</span>(model.vl)<span class="sc">$</span>r.squared</span>
-<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 4 — en zoveel telde je dubbel → .353</span></span>
-<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.sn)<span class="sc">$</span>r.squared <span class="sc">+</span> <span class="fu">summary</span>(model.vl)<span class="sc">$</span>r.squared <span class="sc">-</span></span>
-<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summary</span>(model.sn.vl)<span class="sc">$</span>r.squared</span>
-<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 4b — het onverklaarde deel, een ander getal → .240</span></span>
-<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="sc">-</span> <span class="fu">summary</span>(model.sn.vl)<span class="sc">$</span>r.squared</span>
-<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 5a — het gedeelde stuk in tweeën, de verdeling die je zelf verzint → .053</span></span>
-<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a>(<span class="fu">summary</span>(model.sn.dp)<span class="sc">$</span>r.squared <span class="sc">-</span></span>
-<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a>   (<span class="fu">summary</span>(model.sn.dp)<span class="sc">$</span>r.squared <span class="sc">-</span> <span class="fu">summary</span>(model.dp)<span class="sc">$</span>r.squared) <span class="sc">-</span></span>
-<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a>   (<span class="fu">summary</span>(model.sn.dp)<span class="sc">$</span>r.squared <span class="sc">-</span> <span class="fu">summary</span>(model.sn)<span class="sc">$</span>r.squared)) <span class="sc">/</span> <span class="dv">2</span></span>
-<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 6b — de snaveldiepte zakt zonder van teken te wisselen → -191.64  -142.72</span></span>
-<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="fu">coef</span>(model.dp)[[<span class="st">"snaveldiepte"</span>]], <span class="fu">coef</span>(model.sn.dp)[[<span class="st">"snaveldiepte"</span>]])</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>model.vin   <span class="ot">&lt;-</span> <span class="fu">lm</span>(vinlengte <span class="sc">~</span> snavellengte, <span class="at">data =</span> peng)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>rest.vin    <span class="ot">&lt;-</span> <span class="fu">resid</span>(model.vin)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 2 — de semi-partiële in het kwadraat: de unieke bijdrage → .406</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(peng<span class="sc">$</span>gewicht, rest.vin)<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 2 — en dezelfde .406 langs de andere weg, uit de twee R²'s → .406</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.sn.vl)<span class="sc">$</span>r.squared <span class="sc">-</span> <span class="fu">summary</span>(model.sn)<span class="sc">$</span>r.squared</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 2a — de partiële in het kwadraat, het getal dat nergens staat → .628</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(<span class="fu">resid</span>(model.sn), rest.vin)<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 2a — en zo zie je waarom: de partiële is niet .793 maar → .7927</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(<span class="fu">resid</span>(model.sn), rest.vin)</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 2a — de gedrukte .793 gekwadrateerd geeft een ander getal → .629</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fl">0.793</span><span class="sc">^</span><span class="dv">2</span>, <span class="dv">3</span>)</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 2b — de gewone correlatie in het kwadraat: de vin in haar eentje → .759</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(peng<span class="sc">$</span>gewicht, peng<span class="sc">$</span>vinlengte)<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 2d — de verzonnen bewerking → .024</span></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>(<span class="fu">cor</span>(<span class="fu">resid</span>(model.sn), rest.vin) <span class="sc">-</span> <span class="fu">cor</span>(peng<span class="sc">$</span>gewicht, rest.vin))<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 1c — twee correlaties van elkaar aftrekken geeft dit → -.061</span></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(peng<span class="sc">$</span>gewicht, peng<span class="sc">$</span>snavellengte) <span class="sc">-</span> <span class="fu">cor</span>(peng<span class="sc">$</span>vinlengte, peng<span class="sc">$</span>snavellengte)</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 4 — de naïeve optelsom, meer dan alles → 1.113</span></span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.sn)<span class="sc">$</span>r.squared <span class="sc">+</span> <span class="fu">summary</span>(model.vl)<span class="sc">$</span>r.squared</span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 4 — en zoveel telde je dubbel → .353</span></span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model.sn)<span class="sc">$</span>r.squared <span class="sc">+</span> <span class="fu">summary</span>(model.vl)<span class="sc">$</span>r.squared <span class="sc">-</span></span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summary</span>(model.sn.vl)<span class="sc">$</span>r.squared</span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 4b — het onverklaarde deel, een ander getal → .240</span></span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="sc">-</span> <span class="fu">summary</span>(model.sn.vl)<span class="sc">$</span>r.squared</span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 5a — het gedeelde stuk in tweeën, de verdeling die je zelf verzint → .053</span></span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a>(<span class="fu">summary</span>(model.sn.dp)<span class="sc">$</span>r.squared <span class="sc">-</span></span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a>   (<span class="fu">summary</span>(model.sn.dp)<span class="sc">$</span>r.squared <span class="sc">-</span> <span class="fu">summary</span>(model.dp)<span class="sc">$</span>r.squared) <span class="sc">-</span></span>
+<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a>   (<span class="fu">summary</span>(model.sn.dp)<span class="sc">$</span>r.squared <span class="sc">-</span> <span class="fu">summary</span>(model.sn)<span class="sc">$</span>r.squared)) <span class="sc">/</span> <span class="dv">2</span></span>
+<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a><span class="co"># vraag 6b — de snaveldiepte zakt zonder van teken te wisselen → -191.64  -142.72</span></span>
+<span id="cb8-50"><a href="#cb8-50" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="fu">coef</span>(model.dp)[[<span class="st">"snaveldiepte"</span>]], <span class="fu">coef</span>(model.sn.dp)[[<span class="st">"snaveldiepte"</span>]])</span></code></pre></div><button title="Kopieer naar klembord" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
