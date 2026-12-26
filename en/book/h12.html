@@ -3964,22 +3964,55 @@ X_{.50} &amp;= \frac{-b_0}{b_1} \\[0.4em]
 
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 
-  // ---- doorklik-knop naar het volgende hoofdstuk (onder de hoofdtekst) ----
-  (function () {
-    var idx = -1;
-    for (var i = 0; i < CH.length; i++) { if (CH[i].f === here) { idx = i; break; } }
-    if (idx < 0 || idx + 1 >= CH.length) return;            // niet op een hoofdstuk, of dit is het laatste
-    var nx = CH[idx + 1];
+  // ---- onder de tekst: volgend hoofdstuk, vorig hoofdstuk, inhoudsopgave ----
+  // Tot 17-12-2026 stond hier alleen de doorklik naar het volgende hoofdstuk.
+  // Terug kon alleen via de zijbalk, en die is tot 1400 px breed dicht (alleen
+  // de drie streepjes linksboven); staat hij open, dan zit het vorige hoofdstuk
+  // op H3, H4, H8 en H12 in een dichtgeklapte beweging. Gemeten in headless
+  // Chrome op 390, 1280 en 1440 px. Nu staan ze alle drie onder elk hoofdstuk,
+  // in beide talen gelijk (keuzes.md: "vorig, inhoudsopgave en volgend onder
+  // elk hoofdstuk").
+  //
+  // De doorklik naar het volgende hoofdstuk blijft wat hij was en waar hij was:
+  // de eerste regel direct onder de tekst, met de klasse volgend-hfdst. Vorig en
+  // inhoudsopgave staan er stiller onder. Het laatste hoofdstuk heeft geen
+  // volgend, en daar komt de regel pas ná de Dank-link (zie hieronder): het wit
+  // tussen de slotregel en de voetregel is daar op phi kwadraat gemeten
+  // (keuzes.md, PB1), en alles wat zichtbaar ertussen staat, breekt die maat.
+  var idxHier = -1;
+  for (var ih = 0; ih < CH.length; ih++) { if (CH[ih].f === here) { idxHier = ih; break; } }
+  function hoofdstukNav() {
     var host = document.getElementById('quarto-document-content') || document.querySelector('main.content') || document.body;
-    var wrap = el('div', 'volgend-hfdst');
-    var a = el('a'); a.href = nx.f;
-    a.appendChild(el('span', 'vh-label', 'Next chapter'));
-    a.appendChild(el('span', 'vh-num', 'H' + nx.n));
-    a.appendChild(el('span', 'vh-titel', nx.t));
-    a.appendChild(el('span', 'vh-pijl', '→'));
-    wrap.appendChild(a);
-    host.appendChild(wrap);
-  })();
+    var vg = idxHier + 1 < CH.length ? CH[idxHier + 1] : null;
+    var vr = idxHier > 0 ? CH[idxHier - 1] : null;
+    var nav = el('nav', vg ? 'hfdst-nav' : 'hfdst-nav zonder-volgend');
+    nav.setAttribute('aria-label', 'Chapters');
+    function pijl(tekens, cls) { var s = el('span', cls, tekens); s.setAttribute('aria-hidden', 'true'); return s; }
+    if (vg) {
+      var wrap = el('div', 'volgend-hfdst');
+      var a = el('a'); a.href = vg.f; a.rel = 'next';
+      a.appendChild(el('span', 'vh-label', 'Next chapter'));
+      a.appendChild(el('span', 'vh-num', vg.n));
+      a.appendChild(el('span', 'vh-titel', vg.t));
+      a.appendChild(pijl('→', 'vh-pijl'));
+      wrap.appendChild(a); nav.appendChild(wrap);
+    }
+    var rij = el('div', 'hn-rij');
+    if (vr) {
+      var b = el('a', 'hn-vorig'); b.href = vr.f; b.rel = 'prev';
+      b.appendChild(pijl('←', 'hn-pijl'));
+      b.appendChild(el('span', 'vh-label', 'Previous chapter'));
+      b.appendChild(el('span', 'vh-num', vr.n));
+      b.appendChild(el('span', 'hn-titel', vr.t));
+      rij.appendChild(b);
+    }
+    // hetzelfde adres en hetzelfde woord als de link bovenin de zijbalk
+    var o = el('a', 'hn-overzicht', 'Contents'); o.href = 'index.html';
+    rij.appendChild(o);
+    nav.appendChild(rij);
+    host.appendChild(nav);
+  }
+  if (idxHier >= 0 && idxHier + 1 < CH.length) hoofdstukNav();   // het laatste: na de Dank-link
 
   // ---- stille etymologie-voetregel (het woord dat bij dit hoofdstuk past) ----
   (function () {
@@ -4005,6 +4038,11 @@ X_{.50} &amp;= \frac{-b_0}{b_1} \\[0.4em]
     wrap.appendChild(a); host.appendChild(wrap);
   })();
 
+  // ---- het laatste hoofdstuk: vorig en inhoudsopgave pas hier, ná de Dank ----
+  // Niet boven de voetregel, om het wit van PB1 (zie hoofdstukNav hierboven);
+  // wel vóór de steunregel, die altijd als allerlaatste komt.
+  if (idxHier >= 0 && idxHier + 1 === CH.length) hoofdstukNav();
+
   // ---- de steunregel: één stille regel, één klik naar de betaalpagina ----
   // Uit het sjabloon bovenaan dit bestand, alleen op een hoofdstuk, en altijd
   // als allerlaatste: onder alles wat het hoofdstuk zelf zegt. Twee redenen. Op het
@@ -4024,12 +4062,12 @@ X_{.50} &amp;= \frac{-b_0}{b_1} \\[0.4em]
 
   // Terug + home + 'alles openklappen'
   var top = el('div', 'sb-top');
-  var terug = el('a', 'sb-terug', '← Back to CountCamp'); terug.href = 'https://countcamp.org/en/';
+  var terug = el('a', 'sb-terug', '← Back to CountCamp'); terug.href = 'https://countcamp.org/en/book/';
   // heette 'Alle hoofdstukken'; die bladzij is sinds 10-8 de hele inhoudsopgave
   var home = el('a', 'sb-home', 'Contents'); home.href = 'index.html';
   if (here === 'index.html') home.classList.add('hier');
   var allesKnop = el('button', 'sb-alles'); allesKnop.type = 'button';
-  top.appendChild(terug); top.appendChild(allesKnop); /* geen Engelse inhoudsopgave */ sb.appendChild(top);
+  top.appendChild(terug); top.appendChild(home); top.appendChild(allesKnop); sb.appendChild(top);
 
   // ---- sectielijsten ----
   // Het hoofdstuk waar je IN zit leest zijn secties uit de bladzij zelf: die
@@ -4356,9 +4394,12 @@ geeft elke <p> uitvulling, afbreekstreepjes en een ondermarge voor de
     body { width: auto; margin: 0.5em auto; padding: 1.4em 1.1em 3em; }
     #sb-toggle { top: 8px; }
   }
-  /* ---- doorklik naar het volgende hoofdstuk ---- */
-  /* doorklik: kaderloos, alleen een fijne bovenlijn */
-  .volgend-hfdst { margin: 4.5em 0 1em; padding-top: 1.4em; border-top: 1px solid #e9e2d5; }
+  /* ---- onder de tekst: volgend, vorig, inhoudsopgave ---- */
+  /* kaderloos, alleen een fijne bovenlijn. De lijn en de marge stonden tot
+     17-12-2026 op .volgend-hfdst; ze horen nu bij het hele blok, ook waar er
+     geen volgend hoofdstuk is. */
+  .hfdst-nav { margin: 4.5em 0 1em; padding-top: 1.4em; border-top: 1px solid #e9e2d5; }
+  .hfdst-nav.zonder-volgend { margin-top: 2.4em; }
   .volgend-hfdst a {
     display: flex; align-items: baseline; gap: 0.55em; flex-wrap: wrap;
     text-decoration: none; color: #4a4540;
@@ -4369,6 +4410,43 @@ geeft elke <p> uitvulling, afbreekstreepjes en een ondermarge voor de
   .volgend-hfdst .vh-num { color: #2A79A7; font-weight: 600; }
   .volgend-hfdst .vh-titel { font-weight: 600; color: #2a2520; }
   .volgend-hfdst .vh-pijl { margin-left: auto; color: #a89f8e; font-size: 1.15em; transition: transform .15s; }
+  /* vorig en inhoudsopgave: een regel eronder, kleiner en zonder vet in de titel,
+     zodat volgend de eerste blik houdt. Vorig links, inhoudsopgave rechts; zonder
+     vorig (het eerste hoofdstuk) blijft de inhoudsopgave rechts staan. */
+  .hn-rij { display: flex; justify-content: space-between; align-items: baseline;
+    flex-wrap: wrap; gap: .5em 1.5em; margin-top: 1em; font-size: .9em; }
+  .volgend-hfdst + .hn-rij { margin-top: 1.1em; }
+  .hfdst-nav.zonder-volgend .hn-rij { margin-top: 0; }
+  .hn-rij a { display: inline-flex; align-items: baseline; gap: .5em; flex-wrap: wrap;
+    text-decoration: none; color: #4a4540; padding: .2em 0; }
+  .hn-rij .hn-pijl { color: #a89f8e; transition: transform .15s; }
+  .hn-rij a:hover .hn-pijl { transform: translateX(-3px); }
+  .hn-rij .vh-label { font-size: 0.85em; color: #a89f8e; text-transform: uppercase; letter-spacing: 0.04em; }
+  .hn-rij .vh-num { color: #2A79A7; font-weight: 600; }
+  /* de titel blauw zoals het nummer: de hele regel is de link, en dat moet je
+     zien -- met alleen "H3" in blauw leek het doel twee tekens breed */
+  .hn-rij .hn-titel { color: #2A79A7; }
+  .hn-rij a:hover .hn-titel, .hn-rij a.hn-overzicht:hover { text-decoration: underline; text-underline-offset: 3px; }
+  /* smal scherm: het etiket op een eigen regel, en nummer, titel en pijl samen
+     eronder. Met flex-wrap viel de pijl op 390 px los op een regel alleen, en
+     las hij als een aparte knop. In een raster blijft hij aan de titel vast. */
+  @media (max-width: 820px) {
+    .volgend-hfdst a { display: grid; grid-template-columns: auto 1fr auto;
+      column-gap: 0.55em; row-gap: 0.15em; }
+    .volgend-hfdst .vh-label { grid-column: 1 / -1; }
+    /* vorig krijgt dezelfde vorm: pijl en etiket boven, nummer en titel eronder,
+       zodat een lange titel niet los onder een half gevulde regel valt (320 px) */
+    .hn-rij a.hn-vorig { display: grid; grid-template-columns: auto 1fr;
+      column-gap: 0.5em; row-gap: 0.15em; }
+    .hn-vorig .hn-pijl { grid-row: 1; grid-column: 1; }
+    .hn-vorig .vh-label { grid-row: 1; grid-column: 2; }
+    .hn-vorig .vh-num { grid-row: 2; grid-column: 1; }
+    .hn-vorig .hn-titel { grid-row: 2; grid-column: 2; }
+    /* en de inhoudsopgave altijd op een eigen regel eronder: naast het etiket
+       las "VORIG HOOFDSTUK" even als het opschrift van "Inhoudsopgave" (390 px) */
+    .hn-rij a.hn-vorig { flex-basis: 100%; }
+  }
+  .hn-rij .hn-overzicht { margin-left: auto; color: #2A79A7; font-weight: 600; }
   /* 4 + 5: etymologie-voetregel — fluistert; link niet-blauw; ruim onder de knop */
   .cc-etym { margin-top: 3.5em; padding-top: 1.4em; border-top: 1px solid #f0ebe1;
     font-size: 0.82em; color: rgba(74,69,64,0.42); font-style: italic; line-height: 1.6; }
@@ -4822,4 +4900,4 @@ geeft elke <p> uitvulling, afbreekstreepjes en een ondermarge voor de
 
 
 </body></html>
-<!-- countcamp-publicatie H12 bron-hash=59d0c3c11308b175c16c0b69b76dc71a406808066619e1877fa5d3997033cd45 geleverd=2026-12-06T00:07:31 -->
+<!-- countcamp-publicatie H12 bron-hash=7f1bf515091b945fd114158376da4cd55958e6196028f22ad65095fd233a87b8 geleverd=2026-12-26T16:57:05 -->
