@@ -11,8 +11,9 @@ Let op: dezelfde speeltjes staan óók in de drie broertjes-oefenboeken
 (`oefenboeken/broertjes/{r,jasp,spss}/speeltjes/`). Dat zijn aparte kopieën, met
 hun eigen terugknop. Verander je een speeltje, ververs dan beide plekken.
 
-Twee speeltjes hebben een Engelse tweeling in `/en/toys/` (25-10-2026): het
-olifantengeheugen en schud-correlatie. Die kopieën krijgen bij het kopiëren het
+Een deel van de speeltjes heeft een Engelse tweeling in `/en/toys/` (sinds 25-10-2026;
+welke, staat in `EN_KIST` in `bouw_speelkist.py` — hier stond tot 30-12-2026 "twee", het
+olifantengeheugen en schud-correlatie, en het waren er toen negen). Die kopieën krijgen bij het kopiëren het
 knopje NL · EN, en de Nederlandse kant de taalbalk (`_tools/taalparen.tsv`). De
 Engelse kist zelf is `en/toys/index.qmd`.
 
@@ -42,6 +43,46 @@ Bib-unit `uitleg-bij-dummies-is-alles-ten-opzichte-van-de-referentiegroep`,
 
 Wat de lezers bij het speeltje zelf vonden (de lede is nu moeilijker dan de kaart) staat
 in het verslag `~/Documents/Ben_OS/_logs/site_pers_2026-11-11.md`; dat is lab-tekst.
+
+`draai-het-om.html` (*Draai het om*, 30-12-2026; Ben: *"Zet maar online"*) is
+`omdraaien.html` uit het lab (spoor speeltje_omdraaien); de voet linkt naar H7. Het staat
+alleen in de kist: geen kopie bij de broertjes, geen Engelse tweeling, dus ook geen regel
+in `_tools/taalparen.tsv`. De rubriek *Omdraaien* en de kaarttekst zijn van C (spoor
+omdraaien_kist), niet uit de Bib. Een eigen rubriek, want geen van de zes paste: *Kiezen*
+is *"een ander vertrekpunt"*, *Ontleden* is één verandering uit elkaar halen, en hier
+verandert er niets aan de data, alleen welke score bij een antwoord hoort. De kleur is
+rood (`.cc-card-omdraaien` in `styles.css`), de enige huiskleur die nog geen rubriek had;
+hij staat wel dicht bij het oranje van *Kiezen* erboven.
+
+Een vaste woordregel van Ben: **de scores op een stelling omdraaien, nooit de stelling
+omdraaien** — de stelling blijft staan zoals hij er staat. Dat geldt voor de kaart en de
+rubriekregel allebei. *"Bij twee betekent een hoge score veel ochtendhumeur"* leunt op
+Bens eigen zin over hercoderen in een bijles (*"ná het hercoderen betekent hoog scoren
+juist wél anti"*, Bib-unit `uitleg-na-hercoderen-betekent-hoog-scoren-juist-anti`,
+`auteur: Ben`; `bib_query.sh hercoderen` gaf alleen treffers via de inhoud, geen tag) en
+op de woorden van het speeltje zelf (*"hoort een hoge score bij veel ochtendhumeur"*).
+*"die zegt hoe goed de scores dezelfde kant op gaan"* is de zin waarmee het speeltje
+alpha uitlegt, ingekort.
+
+Testlezers A en B (zoals hierboven); wat ze vonden en wat er daarom staat:
+
+- *"bij één ervan wijst een hoge score de andere kant op"* (de woorden van de lede) —
+  allebei: de andere kant dan wát? De twee andere stellingen staan niet op de kaart →
+  nu staat de vergelijking er zelf: *"Bij twee betekent een hoge score veel
+  ochtendhumeur, bij de derde juist weinig"*.
+- *"Dezelfde antwoorden, andere scores"* als rubriekregel — allebei twee keer gelezen:
+  op een vijfpuntsschaal is een antwoord voor hen een getal. Testlezer A: *"de persoon
+  heeft niets anders gezegd, wíj hangen er een ander cijfer aan. Dat is eigenlijk
+  precies het punt"* → dat punt staat er nu als handeling: *"Niemand geeft een ander
+  antwoord; jij verandert alleen welke score erbij hoort."* Zo herhaalt de rubriekregel
+  ook de opdracht van de kaart niet meer (testlezer B las hem twee keer).
+- *"kijk hoe het diagram omklapt"* — testlezer B: *"dat is precies het beeld dat ik zelf
+  had willen zien gebeuren"* → *"kijk wat er gebeurt met het diagram"*. Daarmee wijkt de
+  kaart af van de opdracht ("watch the diagram fold over"): het diagram, de totalen en
+  alpha staan er alle drie, maar wat er gebeurt niet.
+- *"Cronbach's alpha"* als laatste woord, zonder uitleg — testlezer B wilde het als eerste
+  schrappen, testlezer A schrok ervan en werd er tegelijk door getrokken (*"een
+  tentamenwoord"*) → alpha blijft, met een halve zin uit het speeltje erachter.
 
 `/power/`, `/tabellen/` en `/tables/` blijven staan waar ze stonden — die adressen
 zijn eerder gedeeld en worden niet verplaatst. De speelkist linkt ernaartoe.
