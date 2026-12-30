@@ -53,6 +53,10 @@ KIST = {
     # broertjes linken hun eigen kopie speeltjes/dummy_speeltje.html; die ververst
     # de lus over de broertjes hieronder.
     "dummy_speeltje.html":      "vertrekpunt.html",
+    # Spoor speeltje_omdraaien (lab, 30-12-2026; Ben: "Zet maar online"). De naam is
+    # de titel, "Draai het om". Alleen in de kist: geen kopie bij de broertjes, geen
+    # Engelse tweeling en dus geen regel in taalparen.tsv (spoor omdraaien_kist).
+    "omdraaien.html":           "draai-het-om.html",
 }
 
 LOSSE_ADRESSEN = {
