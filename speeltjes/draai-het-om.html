@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<link rel="canonical" href="https://countcamp.org/speeltjes/draai-het-om.html">
+<!-- teller:begin — bezoekersteller (GoatCounter). Bron: _tools/teller.html; de bouw zet hem erin, nooit met de hand plakken. -->
+<script>
+(function () {
+  // Alleen de echte site telt. Op een proefdruk (broodje:8788, countcamp.org/pr-preview/),
+  // op localhost of in een los geopend bestand wordt count.js niet eens opgehaald.
+  var h = location.hostname, p = location.pathname;
+  if (h !== 'countcamp.org' && h !== 'www.countcamp.org') return;
+  if (p.indexOf('/pr-preview/') === 0) return;
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://gc.zgo.at/count.js';
+  s.setAttribute('data-goatcounter', 'https://countcamp.goatcounter.com/count');
+  document.head.appendChild(s);
+})();
+</script>
+<!-- teller:eind -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draai het om — de richting van een stelling</title>
+<style>
+  :root{
+    --bg:#f4ecd8; --ink:#3b352b; --dim:#7a6f57;
+    --amber:#c8913a; --amber-ink:#a9701f;
+    --green:#3f7a4c; --line:#d8c69b; --paper:#fffaf0;
+    --bordeaux:#b0495a;
+    --wrap-pad:22px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-padding-top:3.6rem;scroll-padding-bottom:7.5rem;scroll-behavior:smooth}
+  html,body{margin:0;
+    background:
+      radial-gradient(1100px 560px at 50% -60px, rgba(214,166,88,.18), rgba(0,0,0,0) 68%),
+      #f4ecd8;
+    color:var(--ink);
+    font-family:"Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif;
+    -webkit-font-smoothing:antialiased}
+
+  /* ---- de menubalk bovenaan ---- */
+  nav.menu{position:sticky;top:0;z-index:6;background:rgba(244,236,216,.97);
+    border-bottom:1.5px solid var(--line);box-shadow:0 4px 14px rgba(120,95,45,.08)}
+  nav.menu .rij{max-width:760px;margin:0 auto;padding:0 var(--wrap-pad);display:flex;gap:0 20px;
+    overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+  nav.menu .rij::-webkit-scrollbar{display:none}
+  nav.menu a{display:inline-block;padding:12px 1px 10px;font-size:14.5px;color:#4a4030;
+    text-decoration:none;border-bottom:2px solid transparent}
+  nav.menu a:hover{color:var(--amber-ink)}
+  nav.menu a.hier{border-bottom-color:var(--amber)}
+
+  .wrap{max-width:760px;margin:0 auto;padding:30px var(--wrap-pad) 48px}
+  h1{font-weight:600;font-size:34px;letter-spacing:.3px;margin:0 0 4px;color:#3b352b}
+  h1::after{content:"";display:block;width:190px;height:10px;margin-top:5px;
+    background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='190' height='10' viewBox='0 0 190 10'><path d='M2 6 Q 14 2, 28 5.5 T 55 5 T 82 6 T 110 4.5 T 138 6 T 165 5 T 188 5.5' fill='none' stroke='%23c8963e' stroke-width='2.2' stroke-linecap='round'/></svg>") no-repeat;
+    background-size:190px 10px}
+  .lede{color:#6b5f45;font-size:17.5px;line-height:1.6;margin:14px 0 0;max-width:640px}
+  h2{font-weight:600;font-size:23px;margin:0 0 .5rem;color:#3b352b}
+  section{margin-top:3.5rem}
+  p{line-height:1.6}
+  .tekst{font-size:16.5px;color:#4a4030;max-width:640px;margin:.4rem 0 0}
+  .kop{font-style:italic;color:var(--dim);font-size:16px;margin:0 0 .9rem;max-width:640px}
+  .klein{font-size:14px;color:var(--dim)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ---- knoppen: dezelfde wiebelhand als de buren ---- */
+  button{font:inherit;font-size:15px;color:#4a4030;background:#efe3c4;
+    border:1.5px solid #c9a866;
+    border-radius:11px 8px 12px 9px / 9px 12px 8px 11px;
+    padding:9px 15px;cursor:pointer;min-height:44px;
+    box-shadow:0 2px 0 rgba(120,95,45,.28);
+    transition:background .15s,border-color .15s}
+  button:hover{background:#f5ecd3;border-color:#b3843c}
+  button:active{transform:translateY(1px);box-shadow:none}
+  button.primary{background:#dca94e;border-color:#b3843c;color:#3a2e15;transform:rotate(-.5deg)}
+  button.primary:hover{background:#e6b85e}
+  :focus-visible{outline:3px solid var(--amber-ink);outline-offset:2px}
+
+  /* ---- de Likert-schalen ---- */
+  .schaal{margin:1.6rem 0 0;max-width:640px}
+  .stelling{display:grid;grid-template-columns:5.3em 1fr;column-gap:.4em;margin:0 0 .35rem;font-size:16.5px;line-height:1.45}
+  .stelling b{font-weight:600;color:var(--amber-ink)}
+  .vakjes{list-style:none;margin:.6rem 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+  .vak{display:flex;flex-direction:column;justify-content:space-between;text-align:center;
+    border:1.5px solid #c9a866;border-radius:8px 11px 7px 10px / 10px 7px 11px 8px;
+    padding:6px 3px 5px;min-height:96px}
+  .vak .lab{font-size:12.5px;line-height:1.25;hyphens:manual}
+  .vak .sc{position:relative;display:block;font-size:24px;font-weight:600;line-height:1.2;margin-top:4px;
+    font-variant-numeric:tabular-nums}
+  .vak .sc > span{display:block;transition:opacity .45s,transform .45s,visibility 0s}
+  .vak .sc .oud{font-size:13px;font-weight:400;opacity:.8}
+  .vak .sc .na{position:absolute;left:0;right:0;top:0;opacity:0;visibility:hidden;transform:translateY(-45%)}
+  body.om .vak .sc .voor{opacity:0;visibility:hidden;transform:translateY(45%);transition:opacity .45s,transform .45s,visibility 0s .45s}
+  body.om .vak .sc .na{opacity:1;visibility:visible;transform:none}
+  /* de tint = hoeveel ochtendhumeur dat antwoord betekent (donker = veel) */
+  .t1{background:#fbf4e2;color:#3b352b} .t2{background:#eedfb8;color:#3b352b}
+  .t3{background:#dcc08a;color:#2f281d} .t4{background:#b8904f;color:#221c13}
+  .t5{background:#7d5a2b;color:#fffaf0;border-color:#5e431f}
+  .pijl{display:flex;align-items:center;gap:8px;margin:.45rem 0 0;font-size:13.5px;color:var(--dim);font-style:italic}
+  .pijl .streep{flex:1 1 auto;height:2px;background:#9c8a64;position:relative;min-width:30px}
+  .pijl .streep::after{content:"";position:absolute;top:-5px;border:6px solid transparent}
+  .pijl.rechts .streep::after{right:-2px;border-left:9px solid #9c8a64;border-right:0}
+  .pijl.links .streep::after{left:-2px;border-right:9px solid #9c8a64;border-left:0}
+  .omlabel{display:inline-block;margin-left:.4rem;font-size:13px;font-style:italic;color:var(--amber-ink);
+    opacity:0;transition:opacity .45s}
+  body.om .omlabel{opacity:1}
+
+  /* ---- het statusbordje ---- */
+  .bordje{margin:2.6rem 0 0;padding:14px 18px;max-width:640px;
+    background:var(--paper);color:#3a2e1a;font-size:16.5px;line-height:1.55;
+    border-radius:6px 10px 7px 11px / 10px 7px 11px 6px;border:1px solid #e3d3a8;
+    transform:rotate(-.3deg);box-shadow:0 4px 14px rgba(120,95,45,.18)}
+  .bordje p{margin:0}
+
+  /* ---- het diagram ---- */
+  .legenda{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;max-width:640px;margin:0 0 .8rem}
+  .legenda svg{flex:0 0 236px;width:236px;height:auto}
+  .legenda p{flex:1 1 220px;margin:0;font-size:15px;color:#4a4030}
+  .vel{max-width:480px;margin:0 auto}
+  .vel svg{display:block;width:100%;height:auto;border-radius:12px;background:#faf6ea;
+    border:1.5px solid var(--line);box-shadow:0 8px 26px rgba(120,95,45,.16)}
+  .pop{transition:transform .9s cubic-bezier(.45,.05,.3,1);cursor:pointer}
+  .pop .arm{transition:transform .9s cubic-bezier(.45,.05,.3,1)}
+  .pop path{fill:none;stroke:#3b352b;stroke-width:.14;stroke-linecap:round;stroke-linejoin:round}
+  .pop .naam{font-size:12.5px;fill:#3b352b;text-anchor:middle;paint-order:stroke;stroke:#faf6ea;stroke-width:3px;stroke-linejoin:round}
+  .pop .halo{fill:rgba(220,169,78,.30);stroke:#a9701f;stroke-width:1.2;stroke-dasharray:3 3;opacity:0;transition:opacity .25s}
+  .pop .raak{fill:transparent}
+  .pop.jij path{stroke:var(--green)}
+  .pop.jij .naam{fill:var(--green);font-weight:700}
+  .pop.gekozen .halo{opacity:1}
+  .pop.gekozen .naam{font-weight:700;fill:#7a4f0f}
+  .pop.gekozen path{stroke:#7a4f0f;stroke-width:.17}
+  .vouw{transition:transform .9s cubic-bezier(.45,.05,.3,1)}
+  body.om .vouw{transform:scaleY(-1)}
+  .onder{max-width:480px;margin:.8rem auto 0;font-size:15px;color:#4a4030}
+  .onder p{margin:.3rem 0 0}
+
+  /* ---- de totalen ---- */
+  .strook{position:relative;margin:1rem 0 0;height:150px;transition:height .4s}
+  .strook .as{position:absolute;left:0;right:0;bottom:24px;height:2px;background:#b09a6a;border-radius:2px}
+  .strook .streepje{position:absolute;bottom:18px;width:1.5px;height:8px;background:#b09a6a}
+  .strook .getal{position:absolute;bottom:0;font-size:12.5px;color:var(--dim);transform:translateX(-50%);
+    font-variant-numeric:tabular-nums}
+  .steel{position:absolute;left:0;bottom:26px;width:1.5px;background:#c9a866;z-index:0;
+    transition:transform .9s cubic-bezier(.45,.05,.3,1),height .9s cubic-bezier(.45,.05,.3,1)}
+  .steel.gekozen{background:#8a5e17;width:2px}
+  .blok{position:absolute;z-index:1;left:0;bottom:31px;font-size:13.5px;line-height:20px;white-space:nowrap;
+    padding:2px 7px;min-height:26px;color:#3b352b;background:var(--paper);
+    border:1.5px solid #c9a866;border-radius:8px 6px 9px 7px / 7px 9px 6px 8px;
+    box-shadow:0 1px 0 rgba(120,95,45,.25);
+    transition:transform .9s cubic-bezier(.45,.05,.3,1),background .2s}
+  .blok:active{box-shadow:none}
+  .blok.jij{border-color:var(--green);border-style:dashed;color:var(--green);font-weight:700}
+  .blok.gekozen{background:#dca94e;color:#2f240f;font-weight:700;border-color:#8a5e17}
+  .strookonder{display:flex;justify-content:space-between;gap:10px;margin:.5rem 0 0;font-size:14px;color:var(--dim);font-style:italic;min-height:1.6em}
+  .strookonder .midden{flex:1;text-align:center}
+  table{border-collapse:collapse;margin:1.6rem 0 0;font-size:15px;width:100%;max-width:560px}
+  caption{text-align:left;font-style:italic;color:var(--dim);font-size:14px;padding-bottom:.4rem}
+  th,td{padding:5px 6px;text-align:center;border-bottom:1px solid #e3d3a8;font-variant-numeric:tabular-nums}
+  th{font-weight:600;font-size:13px;line-height:1.25;color:#4a4030;vertical-align:bottom}
+  th:first-child,td:first-child{text-align:left}
+  td.tot{font-weight:700}
+  td .oud{color:#9a8c70;font-size:13px}
+  td .pijltje{color:#9a8c70;font-size:12px;padding:0 2px}
+  tr.gekozen td{background:#f1dcae}
+  tr.jij td:first-child button{color:var(--green);font-weight:700}
+  td button.wie{min-height:32px;padding:3px 8px;font-size:15px;box-shadow:none;background:transparent;border-color:transparent;text-align:left}
+  td button.wie:hover{border-color:#c9a866;background:#f5ecd3}
+
+  /* ---- alpha ---- */
+  .meter{max-width:520px;margin:1rem 0 0}
+  .meter svg{display:block;width:100%;height:auto}
+  #alphaMarker{transition:transform .9s cubic-bezier(.45,.05,.3,1)}
+
+  /* ---- en jij ---- */
+  fieldset{border:1.5px solid #e3d3a8;border-radius:10px 8px 11px 9px / 9px 11px 8px 10px;
+    margin:1rem 0 0;padding:.6rem .8rem .8rem;max-width:640px;background:rgba(255,250,240,.5)}
+  /* de stelling als gewone regel bovenin het kader, niet over de rand heen */
+  legend{float:left;width:100%;padding:0;margin:0 0 .2rem;font-size:15.5px;line-height:1.4}
+  legend + *{clear:both}
+  legend b{color:var(--amber-ink);font-weight:600}
+  .keus{display:flex;gap:6px;margin-top:.4rem}
+  .keus label{flex:1 1 0;position:relative}
+  .keus input{position:absolute;opacity:0;width:1px;height:1px}
+  .keus span{display:block;text-align:center;font-size:18px;font-weight:600;padding:8px 0;min-height:44px;cursor:pointer;
+    background:#efe3c4;border:1.5px solid #c9a866;border-radius:9px 7px 10px 8px / 8px 10px 7px 9px;
+    box-shadow:0 2px 0 rgba(120,95,45,.25)}
+  .keus input:checked + span{background:#4d8a5a;border-color:#2f5e3b;color:#fffaf0;box-shadow:none}
+  .keus input:focus-visible + span{outline:3px solid var(--amber-ink);outline-offset:2px}
+  .uit{margin:1rem 0 0;font-size:16.5px;color:#3a2e1a;max-width:640px}
+  #jijWeg{margin-top:.8rem}
+
+  /* ---- de draaiknop onderaan, altijd binnen bereik ---- */
+  body{padding-bottom:7rem}               /* ruimte onder de vaste draaibalk, zodat de voet vrij komt */
+  .draaibalk{position:fixed;left:0;right:0;bottom:0;z-index:5;
+    padding:10px 0 calc(10px + env(safe-area-inset-bottom));
+    background:rgba(244,236,216,.97);border-top:1.5px solid var(--line);
+    box-shadow:0 -6px 18px rgba(120,95,45,.12)}
+  .draaibalk .binnen{max-width:760px;margin:0 auto;padding:0 var(--wrap-pad);
+    display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+  .draaibalk .som{flex:1 1 230px;margin:0;font-size:14.5px;color:#4a4030;line-height:1.35;min-height:1.35em}
+  .draaibalk .som b{font-variant-numeric:tabular-nums}
+  #draai{flex:0 1 auto}
+
+  .slot p{font-size:16.5px;color:#4a4030;max-width:640px;margin:.7rem 0 0}
+  .slot h3,#alpha h3{font-weight:600;font-size:19px;margin:2rem 0 0;color:#3b352b}
+  .foot{margin-top:3rem;color:#8a7d63;font-size:13px;font-style:italic;line-height:1.6}
+  .foot a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+
+  @media (max-width:600px){
+    :root{--wrap-pad:16px}
+    section{margin-top:2.5rem}
+    h1{font-size:30px}
+    .lede{font-size:16.5px}
+    .bordje{margin-top:2rem}
+    nav.menu .rij{gap:0 13px;padding:0 12px}
+    nav.menu a{font-size:13.5px}
+    #draai{flex:1 1 100%}
+    th,td{padding:5px 3px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{transition:none !important;animation:none !important}
+  }
+  /* bij het openen en bij een nieuw blokje: meteen op zijn plek, niet aanvliegen */
+  body.stil *,.nieuw{transition:none !important}
+</style>
+</head>
+<body>
+<nav class="menu" aria-label="Onderdelen van deze pagina"><div class="rij">
+  <a href="#stellingen">De stellingen</a>
+  <a href="#diagram">Het diagram</a>
+  <a href="#totalen">De totalen</a>
+  <a href="#alpha">Alpha</a>
+  <a href="#jij">En jij?</a>
+</div></nav>
+<div class="wrap">
+  <a href="/speeltjes/" style="display:inline-block;margin-bottom:1.5rem;font-size:.95rem;text-decoration:none;color:inherit;opacity:.7">← Terug naar de speelkist</a>
+  <h1>Draai het om</h1>
+  <p class="lede">Acht mensen geven een score op drie stellingen over ochtendhumeur. Bij één
+     stelling wijst een hoge score de andere kant op: kijk wat er met hun totaal gebeurt als je de
+     scores op die stelling omdraait.</p>
+  <noscript><p class="tekst">Dit speeltje heeft JavaScript nodig.</p></noscript>
+
+<main>
+  <section id="stellingen" style="margin-top:2.6rem">
+    <h2>De stellingen</h2>
+    <p class="tekst">Bij elke stelling kies je een antwoord, en elk antwoord heeft een score van 1 tot 5.
+       Met ochtendhumeur bedoelen we: chagrijnig zijn in de ochtend. Veel ochtendhumeur is dus: erg chagrijnig.
+       Hoe donkerder het vakje, hoe meer ochtendhumeur dat antwoord betekent.</p>
+
+    <div class="schaal">
+      <p class="stelling"><b>praten</b> <span>“’s&nbsp;Ochtends moet niemand tegen me praten.”</span></p>
+      <p class="stelling"><b>brommen</b> <span>“Vóór tien uur ’s&nbsp;ochtends brom ik alleen maar.”</span></p>
+      <ol class="vakjes" id="schaalMee" aria-label="Antwoorden en scores bij praten en brommen"></ol>
+      <p class="pijl rechts"><span>weinig ochtendhumeur</span><span class="streep" aria-hidden="true"></span><span>veel ochtendhumeur</span>
+        <span class="sr">: de score loopt op in dezelfde richting als het ochtendhumeur.</span></p>
+    </div>
+
+    <div class="schaal">
+      <p class="stelling"><b>fluiten</b> <span>“Ik spring fluitend uit bed.” <span class="omlabel" aria-hidden="true">scores omgedraaid: 6 − score</span></span></p>
+      <ol class="vakjes" id="schaalTegen" aria-label="Antwoorden en scores bij fluiten"></ol>
+      <p class="pijl links"><span>veel ochtendhumeur</span><span class="streep" aria-hidden="true"></span><span>weinig ochtendhumeur</span>
+        <span class="sr">: links in de schaal staat veel ochtendhumeur, rechts weinig.</span></p>
+    </div>
+
+    <p class="tekst" id="stellingNoot">Kijk naar de richting. Bij praten en brommen hoort een hoge score bij veel
+       ochtendhumeur. Bij fluiten is het andersom: daar hoort een hoge score bij wéínig ochtendhumeur.
+       De knop onderaan draait de scores op fluiten om, en weer terug.</p>
+    <p class="klein"><a href="#waarom" style="color:inherit">Waarom zes min de score?</a></p>
+  </section>
+
+  <div class="draaibalk"><div class="binnen">
+    <p class="som" id="som" aria-hidden="true">Tik op iemand voor de som van zijn of haar scores.</p>
+    <button id="draai" class="primary">Draai de scores op fluiten om (6 − score)</button>
+  </div></div>
+
+  <div class="bordje"><p id="status" aria-live="polite"></p></div>
+
+  <section id="diagram">
+    <h2>Het diagram</h2>
+    <p class="kop" id="diagramKop">Meestal geldt: hoe hoger de praten-arm, hoe lager de fluiten-arm.</p>
+    <div class="legenda">
+      <svg viewBox="0 0 236 92" aria-hidden="true" id="legendaPop"></svg>
+      <p>Elk poppetje is een persoon. De arm links in beeld is de score op praten, de arm rechts
+         <span id="legendaFluiten">de score op fluiten</span>: omlaag is 1, opzij is 3, omhoog is 5. Omhoog is een hoge
+         score, geen gejuich.
+         Brommen telt mee in het totaal, maar staat niet in dit plaatje.</p>
+    </div>
+    <div class="vel">
+      <svg id="plot" viewBox="0 0 340 384" role="img" aria-label="Spreidingsdiagram"></svg>
+    </div>
+    <div class="onder">
+      <p>De stippellijn ligt op 3, midden op de schaal: als je de scores op fluiten omdraait, worden ze in die lijn
+         gespiegeld. Een 3 blijft een 3. Het lichte ovaal laat alleen zien hoe de groep poppetjes ligt.</p>
+      <p id="rZin"><span id="rWat">De correlatie tussen de scores op praten en op fluiten</span>: <i>r</i> = <span id="rGetal"></span>.<span id="rStaart"></span></p>
+    </div>
+  </section>
+
+  <section id="totalen">
+    <h2>De totalen</h2>
+    <p class="kop" id="totaalKop">Het totaal is de score op praten + de score op brommen + de score op fluiten.</p>
+    <div class="strook" id="strook" role="group" aria-label="Totalen op een lijn van 3 tot 15"></div>
+    <div class="strookonder" id="strookOnder"></div>
+    <table id="tabel">
+      <caption>De scores per persoon. Tik op een naam voor de som.</caption>
+      <thead><tr><th scope="col">wie</th><th scope="col">score<br>praten</th><th scope="col">score<br>brommen</th>
+        <th scope="col" id="thFluiten">score<br>fluiten</th><th scope="col">totaal</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section id="alpha">
+    <h2>Alpha</h2>
+    <p class="tekst">Cronbach’s alpha (α) zegt hoe goed de scores op de stellingen dezelfde kant op gaan: hoog bij hoog,
+       laag bij laag. Net als de armen van een poppetje: allebei omhoog, of allebei omlaag. Dat heet interne consistentie,
+       een vorm van betrouwbaarheid. Alpha rekent hier met de scores op alle drie de stellingen, van iedereen.</p>
+    <div class="meter">
+      <svg id="alphaMeter" viewBox="0 0 340 92" role="img" aria-label="Cronbach’s alpha"></svg>
+    </div>
+    <p class="tekst" id="alphaOordeel"></p>
+    <h3>Hoe hoog moet alpha zijn?</h3>
+    <p class="tekst">Dat hangt af van wat je met de scores doet. Wil je iets zeggen over een groep, zoals een klas?
+       Dan is .60 voldoende en .70 goed. Beslis je iets belangrijks over één persoon, bijvoorbeeld of iemand
+       de gevangenis in moet? Dan is .80 voldoende en .90 pas goed. Bij een groep vallen toevallige foutjes
+       voor een deel tegen elkaar weg. Bij één persoon niet.</p>
+    <p class="klein">Grenzen volgens de COTAN (2010), die in Nederland tests beoordeelt.</p>
+    <p class="tekst">Wat alpha níét zegt: of de stellingen echt ochtendhumeur meten. Dat heet constructvaliditeit.</p>
+    <p class="tekst">Alpha zegt ook niet of de stellingen één ding meten of twee. Stellingen over slaap en over ochtendhumeur
+       kunnen best dezelfde kant op gaan, en toch meet je er dan twee. Dat zoek je uit met een factoranalyse.</p>
+  </section>
+
+  <section id="jij">
+    <h2>En jij?</h2>
+    <p class="tekst">Geef zelf een score op de drie stellingen. Dan doe je mee als “Jij”: in het diagram,
+       bij de totalen, in de tabel en in alpha.</p>
+    <p class="klein">1&nbsp;=&nbsp;helemaal mee oneens · 2&nbsp;=&nbsp;mee oneens · 3&nbsp;=&nbsp;niet mee oneens, niet mee eens · 4&nbsp;=&nbsp;mee eens · 5&nbsp;=&nbsp;helemaal mee eens</p>
+    <div id="jijKeuze"></div>
+    <p class="uit" id="jijUit">Kies op elke stelling een score.</p>
+    <button id="jijWeg" hidden>Haal Jij weg</button>
+  </section>
+</main>
+
+  <section class="slot" id="waarom">
+    <h2>Waarom zes min de score?</h2>
+    <p>Tel de laagste en de hoogste score op: 1&nbsp;+&nbsp;5&nbsp;=&nbsp;6. Zes min de score spiegelt de schaal in het midden.
+       Een 1 wordt 6&nbsp;−&nbsp;1&nbsp;=&nbsp;5, een 2 wordt 4, een 4 wordt 2, een 5 wordt 1, en de 3 in het midden blijft 3;
+       daarom blijven <span id="blijvers">de mensen met een 3</span> in het diagram staan als je de scores omdraait.
+       Met vijf min de score lukt dat niet: dan wordt een 3 een 2, en een 5 een 0. Loopt een schaal van 1 tot 7,
+       dan wordt het 1&nbsp;+&nbsp;7&nbsp;=&nbsp;8 min de score.</p>
+    <p>Scores zo omdraaien heet <b>hercoderen</b>. Je hoort ook wel: <b>ompolen</b> of <b>omscoren</b>.</p>
+    <h3>Positief en negatief gesteld</h3>
+    <p>Praten en brommen zijn <b>positief gesteld</b>: hoe meer je het ermee eens bent, hoe meer ochtendhumeur.
+       Fluiten is <b>negatief gesteld</b>: hoe meer je het ermee eens bent, hoe minder ochtendhumeur.
+       Positief betekent hier niet vrolijk of aardig, maar: een hoge score wijst op méér van wat je meet.
+       De vrolijkste stelling van de drie is hier juist de negatief gestelde.</p>
+    <p>In vragenlijsten heet een stelling ook een <b>item</b>, en een negatief gestelde stelling een negatief of
+       omgekeerd geformuleerd item. Ondanks die naam kijk je naar de richting, niet naar een woord als <i>niet</i>
+       of <i>niemand</i>. “’s&nbsp;Ochtends moet niemand tegen me praten” is positief gesteld.</p>
+    <p>Denk aan een vragenlijst over depressie met de stelling “Ik geniet van kleine dingen”. Een hoge score op
+       die stelling wijst op weinig depressie: die stelling is negatief gesteld. Die scores draai je dus om, en pas
+       dan tel je de scores op alle stellingen op.</p>
+  </section>
+
+  <p class="foot">De regressieve ruggengraat &middot; <a href="https://countcamp.org/manuscript/h7.html">Hoofdstuk 7 — Tien keer welnee</a> &middot; scores omdraaien, en wat Cronbach’s alpha daarvan merkt<br>
+    De mensen en hun scores zijn verzonnen.</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---- de data (verzonnen): naam, score praten, score brommen, score fluiten ----
+  // Alles wat hieronder op het scherm komt, wordt hieruit uitgerekend.
+  const MENSEN=[
+    ["Bas",4,4,1],["Fleur",2,2,5],["Eva",3,3,3],["Joris",5,5,1],
+    ["Tom",5,5,2],["Aisha",1,1,5],["Mila",1,1,4],["Daan",4,5,3]
+  ];
+  const LAAG=1, HOOG=5, SOM=LAAG+HOOG;      // omgedraaide score = (laagste + hoogste) − score
+  const MINIMAAL=0.60;                      // het minimum voor een groep (COTAN 2010: .60 voldoende), de streep op de lijn
+  const ELLIPS_K=1.5;                       // de ellips: 1,5 standaarddeviatie rond het midden (een vorm, geen uitkomst)
+  const LABELS=["helemaal mee oneens","mee oneens","niet mee oneens, niet mee eens","mee eens","helemaal mee eens"];
+  const MIN="−";
+  const SVGNS="http://www.w3.org/2000/svg";
+
+  const st={om:false, jij:null, keuze:{}, gekozen:null};
+
+  function mensen(){
+    const m=MENSEN.map((r,i)=>({naam:r[0], p:r[1], b:r[2], f:r[3], jij:false, i:i}));
+    if(st.jij) m.push({naam:"Jij", p:st.jij.p, b:st.jij.b, f:st.jij.f, jij:true, i:MENSEN.length});
+    return m;
+  }
+  function fl(m,om){ if(om===undefined) om=st.om; return om ? SOM-m.f : m.f; }   // de score op fluiten zoals hij telt
+  function totaal(m,om){ return m.p+m.b+fl(m,om); }
+
+  // ---- rekenwerk ----
+  function gem(v){ let s=0; for(const x of v) s+=x; return s/v.length; }
+  function kwadsom(v){ const g=gem(v); let s=0; for(const x of v) s+=(x-g)*(x-g); return s; }
+  function variantie(v){ return kwadsom(v)/(v.length-1); }
+  function kruis(x,y){ const gx=gem(x), gy=gem(y); let s=0; for(let i=0;i<x.length;i++) s+=(x[i]-gx)*(y[i]-gy); return s; }
+  function cor(x,y){ return kruis(x,y)/Math.sqrt(kwadsom(x)*kwadsom(y)); }
+  function cronbach(kolommen){
+    const k=kolommen.length, n=kolommen[0].length, tot=[];
+    for(let i=0;i<n;i++){ let s=0; for(const c of kolommen) s+=c[i]; tot.push(s); }
+    let somVar=0; for(const c of kolommen) somVar+=variantie(c);
+    return k/(k-1)*(1-somVar/variantie(tot));
+  }
+  function alphaVan(ps,om){ return cronbach([ps.map(m=>m.p), ps.map(m=>m.b), ps.map(m=>fl(m,om))]); }
+  function rVan(ps,om){ return cor(ps.map(m=>m.p), ps.map(m=>fl(m,om))); }
+
+  // twee decimalen, geen voorloopnul, een echt minteken: −1.08, .96
+  function kaal(x){
+    let s=Math.abs(x).toFixed(2);
+    if(s.charAt(0)==="0") s=s.slice(1);
+    return (x<0 && Number(s)!==0 ? MIN : "")+s;
+  }
+  function en(namen){ return namen.length<2 ? namen.join("") : namen.slice(0,-1).join(", ")+" en "+namen[namen.length-1]; }
+  function r3(x){ return Math.round(x*1000)/1000; }
+  function el(naam,attr,ouder){
+    const e=document.createElementNS(SVGNS,naam);
+    for(const k in attr) e.setAttribute(k,attr[k]);
+    if(ouder) ouder.appendChild(e);
+    return e;
+  }
+  // vaste wiebel (geen toeval): zelfde poppetje, zelfde hand
+  function jit(a,b,amp){ const v=Math.sin(a*12.9898+b*78.233)*43758.5453; return ((v-Math.floor(v))-.5)*2*amp; }
+  function wiebel(x1,y1,x2,y2,amp,zaad){
+    const d=Math.hypot(x2-x1,y2-y1), n=Math.max(2,Math.round(d/16));
+    let s="M"+r3(x1+jit(x1+zaad,y1,amp))+" "+r3(y1+jit(y1,x1+zaad,amp));
+    for(let i=1;i<=n;i++){ const t=i/n, x=x1+(x2-x1)*t, y=y1+(y2-y1)*t;
+      s+=" L"+r3(x+jit(x+zaad,y,amp))+" "+r3(y+jit(y,x+zaad,amp)); }
+    return s;
+  }
+
+  // =====================================================================
+  //  de Likert-schalen
+  // =====================================================================
+  function bouwSchaal(id,tegen){
+    const ol=document.getElementById(id);
+    LABELS.forEach((lab,k)=>{
+      const score=k+1, tint=tegen ? SOM-score : score;          // tint = ochtendhumeur van dit antwoord
+      const li=document.createElement("li");
+      li.className="vak t"+tint;
+      if(tegen){                                 // na het omdraaien: de oude score klein ervoor, "1 → 5"
+        li.innerHTML='<span class="lab">'+lab+'</span><span class="sc"><span class="voor" data-score="'+score+'">'+score+
+          '</span><span class="na" data-score="'+(SOM-score)+'"><span class="oud">'+score+'<span class="sr"> wordt </span><span aria-hidden="true"> → </span></span>'+
+          (SOM-score)+'</span></span>';
+      } else {
+        li.innerHTML='<span class="lab">'+lab+'</span><span class="sc"><span data-score="'+score+'">'+score+'</span></span>';
+      }
+      ol.appendChild(li);
+    });
+  }
+  bouwSchaal("schaalMee",false);
+  bouwSchaal("schaalTegen",true);
+
+  // =====================================================================
+  //  het poppetje: linkerarm (in beeld) = praten, rechterarm = fluiten
+  // =====================================================================
+  const POP_S=14.5;                  // pixels per poppetje-eenheid
+  const SCHOUDER=-0.85, ARM=0.8;
+  function hoek(score){ return (score-3)*25; }   // 1 = omlaag, 3 = opzij, 5 = omhoog (graden)
+  function armStijl(score,kant){ return "translate(0px,"+SCHOUDER+"px) rotate("+(kant<0 ? hoek(score) : -hoek(score))+"deg)"; }
+  function maakPop(ouder,naam,zaad,metNaam){
+    const g=el("g",{},ouder);
+    if(metNaam) el("circle",{class:"halo",cx:0,cy:-2,r:22},g);
+    const lijf=el("g",{transform:"scale("+POP_S+")"},g);
+    const a=.035;
+    el("path",{d:wiebel(0,0,0,-1.17,a,zaad)+" "+wiebel(0,0,-.3,.75,a,zaad+1)+" "+wiebel(0,0,.3,.75,a,zaad+2)},lijf);
+    let h="";
+    for(let i=0;i<=20;i++){ const t=i/20*2*Math.PI, r=.28*(1+.07*Math.sin(t*3+zaad));
+      h+=(i?" L":"M")+r3(r*Math.cos(t))+" "+r3(-1.45+r*Math.sin(t)); }
+    el("path",{d:h+"Z"},lijf);
+    const links=el("g",{class:"arm links"},lijf), rechts=el("g",{class:"arm rechts"},lijf);
+    el("path",{d:wiebel(0,0,-ARM,0,a,zaad+3)},links);
+    el("path",{d:wiebel(0,0,ARM,0,a,zaad+4)},rechts);
+    let tekst=null;
+    if(metNaam){
+      tekst=el("text",{class:"naam",x:0,y:24},g); tekst.textContent=naam;
+      el("rect",{class:"raak",x:-21,y:-27,width:42,height:56},g);
+    }
+    return {g:g, links:links, rechts:rechts, tekst:tekst};
+  }
+
+  // de legenda: één poppetje met de namen bij de armen (praten 5, fluiten 1; de fluiten-arm draait
+  // mee als je omdraait), en drie kleine poppetjes voor 1, 3 en 5
+  const LEGENDA=(function(){
+    const svg=document.getElementById("legendaPop");
+    const pop=maakPop(svg,"",7,false);
+    pop.g.setAttribute("class","pop");
+    pop.g.style.pointerEvents="none";
+    pop.g.setAttribute("transform","translate(60,54) scale(1.4)");
+    pop.links.style.transform=armStijl(5,-1);
+    const t1=el("text",{x:24,y:17,"text-anchor":"middle","font-size":"15","font-style":"italic",fill:"#a9701f"},svg); t1.textContent="praten";
+    const t2=el("text",{"text-anchor":"middle","font-size":"15","font-style":"italic",fill:"#a9701f"},svg);
+    [1,3,5].forEach((s,k)=>{
+      const mini=maakPop(svg,"",11+k,false);
+      mini.g.setAttribute("class","pop");
+      mini.g.style.pointerEvents="none";
+      mini.g.setAttribute("transform","translate("+(160+k*32)+",50) scale(.9)");
+      mini.links.style.transform=armStijl(s,-1);
+      mini.rechts.style.transform=armStijl(s,+1);
+      const t=el("text",{x:160+k*32,y:86,"text-anchor":"middle","font-size":"15",fill:"#7a6f57"},svg); t.textContent=s;
+    });
+    return {rechts:pop.rechts, label:t2};
+  })();
+
+  // =====================================================================
+  //  het spreidingsdiagram
+  // =====================================================================
+  const plot=document.getElementById("plot");
+  const VB={L:46, R:330, T:14, B:334};
+  const DMIN=0.4, DMAX=5.6;                    // ruimte rond 1..5; symmetrisch om de spiegel (3)
+  const UX=(VB.R-VB.L)/(DMAX-DMIN), UY=(VB.B-VB.T)/(DMAX-DMIN);
+  function px(x){ return VB.L+(x-DMIN)*UX; }
+  function py(y){ return VB.B-(y-DMIN)*UY; }
+
+  el("rect",{x:VB.L,y:VB.T,width:VB.R-VB.L,height:VB.B-VB.T,fill:"#faf6ea"},plot);
+  for(let v=1;v<=5;v++){
+    el("path",{d:wiebel(px(v),VB.T,px(v),VB.B,.6,v),stroke:"#ece2c9","stroke-width":1,fill:"none"},plot);
+    el("path",{d:wiebel(VB.L,py(v),VB.R,py(v),.6,v+9),stroke:"#ece2c9","stroke-width":1,fill:"none"},plot);
+  }
+  const defs=el("defs",{},plot);
+  const clip=el("clipPath",{id:"vlak"},defs);
+  el("rect",{x:VB.L,y:VB.T,width:VB.R-VB.L,height:VB.B-VB.T},clip);
+  const ellipsLaag=el("g",{"clip-path":"url(#vlak)"},plot);
+  const vouw=el("g",{class:"vouw"},ellipsLaag);
+  vouw.style.transformOrigin="0px "+r3(py(SOM/2))+"px";
+  const ellipsData=el("g",{transform:"matrix("+r3(UX)+",0,0,"+r3(-UY)+","+r3(px(0))+","+r3(py(0))+")"},vouw);
+  const ellips=el("ellipse",{fill:"rgba(200,145,58,.13)",stroke:"rgba(169,112,31,.45)","stroke-width":1.3,
+    "vector-effect":"non-scaling-stroke"},ellipsData);
+  // de spiegel op 3
+  el("path",{d:"M"+VB.L+" "+r3(py(SOM/2))+" L"+VB.R+" "+r3(py(SOM/2)),stroke:"#8a7a58","stroke-width":1.4,
+    "stroke-dasharray":"5 5",fill:"none"},plot);
+  // assen
+  el("path",{d:wiebel(VB.L,VB.B,VB.R,VB.B,.8,21),stroke:"#b09a6a","stroke-width":1.4,fill:"none"},plot);
+  el("path",{d:wiebel(VB.L,VB.T,VB.L,VB.B,.8,22),stroke:"#b09a6a","stroke-width":1.4,fill:"none"},plot);
+  for(let v=1;v<=5;v++){
+    const tx=el("text",{x:px(v),y:VB.B+18,"text-anchor":"middle","font-size":"12.5",fill:"#7a6f57"},plot); tx.textContent=v;
+    const ty=el("text",{x:VB.L-9,y:py(v)+4.5,"text-anchor":"end","font-size":"12.5",fill:"#7a6f57"},plot); ty.textContent=v;
+  }
+  const xTitel=el("text",{x:(VB.L+VB.R)/2,y:VB.B+42,"text-anchor":"middle","font-size":"13.5","font-style":"italic",fill:"#5f553f"},plot);
+  xTitel.textContent="score praten";
+  const yTitel=el("text",{transform:"translate(14,"+((VB.T+VB.B)/2)+") rotate(-90)","text-anchor":"middle","font-size":"13.5","font-style":"italic",fill:"#5f553f"},plot);
+  const popLaag=el("g",{},plot);
+
+  const POPS={};    // naam -> poppetje
+  function zorgPop(m){
+    if(POPS[m.naam]) return POPS[m.naam];
+    const pop=maakPop(popLaag,m.naam,m.i*3.7+1,true);
+    pop.g.classList.add("pop"); if(m.jij) pop.g.classList.add("jij");
+    pop.g.dataset.naam=m.naam;
+    pop.g.addEventListener("click",()=>kies(m.naam));
+    POPS[m.naam]=pop;
+    return pop;
+  }
+  function plekken(ps){
+    // (x, y) per persoon in data-eenheden. Valt Jij precies op iemand, dan schuift Jij een halve stap opzij.
+    const uit={};
+    for(const m of ps){
+      let x=m.p; const y=fl(m);
+      if(m.jij && ps.some(o=>!o.jij && o.p===m.p && fl(o)===y)) x+= (m.p>=3 ? -0.5 : 0.5);
+      uit[m.naam]={x:x, y:y};
+    }
+    return uit;
+  }
+  function tekenEllips(ps){
+    // uit de ruwe scores; na het omdraaien klapt de vouw hem om de spiegellijn
+    const x=ps.map(m=>m.p), y=ps.map(m=>m.f), n=x.length;
+    const sxx=kwadsom(x)/(n-1), syy=kwadsom(y)/(n-1), sxy=kruis(x,y)/(n-1);
+    const tr=(sxx+syy)/2, d=Math.sqrt(Math.pow((sxx-syy)/2,2)+sxy*sxy);
+    const l1=tr+d, l2=Math.max(tr-d,1e-6);
+    const h=(Math.abs(sxy)<1e-12) ? (sxx>=syy ? 0 : 90) : Math.atan2(l1-sxx,sxy)*180/Math.PI;
+    const gx=gem(x), gy=gem(y);
+    ellips.setAttribute("cx",r3(gx)); ellips.setAttribute("cy",r3(gy));
+    ellips.setAttribute("rx",r3(ELLIPS_K*Math.sqrt(l1))); ellips.setAttribute("ry",r3(ELLIPS_K*Math.sqrt(l2)));
+    ellips.setAttribute("transform","rotate("+r3(h)+" "+r3(gx)+" "+r3(gy)+")");
+  }
+
+  // =====================================================================
+  //  de totalen-strook en de tabel
+  // =====================================================================
+  const strook=document.getElementById("strook");
+  const T_MIN=3*LAAG, T_MAX=3*HOOG, BAAN=30, STROOK_PAD=26;
+  const ASDELEN=[];
+  for(let t=T_MIN;t<=T_MAX;t++){
+    const s=document.createElement("span"); s.className="streepje"; strook.appendChild(s);
+    const g=document.createElement("span"); g.className="getal"; g.textContent=t; strook.appendChild(g);
+    ASDELEN.push({t:t, s:s, g:g});
+  }
+  const as=document.createElement("span"); as.className="as"; strook.insertBefore(as,strook.firstChild);
+  const BLOKKEN={}, STELEN={};
+  function zorgBlok(m){
+    if(BLOKKEN[m.naam]) return BLOKKEN[m.naam];
+    const steel=document.createElement("span"); steel.className="steel nieuw"; steel.setAttribute("aria-hidden","true");
+    strook.appendChild(steel); STELEN[m.naam]=steel;
+    const b=document.createElement("button"); b.className="blok nieuw"+(m.jij?" jij":"");
+    b.textContent=m.naam; b.dataset.naam=m.naam;
+    b.addEventListener("click",()=>kies(m.naam));
+    strook.appendChild(b); BLOKKEN[m.naam]=b;
+    return b;
+  }
+  function tx(t){ const w=strook.clientWidth; return STROOK_PAD+(t-T_MIN)/(T_MAX-T_MIN)*(w-2*STROOK_PAD); }
+  function banen(ps,om){
+    // gelijk totaal: op elkaar; en een blok dat een buurman zou raken, gaat een baan hoger
+    const rij=ps.map(m=>({m:m, x:tx(totaal(m,om)), w:BLOKKEN[m.naam].offsetWidth}))
+                .sort((a,b)=>totaal(a.m,om)-totaal(b.m,om) || a.m.i-b.m.i);
+    const geplaatst=[], uit={};
+    for(const r of rij){
+      let baan=0;
+      while(geplaatst.some(o=>o.baan===baan && Math.abs(o.x-r.x) < (o.w+r.w)/2+4)) baan++;
+      geplaatst.push({x:r.x, w:r.w, baan:baan}); uit[r.m.naam]={x:r.x, baan:baan};
+    }
+    return uit;
+  }
+  const tbody=document.querySelector("#tabel tbody");
+  const RIJEN={};
+  function zorgRij(m){
+    if(RIJEN[m.naam]) return RIJEN[m.naam];
+    const tr=document.createElement("tr"); tr.dataset.naam=m.naam; if(m.jij) tr.className="jij";
+    tr.innerHTML='<td><button class="wie"></button></td><td class="p"></td><td class="b"></td><td class="f"></td><td class="tot"></td>';
+    const knop=tr.querySelector("button"); knop.textContent=m.naam;
+    knop.addEventListener("click",()=>kies(m.naam));
+    tbody.appendChild(tr); RIJEN[m.naam]=tr;
+    return tr;
+  }
+
+  // =====================================================================
+  //  de alpha-lijn
+  // =====================================================================
+  const meter=document.getElementById("alphaMeter");
+  const AM={neg:30, breuk:66, x0:86, x1:322, as:52};
+  function ax(a){ return a<0 ? AM.neg : AM.x0+Math.min(a,1)*(AM.x1-AM.x0); }
+  (function(){
+    const x6=ax(MINIMAAL);
+    el("rect",{x:x6,y:AM.as-5,width:AM.x1-x6,height:10,fill:"rgba(77,138,90,.16)",rx:3},meter);
+    el("path",{d:wiebel(AM.x0,AM.as,AM.x1,AM.as,.6,31),stroke:"#b09a6a","stroke-width":1.6,fill:"none"},meter);
+    el("path",{d:wiebel(AM.neg-18,AM.as,AM.breuk-6,AM.as,.6,32),stroke:"#b09a6a","stroke-width":1.6,fill:"none","stroke-dasharray":"3 3"},meter);
+    el("path",{d:"M"+(AM.breuk-4)+" "+(AM.as+7)+" L"+(AM.breuk+2)+" "+(AM.as-7)+" M"+(AM.breuk+5)+" "+(AM.as+7)+" L"+(AM.breuk+11)+" "+(AM.as-7),
+      stroke:"#8a7a58","stroke-width":1.5,fill:"none"},meter);
+    [0,.2,.4,.6,.8,1].forEach(v=>{
+      const x=ax(v);
+      el("path",{d:"M"+x+" "+(AM.as-4)+" L"+x+" "+(AM.as+4),stroke:"#b09a6a","stroke-width":1.3},meter);
+      const t=el("text",{x:x,y:AM.as+19,"text-anchor":"middle","font-size":"12.5",fill:"#7a6f57"},meter);
+      t.textContent=(v===0||v===1) ? String(v) : kaal(v);
+    });
+    const ond=el("text",{x:AM.neg,y:AM.as+19,"text-anchor":"middle","font-size":"12.5",fill:"#7a6f57"},meter); ond.textContent="onder 0";
+    el("path",{d:"M"+x6+" "+(AM.as-9)+" L"+x6+" "+(AM.as+9),stroke:"#3f7a4c","stroke-width":2},meter);
+    const m6=el("text",{x:x6,y:AM.as+36,"text-anchor":"middle","font-size":"12.5","font-style":"italic",fill:"#3f7a4c"},meter);
+    m6.id="alphaGrens";
+    m6.textContent="voor een groep: minimaal "+kaal(MINIMAAL);
+  })();
+  const marker=el("g",{id:"alphaMarker"},meter);
+  el("path",{d:"M-7 "+(AM.as-18)+" L7 "+(AM.as-18)+" L0 "+(AM.as-4)+" Z",fill:"#b0495a",stroke:"#7d2f3c","stroke-width":1},marker);
+  const markerTekst=el("text",{y:AM.as-23,"font-size":"13.5","font-weight":"600",fill:"#7d2f3c"},marker);
+  markerTekst.id="alphaGetal";
+
+  // =====================================================================
+  //  En jij?
+  // =====================================================================
+  const STELLING={p:["praten","“’s Ochtends moet niemand tegen me praten.”"],
+                  b:["brommen","“Vóór tien uur ’s ochtends brom ik alleen maar.”"],
+                  f:["fluiten","“Ik spring fluitend uit bed.”"]};
+  (function(){
+    const doos=document.getElementById("jijKeuze");
+    ["p","b","f"].forEach(k=>{
+      const fs=document.createElement("fieldset");
+      fs.innerHTML='<legend><b>'+STELLING[k][0]+'</b> '+STELLING[k][1]+'</legend><div class="keus"></div>';
+      const rij=fs.querySelector(".keus");
+      for(let s=LAAG;s<=HOOG;s++){
+        const lab=document.createElement("label");
+        lab.innerHTML='<input type="radio" name="jij_'+k+'" value="'+s+'" aria-label="'+s+', '+LABELS[s-1]+'"><span aria-hidden="true">'+s+'</span>';
+        lab.querySelector("input").addEventListener("change",e=>{ st.keuze[k]=+e.target.value; jijBijwerken(); });
+        rij.appendChild(lab);
+      }
+      doos.appendChild(fs);
+    });
+    document.getElementById("jijWeg").addEventListener("click",()=>{
+      st.keuze={}; st.jij=null;
+      document.querySelectorAll('#jijKeuze input').forEach(i=>{ i.checked=false; });
+      if(st.gekozen==="Jij") st.gekozen=null;
+      haalWeg("Jij"); teken();
+    });
+  })();
+  function jijBijwerken(){
+    if(st.keuze.p && st.keuze.b && st.keuze.f) st.jij={p:st.keuze.p, b:st.keuze.b, f:st.keuze.f};
+    teken();
+  }
+  function haalWeg(naam){
+    if(POPS[naam]){ POPS[naam].g.remove(); delete POPS[naam]; }
+    if(BLOKKEN[naam]){ BLOKKEN[naam].remove(); delete BLOKKEN[naam]; }
+    if(STELEN[naam]){ STELEN[naam].remove(); delete STELEN[naam]; }
+    if(RIJEN[naam]){ RIJEN[naam].remove(); delete RIJEN[naam]; }
+  }
+
+  // =====================================================================
+  //  kiezen en draaien
+  // =====================================================================
+  function kies(naam){ st.gekozen=(st.gekozen===naam) ? null : naam; teken(); }
+  const draai=document.getElementById("draai");
+  draai.addEventListener("click",()=>{ st.om=!st.om; teken(); });
+
+  const NB=" ";                     // harde spatie: een som breekt niet midden in
+  function somTekst(m){
+    let s=m.naam+": "+m.p+NB+"+"+NB+m.b+NB+"+"+NB+fl(m)+NB+"="+NB+totaal(m);
+    if(st.om) s+=" (op fluiten "+SOM+NB+MIN+NB+m.f+NB+"="+NB+fl(m)+")";
+    return s;
+  }
+
+  // Het paar dat de les draagt: zelfde totaal vóór het omdraaien, het verst uit elkaar erna.
+  function lesPaar(){
+    const ps=mensen().filter(m=>!m.jij);
+    let best=null;
+    for(let i=0;i<ps.length;i++) for(let j=i+1;j<ps.length;j++){
+      const a=ps[i], b=ps[j];
+      if(totaal(a,false)!==totaal(b,false)) continue;
+      const d=Math.abs(totaal(a,true)-totaal(b,true));
+      if(!best || d>best.d) best={a:totaal(a,true)>=totaal(b,true)?a:b, b:totaal(a,true)>=totaal(b,true)?b:a, d:d};
+    }
+    return best;
+  }
+
+  // =====================================================================
+  //  alles bijwerken
+  // =====================================================================
+  function teken(){
+    const ps=mensen();
+    document.body.classList.toggle("om",st.om);
+    const r=rVan(ps), a=alphaVan(ps);
+
+    // --- diagram ---
+    const pl=plekken(ps);
+    for(const m of ps){
+      const pop=zorgPop(m), p=pl[m.naam];
+      pop.g.style.transform="translate("+r3(px(p.x))+"px,"+r3(py(p.y)-2)+"px)";
+      pop.links.style.transform=armStijl(m.p,-1);
+      pop.rechts.style.transform=armStijl(fl(m),+1);
+      pop.g.classList.toggle("gekozen",st.gekozen===m.naam);
+      pop.g.dataset.x=p.x; pop.g.dataset.y=p.y;
+    }
+    tekenEllips(ps);
+    yTitel.textContent=st.om ? "score fluiten, omgedraaid" : "score fluiten";
+    const richting=r<0 ? "van linksboven naar rechtsonder" : "van linksonder naar rechtsboven";
+    plot.setAttribute("aria-label","Spreidingsdiagram met "+ps.length+" poppetjes: score praten van links naar rechts, "+
+      (st.om ? "omgedraaide score fluiten" : "score fluiten")+" van onder naar boven. De poppetjes liggen "+richting+
+      ". r = "+kaal(r)+".");
+    document.getElementById("stellingNoot").textContent=st.om
+      ? "Nu hoort op alle drie de stellingen een hoge score bij veel ochtendhumeur. De antwoorden staan er nog; alleen de scores op fluiten zijn omgedraaid, met "+SOM+" min de score."
+      : "Kijk naar de richting. Bij praten en brommen hoort een hoge score bij veel ochtendhumeur. Bij fluiten is het andersom: daar hoort een hoge score bij wéínig ochtendhumeur. De knop onderaan draait de scores op fluiten om, en weer terug.";
+    document.getElementById("diagramKop").textContent=st.om
+      ? "Nu geldt meestal: hoe hoger de praten-arm, hoe hoger de fluiten-arm."
+      : "Meestal geldt: hoe hoger de praten-arm, hoe lager de fluiten-arm.";
+    // de legenda volgt: de fluiten-arm toont de score zoals hij nu telt
+    document.getElementById("legendaFluiten").textContent=st.om ? "de omgedraaide score op fluiten" : "de score op fluiten";
+    LEGENDA.rechts.style.transform=armStijl(st.om ? SOM-1 : 1,+1);
+    const lab=LEGENDA.label;
+    while(lab.firstChild) lab.removeChild(lab.firstChild);
+    if(st.om){
+      el("tspan",{x:106,y:15},lab).textContent="fluiten";
+      el("tspan",{x:106,y:31,"font-size":"12.5"},lab).textContent="omgedraaid";
+    } else {
+      el("tspan",{x:96,y:66},lab).textContent="fluiten";
+    }
+    const rVoor=rVan(ps,false), rGetal=document.getElementById("rGetal");
+    document.getElementById("rWat").textContent=st.om
+      ? "De correlatie tussen de scores op praten en de omgedraaide scores op fluiten"
+      : "De correlatie tussen de scores op praten en op fluiten";
+    rGetal.textContent=kaal(r);
+    rGetal.dataset.waarde=r;
+    document.getElementById("rStaart").textContent=st.om
+      ? " Even sterk als eerst"+(rVoor<0 ? ", alleen het minteken is weg." : ".")
+      : "";
+
+    // --- totalen ---
+    for(const m of ps) zorgBlok(m);
+    const nu=banen(ps,st.om), ander=banen(ps,!st.om);
+    let hoogste=0;
+    for(const m of ps){ hoogste=Math.max(hoogste,nu[m.naam].baan,ander[m.naam].baan); }
+    strook.style.height=(31+(hoogste+1)*BAAN+6)+"px";
+    for(const m of ps){
+      const b=BLOKKEN[m.naam], p=nu[m.naam];
+      b.style.transform="translate(calc("+r3(p.x)+"px - 50%),"+(-p.baan*BAAN)+"px)";
+      b.classList.toggle("gekozen",st.gekozen===m.naam);
+      b.setAttribute("aria-label",m.naam+", totaal "+totaal(m));
+      b.setAttribute("aria-pressed",st.gekozen===m.naam ? "true" : "false");
+      b.dataset.totaal=totaal(m);
+      const steel=STELEN[m.naam];                           // van het blokje naar zijn plek op de lijn
+      steel.style.transform="translateX("+r3(p.x-0.75)+"px)";
+      steel.style.height=(31-26+p.baan*BAAN)+"px";
+      steel.classList.toggle("gekozen",st.gekozen===m.naam);
+    }
+    // een blokje dat er net bij kwam, staat nu op zijn plek; vanaf de volgende keer mag het glijden
+    const nieuw=strook.querySelectorAll(".nieuw");
+    if(nieuw.length){ void strook.offsetWidth; setTimeout(()=>nieuw.forEach(b=>b.classList.remove("nieuw")),30); }
+    for(const d of ASDELEN){ const x=r3(tx(d.t)); d.s.style.left=(x-0.75)+"px"; d.g.style.left=x+"px"; }
+    strook.setAttribute("aria-label","Totalen op een lijn van "+T_MIN+" tot "+T_MAX+(st.om ? ": links weinig, rechts veel ochtendhumeur." : "."));
+    document.getElementById("totaalKop").textContent=st.om
+      ? "Het totaal is de score op praten + de score op brommen + de omgedraaide score op fluiten."
+      : "Het totaal is de score op praten + de score op brommen + de score op fluiten.";
+    document.getElementById("strookOnder").innerHTML=st.om
+      ? '<span>← weinig ochtendhumeur</span><span>veel ochtendhumeur →</span>'
+      : '<span class="midden">Hoog of laag zegt hier nog niets: iemand met veel ochtendhumeur en iemand met weinig kunnen op hetzelfde totaal uitkomen.</span>';
+
+    document.getElementById("thFluiten").innerHTML=st.om ? "score<br>fluiten,<br>omgedraaid" : "score<br>fluiten";
+    for(const m of ps){
+      const tr=zorgRij(m);
+      tr.querySelector(".p").textContent=m.p;
+      tr.querySelector(".b").textContent=m.b;
+      const f=tr.querySelector(".f");
+      f.innerHTML=st.om ? '<span class="oud">'+m.f+'</span><span class="pijltje" aria-hidden="true">→</span><span class="sr"> wordt </span><b>'+fl(m)+'</b>' : String(m.f);
+      f.dataset.score=fl(m);
+      tr.querySelector(".tot").textContent=totaal(m);
+      tr.classList.toggle("gekozen",st.gekozen===m.naam);
+      tr.querySelector("button").setAttribute("aria-pressed",st.gekozen===m.naam ? "true" : "false");
+    }
+
+    // --- alpha ---
+    marker.style.transform="translateX("+r3(ax(a))+"px)";
+    markerTekst.textContent="α = "+kaal(a);
+    markerTekst.dataset.waarde=a;
+    if(a<0){ markerTekst.setAttribute("x",-AM.neg+6); markerTekst.setAttribute("text-anchor","start"); }
+    else if(ax(a)>AM.x1-40){ markerTekst.setAttribute("x",8); markerTekst.setAttribute("text-anchor","end"); }
+    else { markerTekst.setAttribute("x",0); markerTekst.setAttribute("text-anchor","middle"); }
+    // "onder −1" alleen als het getal op het scherm onder −1 ligt: bij Jij = 2, 1, 4 is alpha −1.003,
+    // en het scherm toont dan −1.00. Zo ook bij de grens: alpha .597 staat er als .60, en dan mag er
+    // niet "onder .60" bij staan.
+    const aScherm=Number(kaal(a).replace(MIN,"-"));
+    meter.setAttribute("aria-label","Cronbach’s alpha op een lijn van 0 tot 1, met een streep bij "+kaal(MINIMAAL)+
+      ", het minimum voor een groep. Nu: α = "+kaal(a)+(a<0 ? ", onder nul." : aScherm<MINIMAAL ? ", onder "+kaal(MINIMAAL)+"." : ", boven "+kaal(MINIMAAL)+"."));
+    // De middelste tak (tussen 0 en .60) komt met deze acht mensen nooit voor, ook niet met Jij erbij:
+    // nagerekend over alle 125 antwoorden van Jij (vooraf hoogstens −.01, achteraf minstens .86).
+    // Hij blijft staan voor als de data ooit veranderen.
+    document.getElementById("alphaOordeel").innerHTML= a<0
+      ? "α = "+kaal(a)+"."+(aScherm<-1 ? " Anders dan <i>r</i> kan alpha zelfs onder "+MIN+"1 zakken." : "")+
+        " Onder nul: de scores gaan eerder tegen elkaar in dan dezelfde kant op. Dat is een signaal: "+
+        "waarschijnlijk moeten de scores op een van de stellingen nog worden omgedraaid. Het zegt nog niet dat de stellingen slecht zijn."
+      : aScherm<MINIMAAL
+        ? "α = "+kaal(a)+". Boven nul, maar onder "+kaal(MINIMAAL)+", het minimum voor een groep: de scores gaan maar matig dezelfde kant op."
+        : "α = "+kaal(a)+". De scores gaan dezelfde kant op: alpha ligt boven "+kaal(MINIMAAL)+", het minimum voor een groep.";
+
+    // --- de status ---
+    const paar=lesPaar();
+    let s="";
+    if(paar){
+      const A=paar.a, B=paar.b, spiegel=(A.p+B.p===SOM && A.b+B.b===SOM && A.f+B.f===SOM);
+      s=st.om
+        ? "Met de omgedraaide scores op fluiten heeft "+A.naam+" "+totaal(A,true)+" en "+B.naam+" "+totaal(B,true)+
+          ". Nu betekent een hoog totaal veel ochtendhumeur, en een laag totaal weinig."
+        : A.naam+" en "+B.naam+" hebben allebei "+totaal(A,false)+" als totaal. "+A.naam+" geeft "+A.p+" op praten, "+A.b+
+          " op brommen en "+A.f+" op fluiten; "+B.naam+" geeft "+B.p+", "+B.b+" en "+B.f+". "+
+          (spiegel ? "Ze antwoorden precies andersom" : "Ze antwoorden heel anders")+", en toch is hun totaal gelijk.";
+    }
+    const g=ps.find(m=>m.naam===st.gekozen);
+    if(g) s+=" "+somTekst(g)+".";
+    const status=document.getElementById("status");
+    if(status.textContent!==s) status.textContent=s;       // alleen voorlezen wat echt veranderde
+    document.getElementById("som").innerHTML=g
+      ? "<b>"+somTekst(g).replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</b>"
+      : "Tik op iemand voor de som van zijn of haar scores.";
+
+    // --- de knop ---
+    draai.textContent=st.om ? "Zet de scores terug" : "Draai de scores op fluiten om ("+SOM+" "+MIN+" score)";
+
+    // --- wie bleef staan (de mensen met een 3 op fluiten) ---
+    const blijvers=MENSEN.filter(m=>SOM-m[3]===m[3]).map(m=>m[0]);
+    document.getElementById("blijvers").textContent=blijvers.length ? en(blijvers) : "de mensen met een 3";
+
+    // --- En jij? ---
+    const uit=document.getElementById("jijUit"), weg=document.getElementById("jijWeg");
+    if(st.jij){
+      const jij=ps.find(m=>m.jij), zonder=ps.filter(m=>!m.jij);
+      const met=kaal(a), zon=kaal(alphaVan(zonder));
+      uit.innerHTML=somTekst(jij).replace(/^Jij: /,"Jouw som: ")+".<br>"+
+        (met===zon ? "Met jou erbij blijft alpha "+met+"."
+                   : "Met jou erbij "+(a<alphaVan(zonder) ? "zakt" : "stijgt")+" alpha van "+zon+" naar "+met+".");
+      weg.hidden=false;
+    } else {
+      const nog=["p","b","f"].filter(k=>!st.keuze[k]).length;
+      uit.textContent=nog===3 ? "Kies op elke stelling een score." : "Nog "+nog+" te gaan.";
+      weg.hidden=true;
+    }
+  }
+
+  // ---- de menubalk zegt waar je bent ----
+  if("IntersectionObserver" in window){
+    const links={}; document.querySelectorAll("nav.menu a").forEach(a=>{ links[a.getAttribute("href").slice(1)]=a; });
+    const io=new IntersectionObserver(ents=>{
+      ents.forEach(e=>{ if(e.isIntersecting){ for(const k in links) links[k].classList.toggle("hier",k===e.target.id); } });
+    },{rootMargin:"-45% 0px -50% 0px"});
+    Object.keys(links).forEach(id=>{ const s=document.getElementById(id); if(s) io.observe(s); });
+  }
+
+  window.addEventListener("resize",teken);
+  document.body.classList.add("stil");
+  teken();
+  setTimeout(()=>document.body.classList.remove("stil"),60);
+})();
+</script>
+</body>
+</html>
