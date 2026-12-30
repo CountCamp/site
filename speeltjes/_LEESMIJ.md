@@ -83,6 +83,19 @@ Testlezers A en B (zoals hierboven); wat ze vonden en wat er daarom staat:
 - *"Cronbach's alpha"* als laatste woord, zonder uitleg — testlezer B wilde het als eerste
   schrappen, testlezer A schrok ervan en werd er tegelijk door getrokken (*"een
   tentamenwoord"*) → alpha blijft, met een halve zin uit het speeltje erachter.
+- Ronde 2, over die halve zin. Testlezer B: *"zonder is alpha een woord dat ik moet
+  kénnen, mét is het iets om naar te kíjken"*. Testlezer A: hij kalmeert, maar *"de
+  halve zin die bedoeld is om mij rustig te maken, is dezelfde halve zin die mij de
+  uitkomst laat voorspellen"* — wie nadenkt, raadt dat alpha stijgt. Hij blijft toch
+  staan (besluit C): waar het speeltje om draait is dat alpha eerst ónder nul ligt, en
+  dat verklapt hij niet. Testlezer A ging er zelf van uit dat alpha tussen 0 en 1 zit.
+- *"de totalen"* — testlezer A, twee rondes: totalen van wat? → *"ieders totaal"* (het
+  woord van de neerlandicus, die het eerst liet staan omdat *De totalen* in het menu van
+  het speeltje staat).
+- De rubriekregel landde in ronde 2 bij testlezer A in één keer; bij testlezer B de
+  tweede helft meteen en de eerste (*"Niemand geeft een ander antwoord"* — wie?) pas bij
+  de kaart: *"korte hapering, geen dichtklap"*. Laten staan. De zin volgt het speeltje
+  zelf: *"De antwoorden staan er nog; alleen de scores op fluiten zijn omgedraaid."*
 
 `/power/`, `/tabellen/` en `/tables/` blijven staan waar ze stonden — die adressen
 zijn eerder gedeeld en worden niet verplaatst. De speelkist linkt ernaartoe.
