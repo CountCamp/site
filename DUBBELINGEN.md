@@ -18,7 +18,7 @@ kopieën repareer je nooit ter plekke — je verandert de bron en kopieert opnie
 |---|---|
 | **bron** | `countcamp_lab/boek/04_speeltjes/*.html` (hoeveel zegt `ls`; hier stond tot 11-11-2026 "twaalf stuks") |
 | **kopie 1** | `countcamp_site/speeltjes/*.html` — de speelkist, met een terugknop naar `/speeltjes/` |
-| **kopie 2–4** | `countcamp_site/oefenboeken/broertjes/{r,jasp,spss}/speeltjes/` — zeven per oefenboek, aangeroepen vanuit de hoofdstukken |
+| **kopie 2–4** | `countcamp_site/oefenboeken/broertjes/{r,jasp,spss}/speeltjes/` — hoeveel per oefenboek zegt `bouw_speelkist.py` in zijn regel *de broertjes* (hier stond tot 30-12-2026 "zeven"; het waren er toen acht), aangeroepen vanuit de hoofdstukken. Niet elk speeltje staat hier: *Draai het om* (30-12-2026) alleen in de kist |
 | **kopie 5** | `countcamp_site/manuscript/h3_grabbel.html` — waar hoofdstuk 3 naartoe linkt |
 | **kopie 6** | `countcamp_site/en/toys/*.html` — de Engelse speelkist (25-10-2026), uit `<naam>_en.html` in het lab, zonder MIEKE-/BEN-notities en met een terugknop naar `/en/toys/`. Die `_en.html` is zelf weer **afgeleid** uit het Nederlandse speeltje (`_vertaal_speeltjes_en.py`): verander je het Nederlands, draai dat script dan eerst |
 | **handeling** | bron wijzigen → `python3 countcamp_site/_tools/bouw_speelkist.py` → `python3 countcamp_lab/boek/04_speeltjes/_proef_kopieen.py` → `rm -rf _site && quarto render --to html` → committen en pushen → `curl` op de live-URL |
@@ -51,6 +51,12 @@ zijn laatste regel; hier stond tot 11-11-2026 met de hand "vierendertig").
 en niet in de tweede (die staat in het lab), en dan zegt de proef niets over die kopie
 — geen ONTBREEKT, geen WIJKT AF, hij telt hem gewoon niet. Wie een speeltje toevoegt,
 voegt het in beide toe, tot de proef zijn lijst uit het bouwscript leest.
+**Ingetrokken:** dat doet hij inmiddels (de kop van `_proef_kopieen.py`: *"Tot
+11-11-2026 had deze proef er een eigen kopie van"*; hij importeert `KIST`,
+`LOSSE_ADRESSEN` en `EN_KIST` uit `bouw_speelkist.py`). Eén lijst dus: een speeltje
+erbij is één regel in `KIST`. Nagemeten 30-12-2026 met *Draai het om*: de proef telde
+het mee (`speeltjes/draai-het-om.html  gelijk  h7`) zonder dat er in het lab iets
+veranderde.
 
 ## 2. Tabellen aflezen — Nederlands en Engels
 
