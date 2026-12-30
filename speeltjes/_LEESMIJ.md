@@ -49,8 +49,9 @@ in het verslag `~/Documents/Ben_OS/_logs/site_pers_2026-11-11.md`; dat is lab-te
 alleen in de kist: geen kopie bij de broertjes, geen Engelse tweeling, dus ook geen regel
 in `_tools/taalparen.tsv`. De rubriek *Omdraaien* en de kaarttekst zijn van C (spoor
 omdraaien_kist), niet uit de Bib. Een eigen rubriek, want geen van de zes paste: *Kiezen*
-is *"een ander vertrekpunt"*, *Ontleden* is één verandering uit elkaar halen, en hier
-verandert er niets aan de data, alleen welke score bij een antwoord hoort. De kleur is
+is *"een ander vertrekpunt"* (welke groep de nul krijgt), *Ontleden* is één verandering
+uit elkaar halen, en hier blijft elk antwoord staan en verandert alleen welke score erbij
+hoort. De kleur is
 rood (`.cc-card-omdraaien` in `styles.css`), de enige huiskleur die nog geen rubriek had;
 hij staat wel dicht bij het oranje van *Kiezen* erboven.
 
@@ -61,8 +62,12 @@ Bens eigen zin over hercoderen in een bijles (*"ná het hercoderen betekent hoog
 juist wél anti"*, Bib-unit `uitleg-na-hercoderen-betekent-hoog-scoren-juist-anti`,
 `auteur: Ben`; `bib_query.sh hercoderen` gaf alleen treffers via de inhoud, geen tag) en
 op de woorden van het speeltje zelf (*"hoort een hoge score bij veel ochtendhumeur"*).
-*"die zegt hoe goed de scores dezelfde kant op gaan"* is de zin waarmee het speeltje
-alpha uitlegt, ingekort.
+*"die zegt hoe goed de scores op de stellingen dezelfde kant op gaan"* is de zin waarmee
+het speeltje alpha uitlegt. Eerst stond er een ingekorte versie zonder *"op de
+stellingen"*; de neerlandicus (eindlezing): dan wijst *"de scores"* terug naar *"de scores
+op die stelling"* en zegt alpha of acht mensen op één stelling hetzelfde antwoorden — een
+verkeerd idee van alpha. Wat alpha níét zegt (geen validiteit, niet één ding of twee; de
+huisregel van 19-5) kan een kaart niet dragen; het speeltje zegt het wel.
 
 Testlezers A en B (zoals hierboven); wat ze vonden en wat er daarom staat:
 
@@ -91,7 +96,9 @@ Testlezers A en B (zoals hierboven); wat ze vonden en wat er daarom staat:
   dat verklapt hij niet. Testlezer A ging er zelf van uit dat alpha tussen 0 en 1 zit.
 - *"de totalen"* — testlezer A, twee rondes: totalen van wat? → *"ieders totaal"* (het
   woord van de neerlandicus, die het eerst liet staan omdat *De totalen* in het menu van
-  het speeltje staat).
+  het speeltje staat). *"ieders totaal"* en *"op de stellingen"* kwamen na ronde 2; de
+  neerlandicus las het eerste, het tweede is zijn eigen voorstel, woordelijk. Geen
+  testlezer zag ze nog.
 - De rubriekregel landde in ronde 2 bij testlezer A in één keer; bij testlezer B de
   tweede helft meteen en de eerste (*"Niemand geeft een ander antwoord"* — wie?) pas bij
   de kaart: *"korte hapering, geen dichtklap"*. Laten staan. De zin volgt het speeltje
