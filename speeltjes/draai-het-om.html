@@ -92,6 +92,20 @@
     opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
   body.om .omlabel{opacity:1;visibility:visible;transition:opacity .45s}
 
+  /* ---- onder het codeboek: wat er moet gebeuren, en het formuletje dat het doet ---- */
+  .formuleblok{max-width:640px;margin:1.8rem 0 0}
+  .formuleblok .tekst{margin-top:1rem}
+  .formuleblok .tekst:first-child{margin-top:0}
+  table.draaistrook{border-collapse:separate;border-spacing:5px 5px;margin:.9rem 0 0 -5px;font-variant-numeric:tabular-nums}
+  .draaistrook th{min-width:3.4em;padding:0 6px 0 0;text-align:left;font-weight:400;font-size:14px;font-style:italic;color:var(--dim)}
+  .draaistrook td{width:42px;padding:4px 0 3px;text-align:center;font-size:19px;font-weight:600;line-height:1.25;
+    color:#3b352b;background:var(--paper);border:1.5px solid #c9a866;border-radius:8px 11px 7px 10px / 10px 7px 11px 8px}
+  .draaistrook tr.nieuw td{color:var(--amber-ink)}
+  .formule{margin:1.5rem 0 0;font-size:27px;line-height:1.35;font-weight:600;color:#3b352b;text-align:center}
+  .formule .heel{white-space:nowrap}
+  .formulewaarom{margin:.3rem 0 0;text-align:center}
+  .formuleblok #knopNoot{margin-top:1.5rem}
+
   /* ---- het statusbordje ---- */
   .bordje{margin:2.6rem 0 0;padding:14px 18px;max-width:640px;
     background:var(--paper);color:#3a2e1a;font-size:16.5px;line-height:1.55;
@@ -204,6 +218,7 @@
     h1{font-size:30px}
     .lede{font-size:16.5px}
     .bordje{margin-top:2rem}
+    .formule{font-size:23px}
     nav.menu .rij{gap:0 13px;padding:0 12px}
     nav.menu a{font-size:13.5px}
     #draai{flex:1 1 100%}
@@ -218,7 +233,7 @@
     .codeboek tr{display:flex;flex-wrap:wrap;gap:4px}
     .codeboek th,.codeboek td{display:block;padding:2px 0}
     /* de vijf antwoorden blijven in beeld zolang je door het codeboek scrolt, net onder het menu:
-       anders is die kopregel bij fluiten al van het scherm (een testlezer, 1-1-2027: "raden op volgorde") */
+       anders is die kopregel bij fluiten al van het scherm en moet je raden welk vakje bij welk antwoord hoort */
     .codeboek thead{position:sticky;top:var(--menuhoogte,41px);z-index:2;background:var(--bg);
       border-bottom:1.5px solid var(--line);padding:.3rem 0 .35rem}
     .codeboek thead tr{align-items:flex-end}
@@ -279,15 +294,22 @@
       <tbody role="rowgroup"></tbody>
     </table>
 
-    <p class="tekst" id="stellingNoot">Kijk naar de richting: bij fluiten betekent een 5 juist wéínig ochtendhumeur.
-       De knop onderaan draait de scores op fluiten om met zes min de score, en weer terug.</p>
-    <p class="klein"><a href="#waarom" style="color:inherit">Waarom zes min de score?</a></p>
+    <!-- wat er moet gebeuren, hoe je dat doet (niet met de hand), en dan de knop.
+         De zinnen met getallen, het strookje, de 6 in het formuletje en de zes in de link vult het script, uit LAAG en HOOG. -->
+    <div class="formuleblok" id="formuleblok">
+      <p class="tekst" id="stellingNoot"></p>
+      <table class="draaistrook" id="draaistrook" aria-label="De oude en de nieuwe score op fluiten"><tbody></tbody></table>
+      <p class="tekst">Maar hoe doe je dat? Met de hand alle scores veranderen? Tuurlijk niet. Daar hebben we een handig formuletje voor:</p>
+      <p class="formule" id="formule"><span class="heel">nieuwe score</span> = <span class="heel"><span class="somGetal"></span> − oude score</span></p>
+      <p class="klein formulewaarom"><a href="#waarom" style="color:inherit">Waarom <span class="somWoord"></span> min de score?</a></p>
+      <p class="tekst" id="knopNoot"></p>
+    </div>
   </section>
 
   <!-- vast onderaan het scherm, maar in de volgorde direct na de stellingen: met Tab kom je hier meteen -->
   <div class="draaibalk"><div class="binnen">
     <p class="som" id="som" aria-hidden="true">Tik op iemand voor de som van zijn of haar scores.</p>
-    <button id="draai" class="primary">Draai de scores op fluiten om (6 − score)</button>
+    <button id="draai" class="primary">Draai de scores op fluiten om (6&nbsp;−&nbsp;score)</button>
   </div></div>
 
   <section id="gegevens">
@@ -369,7 +391,7 @@
   <section class="slot" id="waarom">
     <h2>Waarom zes min de score?</h2>
     <p>Tel de laagste en de hoogste score op: 1&nbsp;+&nbsp;5&nbsp;=&nbsp;6. Zes min de score spiegelt de schaal in het midden.
-       Een 1 wordt 6&nbsp;−&nbsp;1&nbsp;=&nbsp;5, een 2 wordt 4, een 4 wordt 2, een 5 wordt 1, en de 3 in het midden blijft 3;
+       Een 1 wordt 6&nbsp;−&nbsp;1&nbsp;=&nbsp;5, en de 3 in het midden blijft 3;
        daarom blijven <span id="blijvers">de mensen met een 3</span> in het diagram staan als je de scores omdraait.
        Met vijf min de score lukt dat niet: dan wordt een 3 een 2, en een 5 een 0. Loopt een schaal van 1 tot en met 7,
        dan wordt het 1&nbsp;+&nbsp;7&nbsp;=&nbsp;8 min de score.</p>
@@ -503,6 +525,29 @@
     document.querySelectorAll(".aantalStellingen").forEach(e=>{ e.textContent=telwoord(STELLINGEN.length); });
     document.querySelectorAll(".getalStellingen").forEach(e=>{ e.textContent=String(STELLINGEN.length); });
   })();
+  // Het strookje onder het codeboek: bovenaan elke score, eronder wat hij wordt. De kopjes zijn de
+  // woorden van het formuletje eronder (oud, nieuw), en blijven dus staan als je omdraait.
+  (function(){
+    const tb=document.querySelector("#draaistrook tbody");
+    [false,true].forEach(om=>{
+      const tr=document.createElement("tr"); if(om) tr.className="nieuw";
+      const th=document.createElement("th"); th.scope="row"; th.textContent=om ? "nieuw" : "oud"; tr.appendChild(th);
+      for(let score=LAAG;score<=HOOG;score++){
+        const td=document.createElement("td"); td.textContent=om ? SOM-score : score; tr.appendChild(td);
+      }
+      tb.appendChild(tr);
+    });
+    document.querySelectorAll(".somGetal").forEach(e=>{ e.textContent=String(SOM); });
+    document.querySelectorAll(".somWoord").forEach(e=>{ e.textContent=telwoord(SOM); });
+  })();
+  // "een 1 moet een 5 worden, een 2 een 4, en een 3 blijft een 3": de twee laagste scores, en het midden
+  // (alleen als de schaal een middelste score heeft)
+  function ompoolZin(om){
+    const a=LAAG, b=LAAG+1, mid=SOM/2, heeftMidden=Number.isInteger(mid);
+    return om
+      ? "een "+a+" is een "+(SOM-a)+" geworden, een "+b+(heeftMidden ? " een "+(SOM-b)+", en een "+mid+" is een "+mid+" gebleven" : " een "+(SOM-b))
+      : "Een "+a+" moet een "+(SOM-a)+" worden, een "+b+(heeftMidden ? " een "+(SOM-b)+", en een "+mid+" blijft een "+mid : " een "+(SOM-b));
+  }
   // Wat een 5 nu betekent: de tint van het vakje waar nu een 5 staat (tint 5 = veel, tint 1 = weinig).
   function vijfBetekent(s){
     const score5=(s.tegen && st.om) ? SOM-HOOG : HOOG;                 // het antwoord dat nu een 5 krijgt
@@ -798,9 +843,16 @@
     plot.setAttribute("aria-label","Spreidingsdiagram met "+ps.length+" poppetjes: score praten van links naar rechts, "+
       (st.om ? "omgedraaide score fluiten" : "score fluiten")+" van onder naar boven. De poppetjes liggen "+richting+
       ". r = "+kaal(r)+".");
+    // het blok onder het codeboek: vóór de knop wat er moet gebeuren, erna wat er gebeurd is. Na de knop
+    // eindigt de zin op het omdraaien zelf, zodat "Maar hoe doe je dat?" daar weer op aansluit.
     document.getElementById("stellingNoot").textContent=st.om
-      ? "Nu hoort op alle drie de stellingen een hoge score bij veel ochtendhumeur. De antwoorden staan er nog; alleen de scores op fluiten zijn omgedraaid."
-      : "Kijk naar de richting: bij fluiten betekent een 5 juist wéínig ochtendhumeur. De knop onderaan draait de scores op fluiten om met "+telwoord(SOM)+" min de score, en weer terug.";
+      ? "Nu hoort op alle "+telwoord(STELLINGEN.length)+" de stellingen een hoge score bij veel ochtendhumeur. Het antwoord dat iemand koos, "+
+        "blijft hetzelfde. Alleen de scores op fluiten zijn omgedraaid: "+ompoolZin(true)+"."
+      : "Kijk naar de richting: bij fluiten betekent een "+HOOG+" juist wéínig ochtendhumeur. De scores op fluiten moeten worden omgepoold: "+
+        "gewoon omdraaien. "+ompoolZin(false)+".";
+    document.getElementById("knopNoot").textContent=st.om
+      ? "Nog een keer op de knop onderaan, en alles staat weer terug."
+      : "En dan rammen op de knop onderaan. Nog een keer, en alles staat weer terug.";
     // het codeboek: wat een 5 nu betekent, per stelling
     for(const s of STELLINGEN){
       const v=VIJF_BETEKENT[s.naam];
@@ -921,7 +973,7 @@
       : "Tik op iemand voor de som van zijn of haar scores.";
 
     // --- de knop ---
-    draai.textContent=st.om ? "Zet de scores terug" : "Draai de scores op fluiten om ("+SOM+" "+MIN+" score)";
+    draai.textContent=st.om ? "Zet de scores terug" : "Draai de scores op fluiten om ("+SOM+NB+MIN+NB+"score)";   // "(6 −" niet los van "score)"
 
     // --- wie bleef staan (de mensen met een 3 op fluiten) ---
     const blijvers=MENSEN.filter(m=>SOM-m[3]===m[3]).map(m=>m[0]);
