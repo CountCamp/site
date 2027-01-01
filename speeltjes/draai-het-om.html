@@ -60,19 +60,27 @@
   button.primary:hover{background:#e6b85e}
   :focus-visible{outline:3px solid var(--amber-ink);outline-offset:2px}
 
-  /* ---- de Likert-schalen ---- */
-  .schaal{margin:1.6rem 0 0;max-width:640px}
-  .stelling{display:grid;grid-template-columns:5.3em 1fr;column-gap:.4em;margin:0 0 .35rem;font-size:16.5px;line-height:1.45}
-  .stelling b{font-weight:600;color:var(--amber-ink)}
-  .vakjes{list-style:none;margin:.6rem 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-  .vak{display:flex;flex-direction:column;justify-content:space-between;text-align:center;
-    border:1.5px solid #c9a866;border-radius:8px 11px 7px 10px / 10px 7px 11px 8px;
-    padding:6px 3px 5px;min-height:96px}
-  .vak .lab{font-size:12.5px;line-height:1.25;hyphens:manual}
-  .vak .sc{position:relative;display:block;font-size:24px;font-weight:600;line-height:1.2;margin-top:4px;
+  /* ---- het codeboek: drie stellingen, elk met vijf antwoorden en hun score ---- */
+  caption{text-align:left;font-style:italic;color:var(--dim);font-size:14px;padding-bottom:.4rem}
+  table.codeboek{border-collapse:separate;border-spacing:4px 5px;margin:1rem 0 0 -4px;width:calc(100% + 8px);font-size:15.5px}
+  .codeboek caption{padding-left:4px}
+  .codeboek th,.codeboek td{padding:4px;border:0;text-align:left;vertical-align:middle;font-weight:400}
+  .codeboek thead th{font-size:12.5px;line-height:1.25;color:#4a4030;vertical-align:bottom;padding-bottom:2px}
+  .codeboek thead th.ant{text-align:center;hyphens:manual}
+  .codeboek .nr{width:1.9em;font-size:16px;font-weight:600;color:var(--amber-ink);font-variant-numeric:tabular-nums}
+  .codeboek thead th.nr{font-size:12.5px;color:#4a4030;font-weight:400}
+  .codeboek tbody th.naam{font-size:16px;font-weight:600;color:var(--amber-ink)}
+  .codeboek .stel{line-height:1.4;color:#3b352b}
+  .codeboek .vijf{width:6.8em;font-size:14px;line-height:1.3;font-style:italic;color:var(--dim)}
+  .codeboek thead th.vijf{font-size:12.5px;font-style:normal;color:#4a4030}
+  .codeboek .vijf .mob{display:none}
+  .codeboek td.vijf.gedraaid{color:var(--amber-ink)}
+  .codeboek td.vak{width:58px;text-align:center;padding:7px 2px 6px;
+    border:1.5px solid #c9a866;border-radius:8px 11px 7px 10px / 10px 7px 11px 8px}
+  .vak .sc{position:relative;display:block;font-size:23px;font-weight:600;line-height:1.2;
     font-variant-numeric:tabular-nums}
   .vak .sc > span{display:block;transition:opacity .45s,transform .45s,visibility 0s}
-  .vak .sc .oud{font-size:13px;font-weight:400;opacity:.8}
+  .vak .sc .oud{display:inline;font-size:13px;font-weight:400;opacity:.8}
   .vak .sc .na{position:absolute;left:0;right:0;top:0;opacity:0;visibility:hidden;transform:translateY(-45%)}
   body.om .vak .sc .voor{opacity:0;visibility:hidden;transform:translateY(45%);transition:opacity .45s,transform .45s,visibility 0s .45s}
   body.om .vak .sc .na{opacity:1;visibility:visible;transform:none}
@@ -80,14 +88,9 @@
   .t1{background:#fbf4e2;color:#3b352b} .t2{background:#eedfb8;color:#3b352b}
   .t3{background:#dcc08a;color:#2f281d} .t4{background:#b8904f;color:#221c13}
   .t5{background:#7d5a2b;color:#fffaf0;border-color:#5e431f}
-  .pijl{display:flex;align-items:center;gap:8px;margin:.45rem 0 0;font-size:13.5px;color:var(--dim);font-style:italic}
-  .pijl .streep{flex:1 1 auto;height:2px;background:#9c8a64;position:relative;min-width:30px}
-  .pijl .streep::after{content:"";position:absolute;top:-5px;border:6px solid transparent}
-  .pijl.rechts .streep::after{right:-2px;border-left:9px solid #9c8a64;border-right:0}
-  .pijl.links .streep::after{left:-2px;border-right:9px solid #9c8a64;border-left:0}
-  .omlabel{display:inline-block;margin-left:.4rem;font-size:13px;font-style:italic;color:var(--amber-ink);
-    opacity:0;transition:opacity .45s}
-  body.om .omlabel{opacity:1}
+  .omlabel{display:block;margin-top:2px;font-size:13.5px;font-style:italic;color:var(--amber-ink);
+    opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
+  body.om .omlabel{opacity:1;visibility:visible;transition:opacity .45s}
 
   /* ---- het statusbordje ---- */
   .bordje{margin:2.6rem 0 0;padding:14px 18px;max-width:640px;
@@ -119,7 +122,7 @@
   .onder{max-width:480px;margin:.8rem auto 0;font-size:15px;color:#4a4030}
   .onder p{margin:.3rem 0 0}
 
-  /* ---- de totalen ---- */
+  /* ---- de totaalscores ---- */
   .strook{position:relative;margin:1rem 0 0;height:150px;transition:height .4s}
   .strook .as{position:absolute;left:0;right:0;bottom:24px;height:2px;background:#b09a6a;border-radius:2px}
   .strook .streepje{position:absolute;bottom:18px;width:1.5px;height:8px;background:#b09a6a}
@@ -138,18 +141,22 @@
   .blok.gekozen{background:#dca94e;color:#2f240f;font-weight:700;border-color:#8a5e17}
   .strookonder{display:flex;justify-content:space-between;gap:10px;margin:.5rem 0 0;font-size:14px;color:var(--dim);font-style:italic;min-height:1.6em}
   .strookonder .midden{flex:1;text-align:center}
-  table{border-collapse:collapse;margin:1.6rem 0 0;font-size:15px;width:100%;max-width:560px}
-  caption{text-align:left;font-style:italic;color:var(--dim);font-size:14px;padding-bottom:.4rem}
-  th,td{padding:5px 6px;text-align:center;border-bottom:1px solid #e3d3a8;font-variant-numeric:tabular-nums}
-  th{font-weight:600;font-size:13px;line-height:1.25;color:#4a4030;vertical-align:bottom}
-  th:first-child,td:first-child{text-align:left}
-  td.tot{font-weight:700}
-  td .oud{color:#9a8c70;font-size:13px}
-  td .pijltje{color:#9a8c70;font-size:12px;padding:0 2px}
-  tr.gekozen td{background:#f1dcae}
-  tr.jij td:first-child button{color:var(--green);font-weight:700}
+  /* ---- de gegevens: één rij per persoon ---- */
+  #tabel{border-collapse:collapse;margin:1.2rem 0 0;font-size:15px;width:100%;max-width:560px}
+  #tabel th,#tabel td{padding:5px 6px;text-align:center;border-bottom:1px solid #e3d3a8;font-variant-numeric:tabular-nums}
+  #tabel th{font-weight:600;font-size:13px;line-height:1.25;color:#4a4030;vertical-align:bottom}
+  #tabel th:first-child,#tabel td:first-child{text-align:left}
+  #tabel th .nr{color:var(--amber-ink)}
+  /* de totaalscore staat in de gegevens niet gegeven: die is uitgerekend, en staat dus apart */
+  #tabel th.tot,#tabel td.tot{border-left:2px solid #c9a866;background:rgba(220,169,78,.13)}
+  #tabel td.tot{font-weight:700}
+  #tabel td .oud{color:#9a8c70;font-size:13px}
+  #tabel td .pijltje{color:#9a8c70;font-size:12px;padding:0 2px}
+  #tabel tr.gekozen td{background:#f1dcae}
+  #tabel tr.jij td:first-child button{color:var(--green);font-weight:700}
   td button.wie{min-height:32px;padding:3px 8px;font-size:15px;box-shadow:none;background:transparent;border-color:transparent;text-align:left}
   td button.wie:hover{border-color:#c9a866;background:#f5ecd3}
+  #gegevens .bordje{margin-top:1.8rem}
 
   /* ---- alpha ---- */
   .meter{max-width:520px;margin:1rem 0 0}
@@ -200,7 +207,32 @@
     nav.menu .rij{gap:0 13px;padding:0 12px}
     nav.menu a{font-size:13.5px}
     #draai{flex:1 1 100%}
-    th,td{padding:5px 3px}
+    #tabel th,#tabel td{padding:5px 3px}
+  }
+  /* Smal scherm: het codeboek per stelling onder elkaar. Nummer, naam en stelling op een eigen
+     regel, de vijf vakjes eronder, wat een 5 betekent daaronder. De vijf antwoorden staan één
+     keer bovenaan, in dezelfde vijf kolommen als de vakjes. */
+  @media (max-width:720px){
+    table.codeboek,.codeboek caption,.codeboek thead,.codeboek tbody{display:block;width:100%;margin-left:0}
+    .codeboek caption{padding-left:0}
+    .codeboek tr{display:flex;flex-wrap:wrap;gap:4px}
+    .codeboek th,.codeboek td{display:block;padding:2px 0}
+    /* de vijf antwoorden blijven in beeld zolang je door het codeboek scrolt, net onder het menu:
+       anders is die kopregel bij fluiten al van het scherm (een testlezer, 1-1-2027: "raden op volgorde") */
+    .codeboek thead{position:sticky;top:var(--menuhoogte,41px);z-index:2;background:var(--bg);
+      border-bottom:1.5px solid var(--line);padding:.3rem 0 .35rem}
+    .codeboek thead tr{align-items:flex-end}
+    /* niet zien, wel voorlezen: een schermlezer noemt bij elke cel nog zijn kolomkop */
+    .codeboek thead th.nr,.codeboek thead th.naam,.codeboek thead th.stel,.codeboek thead th.vijf{
+      position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .codeboek thead th.ant,.codeboek td.vak{flex:0 0 calc((100% - 16.5px)/5);width:auto}
+    .codeboek tbody tr{margin-top:1.1rem;align-items:baseline}
+    .codeboek .nr{flex:0 0 1.3em;width:auto}
+    .codeboek tbody th.naam{flex:0 0 auto}
+    .codeboek .stel{flex:1 1 calc(100% - 7.5em)}
+    .codeboek td.vak{padding:7px 2px 6px;align-self:stretch}
+    .codeboek .vijf{flex:1 0 100%;width:auto;font-size:14.5px}
+    .codeboek .vijf .mob{display:inline}
   }
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
@@ -214,8 +246,9 @@
 <body>
 <nav class="menu" aria-label="Onderdelen van deze pagina"><div class="rij">
   <a href="#stellingen">De stellingen</a>
+  <a href="#gegevens">De gegevens</a>
   <a href="#diagram">Het diagram</a>
-  <a href="#totalen">De totalen</a>
+  <a href="#totaalscore">Totaalscore</a>
   <a href="#alpha">Alpha</a>
   <a href="#jij">En jij?</a>
 </div></nav>
@@ -223,7 +256,7 @@
   <a href="/speeltjes/" style="display:inline-block;margin-bottom:1.5rem;font-size:.95rem;text-decoration:none;color:inherit;opacity:.7">← Terug naar de speelkist</a>
   <h1>Draai het om</h1>
   <p class="lede">Acht mensen geven een score op drie stellingen over ochtendhumeur. Bij één
-     stelling wijst een hoge score de andere kant op: kijk wat er met hun totaal gebeurt als je de
+     stelling wijst een hoge score de andere kant op: kijk wat er met hun totaalscore gebeurt als je de
      scores op die stelling omdraait.</p>
   <noscript><p class="tekst">Dit speeltje heeft JavaScript nodig.</p></noscript>
 
@@ -232,26 +265,22 @@
     <h2>De stellingen</h2>
     <p class="tekst">Bij elke stelling kies je een antwoord, en elk antwoord heeft een score van 1 tot en met 5.
        Met ochtendhumeur bedoelen we: chagrijnig zijn in de ochtend. Veel ochtendhumeur is dus: erg chagrijnig.
-       Hoe donkerder het vakje, hoe meer ochtendhumeur dat antwoord betekent.</p>
+       Het <b>codeboek</b> hieronder is de lijst die zegt wat elke stelling en elke score betekent.</p>
 
-    <div class="schaal">
-      <p class="stelling"><b>praten</b> <span>“’s&nbsp;Ochtends moet niemand tegen me praten.”</span></p>
-      <p class="stelling"><b>brommen</b> <span>“Vóór tien uur ’s&nbsp;ochtends brom ik alleen maar.”</span></p>
-      <ol class="vakjes" id="schaalMee" aria-label="Antwoorden en scores bij praten en brommen"></ol>
-      <p class="pijl rechts"><span>weinig ochtendhumeur</span><span class="streep" aria-hidden="true"></span><span>veel ochtendhumeur</span>
-        <span class="sr">: de score loopt op in dezelfde richting als het ochtendhumeur.</span></p>
-    </div>
+    <!-- de rijen en de vijf antwoorden bovenaan bouwt het script, uit STELLINGEN en LABELS -->
+    <table class="codeboek" id="codeboek" role="table">
+      <caption>Hoe donkerder het vakje, hoe meer ochtendhumeur dat antwoord betekent.</caption>
+      <thead role="rowgroup"><tr role="row">
+        <th scope="col" class="nr" role="columnheader">nr.</th>
+        <th scope="col" class="naam" role="columnheader">naam</th>
+        <th scope="col" class="stel" role="columnheader">stelling</th>
+        <th scope="col" class="vijf" role="columnheader">een 5 betekent</th>
+      </tr></thead>
+      <tbody role="rowgroup"></tbody>
+    </table>
 
-    <div class="schaal">
-      <p class="stelling"><b>fluiten</b> <span>“Ik spring fluitend uit bed.” <span class="omlabel" aria-hidden="true">scores omgedraaid: 6 − score</span></span></p>
-      <ol class="vakjes" id="schaalTegen" aria-label="Antwoorden en scores bij fluiten"></ol>
-      <p class="pijl links"><span>veel ochtendhumeur</span><span class="streep" aria-hidden="true"></span><span>weinig ochtendhumeur</span>
-        <span class="sr">: links in de schaal staat veel ochtendhumeur, rechts weinig.</span></p>
-    </div>
-
-    <p class="tekst" id="stellingNoot">Kijk naar de richting. Bij praten en brommen hoort een hoge score bij veel
-       ochtendhumeur. Bij fluiten is het andersom: daar hoort een hoge score bij wéínig ochtendhumeur.
-       De knop onderaan draait de scores op fluiten om, en weer terug.</p>
+    <p class="tekst" id="stellingNoot">Kijk naar de richting: bij fluiten betekent een 5 juist wéínig ochtendhumeur.
+       De knop onderaan draait de scores op fluiten om met zes min de score, en weer terug.</p>
     <p class="klein"><a href="#waarom" style="color:inherit">Waarom zes min de score?</a></p>
   </section>
 
@@ -261,7 +290,22 @@
     <button id="draai" class="primary">Draai de scores op fluiten om (6 − score)</button>
   </div></div>
 
-  <div class="bordje"><p id="status" aria-live="polite"></p></div>
+  <section id="gegevens">
+    <h2>De gegevens</h2>
+    <p class="tekst">Dit zijn de gegevens: <span id="aantalMensen">acht</span> mensen, <span class="aantalStellingen">drie</span>
+       stellingen, dus <span class="aantalStellingen">drie</span> scores per persoon. Hiermee ga je werken.</p>
+    <table id="tabel">
+      <caption>Eén rij per persoon, één kolom per stelling uit het codeboek. Tik op iemand voor de som.</caption>
+      <thead><tr><th scope="col">wie</th><th scope="col"><span class="nr">1</span> praten</th><th scope="col"><span class="nr">2</span> brommen</th>
+        <th scope="col" id="thFluiten"><span class="nr">3</span> fluiten</th><th scope="col" class="tot">totaal&shy;score</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="tekst">De laatste kolom staat apart: die heeft niemand ingevuld, die reken je uit. De <b>totaalscore</b>
+       is de som van de <span class="aantalStellingen">drie</span> scores; deel je die som door <span class="getalStellingen">3</span>,
+       dan heb je het gemiddelde van die <span class="aantalStellingen">drie</span> scores. Die som en dat gemiddelde
+       hoor je allebei ook wel <b>schaalscore</b> noemen. Hier werken we met de som.</p>
+    <div class="bordje"><p id="status" aria-live="polite"></p></div>
+  </section>
 
   <section id="diagram">
     <h2>Het diagram</h2>
@@ -271,7 +315,7 @@
       <p>Elk poppetje is een persoon. De arm links in beeld is de score op praten, de arm rechts
          <span id="legendaFluiten">de score op fluiten</span>: omlaag is 1, opzij is 3, omhoog is 5. Omhoog is een hoge
          score, geen gejuich.
-         Brommen telt mee in het totaal, maar staat niet in dit plaatje.</p>
+         Brommen telt mee in de totaalscore, maar staat niet in dit plaatje.</p>
     </div>
     <div class="vel">
       <svg id="plot" viewBox="0 0 340 384" role="img" aria-label="Spreidingsdiagram"></svg>
@@ -283,17 +327,12 @@
     </div>
   </section>
 
-  <section id="totalen">
-    <h2>De totalen</h2>
-    <p class="kop" id="totaalKop">Het totaal is de score op praten + de score op brommen + de score op fluiten.</p>
-    <div class="strook" id="strook" role="group" aria-label="Totalen op een lijn van 3 tot 15"></div>
+  <section id="totaalscore">
+    <span id="totalen"></span><!-- het oude adres (#totalen, tot 1-1-2027): een link van elders landt nog hier -->
+    <h2>Totaalscore</h2>
+    <p class="kop" id="totaalKop">De totaalscore is de score op praten + de score op brommen + de score op fluiten.</p>
+    <div class="strook" id="strook" role="group" aria-label="Totaalscores op een lijn van 3 tot en met 15"></div>
     <div class="strookonder" id="strookOnder"></div>
-    <table id="tabel">
-      <caption>De scores per persoon. Tik op een naam voor de som.</caption>
-      <thead><tr><th scope="col">wie</th><th scope="col">score<br>praten</th><th scope="col">score<br>brommen</th>
-        <th scope="col" id="thFluiten">score<br>fluiten</th><th scope="col">totaal</th></tr></thead>
-      <tbody></tbody>
-    </table>
   </section>
 
   <section id="alpha">
@@ -318,8 +357,8 @@
 
   <section id="jij">
     <h2>En jij?</h2>
-    <p class="tekst">Geef zelf een score op de drie stellingen. Dan doe je mee als “Jij”: in het diagram,
-       bij de totalen, in de tabel en in alpha.</p>
+    <p class="tekst">Geef zelf een score op de drie stellingen. Dan doe je mee als “Jij”: in de gegevens,
+       in het diagram, bij de totaalscores en in alpha.</p>
     <p class="klein">1&nbsp;=&nbsp;helemaal mee oneens · 2&nbsp;=&nbsp;mee oneens · 3&nbsp;=&nbsp;niet mee oneens, niet mee eens · 4&nbsp;=&nbsp;mee eens · 5&nbsp;=&nbsp;helemaal mee eens</p>
     <div id="jijKeuze"></div>
     <p class="uit" id="jijUit">Kies op elke stelling een score.</p>
@@ -419,26 +458,56 @@
   }
 
   // =====================================================================
-  //  de Likert-schalen
+  //  het codeboek
   // =====================================================================
-  function bouwSchaal(id,tegen){
-    const ol=document.getElementById(id);
-    LABELS.forEach((lab,k)=>{
-      const score=k+1, tint=tegen ? SOM-score : score;          // tint = ochtendhumeur van dit antwoord
-      const li=document.createElement("li");
-      li.className="vak t"+tint;
-      if(tegen){                                 // na het omdraaien: de oude score klein ervoor, "1 → 5"
-        li.innerHTML='<span class="lab">'+lab+'</span><span class="sc"><span class="voor" data-score="'+score+'">'+score+
-          '</span><span class="na" data-score="'+(SOM-score)+'"><span class="oud">'+score+'<span class="sr"> wordt </span><span aria-hidden="true"> → </span></span>'+
-          (SOM-score)+'</span></span>';
-      } else {
-        li.innerHTML='<span class="lab">'+lab+'</span><span class="sc"><span data-score="'+score+'">'+score+'</span></span>';
-      }
-      ol.appendChild(li);
+  // De drie stellingen, in de volgorde van het codeboek. `tegen`: een hoge score wijst op wéínig
+  // ochtendhumeur. Het codeboek, de kopjes van de gegevens en de vragen van En jij? komen hier vandaan.
+  const STELLINGEN=[
+    {k:"p", naam:"praten",  tekst:"“’s Ochtends moet niemand tegen me praten.”",      tegen:false},
+    {k:"b", naam:"brommen", tekst:"“Vóór tien uur ’s ochtends brom ik alleen maar.”", tegen:false},
+    {k:"f", naam:"fluiten", tekst:"“Ik spring fluitend uit bed.”",                        tegen:true}
+  ];
+  const TELWOORD=["nul","een","twee","drie","vier","vijf","zes","zeven","acht","negen","tien","elf","twaalf"];
+  function telwoord(n){ return TELWOORD[n] || String(n); }
+  function tint(s,score){ return s.tegen ? SOM-score : score; }       // tint = ochtendhumeur van dit antwoord
+  const VIJF_BETEKENT={};                                              // naam -> de cel "een 5 betekent"
+  (function(){
+    const kop=document.querySelector("#codeboek thead tr"), vijfKop=kop.querySelector(".vijf");
+    LABELS.forEach(lab=>{
+      const th=document.createElement("th");
+      th.scope="col"; th.className="ant"; th.setAttribute("role","columnheader"); th.textContent=lab;
+      kop.insertBefore(th,vijfKop);
     });
+    const tb=document.querySelector("#codeboek tbody");
+    STELLINGEN.forEach((s,i)=>{
+      const tr=document.createElement("tr");
+      tr.setAttribute("role","row"); tr.dataset.naam=s.naam;
+      if(s.tegen) tr.id="schaalTegen";
+      tr.innerHTML='<td class="nr" role="cell">'+(i+1)+'</td><th scope="row" class="naam" role="rowheader">'+s.naam+'</th>'+
+        '<td class="stel" role="cell">'+s.tekst+(s.tegen ? '<span class="omlabel">scores omgedraaid: '+SOM+' '+MIN+' score</span>' : '')+'</td>';
+      for(let score=LAAG;score<=HOOG;score++){
+        const td=document.createElement("td");
+        td.className="vak t"+tint(s,score); td.setAttribute("role","cell");
+        td.innerHTML=s.tegen                         // na het omdraaien: de oude score klein ervoor, "1 → 5"
+          ? '<span class="sc"><span class="voor" data-score="'+score+'">'+score+'</span><span class="na" data-score="'+(SOM-score)+
+            '"><span class="oud">'+score+'<span class="sr"> wordt </span><span aria-hidden="true"> → </span></span>'+(SOM-score)+'</span></span>'
+          : '<span class="sc"><span data-score="'+score+'">'+score+'</span></span>';
+        tr.appendChild(td);
+      }
+      const v=document.createElement("td");
+      v.className="vijf"; v.setAttribute("role","cell");
+      v.innerHTML='<span class="mob" aria-hidden="true">een 5 betekent: </span><span class="bet"></span>';
+      tr.appendChild(v); VIJF_BETEKENT[s.naam]=v;
+      tb.appendChild(tr);
+    });
+    document.querySelectorAll(".aantalStellingen").forEach(e=>{ e.textContent=telwoord(STELLINGEN.length); });
+    document.querySelectorAll(".getalStellingen").forEach(e=>{ e.textContent=String(STELLINGEN.length); });
+  })();
+  // Wat een 5 nu betekent: de tint van het vakje waar nu een 5 staat (tint 5 = veel, tint 1 = weinig).
+  function vijfBetekent(s){
+    const score5=(s.tegen && st.om) ? SOM-HOOG : HOOG;                 // het antwoord dat nu een 5 krijgt
+    return tint(s,score5)===HOOG ? "veel ochtendhumeur" : "weinig ochtendhumeur";
   }
-  bouwSchaal("schaalMee",false);
-  bouwSchaal("schaalTegen",true);
 
   // =====================================================================
   //  het poppetje: linkerarm (in beeld) = praten, rechterarm = fluiten
@@ -644,9 +713,8 @@
   // =====================================================================
   //  En jij?
   // =====================================================================
-  const STELLING={p:["praten","“’s Ochtends moet niemand tegen me praten.”"],
-                  b:["brommen","“Vóór tien uur ’s ochtends brom ik alleen maar.”"],
-                  f:["fluiten","“Ik spring fluitend uit bed.”"]};
+  const STELLING={};
+  STELLINGEN.forEach(s=>{ STELLING[s.k]=[s.naam,s.tekst]; });
   (function(){
     const doos=document.getElementById("jijKeuze");
     ["p","b","f"].forEach(k=>{
@@ -731,8 +799,15 @@
       (st.om ? "omgedraaide score fluiten" : "score fluiten")+" van onder naar boven. De poppetjes liggen "+richting+
       ". r = "+kaal(r)+".");
     document.getElementById("stellingNoot").textContent=st.om
-      ? "Nu hoort op alle drie de stellingen een hoge score bij veel ochtendhumeur. De antwoorden staan er nog; alleen de scores op fluiten zijn omgedraaid, met "+SOM+" min de score."
-      : "Kijk naar de richting. Bij praten en brommen hoort een hoge score bij veel ochtendhumeur. Bij fluiten is het andersom: daar hoort een hoge score bij wéínig ochtendhumeur. De knop onderaan draait de scores op fluiten om, en weer terug.";
+      ? "Nu hoort op alle drie de stellingen een hoge score bij veel ochtendhumeur. De antwoorden staan er nog; alleen de scores op fluiten zijn omgedraaid."
+      : "Kijk naar de richting: bij fluiten betekent een 5 juist wéínig ochtendhumeur. De knop onderaan draait de scores op fluiten om met "+telwoord(SOM)+" min de score, en weer terug.";
+    // het codeboek: wat een 5 nu betekent, per stelling
+    for(const s of STELLINGEN){
+      const v=VIJF_BETEKENT[s.naam];
+      v.querySelector(".bet").textContent=vijfBetekent(s);
+      v.classList.toggle("gedraaid",s.tegen && st.om);
+    }
+    document.getElementById("aantalMensen").textContent=telwoord(ps.length);
     document.getElementById("diagramKop").textContent=st.om
       ? "Nu geldt meestal: hoe hoger de praten-arm, hoe hoger de fluiten-arm."
       : "Meestal geldt: hoe hoger de praten-arm, hoe lager de fluiten-arm.";
@@ -757,7 +832,7 @@
       ? " Even sterk als eerst"+(rVoor<0 ? ", alleen het minteken is weg." : ".")
       : "";
 
-    // --- totalen ---
+    // --- totaalscores ---
     for(const m of ps) zorgBlok(m);
     const nu=banen(ps,st.om), ander=banen(ps,!st.om);
     let hoogste=0;
@@ -767,7 +842,7 @@
       const b=BLOKKEN[m.naam], p=nu[m.naam];
       b.style.transform="translate(calc("+r3(p.x)+"px - 50%),"+(-p.baan*BAAN)+"px)";
       b.classList.toggle("gekozen",st.gekozen===m.naam);
-      b.setAttribute("aria-label",m.naam+", totaal "+totaal(m));
+      b.setAttribute("aria-label",m.naam+", totaalscore "+totaal(m));
       b.setAttribute("aria-pressed",st.gekozen===m.naam ? "true" : "false");
       b.dataset.totaal=totaal(m);
       const steel=STELEN[m.naam];                           // van het blokje naar zijn plek op de lijn
@@ -779,15 +854,16 @@
     const nieuw=strook.querySelectorAll(".nieuw");
     if(nieuw.length){ void strook.offsetWidth; setTimeout(()=>nieuw.forEach(b=>b.classList.remove("nieuw")),30); }
     for(const d of ASDELEN){ const x=r3(tx(d.t)); d.s.style.left=(x-0.75)+"px"; d.g.style.left=x+"px"; }
-    strook.setAttribute("aria-label","Totalen op een lijn van "+T_MIN+" tot "+T_MAX+(st.om ? ": links weinig, rechts veel ochtendhumeur." : "."));
+    strook.setAttribute("aria-label","Totaalscores op een lijn van "+T_MIN+" tot en met "+T_MAX+(st.om ? ": links weinig, rechts veel ochtendhumeur." : "."));
     document.getElementById("totaalKop").textContent=st.om
-      ? "Het totaal is de score op praten + de score op brommen + de omgedraaide score op fluiten."
-      : "Het totaal is de score op praten + de score op brommen + de score op fluiten.";
+      ? "De totaalscore is de score op praten + de score op brommen + de omgedraaide score op fluiten."
+      : "De totaalscore is de score op praten + de score op brommen + de score op fluiten.";
     document.getElementById("strookOnder").innerHTML=st.om
       ? '<span>← weinig ochtendhumeur</span><span>veel ochtendhumeur →</span>'
-      : '<span class="midden">Hoog of laag zegt hier nog niets: iemand met veel ochtendhumeur en iemand met weinig kunnen op hetzelfde totaal uitkomen.</span>';
+      : '<span class="midden">Hoog of laag zegt hier nog niets: iemand met veel ochtendhumeur en iemand met weinig kunnen op dezelfde totaalscore uitkomen.</span>';
 
-    document.getElementById("thFluiten").innerHTML=st.om ? "score<br>fluiten,<br>omgedraaid" : "score<br>fluiten";
+    const nrF=STELLINGEN.findIndex(s=>s.k==="f")+1;
+    document.getElementById("thFluiten").innerHTML='<span class="nr">'+nrF+'</span> fluiten'+(st.om ? ",<br>omgedraaid" : "");
     for(const m of ps){
       const tr=zorgRij(m);
       tr.querySelector(".p").textContent=m.p;
@@ -831,10 +907,10 @@
       const A=paar.a, B=paar.b, spiegel=(A.p+B.p===SOM && A.b+B.b===SOM && A.f+B.f===SOM);
       s=st.om
         ? "Met de omgedraaide scores op fluiten heeft "+A.naam+" "+totaal(A,true)+" en "+B.naam+" "+totaal(B,true)+
-          ". Nu betekent een hoog totaal veel ochtendhumeur, en een laag totaal weinig."
-        : A.naam+" en "+B.naam+" hebben allebei "+totaal(A,false)+" als totaal. "+A.naam+" geeft "+A.p+" op praten, "+A.b+
+          ". Nu betekent een hoge totaalscore veel ochtendhumeur, en een lage weinig."
+        : A.naam+" en "+B.naam+" hebben allebei "+totaal(A,false)+" als totaalscore. "+A.naam+" geeft "+A.p+" op praten, "+A.b+
           " op brommen en "+A.f+" op fluiten; "+B.naam+" geeft "+B.p+", "+B.b+" en "+B.f+". "+
-          (spiegel ? "Ze antwoorden precies andersom" : "Ze antwoorden heel anders")+", en toch is hun totaal gelijk.";
+          (spiegel ? "Ze antwoorden precies andersom" : "Ze antwoorden heel anders")+", en toch is hun totaalscore gelijk.";
     }
     const g=ps.find(m=>m.naam===st.gekozen);
     if(g) s+=" "+somTekst(g)+".";
@@ -867,11 +943,26 @@
     }
   }
 
+  // ---- de kopregel van het codeboek blijft op een telefoon net onder het menu staan: geef hem die hoogte ----
+  function zetMenuhoogte(){ document.documentElement.style.setProperty("--menuhoogte",document.querySelector("nav.menu").offsetHeight+"px"); }
+  zetMenuhoogte(); window.addEventListener("resize",zetMenuhoogte);
+
   // ---- de menubalk zegt waar je bent ----
   if("IntersectionObserver" in window){
     const links={}; document.querySelectorAll("nav.menu a").forEach(a=>{ links[a.getAttribute("href").slice(1)]=a; });
+    // Op een telefoon past het menu niet op één regel en schuift het opzij: haal het onderdeel
+    // waar je bent dan in beeld.
+    const rij=document.querySelector("nav.menu .rij");
+    function inBeeld(a){
+      const d=a.getBoundingClientRect(), b=rij.getBoundingClientRect();
+      if(d.left<b.left) rij.scrollLeft-=b.left-d.left+12;
+      else if(d.right>b.right) rij.scrollLeft+=d.right-b.right+12;
+    }
     const io=new IntersectionObserver(ents=>{
-      ents.forEach(e=>{ if(e.isIntersecting){ for(const k in links) links[k].classList.toggle("hier",k===e.target.id); } });
+      ents.forEach(e=>{ if(e.isIntersecting){
+        for(const k in links) links[k].classList.toggle("hier",k===e.target.id);
+        if(links[e.target.id]) inBeeld(links[e.target.id]);
+      } });
     },{rootMargin:"-45% 0px -50% 0px"});
     Object.keys(links).forEach(id=>{ const s=document.getElementById(id); if(s) io.observe(s); });
   }
