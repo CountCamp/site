@@ -427,6 +427,261 @@ hr {
   .verderwil { margin-left: 0; margin-right: 0; padding-left: 1em; padding-right: 1em; }
 }
 
+/* ============================================================
+   G. DE TELEFOON  (spoor telefoon_lab, 1-1-2027; ronde 2 op 2-1-2027)
+   Drie lagen, van breed naar smal: de leeskolom (860 px), het gedeelde
+   telefoonblok (768 px), en wat alleen GGZ-VS nodig heeft (768 en 600 px).
+
+   ALLES HIERONDER GELDT ALLEEN OP EEN SCHERM (`screen`). Een A4 is bij het
+   afdrukken zo'n 718 px breed, dus zonder `screen` gold dit ook op papier --
+   en daar werd een brede tabel een scrollvak dat niet kan scrollen: op de
+   effectmatenkaart vielen 2 van de 3 tabellen rechts af ("Uit d", "32 proc").
+   Dat was ronde 1. Op papier is deze bladzij nu weer precies die van vóór de
+   telefoonreparatie (nagemeten met een pdf, ronde 2).
+   ============================================================ */
+
+/* De leeskolom past in het scherm, ook naast een brede tabel. Met margin auto
+   links en rechts (regel 67-68) rekt de kolom niet mee met het scherm maar
+   krijgt hij de breedte van zijn breedste inhoud: op 375 px werd de
+   effectmatenkaart 699 px breed en liep op elf bladzijden elke regel rechts van
+   het scherm af (sitedoorlichting 1-1-2027, punt 1). Zonder de automatische
+   marges, en met min-width 0, is de kolom zo breed als zijn plek in het raster;
+   dat deden de broertjes al sinds 28-11-2026 (broertjes/_huisstijl/werkboek.css,
+   blok "De telefoon"). !important zoals daar: Quarto's eigen kolomregels wegen
+   zwaarder. Dit staat niet in het gedeelde blok hieronder, want de andere boeken
+   zetten hun kolom niet op margin auto. */
+@media screen and (max-width: 860px) {
+  main.content,
+  #quarto-document-content {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    min-width: 0 !important;
+  }
+}
+
+/* === telefoon: begin ===================================================
+   DE BRON van dit blok is _tools/telefoonblok.css in het lab. Het staat
+   woordelijk gelijk in de countcamp.css van OZP 1 (die TS, ECO, IMS en OZP 2
+   ook lezen), MVDA en Psychometrie, en in de huisstijl van de broertjes
+   (_huisstijl/werkboek.css, en via uitrol.sh in r/, jasp/ en spss/).
+   Wijzig het ALLEEN in de bron en trek het door met
+       python3 _tools/telefoon_uitrollen.py
+   (--controleer vergelijkt alleen; de oefenboekenpoort en de render van
+   OZP 1 draaien dat, en zakken als een kopie afwijkt).
+
+   WAT HET DOET. Op een telefoon scrolde een bladzij zijwaarts door één ding:
+   een tabel, een formule of een stukje code dat breder was dan het scherm
+   (sitedoorlichting 1-1-2027, punt 5: 118 bladzijden, 48x een tabel, 45x een
+   formule, 13x code). Dan schuift de hele bladzij onder je duim heen en weer.
+   Hieronder krijgt zo'n ding zijn eigen vak, en scrolt alleen dat vak.
+   Alleen op een scherm smaller dan 768 px; bij afdrukken niet (een A4 is
+   ook smaller dan 768 px, en een scrollvak op papier knipt de tabel af).
+   Vanaf 768 px verandert er niets: nagemeten met byte-gelijke afdrukken op
+   1280 px (spoor telefoon_breed, 1-1-2027).
+
+   1. DE LEESKOLOM EN HET KADERLIJF mogen smaller zijn dan hun breedste kind.
+      Quarto's raster en een kader (een flex-onderdeel) willen anders minstens
+      zo breed zijn als het breedste dat erin staat.
+   2. EEN TABEL scrolt in zijn eigen vak. Daarvoor moet hij een blok worden
+      (een tabel zelf kan niet scrollen), met het vak als grens (max-width).
+      Maar dan legt de browser om de rijen een onzichtbare binnentabel die zo
+      smal is als zijn inhoud: een tabel die Bootstrap (.table) op de volle
+      kolombreedte zette, kromp mee. Gemeten op 360 px: 108 van 401 tabellen
+      die al pasten, zoals die van OZP 1 week 3 (321 -> 164 px).
+      Vandaar bij .table een leeg bijschrift (::after, een table-caption) zo
+      breed als het vak (100cqw, met de tabel als meetlat: container-type).
+      Een tabel is nooit smaller dan zijn bijschrift, dus een tabel die past
+      vult de kolom zoals eerst, en een te brede scrolt. De onderrand van het
+      blok vervalt: als tabel viel hij samen met de rand onder de laatste rij,
+      als blok komt hij eronder en wordt de lijn dubbel (en de tabel 2 px
+      hoger). Een tabel zonder .table was al zo breed als zijn inhoud en
+      krijgt alleen width: max-content.
+      MET EEN BIJSCHRIFT (311 van de 948 tabellen, gemeten 1-1-2027) komt de
+      bovenrand van het blok boven het bijschrift te staan in plaats van
+      eronder. Die vervalt dus ook, en de eerste rij krijgt 1 px bovenrand,
+      met zo weinig voorrang (:where) dat een boek met een eigen rand wint:
+      TS en ECO zetten daar 2 px donker, MVDA en de broertjes niets (daar was
+      de tabelrand de lijn onder het bijschrift). En het bijschrift wordt een
+      gewoon blok dat blijft staan als je de tabel opzij schuift: als deel
+      van een scrollende tabel stond het gecentreerd over de volle breedte,
+      en werd de zin aan de rand van het vak afgeknipt.
+      De kanstabellen (.kanstabel) en kleurtabellen (.kt-tabel) van TS hebben
+      al een eigen schuifdoos, en een gt-tabel zit al in een scrollend
+      omhulsel: die blijven erbuiten.
+   3. EEN FORMULE scrolt in zichzelf: een losse formuleregel, en ook een
+      formule in de lopende tekst (die van MathML kan dat in Chrome zonder
+      haar van haar basislijn te halen; gemeten op MVDA-EN week 4: 0 van
+      1169 formules verschoven). Een scrollvak knipt af wat buiten zijn doos
+      valt, en de punt van een wortelteken valt daar bij een formule in de
+      tekst net buiten (OZP 1 week 5), een streep bovenaan bij een losse
+      formuleregel (TS-EN, tabel A). Vandaar de binnenruimte met even veel
+      negatieve marge: de doos wordt groter, de opmaak blijft gelijk. Opzij
+      alleen bij een formule in de tekst; een losse regel staat gecentreerd,
+      en een negatieve zijmarge zou hem verschuiven. Met box-sizing:
+      content-box, want Bootstrap zet alles op border-box, en dan ging de
+      binnenruimte van de formule zelf af: een E in een vet kopje
+      (MVDA-EN week 4) werd een scrollvak van 9 px voor een letter van 14. MathJax krijgt het niet:
+      die geeft een losse formule zelf al 1em marge.
+      Niet `display: inline-block`: dat haalde op MVDA-EN week 4 561 van de
+      1169 formules in de tekst tot 4 px van hun plek.
+      De broertjes zetten hun formules met MathJax (mjx-container).
+   4. INLINE CODE mag afbreken, als hij anders niet past. Niet als
+      inline-block: dat maakte een regel met code 3,4 px hoger, ook waar de
+      code gewoon paste (JASP-installatie: 6 van 39 alinea's).
+   5. EEN LANG WOORD IN EEN KOP breekt pas als het zelf niet op een regel past
+      (overflow-wrap: break-word verandert niets aan een kop die past).
+   6. ER IS MEER. Een vak dat zijwaarts kan, vervaagt aan de kant waar nog iets
+      zit: rechts aan het begin, links aan het eind, allebei ertussenin. De
+      vervaging hangt aan de scrollstand van het vak zelf; past het vak, dan
+      is er geen scrollstand en verandert er niets. Browsers die dat nog niet
+      kennen (Firefox, op 1-1-2027), zien een tabel die aan de rand stopt.
+      Met het toetsenbord: Chrome en Firefox maken een scrollvak zelf
+      bereikbaar met Tab, en dan schuiven de pijltjes. Safari doet dat niet.
+   ===================================================================== */
+@media screen and (max-width: 767.98px) {
+  main.content,
+  #quarto-document-content,
+  .callout-body-container,
+  .callout-body,
+  .callout-collapse {
+    min-width: 0;
+  }
+  main table:not(.kanstabel):not(.kt-tabel):not(.gt_table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  main table:not(.table):not(.kanstabel):not(.kt-tabel):not(.gt_table) {
+    width: max-content;
+  }
+  main table.table:not(.kanstabel):not(.kt-tabel):not(.gt_table) {
+    container-type: inline-size;
+    border-bottom-width: 0;
+  }
+  main table.table:not(.kanstabel):not(.kt-tabel):not(.gt_table)::after {
+    content: "";
+    display: table-caption;
+    caption-side: bottom;
+    width: 100cqw;
+    height: 0;
+  }
+  main table.table:not(.kanstabel):not(.kt-tabel):not(.gt_table):has(> caption) {
+    border-top-width: 0;
+  }
+  main table.table:not(.kanstabel):not(.kt-tabel):not(.gt_table) > caption {
+    display: block;
+    position: sticky;
+    left: 0;
+  }
+  :where(main table.table:not(.kanstabel):not(.kt-tabel):not(.gt_table):has(> caption) > thead > tr:first-child) > th,
+  :where(main table.table:not(.kanstabel):not(.kt-tabel):not(.gt_table):has(> caption) > thead > tr:first-child) > td,
+  :where(main table.table:not(.kanstabel):not(.kt-tabel):not(.gt_table):has(> caption):not(:has(> thead)) > tbody:first-of-type > tr:first-child) > th,
+  :where(main table.table:not(.kanstabel):not(.kt-tabel):not(.gt_table):has(> caption):not(:has(> thead)) > tbody:first-of-type > tr:first-child) > td {
+    border-top-width: 1px;
+  }
+  main math:not([display="block"]):not(td math):not(th math):not(mjx-assistive-mml math) {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    box-sizing: content-box;
+    padding: 0.3em 0.15em;
+    margin: -0.3em -0.15em;
+  }
+  main math[display="block"]:not(td math):not(th math):not(mjx-assistive-mml math) {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.3em;
+    margin-block: -0.3em;
+  }
+  main mjx-container[display="true"] {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  main :not(pre) > code:not(td code):not(th code) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  main h1,
+  main h2,
+  main h3,
+  main h4 {
+    overflow-wrap: break-word;
+  }
+  @supports (animation-timeline: scroll()) {
+    main table:not(.kanstabel):not(.kt-tabel):not(.gt_table),
+    main math:not(td math):not(th math):not(mjx-assistive-mml math),
+    main mjx-container[display="true"] {
+      animation: telefoon-meer linear both;
+      animation-timeline: scroll(self inline);
+    }
+  }
+}
+@keyframes telefoon-meer {
+  0% {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.5em), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 1.5em), transparent);
+  }
+  1%, 99% {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 1.5em, #000 calc(100% - 1.5em), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 1.5em, #000 calc(100% - 1.5em), transparent);
+  }
+  100% {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 1.5em);
+    mask-image: linear-gradient(to right, transparent, #000 1.5em);
+  }
+}
+/* === telefoon: eind ==================================================== */
+
+/* GGZ-VS tekent de lijn onder een tabel op de tabel zelf (Quarto's .table, 1 px;
+   de cellen in tbody hebben geen rand, regel 168). Het gedeelde blok hierboven
+   haalt die onderrand weg, omdat de andere boeken een lijn onder elke cel hebben
+   en die als blok dubbel zou worden. Hier is het de enige lijn: zonder deze regel
+   had een GGZ-VS-tabel op een telefoon geen onderlijn meer. Geen tabel in GGZ-VS
+   heeft een bijschrift (gemeten 2-1-2027: 0 van 24), dus de regels van het blok
+   voor een tabel met bijschrift doen hier niets.
+   Staat ná het blok en met dezelfde selector, zodat hij het wint. */
+@media screen and (max-width: 767.98px) {
+  main table.table:not(.kanstabel):not(.kt-tabel):not(.gt_table) {
+    border-bottom-width: 1px;
+  }
+}
+
+/* De telefoon, smal: de binnenruimte van het vel (3.4em, regel 66) kostte op
+   375 px 58 px aan elke kant, zodat er van een kolom van 324 px 208 px overbleef
+   voor tekst. Zelfde grens en maat als de broertjes (600 px, 1em).
+
+   DE VORIGE/VOLGENDE-KNOP. Quarto zet de twee knoppen naast elkaar en laat geen
+   woord breken. Passen de twee langste woorden niet naast elkaar, dan schuift de
+   bladzij opzij: op 360 px *standaardafwijking* naast *normaalverdeling*
+   (mediaan en kwartielen, 377 px). Ronde 1 liet daarom elk woord in de knop
+   breken (overflow-wrap: anywhere), en dan breekt ook een kort woord dat best
+   had gepast, omdat de knoppen krimpen naar verhouding van hun hele titel:
+   *Mediatie* in een vak van 52 px terwijl de buurknop ruimte over had (12 van de
+   26 bladzijden op 360 px). Nu breekt geen woord meer: past de rij niet op één
+   regel, dan gaat de volgende-knop eronder staan, rechts (margin-left: auto zet
+   hem daar als hij alleen op zijn regel staat; naast de vorige doet het niets). */
+@media screen and (max-width: 600px) {
+  main.content,
+  #quarto-document-content {
+    padding-left: 1em !important;
+    padding-right: 1em !important;
+  }
+  .page-navigation {
+    flex-wrap: wrap;
+  }
+  .nav-page-next {
+    margin-left: auto;
+  }
+  /* De downloadknop van mediatie noemt een bestandsnaam zonder spatie
+     (nazorg_therapietrouw_terugval.csv), 369 px op een scherm van 360. */
+  .data-download {
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+}
+
 /* JASP-output-screenshots (later, in één ronde) — zachte kaderlijn */
 img[src*="/pics/"], img[src*="screenshot"] {
   border: 1px solid #c5c8d4;
