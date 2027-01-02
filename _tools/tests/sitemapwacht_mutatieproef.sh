@@ -103,6 +103,31 @@ mutatie "robots.txt op de echte site niet gekeurd" \
   "        if r_ != R.SITE_URL + '/sitemap.xml':" "        if False:"
 mutatie "relatieve canonical in een proefdruk toegestaan" \
   "                    if not href.startswith(R.SITE_URL + '/'):" "                    if False:"
+# het deelplaatje
+mutatie "ziet geen ontbrekend og:image" \
+  "        fout('geen deelplaatje (og:image)', rel)
+        return None" \
+  "        return None"
+mutatie "ziet geen dubbel og:image" "    if len(og) > 1:" "    if len(og) > 2:"
+mutatie "keurt de taal van het plaatje niet" "    if og[0] != verwacht:" "    if False:"
+mutatie "kijkt niet of het plaatje in de site staat" \
+  "            bestanden[verwacht] = (None, 0, '%s' % e)" \
+  "            bestanden[verwacht] = ((1200, 630), 0, None)"
+mutatie "keurt de grootte van het plaatje niet" "    if grootte > D.GRENS_BYTES:" "    if False:"
+mutatie "keurt breedte en hoogte niet" \
+  "    if (een.get('og:image:width'), een.get('og:image:height')) != (str(maat[0]), str(maat[1])):" \
+  "    if False:"
+mutatie "keurt het type niet" "    if een.get('og:image:type') != 'image/png':" "    if False:"
+mutatie "keurt de alt-tekst niet" "    if not (een.get('og:image:alt') or '').strip():" "    if False:"
+mutatie "keurt de kaartsoort niet" "    if een.get('twitter:card') != 'summary_large_image':" "    if False:"
+mutatie "keurt twitter:image niet" "    if een.get('twitter:image') != og[0]:" "    if False:"
+mutatie "telt een og:image in <body> mee als in <head>" \
+  "                if self.in_head:
+                    self.deel_kop" \
+  "                if True:
+                    self.deel_kop"
+mutatie "relatief og:image in een proefdruk toegestaan" \
+  "                    if not src.startswith(R.SITE_URL + '/'):" "                    if False:"
 mutatie "blind is groen" \
   "              'nooit goed.' % site)
         return 3" \

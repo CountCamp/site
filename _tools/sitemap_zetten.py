@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """sitemap_zetten.py — na elke bouw: een sitemap met élke echte bladzij, en in
-elke echte bladzij één canonical naar haar eigen adres.
+elke echte bladzij één canonical naar haar eigen adres, en het deelplaatje.
 
 Draait vanzelf. `_quarto.yml` noemt dit script onder `project: post-render`, dus
 het loopt mee met elke `quarto render`. Los draaien kan ook:
@@ -38,6 +38,33 @@ Wat het doet
          op stap 5 (gevonden 24-11-2026, vóór het in gebruik was).
          Een Engelse proefdruk (`--profile en,spook`) doet niets.
 
+Het deelplaatje
+---------------
+In dezelfde ronde, en om dezelfde reden als de canonical, krijgt elke echte
+bladzij het plaatje dat WhatsApp en Facebook boven een gedeelde link zetten:
+`og:image` met type, breedte, hoogte en alt-tekst, en de grote kaart voor X
+(`twitter:card` = `summary_large_image`, plus `twitter:image`). Een Nederlandse
+bladzij krijgt het Nederlandse plaatje, een Engelse het Engelse; welke taal een
+bladzij heeft, zegt haar <html lang>. Welk plaatje, welk adres en welke regels:
+_tools/deelplaatjeregel.py. Breedte en hoogte MEET deze stap in het bestand in
+de repo; ze staan nergens overgetikt.
+  echt   Elke echte bladzij. Het plaatje moet in de repo staan, een png zijn,
+         onder de grens van deelplaatjeregel.py blijven, een alt-tekst hebben,
+         én in de uitvoermap staan zoals in de repo (anders wijst og:image naar
+         een bestand dat niet live komt; het staat in `resources` van
+         _quarto-nl.yml). Zo niet: weigeren.
+  en     Hetzelfde, behalve de uitvoermap: de Engelse ronde bouwt naar _site_en/
+         en neemt daar alleen en/ uit mee; het plaatje komt uit de Nederlandse
+         bouw. Net als bij de canonical: wat de Engelse ronde zet, vindt de
+         Nederlandse bouw goed, dus en_bouw.py gelijk zakt er niet op.
+  spook  Niets. Het spookprofiel zet open-graph en twitter-card uit
+         (_quarto-spook.yml), en een proefdruk heeft geen eigen adres om naar
+         te wijzen.
+Een bladzij die al een ANDER og:image draagt (een bron die zelf een plaatje
+meebrengt, of `open-graph: image:` in een .qmd): weigeren, zoals bij een
+canonical naar een andere bladzij. Dan zegt een bron iets wat de site niet
+besloot, en twee bronnen van plaatjes lopen uiteen zonder dat iemand het ziet.
+
 De canonical is ook de GoatCounter-reparatie
 --------------------------------------------
 Ben, 14-11-2026: GoatCounter moet `…/index.html` tellen als `…/`. Dat doet
@@ -67,7 +94,10 @@ Weigeren (afloop 1)
     canoniek_anders.tsv -- dan zegt een bron iets wat de site niet besloot;
   * een regel in canoniek_anders.tsv wijst naar iets dat geen echte bladzij is,
     of naar een bladzij die zelf een kopie is (een ketting);
-  * een echte bladzij zonder <head> ... </head>.
+  * een echte bladzij zonder <head> ... </head>;
+  * een bladzij met een og:image die niet van deelplaatjeregel.py komt, of een
+    deelplaatje dat ontbreekt, geen png is, te groot is, geen alt-tekst heeft,
+    of (echt) niet in de uitvoermap staat zoals in de repo.
 Niets gezien (afloop 3): nul .html in de uitvoermap.
 
 Wat het NIET doet: `lastmod`. Quarto zette de wijzigingstijd van het bestand,
@@ -97,6 +127,7 @@ sys.path.insert(0, HIER)
 from tellerregel import kopplek, soort  # noqa: E402
 from teller_zetten import profiel_uit_omgeving  # noqa: E402
 import sitemapregel as R  # noqa: E402
+import deelplaatjeregel as D  # noqa: E402
 
 REPO = os.path.dirname(HIER)
 TOON = 8
@@ -107,6 +138,47 @@ def taal_uit_omgeving() -> str:
     voor wat Quarto in QUARTO_PROFILE zet)."""
     profielen = [p.strip() for p in os.environ.get('QUARTO_PROFILE', '').split(',') if p.strip()]
     return 'en' if 'en' in profielen else 'nl'
+
+
+def deelplaatjes(site: str, engels: bool) -> tuple[dict[str, str], list[str]]:
+    """Per taal het blok met plaatjesregels, en wat er niet klopt. Het plaatje
+    wordt gemeten in de repo; in de Nederlandse bouw moet het ook in de
+    uitvoermap staan, byte voor byte gelijk (zie de kop)."""
+    blokken: dict[str, str] = {}
+    weiger: list[str] = []
+    for taal in D.TALEN:
+        rel = D.pad(taal)
+        bron = os.path.join(REPO, rel)
+        try:
+            alt = D.alt(taal, REPO)
+        except (KeyError, ValueError) as e:
+            weiger.append('deelplaatje %s: geen alt-tekst (%s)' % (rel, e))
+            alt = ''
+        if not os.path.isfile(bron):
+            weiger.append('deelplaatje %s staat niet in de repo (deelplaatjeregel.KEUZE = %r)'
+                          % (rel, D.KEUZE))
+            continue
+        try:
+            breed, hoog = D.png_maat(bron)
+        except ValueError as e:
+            weiger.append('deelplaatje: %s' % e)
+            continue
+        grootte = os.path.getsize(bron)
+        if grootte > D.GRENS_BYTES:
+            weiger.append('deelplaatje %s is %d bytes, boven de grens van %d'
+                          % (rel, grootte, D.GRENS_BYTES))
+        if not engels:
+            uit = os.path.join(site, rel)
+            if not os.path.isfile(uit):
+                weiger.append('deelplaatje %s staat niet in de uitvoermap -- staat het in '
+                              '`resources` van _quarto-nl.yml?' % rel)
+            else:
+                with open(bron, 'rb') as a, open(uit, 'rb') as b:
+                    if a.read() != b.read():
+                        weiger.append('deelplaatje %s in de uitvoermap is niet het bestand '
+                                      'uit de repo' % rel)
+        blokken[taal] = D.blok(taal, breed, hoog, alt)
+    return blokken, weiger
 
 
 def sitemap_xml(adressen: list[str]) -> str:
@@ -224,7 +296,12 @@ def main() -> int:
         elif doel in anders:
             weiger.append('%s wijst naar %s, en die is zelf een kopie (ketting)' % (kopie, doel))
 
+    blokken, weiger_plaatje = deelplaatjes(site, engels)
+    weiger += weiger_plaatje
+
     nieuw: dict[str, str] = {}
+    n_canon = 0
+    plaatje = {'gezet': 0, 'al_goed': 0, 'nl': 0, 'en': 0}
     for rel, tekst in bladen.items():
         doel = R.adres(anders.get(rel, rel))
         bestaand = R.canonicals(tekst)
@@ -237,14 +314,33 @@ def main() -> int:
                           'zo in de bron, zet de bladzij dan in canoniek_anders.tsv of haal '
                           'het uit de bron.' % (rel, vreemd[0], doel))
             continue
-        if bestaand == [doel]:
-            continue
-        kaal = R.zonder_canonicals(tekst)
-        plek = kopplek(kaal)
-        if plek is None:
-            weiger.append('%s heeft geen <head> ... </head>; daar kan geen canonical in' % rel)
-            continue
-        nieuw[rel] = kaal[:plek] + R.canonical_regel(doel) + kaal[plek:]
+        t = tekst
+        if bestaand != [doel]:
+            kaal = R.zonder_canonicals(tekst)
+            plek = kopplek(kaal)
+            if plek is None:
+                weiger.append('%s heeft geen <head> ... </head>; daar kan geen canonical in' % rel)
+                continue
+            t = kaal[:plek] + R.canonical_regel(doel) + kaal[plek:]
+            n_canon += 1
+        # Het deelplaatje, na de canonical: kopplek geeft dezelfde plek, dus het
+        # blok komt vóór de canonical, en een tweede ronde vindt alles goed.
+        taal = D.taal(t, rel)
+        if taal in blokken:
+            t, uitslag = D.met_plaatje(t, kopplek, blokken[taal])
+            if uitslag == 'vreemd':
+                weiger.append('%s draagt al een og:image naar %s; het deelplaatje komt uit '
+                              'deelplaatjeregel.py en nergens anders. Haal het uit de bron '
+                              '(of uit `open-graph: image:`).'
+                              % (rel, next(p for p in D.plaatjes(t) if p not in D.eigen_adressen())))
+                continue
+            if uitslag == 'geen_head':
+                weiger.append('%s heeft geen <head> ... </head>; daar kan geen deelplaatje in' % rel)
+                continue
+            plaatje[uitslag] += 1
+            plaatje[taal] += 1
+        if t != tekst:
+            nieuw[rel] = t
 
     if weiger:
         print('sitemap_zetten: WEIGER -- %d probleem/problemen; er is niets geschreven:'
@@ -258,12 +354,16 @@ def main() -> int:
     for rel, tekst in nieuw.items():
         schrijf(os.path.join(site, rel), tekst)
 
+    print('sitemap_zetten: deelplaatje %r gezet in %d bladzijden, %d hadden het al goed '
+          '(%d Nederlands: %s, %d Engels: %s)' % (
+              D.KEUZE, plaatje['gezet'], plaatje['al_goed'], plaatje['nl'], D.adres('nl'),
+              plaatje['en'], D.adres('en')))
     if engels:
         print('sitemap_zetten (Engelse ronde): %d html in %s -- canonical gezet in %d van de '
               '%d echte bladzijden, %d hadden hem al goed. Geen sitemap: die schrijft de '
               'Nederlandse bouw voor de hele site, en/ incluis.' % (
-                  gezien, os.path.relpath(site, REPO), len(nieuw), len(bladen),
-                  len(bladen) - len(nieuw)))
+                  gezien, os.path.relpath(site, REPO), n_canon, len(bladen),
+                  len(bladen) - n_canon))
         return 0
 
     adressen = sorted(R.adres(rel) for rel in bladen if rel not in anders)
@@ -283,7 +383,7 @@ def main() -> int:
               soorten['fragment'], soorten['noindex'], soorten['404'], len(anders)))
     print('sitemap_zetten: sitemap.xml %s met %d adressen; canonical gezet in %d bladzijden, '
           '%d hadden hem al goed' % ('geschreven' if oud != xml else 'ongewijzigd',
-                                     len(adressen), len(nieuw), len(bladen) - len(nieuw)))
+                                     len(adressen), n_canon, len(bladen) - n_canon))
     print('sitemap_zetten: per afdeling: %s' % ', '.join(
         '%s %d' % (k, per[k]) for k in sorted(per)))
     return 0

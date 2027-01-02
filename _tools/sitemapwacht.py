@@ -25,12 +25,23 @@ Wat er geëist wordt
                   een hreflang naar een adres dat niet het echte is.
     robots.txt    als hij een Sitemap-regel heeft, wijst die naar
                   https://countcamp.org/sitemap.xml (Quarto schrijft hem zo).
+    deelplaatje   elke echte bladzij draagt in
+                  <head> precies één og:image, naar het plaatje van haar taal
+                  (<html lang>; zonder lang: en/ is Engels) zoals
+                  deelplaatjeregel.py het noemt. Dat bestand staat in de
+                  gebouwde site, is een png onder de grens, en is precies zo
+                  breed en hoog als og:image:width en :height zeggen (gemeten in
+                  het bestand). Verder: og:image:type image/png, een alt-tekst,
+                  twitter:card summary_large_image (één keer), twitter:image
+                  gelijk aan og:image.
   --spook
     Een proefdruk heeft geen sitemap.xml, en geen robots.txt die naar een
     sitemap wijst (Quarto schrijft er ook bij een lege site-url een, naar
     /sitemap.xml -- gemeten 24-11-2026). En geen enkele canonical is relatief
     of wijst buiten https://countcamp.org: dan zou de proefdruk zichzelf als het
-    echte adres opgeven.
+    echte adres opgeven. Voor een og:image geldt hetzelfde: een proefdruk krijgt
+    er geen bij, en wat een bron meebrengt (en/ uit de Engelse ronde) moet een
+    volledig adres op https://countcamp.org zijn.
 
 Een doorstuurder en een fragment worden verder niet gekeurd, maar wel geteld en
 genoemd: een uitsluiting die je niet ziet, is een gat.
@@ -63,6 +74,7 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
 from tellerregel import soort  # noqa: E402
 import sitemapregel as R  # noqa: E402
+import deelplaatjeregel as D  # noqa: E402
 
 REPO = os.path.dirname(HIER)
 NS = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
@@ -72,20 +84,27 @@ MAX_BYTES = 50 * 1024 * 1024    # idem, onuitgepakt
 
 
 class Kop(HTMLParser):
-    """Wat staat er in <head>, en wat erbuiten? Alleen <link> en <meta> tellen."""
+    """Wat staat er in <head>, en wat erbuiten? Alleen <html lang>, <link> en
+    <meta> tellen."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.in_head = False
         self.head_gezien = False
+        self.lang = None
         self.canon_kop: list[str] = []
         self.canon_romp: list[str] = []
         self.hreflang: list[tuple[str, str]] = []
         self.noindex = False
+        # og:image, og:image:width, twitter:card ... -> elke waarde, in volgorde
+        self.deel_kop: dict[str, list[str]] = {}
+        self.deel_romp: list[str] = []
 
     def handle_starttag(self, tag, attrs):
         a = {k.lower(): (v or '') for k, v in attrs}
-        if tag == 'head':
+        if tag == 'html' and self.lang is None:
+            self.lang = a.get('lang', '')
+        elif tag == 'head':
             self.in_head = True
             self.head_gezien = True
         elif tag == 'body':
@@ -100,6 +119,12 @@ class Kop(HTMLParser):
             if a.get('name', '').lower() in ('robots', 'googlebot') \
                     and 'noindex' in a.get('content', '').lower():
                 self.noindex = True
+            sleutel = (a.get('property') or a.get('name') or '').lower()
+            if sleutel.startswith(('og:image', 'twitter:image', 'twitter:card')):
+                if self.in_head:
+                    self.deel_kop.setdefault(sleutel, []).append(a.get('content', ''))
+                else:
+                    self.deel_romp.append(sleutel)
 
     handle_startendtag = handle_starttag
 
@@ -137,6 +162,71 @@ def lees_sitemap(pad: str) -> tuple[list[str], list[str]]:
     if len(adressen) > MAX_ADRESSEN:
         fout.append('sitemap.xml heeft %d adressen (grens %d)' % (len(adressen), MAX_ADRESSEN))
     return adressen, fout
+
+
+def keur_deelplaatje(rel: str, k: Kop, site: str, fout, bestanden: dict) -> str | None:
+    """Klopt het deelplaatje van deze bladzij? Geeft de taal als alles klopt,
+    anders None (en de bevindingen via fout). `bestanden` onthoudt per adres wat
+    er in de site staat, zodat elk plaatje één keer gemeten wordt."""
+    # De taal lezen we hier zelf, uit wat de ontleder in <html> zag, en niet met
+    # D.taal: dezelfde afspraak (lang="en…" is Engels; zonder lang telt het pad),
+    # een eigen lezing.
+    lang = (k.lang or '').strip().lower()
+    if lang:
+        taal = 'en' if lang.startswith('en') else 'nl'
+    else:
+        taal = 'en' if rel.startswith('en/') else 'nl'
+    verwacht = D.adres(taal)
+    goed = True
+    if k.deel_romp:
+        fout('deelplaatje buiten <head> (een crawler leest het daar niet)',
+             '%s  [%s]' % (rel, k.deel_romp[0]))
+        goed = False
+    og = k.deel_kop.get('og:image', [])
+    if not og:
+        fout('geen deelplaatje (og:image)', rel)
+        return None
+    if len(og) > 1:
+        fout('meer dan één og:image', '%s  [%dx]' % (rel, len(og)))
+        return None
+    if og[0] != verwacht:
+        fout('deelplaatje in de verkeerde taal of naar het verkeerde adres',
+             '%s  [lang=%r: %s, verwacht %s]' % (rel, k.lang, og[0], verwacht))
+        return None
+    if verwacht not in bestanden:
+        p = os.path.join(site, D.pad(taal))
+        try:
+            maat = D.png_maat(p)
+            bestanden[verwacht] = (maat, os.path.getsize(p), None)
+        except (OSError, ValueError) as e:
+            bestanden[verwacht] = (None, 0, '%s' % e)
+    maat, grootte, kapot = bestanden[verwacht]
+    if kapot:
+        fout('deelplaatje staat niet (als png) in de gebouwde site', '%s  [%s]' % (rel, kapot))
+        return None
+    if grootte > D.GRENS_BYTES:
+        fout('deelplaatje te groot', '%s  [%d bytes, grens %d]' % (rel, grootte, D.GRENS_BYTES))
+        goed = False
+    een = {s: (v[0] if len(v) == 1 else None) for s, v in k.deel_kop.items()}
+    if (een.get('og:image:width'), een.get('og:image:height')) != (str(maat[0]), str(maat[1])):
+        fout('og:image:width/height kloppen niet met het bestand',
+             '%s  [%s×%s, het bestand is %d×%d]' % (rel, een.get('og:image:width'),
+                                                  een.get('og:image:height'), *maat))
+        goed = False
+    if een.get('og:image:type') != 'image/png':
+        fout('og:image:type is niet image/png', '%s  [%s]' % (rel, k.deel_kop.get('og:image:type')))
+        goed = False
+    if not (een.get('og:image:alt') or '').strip():
+        fout('deelplaatje zonder alt-tekst (og:image:alt)', rel)
+        goed = False
+    if een.get('twitter:card') != 'summary_large_image':
+        fout('twitter:card is niet één keer summary_large_image',
+             '%s  [%s]' % (rel, k.deel_kop.get('twitter:card')))
+        goed = False
+    if een.get('twitter:image') != og[0]:
+        fout('twitter:image is niet het deelplaatje', '%s  [%s]' % (rel, k.deel_kop.get('twitter:image')))
+        goed = False
+    return taal if goed else None
 
 
 def oude_adressen() -> set[str]:
@@ -215,6 +305,7 @@ def main() -> int:
         for r_ in robots:
             fout('robots.txt wijst in een proefdruk naar een sitemap', r_)
         alle = 0
+        plaatjes = 0
         for dp, dn, fn in os.walk(site):
             for f in fn:
                 if not f.endswith('.html'):
@@ -228,10 +319,15 @@ def main() -> int:
                     if not href.startswith(R.SITE_URL + '/'):
                         fout('canonical die niet naar countcamp.org wijst',
                              '%s  [%s]' % (rel, href or '(leeg)'))
+                for src in k.deel_kop.get('og:image', []):
+                    plaatjes += 1
+                    if not src.startswith(R.SITE_URL + '/'):
+                        fout('og:image die niet naar countcamp.org wijst',
+                             '%s  [%s]' % (rel, src or '(leeg)'))
         print('\n%d html gezien; %d canonical(s), allemaal uit de bronnen (een proefdruk '
-              'krijgt er geen bij).' % (gezien, alle))
+              'krijgt er geen bij); %d og:image(s), idem.' % (gezien, alle, plaatjes))
         return rapport(fouten, 'In orde: geen sitemap in deze proefdruk, en geen canonical '
-                       'die de proefdruk als het echte adres opgeeft.')
+                       'of og:image die de proefdruk als het echte adres opgeeft.')
 
     # ----------------------------------------------------------------- echt --
     try:
@@ -289,10 +385,16 @@ def main() -> int:
                  '%s wijst naar %s, en dat is geen echte bladzij die naar zichzelf wijst'
                  % (kopie, doel))
 
-    per: dict[str, list[int]] = {}      # afdeling -> [bladzijden, in sitemap, canonical goed]
+    per: dict[str, list[int]] = {}      # afdeling -> [bladzijden, in sitemap, canonical, plaatje]
+    plaatjes_gemeten: dict = {}
+    per_taal = {'nl': 0, 'en': 0}
     for rel, k in sorted(bladen.items()):
-        r = per.setdefault(R.afdeling(rel), [0, 0, 0])
+        r = per.setdefault(R.afdeling(rel), [0, 0, 0, 0])
         r[0] += 1
+        taal = keur_deelplaatje(rel, k, site, fout, plaatjes_gemeten)
+        if taal:
+            r[3] += 1
+            per_taal[taal] += 1
         eigen = R.adres(rel)
         verwacht = R.adres(anders[rel]) if rel in anders else eigen
         staat = unquote(eigen) in in_sitemap
@@ -322,14 +424,20 @@ def main() -> int:
                      '%s  [%s -> %s]' % (rel, taal, href))
 
     print('')
-    print('  %-30s %8s %11s %10s' % ('afdeling', 'bladzij', 'in sitemap', 'canonical'))
-    tot = [0, 0, 0]
+    print('  %-30s %8s %11s %10s %9s' % ('afdeling', 'bladzij', 'in sitemap', 'canonical',
+                                         'plaatje'))
+    tot = [0, 0, 0, 0]
     for k_ in sorted(per):
-        b, s_, c = per[k_]
-        tot = [tot[0] + b, tot[1] + s_, tot[2] + c]
-        vlag = '' if (s_, c) == (b, b) else '   <--'
-        print('  %-30s %8d %11d %10d%s' % (k_, b, s_, c, vlag))
-    print('  %-30s %8d %11d %10d' % ('TOTAAL', *tot))
+        b, s_, c, p_ = per[k_]
+        tot = [tot[0] + b, tot[1] + s_, tot[2] + c, tot[3] + p_]
+        vlag = '' if (s_, c, p_) == (b, b, b) else '   <--'
+        print('  %-30s %8d %11d %10d %9d%s' % (k_, b, s_, c, p_, vlag))
+    print('  %-30s %8d %11d %10d %9d' % ('TOTAAL', *tot))
+    print('\ndeelplaatje %r: %d bladzijden met het Nederlandse (%s), %d met het Engelse (%s).'
+          % (D.KEUZE, per_taal['nl'], D.adres('nl'), per_taal['en'], D.adres('en')))
+    for url, (maat, grootte, kapot) in sorted(plaatjes_gemeten.items()):
+        print('  %s: %s' % (url, kapot or '%d×%d px, %d bytes (grens %d)'
+                            % (maat[0], maat[1], grootte, D.GRENS_BYTES)))
     print('\nsitemap.xml: %d adressen. Niet erin, en ook niet gekeurd op canonical: '
           '%d doorstuurders, %d fragment(en), %d noindex, %d foutbladzij(den) (%s); '
           '%d kopie(ën) uit canoniek_anders.tsv.' % (
@@ -341,8 +449,8 @@ def main() -> int:
     if uitgesloten['noindex']:
         print('noindex: %s' % ', '.join(uitgesloten['noindex'][:TOON]))
     return rapport(fouten, 'In orde: alle %d echte bladzijden staan in de sitemap of wijzen '
-                   'naar hun origineel, en dragen precies één canonical in de vorm …/.'
-                   % tot[0])
+                   'naar hun origineel, dragen precies één canonical in de vorm …/, en '
+                   'het deelplaatje van hun taal.' % tot[0])
 
 
 def rapport(fouten: dict[str, list[str]], schoon: str) -> int:

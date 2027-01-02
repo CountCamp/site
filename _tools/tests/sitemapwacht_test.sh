@@ -11,15 +11,18 @@
 #   oefenboeken/ggz_vs/index.html     een map-index: adres …/ en niet …/index.html
 #   power/index.html                  draagt in de bron al een canonical (goed)
 #   speeltjes/solomon.html + -en      een taalpaar: hreflang over en weer
-#   en/index.html                     Engels, hreflang naar de wortel
+#   en/index.html                     Engels, hreflang naar de wortel; draagt
+#                                     zijn canonical al uit de Engelse ronde
 #   manuscript/handleiding/hoofdstuk-1---het-beschrĳven-….html
 #                                     een ĳ in de bestandsnaam: procent-codering
-#   manuscript/h4.html                groot (2 MB, alles ingebakken)
+#   manuscript/h4.html                groot (2 MB, alles ingebakken); zonder
+#                                     zijn hreflang-regels, zie verse_boom
 #   manuscript/handleiding/404.html   een foutbladzij: niet in de sitemap
 #   werkboeken/ggz_vs/index.html      een doorstuurder: niet in de sitemap
 #   google7b04654a69a0c7b2.html       een fragment zonder <head>
 # plus een kleine wortel-index.html (die rendert Quarto; hij staat niet als
-# bestand in de repo, en en/index.html verwijst ernaar).
+# bestand in de repo, en en/index.html verwijst ernaar), en images/deelplaatje/
+# (het deelplaatje: zaken 45 t/m 58).
 # ============================================================
 set -uo pipefail
 cd "$(dirname "$0")/../.."
@@ -31,11 +34,20 @@ gezakt=0
 getoetst=0
 
 G="$M/gereed"
-mkdir -p "$G/_tools"
+mkdir -p "$G/_tools" "$G/images"
 cp _tools/tellerregel.py _tools/teller.html _tools/teller_zetten.py _tools/sitemapregel.py \
-   _tools/sitemap_zetten.py _tools/doorstuurders.py _tools/doorstuurders.tsv "$G/_tools/"
+   _tools/sitemap_zetten.py _tools/doorstuurders.py _tools/doorstuurders.tsv \
+   _tools/deelplaatjeregel.py "$G/_tools/"
 cp "$WACHTER" "$G/_tools/sitemapwacht.py"
 printf '# leeg\nbladzij\twijst_naar\n' > "$G/_tools/canoniek_anders.tsv"
+# Het deelplaatje: de bouwstap meet het in de repo
+# ($G), de wachter in de gebouwde site (de bomen hieronder krijgen het mee).
+cp -R images/deelplaatje "$G/images/"
+deel() { python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import deelplaatjeregel as D; print(getattr(D, sys.argv[2])(*sys.argv[3:]))' "$G/_tools" "$@"; }
+PLAATJE_NL="$(deel pad nl)"; PLAATJE_EN="$(deel pad en)"
+URL_NL="$(deel adres nl)"; URL_EN="$(deel adres en)"
+OG_NL="<meta property=\"og:image\" content=\"$URL_NL\">"
+OG_EN="<meta property=\"og:image\" content=\"$URL_EN\">"
 
 HANDLEIDING1="$(cd manuscript/handleiding && ls hoofdstuk-1---*.html)"
 BLADZIJDEN="oefenboeken/ggz_vs/index.html power/index.html speeltjes/solomon.html
@@ -48,8 +60,23 @@ verse_boom() {   # $1 = naam van de boom
     mkdir -p "$(dirname "$M/$1/$b")"
     cp "$b" "$M/$1/$b"
   done
-  mkdir -p "$M/$1/manuscript/handleiding"
+  mkdir -p "$M/$1/manuscript/handleiding" "$M/$1/images"
   cp "manuscript/handleiding/$HANDLEIDING1" "$M/$1/manuscript/handleiding/"
+  cp -R images/deelplaatje "$M/$1/images/"
+  # h4 staat hier om zijn grootte. Sinds de Engelse H4 (en/book/h4.html) draagt
+  # hij hreflang-regels naar die tweeling, en die zit niet in deze boom: dan
+  # zakte de wachter op een hreflang naar een adres buiten de sitemap (zaken 3,
+  # 17e, 19i, 27f, 39), terwijl hreflang hier met solomon getoetst wordt
+  # (zaak 16). Zonder deze ingreep stond de toets daardoor al rood op main.
+  python3 - "$M/$1/manuscript/h4.html" <<'PY'
+import re, sys
+p = sys.argv[1]
+s = open(p, encoding="utf-8").read()
+k = re.sub(r'[ \t]*<link rel="alternate" hreflang="[^"]*" href="[^"]*">[ \t]*\n?', '', s)
+if k == s:
+    sys.exit("verse_boom: manuscript/h4.html draagt geen hreflang meer -- haal deze stap weg")
+open(p, "w", encoding="utf-8").write(k)
+PY
   cat > "$M/$1/index.html" <<'HTML'
 <!DOCTYPE html>
 <html lang="nl"><head>
@@ -125,10 +152,11 @@ echo "== echt: de bronnen zoals ze nu zijn, door de bouwstap"
 verse_boom echt
 zaak "1  de bronnen zelf zakken (geen sitemap, geen canonical)" 1 wacht --echt --site "$M/echt"
 in_uitvoer "1b ... en de wachter zegt waarom" "geen sitemap.xml: 1"
-in_uitvoer "1c ... ook de canonicals" "geen canonical: 5"
+# 4 en niet 5: en/index.html draagt zijn canonical al uit de Engelse ronde
+in_uitvoer "1c ... ook de canonicals" "geen canonical: 4"
 zaak "2  bouwstap --echt" 0 zetten --echt --site "$M/echt"
 in_uitvoer "2b ... 8 echte bladzijden, doorstuurder, fragment en 404 erbuiten" "8 echte bladzijden; buiten de sitemap: 1 doorstuurders, 1 fragmenten, 0 noindex, 1 foutbladzijden (404)"
-in_uitvoer "2c ... 5 canonicals gezet, 3 stonden al goed (power, solomon, solomon-en)" "canonical gezet in 5 bladzijden, 3 hadden hem al goed"
+in_uitvoer "2c ... 4 canonicals gezet, 4 stonden al goed (power, solomon, solomon-en, en/index)" "canonical gezet in 4 bladzijden, 4 hadden hem al goed"
 zaak "3  wachter --echt staat groen na de bouwstap" 0 wacht --echt --site "$M/echt"
 in_uitvoer "3b ... alle 8" "alle 8 echte bladzijden"
 getoetst=$((getoetst + 1))
@@ -158,6 +186,46 @@ if cmp -s google7b04654a69a0c7b2.html "$M/echt/google7b04654a69a0c7b2.html" \
    && cmp -s manuscript/handleiding/404.html "$M/echt/manuscript/handleiding/404.html"; then
   echo "  ok    4d fragment, doorstuurder en 404 onaangeroerd"
 else echo "  ZAKT  4d het fragment, de doorstuurder of de 404 is veranderd"; gezakt=$((gezakt + 1)); fi
+
+echo "== het deelplaatje"
+# Zaak 2 zette het in $M/echt; een verse boom om de telling te zien (in $M/echt
+# is de uitvoer van zaak 2 al overschreven door die van zaak 4).
+verse_boom deel
+zaak "45 bouwstap zet het deelplaatje" 0 zetten --echt --site "$M/deel"
+# Gezet plus al goed is 8, hoe die twee ook verdeeld zijn: en/index.html komt uit
+# de repo, en na een Engelse ronde draagt hij het plaatje al (dan "7 gezet, 1 al
+# goed"). Vast is de verdeling over de talen.
+getoetst=$((getoetst + 1))
+if python3 - "$M/uit" <<'PY'
+import re, sys
+m = re.search(r"gezet in (\d+) bladzijden, (\d+) hadden het al goed \((\d+) Nederlands: [^,]+, (\d+) Engels", open(sys.argv[1], encoding="utf-8").read())
+sys.exit(0 if m and int(m[1]) + int(m[2]) == 8 and (m[3], m[4]) == ("6", "2") else "telling: %s" % (m.groups() if m else None))
+PY
+then echo "  ok    45b ... in alle 8 echte bladzijden: 6 Nederlands, 2 Engels"
+else echo "  ZAKT  45b de telling van het deelplaatje klopt niet:"; sed 's/^/          /' "$M/uit"; gezakt=$((gezakt + 1)); fi
+getoetst=$((getoetst + 1))
+if [ "$(command grep -cF "$OG_NL" "$M/echt/oefenboeken/ggz_vs/index.html")" = 1 ] \
+   && [ "$(command grep -cF "$OG_NL" "$M/echt/manuscript/handleiding/$HANDLEIDING1")" = 1 ] \
+   && [ "$(command grep -cF "$OG_EN" "$M/echt/en/index.html")" = 1 ] \
+   && [ "$(command grep -cF "$OG_EN" "$M/echt/speeltjes/solomon-en.html")" = 1 ] \
+   && ! command grep -qF "$OG_NL" "$M/echt/en/index.html"; then
+  echo "  ok    46 Nederlands plaatje op een Nederlandse bladzij (ook zonder lang), Engels op een Engelse (ook buiten en/)"
+else echo "  ZAKT  46 het plaatje staat niet, of in de verkeerde taal"; gezakt=$((gezakt + 1)); fi
+getoetst=$((getoetst + 1))
+if [ "$(command grep -c 'name="twitter:card"' "$M/echt/en/index.html")" = 1 ] \
+   && command grep -qF '<meta name="twitter:card" content="summary_large_image">' "$M/echt/en/index.html" \
+   && ! command grep -qF 'content="summary">' "$M/echt/en/index.html"; then
+  echo "  ok    47 Quarto's kleine kaart (summary) is één grote geworden"
+else echo "  ZAKT  47 twitter:card staat er niet één keer als summary_large_image"; gezakt=$((gezakt + 1)); fi
+getoetst=$((getoetst + 1))
+if python3 - "$M/echt/manuscript/h4.html" "$URL_NL" <<'PY'
+import sys
+t = open(sys.argv[1], encoding="utf-8").read()
+i = t.find(sys.argv[2])
+sys.exit(0 if 0 < i < 2048 and i < t.find("<style") else "og:image op byte %d" % i)
+PY
+then echo "  ok    48 vooraan in <head>, vóór de ingebakken css van een hoofdstuk van 2 MB"
+else echo "  ZAKT  48 het deelplaatje staat niet vooraan"; gezakt=$((gezakt + 1)); fi
 
 echo "== mutaties op de gebouwde boom: de wachter moet bijten"
 cp -R "$M/echt" "$M/schoon"
@@ -214,6 +282,76 @@ zaak "17c bouwstap haalt hem eruit" 0 zetten --echt --site "$M/echt"
 in_uitvoer "17d ... en telt hem als noindex" "1 noindex"
 zaak "17e wachter weer groen" 0 wacht --echt --site "$M/echt"
 herstel
+
+echo "== mutaties op het deelplaatje: de wachter moet bijten"
+GGZ="$M/echt/oefenboeken/ggz_vs/index.html"
+muteer "$GGZ" "s.replace('$OG_NL\n', '')"
+zaak "49 og:image weggehaald -> rood" 1 wacht --echt --site "$M/echt"
+in_uitvoer "49b ... bij naam" "geen deelplaatje (og:image): 1"
+herstel
+muteer "$M/echt/en/index.html" "s.replace('$URL_EN', '$URL_NL')"
+zaak "50 het Nederlandse plaatje op een Engelse bladzij -> rood" 1 wacht --echt --site "$M/echt"
+in_uitvoer "50b ... bij naam" "deelplaatje in de verkeerde taal of naar het verkeerde adres: 1"
+herstel
+rm "$M/echt/$PLAATJE_NL"
+zaak "51 het plaatje staat niet in de gebouwde site -> rood" 1 wacht --echt --site "$M/echt"
+in_uitvoer "51b ... en dat geldt voor elke Nederlandse bladzij" "deelplaatje staat niet (als png) in de gebouwde site: 6"
+herstel
+muteer "$GGZ" "s.replace('property=\"og:image:width\" content=\"', 'property=\"og:image:width\" content=\"9')"
+zaak "52 og:image:width klopt niet met het bestand -> rood" 1 wacht --echt --site "$M/echt"
+in_uitvoer "52b ... bij naam" "og:image:width/height kloppen niet met het bestand: 1"
+herstel
+muteer "$GGZ" "s.replace('content=\"summary_large_image\"', 'content=\"summary\"')"
+zaak "53 twitter:card summary (de kleine kaart) -> rood" 1 wacht --echt --site "$M/echt"
+in_uitvoer "53b ... bij naam" "twitter:card is niet één keer summary_large_image: 1"
+herstel
+muteer "$GGZ" "s.replace('$OG_NL\n', '').replace('</body>', '$OG_NL\n</body>')"
+zaak "54 og:image in <body> in plaats van <head> -> rood" 1 wacht --echt --site "$M/echt"
+in_uitvoer "54b ... een crawler leest het daar niet" "deelplaatje buiten <head>"
+herstel
+muteer "$GGZ" "__import__('re').sub(r'(property=\"og:image:alt\" content=\")[^\"]*', r'\1', s)"
+zaak "55 lege alt-tekst -> rood" 1 wacht --echt --site "$M/echt"
+in_uitvoer "55b ... bij naam" "deelplaatje zonder alt-tekst (og:image:alt): 1"
+herstel
+muteer "$GGZ" "s.replace('$OG_NL', '$OG_NL\n$OG_NL')"
+zaak "56 og:image dubbel -> rood" 1 wacht --echt --site "$M/echt"
+in_uitvoer "56b ... bij naam" "meer dan één og:image: 1"
+herstel
+muteer "$GGZ" "s.replace('<meta name=\"twitter:image\" content=\"$URL_NL\">', '<meta name=\"twitter:image\" content=\"$URL_EN\">')"
+zaak "57 twitter:image is een ander plaatje -> rood" 1 wacht --echt --site "$M/echt"
+in_uitvoer "57b ... bij naam" "twitter:image is niet het deelplaatje: 1"
+herstel
+muteer "$GGZ" "s.replace('content=\"image/png\"', 'content=\"image/svg+xml\"')"
+zaak "58 og:image:type geen png -> rood" 1 wacht --echt --site "$M/echt"
+in_uitvoer "58b ... bij naam" "og:image:type is niet image/png: 1"
+herstel
+python3 -c 'import sys; open(sys.argv[1], "ab").write(b"\0" * (301 * 1024))' "$M/echt/$PLAATJE_EN"
+zaak "59 plaatje boven de 300 KB -> rood" 1 wacht --echt --site "$M/echt"
+in_uitvoer "59b ... bij elke Engelse bladzij" "deelplaatje te groot: 2"
+herstel
+
+echo "== het deelplaatje: de bouwstap weigert"
+verse_boom weiger
+muteer "$M/weiger/power/index.html" "s.replace('<head>', '<head>\n<meta property=\"og:image\" content=\"https://countcamp.org/images/eigen.png\">', 1)"
+zaak "60 een bron met een eigen og:image: bouwstap weigert" 1 zetten --echt --site "$M/weiger"
+in_uitvoer "60b ... met de naam en wat er te doen is" "power/index.html draagt al een og:image naar https://countcamp.org/images/eigen.png"
+getoetst=$((getoetst + 1))
+if cmp -s en/index.html "$M/weiger/en/index.html"; then echo "  ok    60c ... en schrijft dan niets"
+else echo "  ZAKT  60c de bouwstap weigerde, maar schreef toch"; gezakt=$((gezakt + 1)); fi
+verse_boom weiger
+rm "$M/weiger/$PLAATJE_EN"
+zaak "61 het plaatje staat niet in de uitvoermap: bouwstap weigert" 1 zetten --echt --site "$M/weiger"
+in_uitvoer "61b ... en noemt de plek om het te regelen" "staat het in \`resources\` van _quarto-nl.yml?"
+zaak "61c ... de Engelse ronde kijkt niet in de uitvoermap (die neemt alleen en/ mee)" 0 env QUARTO_PROFILE=en,echt python3 "$G/_tools/sitemap_zetten.py" --anders "$G/_tools/canoniek_anders.tsv" --site "$M/weiger"
+verse_boom weiger
+mv "$G/$PLAATJE_NL" "$M/plaatje_weg.png"
+zaak "62 het plaatje staat niet in de repo: bouwstap weigert" 1 zetten --echt --site "$M/weiger"
+in_uitvoer "62b ... bij naam" "deelplaatje $PLAATJE_NL staat niet in de repo"
+zaak "62c ... ook in de Engelse ronde" 1 env QUARTO_PROFILE=en,echt python3 "$G/_tools/sitemap_zetten.py" --anders "$G/_tools/canoniek_anders.tsv" --site "$M/weiger"
+mv "$M/plaatje_weg.png" "$G/$PLAATJE_NL"
+printf 'geen png' > "$M/weiger/$PLAATJE_NL"
+zaak "63 in de uitvoermap staat een ander bestand dan in de repo: bouwstap weigert" 1 zetten --echt --site "$M/weiger"
+in_uitvoer "63b ... bij naam" "in de uitvoermap is niet het bestand uit de repo"
 
 echo "== tweede bron: doorstuurders.tsv"
 python3 - "$G/_tools/doorstuurders.tsv" <<'PY'
@@ -276,7 +414,7 @@ if [ ! -e "$M/spook/sitemap.xml" ] && [ ! -e "$M/spook/robots.txt" ] \
   echo "  ok    24c geen sitemap, en geen canonical bijgezet"
 else echo "  ZAKT  24c er staat nog een sitemap, of de bouwstap veranderde een bladzij"; gezakt=$((gezakt + 1)); fi
 zaak "25 wachter --spook groen" 0 wacht --spook --site "$M/spook"
-in_uitvoer "25b ... en telt wat de bronnen meebrachten (power, solomon, solomon-en, de doorstuurder)" "4 canonical(s), allemaal uit de bronnen"
+in_uitvoer "25b ... en telt wat de bronnen meebrachten (power, solomon, solomon-en, en/index, de doorstuurder)" "5 canonical(s), allemaal uit de bronnen"
 zaak "26 wachter --spook op de echte bouw -> rood" 1 wacht --spook --site "$M/schoon"
 in_uitvoer "26b ... sitemap in een proefdruk" "sitemap in een proefdruk"
 zaak "27 wachter --echt op een proefdruk -> rood" 1 wacht --echt --site "$M/spook"
@@ -294,6 +432,11 @@ rm -f "$M/schoon/robots.txt"
 muteer "$M/spook/oefenboeken/ggz_vs/index.html" "s.replace('<head>', '<head>\n<link rel=\"canonical\" href=\"/oefenboeken/ggz_vs/\">', 1)"
 zaak "28 proefdruk met een relatieve canonical -> rood" 1 wacht --spook --site "$M/spook"
 in_uitvoer "28b ... bij naam" "oefenboeken/ggz_vs/index.html  [/oefenboeken/ggz_vs/]"
+verse_boom spook
+muteer "$M/spook/power/index.html" "s.replace('<head>', '<head>\n<meta property=\"og:image\" content=\"/$PLAATJE_NL\">', 1)"
+zaak "28c proefdruk met een relatief og:image -> rood" 1 wacht --spook --site "$M/spook"
+in_uitvoer "28d ... bij naam" "power/index.html  [/$PLAATJE_NL]"
+verse_boom spook
 
 echo "== profielen, weigeren en blind"
 zaak "29 bouwstap leest het profiel uit QUARTO_PROFILE (spook)" 0 env QUARTO_PROFILE=spook,nl python3 "$G/_tools/sitemap_zetten.py" --site "$M/spook"
@@ -304,7 +447,7 @@ in_uitvoer "29b ... en doet dan wat bij spook hoort" "sitemap_zetten (spook)"
 # Nederlandse bouw precies zo terugkomen).
 verse_boom en
 zaak "30 Engelse ronde (en,echt): canonicals gezet" 0 env QUARTO_PROFILE=en,echt python3 "$G/_tools/sitemap_zetten.py" --anders "$G/_tools/canoniek_anders.tsv" --site "$M/en"
-in_uitvoer "30b ... in 5 van de 8, en geen sitemap" "canonical gezet in 5 van de 8 echte bladzijden, 3 hadden hem al goed. Geen sitemap"
+in_uitvoer "30b ... in 4 van de 8, en geen sitemap" "canonical gezet in 4 van de 8 echte bladzijden, 4 hadden hem al goed. Geen sitemap"
 getoetst=$((getoetst + 1))
 if [ ! -e "$M/en/sitemap.xml" ] && command grep -qF '<link rel="canonical" href="https://countcamp.org/en/">' "$M/en/en/index.html"; then
   echo "  ok    30c ... geen sitemap geschreven, en en/index.html wijst naar /en/"
