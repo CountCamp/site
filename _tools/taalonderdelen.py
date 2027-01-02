@@ -177,6 +177,39 @@ _PAD = r"(?:\.\./)*[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*(?:\.html|/)"
 _ADRES = r"https://countcamp\.org/(?:[A-Za-z0-9_-]+/)*(?:[A-Za-z0-9_.-]+\.html)?"
 
 
+# VORIGE VERSIES VAN EEN STUK. Een stijlblok of de balk
+# staat letterlijk in elke bladzij, en zonder_stukken() vindt hem letterlijk terug. Verander
+# je het stuk, dan vindt `los` de oude versie niet meer: hij zet de nieuwe ernaast en de oude
+# blijft staan, op 234 bladzijden. Daarom bewaart _tools/taalwissel/vorig/ elke vroegere
+# versie byte voor byte, als <naam zonder .html>.<datum>.html, en herkent de regel van dat
+# stuk ook die. Zo vervangt `los` de oude door de nieuwe, en laat de wachtrij (met de regels
+# van `regels`) beide weg, ook in de uren dat de site half om is. Het blijft letterlijk: elk
+# alternatief is een exacte kopie, één teken anders en hij past niet (zie DE UITZONDERING IS
+# SMAL in de kop). De naam van de regel blijft dezelfde, zodat een telling per stuk (de
+# toetsen) niet verandert. Een vorige versie mag weg zodra geen bladzij hem meer draagt
+# (`command grep -rlF` op zijn eerste regels over de site) én wachtrij_en.tsv de nieuwe
+# regels heeft.
+VORIG = os.path.join(STUKKEN, "vorig")
+
+
+def vorige(naam: str) -> list[str]:
+    """De vroegere versies van een stuk, oudste eerst, zoals ze in een bladzij stonden."""
+    stam = naam[:-len(".html")] + "."
+    if not os.path.isdir(VORIG):
+        return []
+    return [lees(os.path.join(VORIG, f)).rstrip() for f in sorted(os.listdir(VORIG))
+            if f.startswith(stam) and f.endswith(".html")]
+
+
+def letterlijk_stuk(naam: str) -> str:
+    """De regex voor een letterlijk stuk: de huidige versie, of een vorige, met het
+    regeleinde erachter. Zonder vorige versies precies de regex van vóór de map vorig/."""
+    versies = [stuk(naam)] + [v for v in vorige(naam) if v != stuk(naam)]
+    if len(versies) == 1:
+        return letterlijk(versies[0]) + r"\n"
+    return "(?:" + "|".join(letterlijk(v) for v in versies) + r")\n"
+
+
 def negeer_regexen() -> list[tuple[str, str]]:
     """[(naam, regex)]: wat de wachtrij uit een Nederlandse .html weglaat voor ze
     vergelijkt. Elk stuk mét het regeleinde dat de bouw erachter zet (gemeten in
@@ -187,9 +220,9 @@ def negeer_regexen() -> list[tuple[str, str]]:
         ("knop", r'<nav class="taalwissel(?: taalwissel-los)?" aria-label="taal"><span aria-current="page">NL</span>'
                  r'<span class="taalwissel-sep" aria-hidden="true">·</span><a href="' + _PAD
                  + r'" hreflang="en" lang="en" title="This page in English">EN</a></nav>\n'),
-        ("stijl_knop", letterlijk(stuk("stijl_knop.html")) + r"\n"),
-        ("stijl_knop_los", letterlijk(stuk("stijl_knop_los.html")) + r"\n"),
-        ("balk", letterlijk(stuk("balk.html")) + r"\n"),
+        ("stijl_knop", letterlijk_stuk("stijl_knop.html")),
+        ("stijl_knop_los", letterlijk_stuk("stijl_knop_los.html")),
+        ("balk", letterlijk_stuk("balk.html")),
     ]
 
 
