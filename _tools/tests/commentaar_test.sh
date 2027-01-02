@@ -114,13 +114,18 @@ if i is not None:
 strip = [r.split(":", 1)[1].strip() for r in echt if r.strip().startswith("strip-comments:")]
 print("uit de echte _quarto.yml: post-render %s, strip-comments %s" % (pr, strip or "(niet gezet)"))
 regels = ["project:", "  type: website", "  output-dir: _site", "  render:", '    - "*.qmd"',
-          "  resources:", '    - "boek/**"', "  post-render:"] + ["    - %s" % p for p in pr]
+          "  resources:", '    - "boek/**"', '    - "images/deelplaatje/*.png"', "  post-render:"] \
+    + ["    - %s" % p for p in pr]
 if strip:
     regels += ["format:", "  html:", "    strip-comments: %s" % strip[0]]
 open(sys.argv[2], "w", encoding="utf-8").write("\n".join(regels) + "\n")
 PY
 # Quarto weigert een profielbestand met alleen commentaar; dit doet verder niets.
 printf 'website:\n  site-url: "https://example.org"\n' > "$M/proef/_quarto-echt.yml"
+# sitemap_zetten.py (post-render) zet het deelplaatje en weigert de bouw als het
+# plaatje niet in de repo en in de uitvoermap staat; hier is $M/proef de repo.
+mkdir -p "$M/proef/images"
+cp -R "$REPO/images/deelplaatje" "$M/proef/images/"
 
 cat > "$M/proef/index.qmd" <<'QMD'
 ---
